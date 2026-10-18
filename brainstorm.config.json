@@ -11,6 +11,15 @@
       "sources": [
         "notes/brainstorm/generative-vs-compiled.brainstorm.md"
       ]
+    },
+    {
+      "id": "shared-state-and-listening",
+      "title": "Shared state and listening",
+      "description": "Files as a blackboard that every module reads and writes, and the trigger policy that decides when a language model is woken.",
+      "brief": "README.md",
+      "sources": [
+        "notes/brainstorm/shared-state-and-listening.brainstorm.md"
+      ]
     }
   ]
 }
