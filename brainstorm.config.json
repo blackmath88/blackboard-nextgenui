@@ -29,6 +29,15 @@
       "sources": [
         "notes/brainstorm/enter-key.brainstorm.md"
       ]
+    },
+    {
+      "id": "morphing-and-authority",
+      "title": "Morphing and authority",
+      "description": "A model may propose how a view is framed, but where does the view end and authority begin.",
+      "brief": "README.md",
+      "sources": [
+        "notes/brainstorm/morphing-and-authority.brainstorm.md"
+      ]
     }
   ]
 }
