@@ -38,6 +38,15 @@
       "sources": [
         "notes/brainstorm/morphing-and-authority.brainstorm.md"
       ]
+    },
+    {
+      "id": "growing-workbench",
+      "title": "The growing workbench",
+      "description": "A chat that grows panes by consent as the project grows, the open problem of panes going away again, and the CLI Pilot that tests it.",
+      "brief": "README.md",
+      "sources": [
+        "notes/brainstorm/growing-workbench.brainstorm.md"
+      ]
     }
   ]
 }
