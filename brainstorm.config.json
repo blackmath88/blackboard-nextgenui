@@ -20,6 +20,15 @@
       "sources": [
         "notes/brainstorm/shared-state-and-listening.brainstorm.md"
       ]
+    },
+    {
+      "id": "enter-key",
+      "title": "The Enter key",
+      "description": "What Enter does in a chat, why no single signal can tell that someone is finished, and what diffusing the key would mean.",
+      "brief": "README.md",
+      "sources": [
+        "notes/brainstorm/enter-key.brainstorm.md"
+      ]
     }
   ]
 }
