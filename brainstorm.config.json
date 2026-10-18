@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "repository": "blackmath88/blackboard-nextgenui",
+  "title": "Who decides the interface?",
+  "problemSpaces": [
+    {
+      "id": "generative-vs-compiled",
+      "title": "Generative vs compiled",
+      "description": "Should a model generate the form of an interface, or should a deterministic compiler build it from project state: answer-shaped versus workspace-shaped UI.",
+      "brief": "README.md",
+      "sources": [
+        "notes/brainstorm/generative-vs-compiled.brainstorm.md"
+      ]
+    }
+  ]
+}
