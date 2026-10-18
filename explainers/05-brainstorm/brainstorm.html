@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who decides the interface?</title>
+<style>
+:root{--bg:#f4f1ea;--paper:#fbfaf6;--ink:#233137;--muted:#6b777c;--line:#e2ddd2;--accent:#647b78;--chip:#dcefeb}
+@media (prefers-color-scheme:dark){:root{--bg:#161c1f;--paper:#1e262a;--ink:#e7ecec;--muted:#9aa7ab;--line:#2f3a3f;--accent:#9cc3bd;--chip:#24403c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;letter-spacing:-.03em;margin:0}h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 18px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}nav a{border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px}
+.banner{border-left:4px solid var(--accent);background:var(--paper);padding:10px 12px;border-radius:0 10px 10px 0;font-size:13px;color:var(--muted);margin-bottom:26px}
+article{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:22px}
+.kicker{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+h2{margin:4px 0 6px;font-size:22px;letter-spacing:-.02em}.lede{margin:0 0 14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+h3{font-size:13px;margin:6px 0 8px}.count{font-weight:600;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.card p{margin:0;font-size:13.5px}.meta{margin-top:6px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.meta a{color:var(--accent)}
+.note{font-size:12px;color:var(--muted);background:var(--chip);border-radius:10px;padding:8px 10px}
+footer{font-size:11px;color:var(--muted)}
+/* Link back to the collection overview (added after the build) */
+.home{display:inline-block;margin:0 0 14px;color:var(--muted);text-decoration:none;font-size:14px}.home:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="../../index.html">← Overview</a>
+  <h1>br-<span>ai</span>-nstorm · Who decides the interface?</h1>
+  <p class="sub">Read-only problem-space view of blackmath88/blackboard-nextgenui @ 348cee18b920, generated 2026-10-18T16:24:51.594Z.</p>
+  <nav><a href="#generative-vs-compiled">Generative vs compiled</a><a href="#shared-state-and-listening">Shared state and listening</a><a href="#enter-key">The Enter key</a><a href="#morphing-and-authority">Morphing and authority</a><a href="#growing-workbench">The growing workbench</a></nav>
+  <p class="banner">Every item below is quoted from a repository document and linked to its lines. Inclusion means “the document says so”, not “the group agrees”. Kinds follow the document’s own section headings. To discuss, relate or dispute these items, open the problem space in a shared room.</p>
+  <article id="generative-vs-compiled">
+  <header>
+    <div class="kicker">Problem space · generative-vs-compiled</div>
+    <h2>Generative vs compiled</h2>
+    <p class="lede">Should a model generate the form of an interface, or should a deterministic compiler build it from project state: answer-shaped versus workspace-shaped UI.</p>
+  </header>
+  
+  <div class="grid"><section><h3>Open questions <span class="count">3</span></h3><ul><li class="card">
+  <p>When content does not fit the component catalog, should the escape hatch be an AppBlock-style sandbox or a text fallback?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L64" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L64</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>How does a frame feel that is not yours but helps you, given that this cannot be simulated and has to be used?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L65" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L65</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Does a workspace-shaped interface work on real work, not just in a simulation?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L66" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L66</a> · Open questions</div>
+</li></ul></section>
+<section><h3>Framing &amp; claims <span class="count">12</span></h3><ul><li class="card">
+  <p>Written by Claude from the conversation summaries, the explainers and the CLI Pilot plan. Reviewed by Miro: pending review.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L3" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L3</a></div>
+</li>
+<li class="card">
+  <p>Chat became the default interface for working with language models. It is good for curiosity and bad for ongoing work.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L7" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L7</a> · Problem</div>
+</li>
+<li class="card">
+  <p>In chat, decisions scroll away, state lives nowhere you can point to, and every reload starts from a blank line.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L8" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L8</a> · Problem</div>
+</li>
+<li class="card">
+  <p>OpenAI&#39;s Intelligent UI lets the model choose the form of its own answers. That raises three questions: who decides the form, where the state lives, and who holds authority over it.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L9" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L9</a> · Problem</div>
+</li>
+<li class="card">
+  <p>Today Intelligent UI is mostly frame selection among about 70 components. It looks nicer, but it brings little AI benefit yet.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L10" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L10</a> · Problem</div>
+</li>
+<li class="card">
+  <p>For repository state, deterministic and not live is preferred.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L31" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L31</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Semantic UI compilation is underused in app and web development.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L32" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L32</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The language model supplies content and intent. A deterministic compiler supplies the form.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L33" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L33</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>State belongs to the project. Form belongs to the projection.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L34" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L34</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The interesting part is interaction, not looks: the UI as working state that the model can see.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L35" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L35</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Answer-shaped UI wins for curiosity. Workspace-shaped UI wins for ongoing work, such as projects, operations, governance and collaboration.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L36" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L36</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Chat is a scroll. It is good enough for curiosity, but work needs a codex.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L37" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L37</a> · Decisions</div>
+</li></ul></section>
+<section><h3>Approaches <span class="count">9</span></h3><ul><li class="card">
+  <p>Take content from the language model, but compile it into a known UI component library instead of letting the model generate the form.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L46" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L46</a> · Directions</div>
+</li>
+<li class="card">
+  <p>The north star of Rolle und Kodex is a workbench that thinks along without deciding along.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L47" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L47</a> · Directions</div>
+</li>
+<li class="card">
+  <p>The proof is not another explainer but two weeks of real work: a real project, the build plan, runs on a codex instead of in a chat.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L48" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L48</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Proposed acceptance threshold &quot;notices&quot;: at least five hints nobody asked for, at least half of them useful, measured as in Observstory.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L49" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L49</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Proposed acceptance threshold &quot;calm&quot;: the local controller wakes the large model at most on every fifth signal, and the rest is noted or ignored.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L50" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L50</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Proposed acceptance threshold &quot;faithful&quot;: not a single state change without your commit, and every frame carries its origin.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L51" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L51</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Proposed acceptance threshold &quot;continuity&quot;: you no longer have to explain the state of the project in any chat.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L52" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L52</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Kill criterion: if after two weeks you reach for the chat again for status questions, the codex has lost. Then the scroll is good enough for this work, and that is a result too.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L53" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L53</a> · Directions</div>
+</li>
+<li class="card">
+  <p>The scroll explores and the codex adopts what proves itself (&quot;pave the cowpaths&quot;).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L54" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L54</a> · Directions</div>
+</li></ul></section>
+<section><h3>Evidence <span class="count">14</span></h3><ul><li class="card">
+  <p>Intelligent UI launched with GPT-6 on 7 October 2026, on paid tiers first and on Free and Go a day later, in the ChatGPT Chat tab only. — https://openai.com/index/gpt-6-for-everyone/</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L14" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L14</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>OpenAI describes Intelligent UI as a library of native streamable components plus a compiler that renders progressively, with a model trained to judge layout.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L15" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L15</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Secondary sources report no public API or SDK for Intelligent UI.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L16" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L16</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Thesys reverse-engineered Intelligent UI, unconfirmed by OpenAI: the model writes DIL (Markdown, JSX-like tags and JavaScript state), and the server recompiles the whole program about every 250 ms, repairs partial output and validates props against a catalog. — https://www.openui.com/blog/how-chatgpt-intelligent-ui-works</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L17" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L17</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>According to the Thesys analysis, the client runs the program in a sandboxed iframe and a locked-down worker, and the native renderer accepts only known component types.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L18" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L18</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>According to the Thesys analysis, data such as images, products, citations and tool results is resolved on the server, so the model never retypes values.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L19" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L19</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>According to the Thesys analysis, the only path from the UI back to the model is issueNewTurn, a plain user message. The model cannot see UI state, and the state is lost on reload.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L20" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L20</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>According to the Thesys analysis, AppBlock is an open-ended HTML escape hatch that runs in a sandboxed iframe.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L21" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L21</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Thesys also publishes a generative UI benchmark. — https://github.com/thesysdev/generative-ui-bench</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L22" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L22</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Observstory compiles project state deterministically: observations are derived into a typed snapshot, a map compiler turns the snapshot into a scene of zones, groups, nodes and edges without coordinates, and a renderer draws the scene. — https://github.com/blackmath88/observstory</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L23" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L23</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Observstory adapts to the project&#39;s state and shape, such as lanes, overlap, waiting and freeze, at build time. It does not adapt to the viewer or the question, and it is not live.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L24" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L24</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Observstory&#39;s interface evolved from a radar that was read as a dashboard, to a Project Map with a scene contract, a draw-once rule, a mission rail above the map, and renderer-only density fixes.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L25" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L25</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>The Rolle und Kodex explainer runs OpenAI&#39;s Intelligent UI, the open-source OpenUI and a workspace whose state belongs to the project side by side through one eight-step scenario.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L26" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L26</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In Rolle und Kodex every statement carries its kind of evidence: an OpenAI announcement, the Thesys analysis, the host app, or the project&#39;s own draft. Everything in it is simulated.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L27" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L27</a> · Evidence</div>
+</li></ul></section>
+<section><h3>Assumptions &amp; risks <span class="count">2</span></h3><ul><li class="card">
+  <p>The real leap for generative UI needs three things it lacks today: UI state the model can see, persistence, and stable schemas.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L41" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L41</a> · Assumptions</div>
+</li>
+<li class="card">
+  <p>A workspace-shaped interface needs a domain model before it can be used, while an answer-shaped one is usable at once without preparation.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L42" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L42</a> · Assumptions</div>
+</li></ul></section>
+<section><h3>Tensions <span class="count">3</span></h3><ul><li class="card">
+  <p>A deterministic compiler needs the ontology up front, as known shapes. Generative UI guesses the shape per question and can write ad-hoc logic, which is both its value and its risk of silent logic errors.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L58" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L58</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>In the Rolle und Kodex scenario no architecture wins everything: the scroll wins the last step, an entirely new form, and the codex has to adopt what the scroll explored.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L59" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L59</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>The answer shape is usable at once without preparation, while only the workspace shape notices, remembers and holds authority.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/generative-vs-compiled.brainstorm.md#L60" rel="noopener">notes/brainstorm/generative-vs-compiled.brainstorm.md#L60</a> · Tensions</div>
+</li></ul></section>
+</div>
+</article>
+<article id="shared-state-and-listening">
+  <header>
+    <div class="kicker">Problem space · shared-state-and-listening</div>
+    <h2>Shared state and listening</h2>
+    <p class="lede">Files as a blackboard that every module reads and writes, and the trigger policy that decides when a language model is woken.</p>
+  </header>
+  
+  <div class="grid"><section><h3>Open questions <span class="count">5</span></h3><ul><li class="card">
+  <p>What wakes a language model: the next human message, a watcher rule, or a schedule?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L70" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L70</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Can trigger rules be deterministic code that decides when semantic intelligence is needed?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L71" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L71</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Across devices, for example a Mac mini over Tailscale, should the change signal travel by git sync or through a small relay server?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L72" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L72</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Should state be kept as meaningful items, such as decisions, statuses and notes, rather than as raw events?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L73" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L73</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Where does the controller run when the project spans more than one device?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L74" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L74</a> · Open questions</div>
+</li></ul></section>
+<section><h3>Framing &amp; claims <span class="count">18</span></h3><ul><li class="card">
+  <p>Written by Claude from the conversation summaries, the explainers and the CLI Pilot plan. Reviewed by Miro: pending review.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L3" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L3</a></div>
+</li>
+<li class="card">
+  <p>If the UI is to be working state the model can see, the truth must live outside the HTML, as data: files, a schema, a change signal and a revision.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L7" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L7</a> · Problem</div>
+</li>
+<li class="card">
+  <p>A language model does not listen. It runs only when it is called.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L8" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L8</a> · Problem</div>
+</li>
+<li class="card">
+  <p>AI UI protocols already have the pipes and the visibility, but they lack governance: a path where a model&#39;s proposal waits until a human confirms it.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L9" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L9</a> · Problem</div>
+</li>
+<li class="card">
+  <p>The pattern is a blackboard architecture, with VS Code as the reference picture.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L33" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L33</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Files are the shared state. The editor, the live view and the chat agent are modules that read, render and write them.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L34" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L34</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The language model is one module, not the owner. It is a semantic language server that watches and contributes, like a language server in LSP.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L35" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L35</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Against the &quot;agent owns everything&quot; paradigm: the language model is one module in a multi-module architecture, used only where semantic intelligence is needed, as in Weavr.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L36" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L36</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>MCP Apps is the wrong center for this, because it makes the chat the owner and the state a guest. MCP belongs at the edge, as an adapter.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L37" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L37</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The loop runs both ways: state.json is rendered, the user changes something, and a typed update goes back to state.json. The UI never owns hidden truth.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L38" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L38</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Shared state needs storage as files under git version control.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L39" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L39</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Shared state needs a schema, so that every module gives the data the same meaning.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L40" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L40</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Shared state needs a change signal, such as a file watcher.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L41" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L41</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Shared state needs a revision and an identity: who wrote what, on which version.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L42" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L42</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Shared state needs write permissions that separate proposing from declaring.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L43" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L43</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>For the prototype, the conflict rule is last write wins per field, plus a revision counter, as in Figma.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L44" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L44</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Listening is a trigger policy: a cheap watcher decides when to wake the model.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L45" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L45</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>In the CLI Pilot, files are the truth: JSONL for history and JSON for state, because both are hand-editable, diffable and git-friendly (decision D3).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L46" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L46</a> · Decisions</div>
+</li></ul></section>
+<section><h3>Approaches <span class="count">7</span></h3><ul><li class="card">
+  <p>Make the agenda a small local model. It chooses from a closed list and never writes to the board itself.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L54" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L54</a> · Directions</div>
+</li>
+<li class="card">
+  <p>A small local controller (Morrow, running Qwen) decides for every signal whether to ignore it, note it or wake a larger model.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L55" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L55</a> · Directions</div>
+</li>
+<li class="card">
+  <p>First experiment candidate: the build-plan tracker, which already has a state object and a JSON export, plus a small local server (POST writes state.json, a watcher pushes to the page) and a revision counter.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L56" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L56</a> · Directions</div>
+</li>
+<li class="card">
+  <p>In the north star, br-ai-nstorm supplies state in files, proposal and confirmation, and provenance.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L57" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L57</a> · Directions</div>
+</li>
+<li class="card">
+  <p>In the north star, Observstory supplies observation of the repository and evidence.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L58" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L58</a> · Directions</div>
+</li>
+<li class="card">
+  <p>In the north star, a frontier model proposes frames, and Weavr holds commits, rules and human authority.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L59" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L59</a> · Directions</div>
+</li>
+<li class="card">
+  <p>In the north star, a codex renderer compiles frames, morphs them and shows where each one came from.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L60" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L60</a> · Directions</div>
+</li></ul></section>
+<section><h3>Evidence <span class="count">17</span></h3><ul><li class="card">
+  <p>Hearsay-II (Carnegie Mellon, 1971 to 1976) was the first blackboard system. Independent knowledge sources write hypotheses to a shared board, and islands of certainty grow outward from the surest spot.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L13" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L13</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In the blackboard explainer, a mumbled &quot;and&quot; is missed by the word recogniser and found again only by a prediction from above.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L14" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L14</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>The blackboard explainer is invented in its syllables, ratings and grammar, but its architecture follows Erman, Hayes-Roth, Lesser and Reddy (1980).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L15" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L15</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In Hearsay-II the real intelligence sat in the agenda, which decides which knowledge source may write next.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L16" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L16</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>On the same data, the opportunistic strategy takes the most credible activation first at any level, while the layer-by-layer strategy is thorough but blind to context and reads every weak syllable.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L17" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L17</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In 1985 Barbara Hayes-Roth&#39;s BB1 made control itself a blackboard problem: control knowledge sources write strategies to a board of their own.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L18" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L18</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>br-ai-nstorm is the same architecture fifty years later: the board is the shared problem store, a hypothesis is a contribution or proposal with endorsement, and a knowledge source is a curator, deterministic first and then a language model. — https://github.com/blackmath88/br-ai-nstorm</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L19" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L19</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>br-ai-nstorm still lacks an agenda, because curation runs on every contribution.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L20" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L20</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Interrupts, Kubernetes reconcile loops and the blackboard agenda all let a cheap watcher decide when to wake the expensive part.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L21" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L21</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Prior art for a view derived from state: spreadsheets, the Elm architecture, and Redux with typed actions and a replayable log.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L22" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L22</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Prior art for concurrent writers: Google Docs with operational transformation, Yjs and Automerge with CRDTs, and Figma, which is server-authoritative with last write wins per property.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L23" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L23</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Prior art for desired versus actual state: Terraform&#39;s plan and apply, and Kubernetes reconcile loops.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L24" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L24</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Prior art for files as the truth: local-first software from Ink &amp; Switch, and the Linear sync engine.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L25" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L25</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>AG-UI and CopilotKit share state in both directions with STATE_SNAPSHOT and STATE_DELTA events as JSON Patch, and leave conflicts to the implementer. — https://docs.ag-ui.com/concepts/state and https://docs.copilotkit.ai/built-in-agent/shared-state</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L26" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L26</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>MCP Apps (spec of 26 January 2026) has ui/update-model-context: the UI tells the model its state, overwriting the previous one, and the update waits for the next user message. — https://apps.extensions.modelcontextprotocol.io/api/interfaces/app.McpUiUpdateModelContextRequest.html</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L27" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L27</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>ChatGPT&#39;s Intelligent UI is one-way, except for issueNewTurn.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L28" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L28</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Claude artifacts have a shared artifact database that Claude can read and write.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L29" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L29</a> · Evidence</div>
+</li></ul></section>
+<section><h3>Assumptions &amp; risks <span class="count">1</span></h3><ul><li class="card">
+  <p>Plain files with a revision counter are enough for one person. The CLI Pilot moves to SQLite with a JSON export only if a week of real use produces write conflicts that the revision cannot handle (decision D3).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L50" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L50</a> · Assumptions</div>
+</li></ul></section>
+<section><h3>Tensions <span class="count">3</span></h3><ul><li class="card">
+  <p>Visibility is not governance: protocols such as AG-UI and MCP Apps let a UI and a model see each other&#39;s state, but none of them makes a model&#39;s change wait for a human confirmation.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L64" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L64</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>MCP Apps puts the chat at the center with the state as a guest, while the blackboard puts the files at the center with every module, the model included, as a guest.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L65" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L65</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>The model has to notice things, yet it only runs when called. Whatever decides when to wake it holds the real control, as the agenda did in Hearsay-II.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/shared-state-and-listening.brainstorm.md#L66" rel="noopener">notes/brainstorm/shared-state-and-listening.brainstorm.md#L66</a> · Tensions</div>
+</li></ul></section>
+</div>
+</article>
+<article id="enter-key">
+  <header>
+    <div class="kicker">Problem space · enter-key</div>
+    <h2>The Enter key</h2>
+    <p class="lede">What Enter does in a chat, why no single signal can tell that someone is finished, and what diffusing the key would mean.</p>
+  </header>
+  
+  <div class="grid"><section><h3>Open questions <span class="count">3</span></h3><ul><li class="card">
+  <p>How does the Enter key disappear?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L41" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L41</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Who weighs the signals of silence, completeness and asking: perhaps the agenda, the way it decides who may write to the board?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L42" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L42</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>May the end of a turn be provisional, so that the system acts but stays correctable if the speaker keeps talking?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L43" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L43</a> · Open questions</div>
+</li></ul></section>
+<section><h3>Framing &amp; claims <span class="count">10</span></h3><ul><li class="card">
+  <p>Written by Claude from the conversation summaries, the explainers and the CLI Pilot plan. Reviewed by Miro: pending review.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L3" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L3</a></div>
+</li>
+<li class="card">
+  <p>In 1976 the question of when someone had finished speaking was simple: the recording ended.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L7" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L7</a> · Problem</div>
+</li>
+<li class="card">
+  <p>In a chat, the Enter key answers the question of when someone is finished.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L8" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L8</a> · Problem</div>
+</li>
+<li class="card">
+  <p>An interface that shares state with a model has neither a recording that ends nor an Enter key.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L9" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L9</a> · Problem</div>
+</li>
+<li class="card">
+  <p>AI UI has no moment at which entry is done.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L10" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L10</a> · Problem</div>
+</li>
+<li class="card">
+  <p>No single signal is enough to tell that a speaker is finished: silence misleads, completeness misleads, and asking is the key itself.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L11" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L11</a> · Problem</div>
+</li>
+<li class="card">
+  <p>Enter bundles four functions: the turn boundary, authority, the trigger and the addressee.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L22" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L22</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Diffused, the Enter key becomes an override instead of a gate.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L23" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L23</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The Morph explainer has no Enter key: you type an intent and simply stop typing, and Enter still works as a shortcut.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L24" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L24</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The CLI Pilot keeps its Enter key in v1, because diffusing it is a separate experiment and mixing it in would muddy what the dogfood week measures (decision D9).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L25" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L25</a> · Decisions</div>
+</li></ul></section>
+<section><h3>Approaches <span class="count">2</span></h3><ul><li class="card">
+  <p>Leave the Enter key as the open problem at the end of the blackboard explainer, instead of simulating a solution.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L29" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L29</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Make diffusing the Enter key the first step of CLI Pilot v2, once the dogfood measures of v1 pass (decision D9).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L30" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L30</a> · Directions</div>
+</li></ul></section>
+<section><h3>Evidence <span class="count">4</span></h3><ul><li class="card">
+  <p>In act 3 of the blackboard explainer the signal arrives live, syllable by syllable, on the same engine as act 1.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L15" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L15</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>After &quot;Feigenbaum&quot; the board holds a complete, valid sentence, &quot;Are any by Feigenbaum&quot;, and then there is silence.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L16" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L16</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In the end the system recognises the whole sentence, but only because the signal stopped. That answer exists only for a recording.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L17" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L17</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>How each setting marks the end of input: Hearsay-II in 1976, the recording ends; chat, Enter; br-ai-nstorm, the &quot;submit contribution&quot; button; an interface with shared state, still unknown.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L18" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L18</a> · Evidence</div>
+</li></ul></section>
+
+<section><h3>Tensions <span class="count">4</span></h3><ul><li class="card">
+  <p>Waiting for silence fails because people hesitate: the pause after &quot;Feigenbaum&quot; looks like an end, a longer threshold makes the system sluggish, and a shorter one cuts the speaker off.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L34" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L34</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Believing the sentence fails because complete does not mean finished: the board is right that the sentence is valid, but a sentence can go on.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L35" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L35</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Asking the speaker always works, but it is exactly the Enter key that the design wants to get rid of.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L36" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L36</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Diffusing Enter is what the discussion wants, but the pilot plan postpones it until the plain chat has passed its dogfood week.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/enter-key.brainstorm.md#L37" rel="noopener">notes/brainstorm/enter-key.brainstorm.md#L37</a> · Tensions</div>
+</li></ul></section>
+</div>
+</article>
+<article id="morphing-and-authority">
+  <header>
+    <div class="kicker">Problem space · morphing-and-authority</div>
+    <h2>Morphing and authority</h2>
+    <p class="lede">A model may propose how a view is framed, but where does the view end and authority begin.</p>
+  </header>
+  
+  <div class="grid"><section><h3>Open questions <span class="count">2</span></h3><ul><li class="card">
+  <p>Where does the view end and authority begin?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L54" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L54</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>When a model proposes the frame, who holds the authority?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L55" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L55</a> · Open questions</div>
+</li></ul></section>
+<section><h3>Framing &amp; claims <span class="count">13</span></h3><ul><li class="card">
+  <p>Written by Claude from the conversation summaries, the explainers and the CLI Pilot plan. Reviewed by Miro: pending review.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L3" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L3</a></div>
+</li>
+<li class="card">
+  <p>A view changes no state, but it decides what a person sees, in which order and with which buttons.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L7" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L7</a> · Problem</div>
+</li>
+<li class="card">
+  <p>Whoever sets the frame steers the decision.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L8" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L8</a> · Problem</div>
+</li>
+<li class="card">
+  <p>The problem is older than language models: in act 1 of the Morph explainer, an adaptive rule for beginners hid the blocked milestone M5 in the same way.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L9" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L9</a> · Problem</div>
+</li>
+<li class="card">
+  <p>Signals in the UI, and the model decides what the UI becomes: semantic hyperlinks that morph in real time.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L26" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L26</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Morphing needs stable identity, and a compiler provides it.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L27" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L27</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Signals from the interface, such as a click, dwelling on an item, a status change or an intent typed without Enter, go to a small deterministic controller that ignores them, notes them or wakes a model.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L28" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L28</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The model only proposes a frame, a FrameIntent: what is in focus, what sits next to it, and what recedes.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L29" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L29</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>A deterministic compiler checks the proposed frame and builds the scene from it, and the View Transitions API morphs the page into it.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L30" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L30</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>In act 2 of the Morph explainer the model may propose layout, focus and going back. It may not change a status, hide elements or offer buttons.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L31" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L31</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>A proposal with unknown ids, layouts or fields such as hide or actions is rejected, and nothing is reshaped.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L32" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L32</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>A frame proposed by a model is allographic: it may help, but it should make itself known as someone else&#39;s.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L33" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L33</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Model output is always a proposal: a button or an item from a model is not permission (decision D6 of the CLI Pilot).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L34" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L34</a> · Decisions</div>
+</li></ul></section>
+<section><h3>Approaches <span class="count">5</span></h3><ul><li class="card">
+  <p>Candidate: invariants in the compiler, for example &quot;blocked items are never hidden&quot;.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L38" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L38</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Candidate: make every omission in a view visible.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L39" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L39</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Candidate: take actions only from the state, never from the model.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L40" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L40</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Show the provenance of frames in the UI, authorial or allographic, beyond the authors of single items, once panes start re-ordering or hiding content.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L41" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L41</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Use Observstory&#39;s explain_frame as the pattern for answering why the workbench looks the way it does.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L42" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L42</a> · Directions</div>
+</li></ul></section>
+<section><h3>Evidence <span class="count">10</span></h3><ul><li class="card">
+  <p>Douglas Engelbart&#39;s NLS (1968) switched a text into other views by command. The data stayed the same, the person chose the view, and every switch could morph because every element kept its identity.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L13" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L13</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Adaptive hypermedia in the 1990s adapted links to a user model, with rules written by developers on the user&#39;s behalf.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L14" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L14</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Morphic, the interface of Self (1995) and later Squeak, was made of live objects that you grab and reshape directly with handles.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L15" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L15</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In hypertext, the author sets the links while writing.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L16" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L16</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Gérard Genette called everything that frames a text its paratext: title, preface, notes.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L17" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L17</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Genette distinguished authorial paratext, which comes from the author, from allographic paratext, which comes from others such as the publisher, an editor or a translator.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L18" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L18</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Observstory names an AI hook it has not built: FrameIntent { focus, foreground[], collapse[], reason }, which a model may only propose.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L19" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L19</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>View Transitions let a page morph from one scene to the next. — https://view-transitions.chrome.dev/</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L20" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L20</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In act 3 of the Morph explainer, a simulated proposal tidies the view and the blocked M5 is missing from it: 17 entries in the state, 16 visible, and nothing in the state has changed.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L21" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L21</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>In the next simulated proposal a button &quot;release M7&quot; appears. The model suggested it, not the state: the state has no release action, and M7 depends on M6, which is still open.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L22" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L22</a> · Evidence</div>
+</li></ul></section>
+
+<section><h3>Tensions <span class="count">5</span></h3><ul><li class="card">
+  <p>A tidier frame helps, but after the model hid M5, someone who sees only that view may not think of M5 today, although the state has not changed.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L46" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L46</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>A button in a view claims a permission that the state does not grant: the view was only a view and still asserted an authorisation.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L47" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L47</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Invariants in the compiler protect the view, but someone has to write the list of invariants and decide when it is complete.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L48" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L48</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Showing every omission keeps a view honest, but it undoes the tidying that the view was for.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L49" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L49</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Taking actions only from the state is safe, but then the interface may no longer suggest anything.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/morphing-and-authority.brainstorm.md#L50" rel="noopener">notes/brainstorm/morphing-and-authority.brainstorm.md#L50</a> · Tensions</div>
+</li></ul></section>
+</div>
+</article>
+<article id="growing-workbench">
+  <header>
+    <div class="kicker">Problem space · growing-workbench</div>
+    <h2>The growing workbench</h2>
+    <p class="lede">A chat that grows panes by consent as the project grows, the open problem of panes going away again, and the CLI Pilot that tests it.</p>
+  </header>
+  
+  <div class="grid"><section><h3>Open questions <span class="count">5</span></h3><ul><li class="card">
+  <p>How do panes go away again: remove them, ask, or let them fade into a tab?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L64" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L64</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Should a model propose growth, or should the controller stay deterministic?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L65" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L65</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Which further panes earn a place, such as a sources shelf, open questions or a timeline, once a real need shows up in the metrics or the notes?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L66" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L66</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>When should Observstory and Weavr come into the loop, so that the pilot&#39;s decisions become Weavr intents?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L67" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L67</a> · Open questions</div>
+</li>
+<li class="card">
+  <p>Should a second frontend, such as Toad or an editor, see the same state through ACP or AG-UI adapters?</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L68" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L68</a> · Open questions</div>
+</li></ul></section>
+<section><h3>Framing &amp; claims <span class="count">15</span></h3><ul><li class="card">
+  <p>Written by Claude from the conversation summaries, the explainers and the CLI Pilot plan. Reviewed by Miro: pending review.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L3" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L3</a></div>
+</li>
+<li class="card">
+  <p>Chat is a good place to start work and a bad place to keep it.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L7" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L7</a> · Problem</div>
+</li>
+<li class="card">
+  <p>Every era of interfaces solved a piece of the problem, but an interface that grows with the work itself is still rare.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L8" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L8</a> · Problem</div>
+</li>
+<li class="card">
+  <p>Growing is the easy half: a threshold fires, the controller asks, a pane appears. Shrinking is harder, because the signal is an absence.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L9" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L9</a> · Problem</div>
+</li>
+<li class="card">
+  <p>Start as a chat and let panels grow as the project grows, diachronically, with a CLI look and pixel graphics.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L30" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L30</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Growth is proposed, never imposed: a deterministic controller watches visible thresholds and asks before it adds a pane.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L31" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L31</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Model output enters as a proposal and becomes state only after the person confirms it.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L32" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L32</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Every frame says whose it is: every item carries its author, you or the model with your confirmation.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L33" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L33</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The v1 controller is deterministic, to see whether visible thresholds alone produce good growth before model judgement is added (decision D4).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L34" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L34</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The choice of model is per role and can change at runtime, because privacy, cost and quality differ by topic and task (decision D5).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L35" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L35</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The pilot is a fake terminal in the browser, not a real TUI, because morphing panes and pixel sprites need a browser and a local server keeps keys away from the page (decision D1).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L36" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L36</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The pilot uses Node with no framework and plain HTML, CSS and JavaScript for the page, prototype-sized and without a build step (decision D2).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L37" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L37</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The page gets changes from the server through Server-Sent Events, because a one-way push over plain HTTP is all it needs (decision D7).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L38" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L38</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>Fixed CSS grid layouts for one to four panes, and no docking library, because the diachronic idea is to avoid overwhelm (decision D8).</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L39" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L39</a> · Decisions</div>
+</li>
+<li class="card">
+  <p>The pilot is not a shell, not an agent, not multi-user and not an IDE. The goal is the fewest panes that help, not the most.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L40" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L40</a> · Decisions</div>
+</li></ul></section>
+<section><h3>Approaches <span class="count">5</span></h3><ul><li class="card">
+  <p>CLI Pilot v1 is a local page that looks and behaves like a terminal, starts with one chat pane and nothing else, and is served by a small local server that talks to the models and owns the files.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L50" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L50</a> · Directions</div>
+</li>
+<li class="card">
+  <p>CLI Pilot v1 has a controller with four editable rules that proposes new panes, and three possible panes: index, reasoning map and kanban.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L51" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L51</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Let an unused pane fade like Brand&#39;s storage rooms: it shrinks to a tab and comes back when touched.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L52" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L52</a> · Directions</div>
+</li>
+<li class="card">
+  <p>If the thresholds misfire in ways a rule cannot express, a small model may propose growth, still behind consent.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L53" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L53</a> · Directions</div>
+</li>
+<li class="card">
+  <p>Success in one sentence: after a week you would rather open the pilot than a plain chat for this project, and nothing in it ever appeared or changed without your yes.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L54" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L54</a> · Directions</div>
+</li></ul></section>
+<section><h3>Evidence <span class="count">14</span></h3><ul><li class="card">
+  <p>Teletype and shell, 1960s: one line in, one line out, and the conversation is the interface. Chat today is exactly this, with nicer fonts.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L13" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L13</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Christopher Alexander&#39;s Oregon Experiment, 1975: good places grow in small steps, decided by the people who use them, not in one master plan.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L14" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L14</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Carroll and Carrithers&#39; training wheels, 1984: beginners whose advanced functions were blocked learned faster. Complexity can be introduced, not just shown.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L15" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L15</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Norton Commander, 1986: two panels, still pure text. The terminal learned that real work needs more than one view at a time.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L16" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L16</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Turbo Vision, 1990: Borland drew windows, menus and dialogs in characters, a whole workbench without leaving text mode.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L17" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L17</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Stewart Brand&#39;s How Buildings Learn, 1994: buildings adapt by adding rooms and by letting unused ones go. Growth includes shrinking.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L18" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L18</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Eclipse perspectives, 2001: panel arrangements per task, and before switching the IDE asked whether to open the perspective now.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L19" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L19</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Coding agents, 2025: the terminal returns, as text-mode chats with one line in and one line out.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L20" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L20</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>The growing-workbench explainer replays the real conversation, condensed to 26 messages, with four visible thresholds: an index at 10 messages, a reasoning map at 4 decisions, a kanban at 4 tasks, and a sources shelf at 5 sources.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L21" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L21</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Cradle&#39;s release notes say plainly that chat is for exploration. Its workspace became a workbench with panels that follow the workspace lifecycle, but the user opens them. — github.com/wibus-wee/cradle-app</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L22" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L22</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Flowstate turns a meeting transcript into a workspace of decisions, tasks and risks with confidence scores and source quotes, in a single extraction. — github.com/lazarbukejlovic/flowstate</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L23" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L23</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>veritas-kanban keeps extracted candidates pending, with attribution, confidence and rationale, and prevents duplicates after retries. — github.com/BradGroux/veritas-kanban</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L24" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L24</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>Toad is a unified terminal UI for coding agents over the Agent Client Protocol and can serve the same TUI in a browser, but it does not grow panes from project state. — github.com/batrachianai/toad</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L25" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L25</a> · Evidence</div>
+</li>
+<li class="card">
+  <p>As far as the prior-art search found, no project combines all four: a chat that grows panes on visible thresholds, asks before each one, keeps state in hand-editable files, and marks every item&#39;s author.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L26" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L26</a> · Evidence</div>
+</li></ul></section>
+<section><h3>Assumptions &amp; risks <span class="count">3</span></h3><ul><li class="card">
+  <p>Visible thresholds alone may produce good growth. CLI Pilot v1 tests this before any model judges when a pane is needed.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L44" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L44</a> · Assumptions</div>
+</li>
+<li class="card">
+  <p>Fixed grid templates are enough to test growth. A docking library comes in only if you want to rearrange panes by hand more than once a day.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L45" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L45</a> · Assumptions</div>
+</li>
+<li class="card">
+  <p>One week on one real project is enough to prove the pilot.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L46" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L46</a> · Assumptions</div>
+</li></ul></section>
+<section><h3>Tensions <span class="count">3</span></h3><ul><li class="card">
+  <p>Removing an unused pane keeps the screen tidy until the day you need the board and it is gone. A disappearing pane is a surprise, and surprises cost trust.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L58" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L58</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Asking before removing a pane is honest, but every question is an interruption. Ask too often and the controller becomes the thing you want to remove.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L59" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L59</a> · Tensions</div>
+</li>
+<li class="card">
+  <p>Letting a pane fade to a tab is gentler, but someone still has to decide when &quot;storage&quot; becomes &quot;gone&quot;.</p>
+  <div class="meta"><a href="https://github.com/blackmath88/blackboard-nextgenui/blob/348cee18b92075c0b492030f6f616f90c50fe52b/notes/brainstorm/growing-workbench.brainstorm.md#L60" rel="noopener">notes/brainstorm/growing-workbench.brainstorm.md#L60</a> · Tensions</div>
+</li></ul></section>
+</div>
+</article>
+  <footer>Generated by <code>npm run brainstorm -- build</code>. Edit the source documents, not this file.</footer>
+</div>
+</body>
+</html>
