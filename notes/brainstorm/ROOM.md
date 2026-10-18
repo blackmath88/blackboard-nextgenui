@@ -19,7 +19,7 @@ Two terminals, both in the br-ai-nstorm checkout:
 
 ```sh
 cd /Users/achim/dev/gitclone/br-ai-nstorm
-env -u OPENAI_API_KEY -u OPENAI_MODEL PORT=8797 \
+env -u OPENAI_API_KEY -u OPENAI_MODEL -u BRAINSTORM_DEFAULT_ORCHESTRATION PORT=8797 \
   BRAINSTORM_DATA_FILE=/Users/achim/dev/gitclone/br-ai-nstorm-rooms/blackboard-nextgenui.json \
   npx tsx server/http/server.ts
 ```
@@ -29,7 +29,7 @@ cd /Users/achim/dev/gitclone/br-ai-nstorm
 BRAINSTORM_API=http://localhost:8797 npx vite --port 5183 --strictPort
 ```
 
-`env -u OPENAI_API_KEY` keeps the server's AI curator off, so nothing spends money. `/health` should say `"aiCurator": false`. Open the UI and pick a participant under "Acting as".
+`env -u OPENAI_API_KEY` keeps the server's AI curator off, so nothing spends money, and unsetting `BRAINSTORM_DEFAULT_ORCHESTRATION` keeps a curation default in your shell from applying to the imported spaces. `/health` should say `"aiCurator": false`. Open the UI and pick a participant under "Acting as".
 
 ## Token handling
 
