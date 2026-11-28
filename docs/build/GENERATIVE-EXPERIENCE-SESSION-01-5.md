@@ -316,3 +316,115 @@ The goal was to close the main open R3 finding: on a phone, the Blackboard's mat
   - Code blocks have no copy button.
 
 **Reading:** the phone Blackboard rose from 5.5 to 7 in both reviews. Sideways scrolling inside panes is gone, and that is now checked automatically. The phone experience is not at benchmark level: both reviewers describe the Blackboard as a well-stacked web page rather than a native-feeling sheet.
+
+## Mobile experience round (final, same day)
+
+This is the last dedicated mobile round. It started from `f14c803`. The goal was a coherent journey on every size, not only layouts that fit: answer → Blackboard → select → the selection is context for the next turn → the Blackboard evolves, with nothing lost. The architecture, protocol and catalogue are unchanged. All data is synthetic fixtures; no model route, no host services.
+
+### The seven open findings
+
+| Finding | What changed |
+| --- | --- |
+| Matrix columns lost their names | The option names are a pinned header row. Totals and criteria scroll under it, so every pip column keeps its option. |
+| Diagram shape was read, not seen | A compact graph overview sits above the outline: layers as bands, nodes at full label size, directed edges, no sideways scroll. Tapping a node opens its details and connections directly below the graph. The readable outline stays underneath. |
+| Selection bar covered content | The bar is docked under the pane instead of floating over it. |
+| Tab strip clipped, panes out of reach | "Alle Darstellungen" opens a menu of every pane with its purpose. `Esc` or choosing a pane closes it. |
+| Plan moves needed tiny ‹ › buttons | A selected card shows its lanes as touch-sized buttons. Drag and the arrows remain on desktop. |
+| Timeline was grey until reassessment | Bars take their status from the plan's own cards (done, in progress, planned), and a moved card shows at once. A flagged risk stays flagged until done. |
+| No code copy | Code blocks have a copy control that confirms in place. |
+
+### Journey gaps found by testing the whole flow
+
+- **Pending changes were only offered in the chat view.** After moving a card or changing a value on a phone, "Plan neu bewerten" and "Auswirkungen besprechen" could only be found by switching back to the chat. The docked bar now offers them on the pane they belong to.
+- **Comparison tables clipped** on phones and the tablet, because headers could not wrap. Found by the independent review; fixed.
+- **The tablet got the wide plan board in a narrow column.** Layout now follows the Blackboard column's width, not the device, so a tablet's narrow column gets the narrow compositions.
+- **Rich answers on a phone had two accessibility faults:** scrollable code and tables could not be focused, and a heading level was skipped. Both fixed.
+- **Split view was removed on phones.** It is available again when something is pinned; the two panes stack.
+
+### Checks
+
+- **Typecheck:** clean. **Build:** passes.
+- **Unit tests:** 66 pass. New: the menu's open and close rules, and code copy leaving the conversation untouched.
+- **Journey checks** (`scripts/studio-journeys.mjs`, new): 124 of 124 in light at 360×740, 430×932, 820×1180 and 1440×900; 68 of 68 in dark on both phones. Each run covers:
+  - the answer signals new Blackboard content
+  - selection offers its action where the thumb is, and the bar does not overlap the pane
+  - the next turn names both selected options
+  - the comparison pane has no sideways scroll
+  - option names stay visible while criteria scroll
+  - the graph overview fits and its labels render at 10.5 px or more
+  - a tapped node's details appear in view
+  - a weight edit survives two further turns
+  - a card moves through touch-sized lane buttons, and the risk stays flagged
+  - reassessment quotes the timeline's own numbers
+  - scroll position survives Chat ↔ Blackboard
+  - a reload restores panes and the moved card
+  - the menu lists every pane
+  - code copies with one tap
+  - axe in three states per size
+- **Browser acceptance:** 70 of 70. **axe:** clean in its 8 states.
+
+**What these checks are and are not**
+- Chrome through Playwright. Phones and tablet use touch emulation (touch events, taps, mobile viewport, 2× density).
+- **Not run:** WebKit or Safari (no WebKit build is installed, and I did not download one), any real device, a real on-screen keyboard, safe areas, or VoiceOver. Everything about touch feel, momentum scrolling and iOS rendering is unverified.
+- No person has used this build.
+
+### Independent review (R6)
+
+Codex is not installed on this machine, so the reviewer was a fresh same-model subagent. It saw only the screenshots: all phone files, 10 dark, 9 tablet, 9 desktop. It was run once.
+
+| Dimension | Score |
+| --- | --- |
+| Visual quality | 6.5 |
+| Information fidelity | 6 |
+| Interaction quality (from stills) | 6 |
+| Accessibility (as visible) | 5.5 |
+| Consistency across sizes and dark | 6 |
+| **Overall mobile** | **6** |
+| **Overall desktop** | **7** |
+
+It confirmed the journey holds on the phone end to end.
+
+**Fixed after R6, not re-scored:**
+- the clipped comparison table
+- the cramped tablet plan board
+- the send button changing sides
+- the menu appearing translucent while it faded in
+- faint graph edges
+
+**Reviewer disagreements**
+- R4 and R5 gave the phone 7; R6 gives 6. R6 used five dimensions and four sizes, and it saw the comparison pane, which the earlier reviews did not. I take 6 as the better-founded number for the state it saw.
+- R5 asked for a menu instead of ‹ › for plan moves. R6 calls select-then-choose "clearer but slower" than one tap.
+- R5 found "Aufheben" plus actions cut off the bar. R6 objects to the bare "×" that replaced it.
+- R4 and R5 asked for the graph shape back. R6 accepts the graph but notes its nodes omit the sublabels desktop shows; they are in the outline and inspector below.
+
+**Open after this round**
+- On a phone, chat and Blackboard are never visible together, so cross-highlighting is lost. The only cue that the Blackboard changed is a small dot.
+- On 360 px the matrix is below the fold when the pane opens.
+- Timeline bars are 20 px high on phones, under the touch-size floor used elsewhere. The undersized targets are listed in `journeys.json`.
+- Secondary greys, weights ("×3") and score dots are faint, more so in dark. axe passes, but the reviewer's reading is that they are hard to see.
+- Long option names hyphenate in the pinned header at 360 px.
+- "Liste aufs Blackboard" appears under every answer that has a list; the "Wiedergabe" label sits alone on its line.
+- The dark segmented switch barely distinguishes the active side.
+- Tabs cannot be reordered by touch.
+
+### Final assessment
+
+- Mobile moved from a layout that clipped (5.5) to a complete, usable journey with no sideways scrolling and no desktop-only function except tab reordering.
+- It is not at the level of the ChatGPT or Claude phone apps. The honest figure is about 6 to 7 out of 10 from model reviews of emulated screenshots, with real-device behaviour unknown. The 9/10 target was not reached on any size.
+- Further same-model review rounds would not make that number more trustworthy. What would is a real device and real people.
+
+### Evidence
+
+- Before: `docs/build/screenshots/after-phone/` (previous round) and `docs/build/screenshots/before/` (start of session 01.5).
+- After: `docs/build/screenshots/mobile-round/`, 101 JPEGs named `<viewport>-<step>-<name>.jpg`, one journey per size, plus both phones in dark.
+- `docs/build/evidence/mobile-round/journeys.json` and `journeys-dark.json`: every check with detail, undersized targets, and scroll containers.
+- `docs/build/evidence/mobile-round/acceptance/`: the acceptance report, trace and shots.
+
+### Recommended next milestone
+
+Stop polishing fixtures and run session 02: live, budgeted model composition through the existing schema, validator and runtime (`GENERATIVE-EXPERIENCE-SESSION-02-HANDOFF.md`). Reasons:
+- Every screen so far shows hand-written content. The open product question is whether a model can compose Blackboards this good, and nothing in this session answers it.
+- The remaining mobile defects are small next to that unknown, and several (density, label length, which representation is chosen) will change once content is model-made.
+- It is blocked only on the owner's authorisations A1 to A6 in the handoff.
+
+Two cheap things would help alongside it: 15 minutes on a real iPhone and iPad with this branch, and a WebKit run if a browser download is approved.

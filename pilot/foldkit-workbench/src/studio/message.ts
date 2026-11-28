@@ -26,6 +26,8 @@ export const Message = defineMessageUnion({
   TickedStream: {},
   StoppedStream: {},
   CopiedMessage: { messageId: Schema.String },
+  CopiedCode: { key: Schema.String, text: Schema.String },
+  ToggledTabMenu: {},
   ClearedCopied: { messageId: Schema.String },
   RetriedLast: {},
   EditedLast: {},

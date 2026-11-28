@@ -362,6 +362,8 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
       if (!entry) return { model }
       return { model: { ...model, copied: messageId }, commands: [CopyText({ messageId, text: plainText(c, entry.markdown) })] }
     },
+    CopiedCode: ({ key, text }) => ({ model: { ...model, copied: key }, commands: [CopyText({ messageId: key, text })] }),
+    ToggledTabMenu: () => ({ model: { ...model, tabMenu: !model.tabMenu } }),
     ClearedCopied: ({ messageId }) => ({ model: model.copied === messageId ? { ...model, copied: null } : model }),
     RetriedLast: () => {
       if (model.streaming) return { model }
@@ -385,6 +387,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     PressedGlobalKey: ({ key, inField, meta }) => {
       if (key === 'Escape') {
         if (model.streaming) return save(stopStream(model, at))
+        if (model.tabMenu) return { model: { ...model, tabMenu: false } }
         if (model.inspectPacket) return { model: { ...model, inspectPacket: null } }
         if (model.editing) return save({ ...updateActive(model, (x) => ({ ...x, draft: '' })), editing: null })
         if (c.selection.length) return save(updateActive(model, (x) => ({ ...x, selection: [] })))
@@ -472,7 +475,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     DiscardedArtifactEvent: () => save(updateActive(model, (x) => ({ ...x, pendingArtifact: null }))),
 
     // ------------------------------------------------------------ panes
-    FocusedPane: ({ paneId }) => save({ ...updateActive(model, (x) => ({ ...x, focusPaneId: paneId })), narrowView: 'board', boardUnseen: false }),
+    FocusedPane: ({ paneId }) => save({ ...updateActive(model, (x) => ({ ...x, focusPaneId: paneId })), narrowView: 'board', boardUnseen: false, tabMenu: false }),
     ToggledPin: ({ paneId }) => {
       const pane = c.panes.find((p) => p.rep.id === paneId)
       if (!pane) return { model }
