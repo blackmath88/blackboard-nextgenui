@@ -19,11 +19,11 @@ const ns=namespaces(),env={}
 for(const k of ALLOWED_ENV)if(process.env[k]!==undefined)env[k]=process.env[k]
 Object.assign(env,{PATH:'/tmp/bin:/usr/bin:/usr/bin/core_perl',NODE_OPTIONS:`--require=${here}/legacy-guard.cjs`,LEGACY_PROOF_DIR:dir,LEGACY_RUN_TOKEN:randomBytes(32).toString('hex'),LEGACY_ROOT_PID:String(process.pid),LEGACY_NETNS:ns.netns,LEGACY_USERNS:ns.userns,CHROME:'/tmp/bin/chromium'})
 const mode=process.argv[2]||'guards'
-const allowed=['p0','p1','p2',...Array.from({length:11},(_,i)=>'v0.'+(i+3)),'browser-all','v0.6-portable','guards','browser-guards']
+const allowed=['p0','p1','p2',...Array.from({length:11},(_,i)=>'v0.'+(i+3)),'browser-all','v0.6-portable','v0.9-portable','v0.10-portable','v0.11-portable','v0.12-portable','guards','browser-guards']
 if(!allowed.includes(mode))throw Error('Unknown legacy case')
 // Every runtime case is gated by freshly executed negatives using the same exported guards.
 if(!['guards','browser-guards'].includes(mode)){
- for(const file of ['legacy-negative.mjs','legacy-browser-negative.mjs']){
+ for(const file of ['legacy-negative.mjs','legacy-browser-negative.mjs',...(mode.endsWith('-portable')&&mode!=='v0.6-portable'?['legacy-fixture-negative.cjs']:[])]){
   const fs=await import('node:fs'),fd=fs.openSync('/evidence/'+file+'.log','w')
   const p=spawn('/usr/bin/node',[here+'/'+file],{cwd:'/work/pilot/app',env,stdio:['ignore',fd,fd],detached:true})
   const t=setTimeout(()=>{try{process.kill(-p.pid,'SIGKILL')}catch{}},180000)
@@ -36,7 +36,9 @@ if(!['guards','browser-guards'].includes(mode)){
 }
 let overlay
 if(!['guards','browser-guards'].includes(mode)){
- overlay=(await import('./legacy-overlay.mjs')).overlay
+ const testOverlay=await import('./legacy-overlay.mjs')
+ overlay=testOverlay.overlay
+ if(mode.endsWith('-portable')&&mode!=='v0.6-portable')testOverlay.portableFixtures(mode)
  if(mode==='v0.6-portable'){
   const p='/work/pilot/app/dev/verify-v0.6.sh',s=readFileSync(p,'utf8')
   if(!s.includes("sed -i '' "))throw Error('Portability overlay source mismatch')

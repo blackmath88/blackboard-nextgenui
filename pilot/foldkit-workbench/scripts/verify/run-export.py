@@ -7,6 +7,7 @@ Baseline comparison: same verification code, replace ONLY pilot/app with --legac
 """
 import argparse, hashlib, io, json, subprocess, sys, tarfile, tempfile, shutil
 from pathlib import Path
+from datetime import datetime, timezone
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('mode', choices=['studio', 'legacy'])
@@ -59,6 +60,10 @@ if baseline:
         raise RuntimeError('Legacy trees differ; stop and review comparison scope')
     export(baseline, ['pilot/app'])
 if args.mode == 'legacy':
+    schema = 'pilot/cli-pilot-v1/schemas/state.schema.json'
+    if baseline and git('rev-parse', head + ':' + schema).strip() != git('rev-parse', baseline + ':' + schema).strip():
+        raise RuntimeError('Legacy CLI schema differs; stop and review comparison scope')
+    export(baseline or head, [schema])
     if not args.npm_root or not (args.npm_root / 'bin/npm-cli.js').is_file():
         parser.error('Legacy verification requires --npm-root pointing to an installed npm package')
     npm = args.npm_root.resolve(strict=True)
@@ -84,4 +89,9 @@ frozen_wrapper.parent.mkdir(parents=True)
 frozen_wrapper.write_bytes(exported_wrapper.read_bytes())
 result = subprocess.run(['/usr/bin/bash', str(frozen_wrapper), args.mode, str(work),
                          str(args.node_modules.resolve(strict=True)), str(evidence), *runner_args])
+outer = evidence.with_name(evidence.name + '.outer.json')
+outer.write_text(json.dumps({'revision': head, 'legacyBaseline': baseline, 'mode': args.mode,
+                            'runnerArgs': runner_args, 'exit': result.returncode,
+                            'sourceReceipt': str(receipt), 'finishedAt': datetime.now(timezone.utc).isoformat()}, indent=2))
+print('Outer receipt:', outer, flush=True)
 raise SystemExit(result.returncode)
