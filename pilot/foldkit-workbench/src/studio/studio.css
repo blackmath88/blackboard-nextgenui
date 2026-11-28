@@ -1097,3 +1097,6 @@ button:disabled { cursor: default; opacity: 0.4; }
 }
 
 .board-tray { flex-wrap: wrap; }
+
+/* Each scrollable pane remains reachable when its content has no focusable controls. */
+.pane:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }

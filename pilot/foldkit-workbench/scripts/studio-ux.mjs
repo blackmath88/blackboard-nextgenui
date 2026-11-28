@@ -449,6 +449,12 @@ for (const scheme of ['dark', 'light']) {
     }))
     report.measures[`phoneSplit-${scheme}`] = phoneSplit
     check(`phone ${scheme}: pinned split stacks two usable panes within the viewport`, phoneSplit.axis === 'horizontal' && phoneSplit.panes.length === 2 && phoneSplit.panes.every(p => p.left >= 0 && p.right <= 390 && p.top >= 0 && p.bottom <= 844 && p.height >= 80), JSON.stringify(phoneSplit))
+    const scrollPane = page.locator('.pane.primary')
+    await scrollPane.focus()
+    await scrollPane.evaluate(el => { el.scrollTop = 0 })
+    await page.keyboard.press('PageDown')
+    await page.waitForTimeout(200)
+    check(`phone ${scheme}: a content-only split pane is keyboard reachable and scrolls`, await scrollPane.evaluate(el => el === document.activeElement && el.scrollTop > 0))
     await shot(page, `12b-phone-pinned-split-${scheme}`)
     await axe(page, `phone-pinned-split-${scheme}`)
     await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).click()

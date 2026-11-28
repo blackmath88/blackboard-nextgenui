@@ -627,7 +627,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     const human = [...Object.keys(c.assumptions), ...Object.keys(c.cards)].some((id) => ids.has(id))
     return h.div([
       h.Class(`pane ${role}${streaming && pendingPatch?.upsert.some((r) => r.id === pane.rep.id) ? ' refreshing' : ''}`),
-      h.Key(`${role}/${pane.rep.id}`), h.Role('region'), h.AriaLabel(pane.rep.title),
+      h.Key(`${role}/${pane.rep.id}`), h.Role('region'), h.AriaLabel(pane.rep.title), h.Tabindex(0),
     ], [
       h.div([h.Class('pane-head')], [
         h.div([h.Class('pane-heading')], [
