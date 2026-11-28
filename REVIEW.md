@@ -1,15 +1,17 @@
-# Integration review — verification in progress
+# Integration review — final evidence assessment
 
-Scope: selective integration of accepted closure `3786f7b` onto PR #18 head `f14c803`, separate branch `codex/studio-integration-01`. Independent Codex reviews are advisory; no self-review is labelled independent. Historical review below applies to the closure only.
+Scope: accepted3786f7b reconciled with PR18 through e0c85c8 on a separate branch. Productbbd35b2; verification5088096. Independent native Codex product, safety and fresh-context visual reviewers inspected source/images/receipts, not independent harness executions. Verdict: studio verified, repository-wide merge not ready. Full dispositions and evidence: docs/build/SESSION-015-INTEGRATION.md.
 
-[CHECK] docs/build/SESSION-015-INTEGRATION.md — final dev/production/motion and legacy matrix results still required before a readiness verdict.
-[FIX, repaired; final test pending] pilot/foldkit-workbench/src/studio/update.ts — independent review caught Stop persisting raw rather than visible-safe text; safe-prefix math/table regression added.
-[CHECK, repaired; final test pending] pilot/foldkit-workbench/src/studio/mount.ts — replacement turns now follow user-message identity as well as count; edit/retry scroll checks added.
-[FIX, repaired; final test pending] pilot/foldkit-workbench/src/studio/studio.css — measured dark timeline contrast and phone input/action visibility corrected.
-[CHECK, repaired; final test pending] pilot/foldkit-workbench/src/studio/view.ts — independent visual review found pending edits/artifact choices had no direct phone-board discussion affordance; existing explicit actions now appear there.
-[CHECK, repaired] pilot/foldkit-workbench/src/studio/artifact.ts — clarify that choosing a simulator scenario queues it; the subsequent explicit action discusses it.
-[FIX, repaired with negative evidence] pilot/foldkit-workbench/scripts/verify/legacy-guard.cjs — reject mixed Unix/resolver transports and bind canonical script/PID/start/inode; private proxy prevents raw-browser speculative foreign TCP.
-[CHECK] docs/build/SESSION-015-INTEGRATION.md — legacy toolchain/wrapper failures and inconsistent early v0.3 outcomes require corrected paired evidence; source equality alone is not runtime proof.
+[FIX] pilot/foldkit-workbench/src/studio/view.ts:630 — Repaired phone split scroll-region focusability; final dev/prod UX93/93 and21 axe states clean each, keyboard PageDown verified.
+[FIX] pilot/foldkit-workbench/src/studio/update.ts:385 — Repaired safe Stop prefix and truthful clipboard feedback; final units/journeys pass.
+[FIX] pilot/foldkit-workbench/src/studio/mount.ts:23 — Edit/retry following uses message identity; final scrolling checks pass.
+[FIX] pilot/foldkit-workbench/scripts/verify/legacy-fixture.cjs:7 — Null-prototype map preserves __proto__ filenames; owner-executable comparison and nine fixture controls pass in every portable case.
+[CHECK] pilot/foldkit-workbench/scripts/verify/legacy-guard.cjs:38 — Unregistered/stale ownership refuses before contact but intermittently aborts legitimate startup/restart; publication-race explanation remains unproven. No waiver or pending-registration protocol implemented.
+[CHECK] docs/build/SESSION-015-INTEGRATION.md:1 — Full legacy coverage completed, not green: paired SSE and drawer/collapse assertions plus asymmetric P2/repeat observations remain unresolved; no legacy repair scope.
+[CHECK] pilot/foldkit-workbench/src/studio/eval/semantic.ts:135 — Experimental evaluator combines old/new IDs; require effective post-patch, pane-qualified semantic validation before runtime adoption.
+[CHECK] pilot/foldkit-workbench/src/studio/eval/runner.ts:163 — Manual action fidelity, cancellation/timeouts and failed-call budget reservation remain Session02 gates; no provider wired.
+[CHECK] pilot/foldkit-workbench/src/studio/eval/score.ts:156 — Continuity denominator excludes missing/refused evolution; final evaluation rubric not accepted.
+[CHECK] docs/build/SESSION-02-IMPLEMENTATION-BRIEF.md:1 — Offline implementation brief ready; live route remains unauthorised. Preserve independent Fable exploration. Real devices/AT/live generation and continuous motion review remain unverified.
 
 ---
 

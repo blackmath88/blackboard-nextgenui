@@ -1,0 +1,10 @@
+{
+  "kind": "test-only readiness-controlled P2 diagnostic",
+  "original": "4e3be2ed0367e493153d7d538067d05cc0cd6caec5a6c2fa3cfd2843beb8688f",
+  "overlay": "e9b29dc3578ff67e1602a76126aa40097af412a4be6b9dd31c87958cc5ad23ea",
+  "helper": "e4c0d35a7d005c43e2795926aed997883157b7feb173029082087df3e5ddc243",
+  "originalAssertionPreserved": true,
+  "legacy-guard.cjs": "bcc99820e0ef3ddda7c81a4e0629155521cfe96b8b81d39b9685aecea2dc9b63",
+  "legacy-runner.mjs": "8952f7f24a31dca92b3d3905f2dbd91832165d8bb425875b2d0ffeed7e6e552e",
+  "sandbox.sh": "4052f9a2ba489d2d7d452876bec8b55d351d37af97a8434f370379bed12b8e39"
+}

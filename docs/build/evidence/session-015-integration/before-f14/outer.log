@@ -1,0 +1,11 @@
+PR18 before source: /tmp/bb-pr18-before-src.z4vCd3
+Evidence: /tmp/bb-pr18-before-evidence.pcBtOR
+PASS  guard/guard-test
+PASS  guard/guard-browser-test
+PASS  check/typecheck
+PASS  check/unit
+PASS  check/build
+PASS  prod/server — pid 382 owns http://127.0.0.1:4331 (inodes 18688228)
+PASS  prod/shots
+PASS  prod/server-stopped
+sandbox: runner exit status 0

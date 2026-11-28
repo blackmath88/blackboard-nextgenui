@@ -1,0 +1,95 @@
+Source: /tmp/bb-export-src.fo0robf0 
+Evidence: /tmp/bb-export-evidence.e4exmlnz 
+Receipt: /tmp/bb-export-evidence.e4exmlnz.source.json
+{
+  "mode": "v0.11-portable",
+  "isolation": {
+    "netns": "net:[4026532872]",
+    "userns": "user:[4026532926]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP",
+    "portability": {
+      "testPath": "/work/pilot/app/dev/verify-v0.11.sh",
+      "before": "697d792a463cfd3d111ed95eec8673258ea58c31e3de79905c7705ec4f3cd177",
+      "after": "f6c7331190b220bc447dee982b2518e4b987c55f4dd2340e48beed2f94d3a78f",
+      "clauses": [
+        {
+          "original": "git diff --quiet HEAD -- ../cli-pilot-v1/schemas/state.schema.json",
+          "replacement": "/usr/bin/node /work/pilot/foldkit-workbench/scripts/verify/legacy-fixture.cjs ../cli-pilot-v1/schemas/state.schema.json"
+        },
+        {
+          "original": "git diff --quiet HEAD -- demo/fixtures/v0.10",
+          "replacement": "/usr/bin/node /work/pilot/foldkit-workbench/scripts/verify/legacy-fixture.cjs demo/fixtures/v0.10"
+        }
+      ],
+      "baseline": {
+        "../cli-pilot-v1/schemas/state.schema.json": {
+          ".": {
+            "sha256": "a4f910b00f29fb77539d8bac830200187b870bf5534b34c869fa24aba4febf8f",
+            "executable": false
+          }
+        },
+        "demo/fixtures/v0.10": {
+          "demo.json": {
+            "sha256": "781f3b594e6e386e221eda3ae3a8345b18e27cf322bfd64ef879fa310f0faaf6",
+            "executable": false
+          },
+          "metrics.jsonl": {
+            "sha256": "4e3a4dba145ac55d31e5463f3661f3c76d9215cd75806fff4145db51dbc93f70",
+            "executable": false
+          },
+          "modules.json": {
+            "sha256": "e1cfd5e343ca9268b9f16976953310d0612b07c8b3b07ff3af32772dad70413c",
+            "executable": false
+          },
+          "pilot.config.json": {
+            "sha256": "3cffcba306774b5c8ee13412e6d3311a66f166b8b16fbd1a5189551b84392296",
+            "executable": false
+          },
+          "rules.json": {
+            "sha256": "0fdf9a8710e09fb9c24e67207966adfff167152ccf7071e00c8e327af3acc8b6",
+            "executable": false
+          },
+          "state.json": {
+            "sha256": "0edfbafa04fe48b6b946bc3afdb893166ad0cfe62dcce56a8b89de08f1534194",
+            "executable": false
+          },
+          "transcript.jsonl": {
+            "sha256": "c3cd3a934695284a5c01eee6c77eb55d7849cf5d7bd99b9d435d6295120854d6",
+            "executable": false
+          }
+        }
+      },
+      "scope": "complete file set, SHA256 and owner-executable bits; no Git index semantics"
+    }
+  },
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 82,
+  "failures": [],
+  "skipped": false,
+  "marker": true,
+  "browserMarker": true,
+  "p0Transcript": true,
+  "ok": true,
+  "finishedAt": "2026-11-28T20:34:59.815Z"
+}
+sandbox: runner exit status 0
+Outer receipt: /tmp/bb-export-evidence.e4exmlnz.outer.json

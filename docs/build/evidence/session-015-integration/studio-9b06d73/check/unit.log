@@ -1,0 +1,23 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/pilot/foldkit-workbench[39m
+
+[90mstderr[2m | src/studio/ux.test.ts[2m > [22m[2mrich Markdown[2m > [22m[2mrenders math to MathML without trusting the source
+[22m[39mWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ [32m✓[39m src/workbench/workbench.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 364[2mms[22m[39m
+ [32m✓[39m src/studio/ux.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 738[2mms[22m[39m
+ [32m✓[39m src/studio/studio.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 1062[2mms[22m[39m
+ [32m✓[39m src/workbench/chat-markdown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/generation/intent.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/workbench/chat.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/workbench/workspace-report.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m86 passed[39m[22m[90m (86)[39m
+[2m   Start at [22m 19:50:32
+[2m   Duration [22m 11.38s[2m (import 33%, environment 31%, transform 27%, tests 8%, worker 1%, setup 1%)[22m
+
+[2mEnvironment [22m [33mhappy-dom was created 7 times[39m[2m · 8.97s total, 31% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

@@ -1,0 +1,29 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/pilot/foldkit-workbench[39m
+
+ [32m✓[39m src/studio/eval/eval.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 141[2mms[22m[39m
+ [32m✓[39m src/workbench/workbench.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 608[2mms[22m[39m
+ [32m✓[39m src/studio/studio.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 1102[2mms[22m[39m
+[90mstderr[2m | src/studio/ux.test.ts[2m > [22m[2mrich Markdown[2m > [22m[2mrenders math to MathML without trusting the source
+[22m[39mWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ [32m✓[39m src/studio/ux.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1320[2mms[22m[39m
+   [32m✓[39m rich Markdown [2m(5)[22m
+     [33m[2m✓[22m[39m the replayed formula reply uses the whole vocabulary and its table can be promoted[33m 341[2mms[22m[39m
+ [32m✓[39m src/workbench/chat-markdown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m src/generation/intent.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/studio/eval/runner.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 560[2mms[22m[39m
+   [32m✓[39m headless journey runner (offline rehearsal with a stub transport) [2m(5)[22m
+     [33m[2m✓[22m[39m plays the comparison journey: the human edit and the selection reach the model, and survive its patches[33m 307[2mms[22m[39m
+ [32m✓[39m src/workbench/workspace-report.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/workbench/chat.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m108 passed[39m[22m[90m (108)[39m
+[2m   Start at [22m 20:09:08
+[2m   Duration [22m 15.22s[2m (import 33%, environment 32%, transform 23%, tests 10%, worker 1%)[22m
+
+[2mEnvironment [22m [33mhappy-dom was created 9 times[39m[2m · 12.13s total, 32% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

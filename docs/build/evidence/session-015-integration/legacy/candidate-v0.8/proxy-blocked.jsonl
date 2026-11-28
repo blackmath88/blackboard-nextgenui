@@ -1,0 +1,11 @@
+{"kind":"CONNECT refused without a tunnel","url":"127.0.0.1:5906","at":"2026-11-28T19:50:22.509Z"}
+{"kind":"upgrade refused without a tunnel","url":"http://127.0.0.1:5906/","at":"2026-11-28T19:50:22.516Z"}
+{"kind":"external request refused without DNS or TCP","url":"http://clients2.google.com/time/1/current?cup2key=10:gtFCcYXn1OKfdxIdit_cYjYXjyAKT3gx_qO4kvBH_aU&cup2hreq=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","at":"2026-11-28T19:50:26.048Z"}
+{"kind":"CONNECT refused without a tunnel","url":"www.google.com:443","at":"2026-11-28T19:50:26.131Z"}
+{"kind":"CONNECT refused without a tunnel","url":"update.googleapis.com:443","at":"2026-11-28T19:50:26.219Z"}
+{"kind":"CONNECT refused without a tunnel","url":"127.0.0.1:5903","at":"2026-11-28T19:50:27.072Z"}
+{"kind":"CONNECT refused without a tunnel","url":"android.clients.google.com:443","at":"2026-11-28T19:50:29.296Z"}
+{"kind":"external request refused without DNS or TCP","url":"http://clients2.google.com/time/1/current?cup2key=10:QNC2Ec_7Eo8x6BZdSwjMpL4RZaXD0iMBMcu76yUJQ7k&cup2hreq=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","at":"2026-11-28T19:52:09.713Z"}
+{"kind":"CONNECT refused without a tunnel","url":"www.google.com:443","at":"2026-11-28T19:52:09.840Z"}
+{"kind":"CONNECT refused without a tunnel","url":"update.googleapis.com:443","at":"2026-11-28T19:52:10.032Z"}
+{"kind":"CONNECT refused without a tunnel","url":"android.clients.google.com:443","at":"2026-11-28T19:52:13.098Z"}

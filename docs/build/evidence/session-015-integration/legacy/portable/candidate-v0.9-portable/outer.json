@@ -1,0 +1,11 @@
+{
+  "revision": "50880963ea5088c9a8f92065faec66e7811207ab",
+  "legacyBaseline": null,
+  "mode": "legacy",
+  "runnerArgs": [
+    "v0.9-portable"
+  ],
+  "exit": 0,
+  "sourceReceipt": "/tmp/bb-export-evidence.liuuafc3.source.json",
+  "finishedAt": "2026-11-28T20:29:30.014329+00:00"
+}

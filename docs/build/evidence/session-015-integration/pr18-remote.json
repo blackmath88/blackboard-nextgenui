@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-11-28T20:35:23Z",
+  "repository": "blackmath88/blackboard-nextgenui",
+  "pr": 18,
+  "head": "e0c85c8469e6b5f64d288e67930054c22037fd0f",
+  "state": "open",
+  "draft": true,
+  "updatedAt": "2026-11-28T19:43:07Z",
+  "method": "read-only GitHub connector; last source fetch matched this head",
+  "integrationBranch": "codex/studio-integration-01",
+  "finalGitRead": {
+    "observedAtUTC": "2026-11-28T20:45\u201320:47Z (approximate tool-call window)",
+    "command": "git ls-remote origin refs/heads/claude/generative-experience-01 refs/heads/codex/studio-integration-01",
+    "prSourceHead": "e0c85c8469e6b5f64d288e67930054c22037fd0f",
+    "integrationBranchBeforePush": "absent"
+  }
+}

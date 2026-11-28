@@ -1,0 +1,39 @@
+== fake non-streaming
+{"id":"chatcmpl-fake-1795894339394","object":"chat.completion","created":1795894339,"model":"frontier","choices":[{"index":0,"message":{"role":"assistant","content":"[fake:frontier] Noted. Let us keep the first version small and see what grows. (you said: \"hi\"; 1 messages in context)"},"finish_reason":"stop"}]}
+== fake streaming (head)
+data: {"id":"chatcmpl-fake-1795894339557","object":"chat.completion.chunk","created":1795894339,"model":"morrow","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-fake-1795894339557","object":"chat.completion.chunk","created":1795894339,"model":"morrow","choices":[{"index":0,"delta":{"content":"[fake:morrow] "},"finish_reason":null}]}
+== page
+200 text/html; charset=utf-8
+== traversal
+404
+404
+== chat 1 (streamed, timestamps per chunk)
+[fake:fronti|er] That sou|nds like a d|ecision: shi|p the skelet|on first, th|en add roles|. (you said:| "First mess|age: hello p|ilot"; 1 mes|sages in con|
+== chat 2
+[fake:frontier] One task falls out of this: write the checks before the next step. (you said: "Second message"; 3 messages in context)
+== transcript.jsonl
+{"id":"m-314c6dd2","ts":"2026-11-28T19:32:20.781Z","role":"user","text":"First message: hello pilot","model":null}
+{"id":"m-d81e97c9","ts":"2026-11-28T19:32:21.786Z","role":"assistant","text":"[fake:frontier] That sounds like a decision: ship the skeleton first, then add roles. (you said: \"First message: hello pilot\"; 1 messages in context)","model":"frontier"}
+{"id":"m-e25677eb","ts":"2026-11-28T19:32:21.993Z","role":"user","text":"Second message","model":null}
+{"id":"m-d34dc66e","ts":"2026-11-28T19:32:22.923Z","role":"assistant","text":"[fake:frontier] One task falls out of this: write the checks before the next step. (you said: \"Second message\"; 3 messages in context)","model":"frontier"}
+== tmp leftovers
+.
+..
+metrics.jsonl
+rules.json
+transcript.jsonl
+== /state after restart
+total 4
+user null "First message: hello pilot"
+assistant frontier "[fake:frontier] That sounds like a decision: ship the skeleton first, then add roles. (yo
+user null "Second message"
+assistant frontier "[fake:frontier] One task falls out of this: write the checks before the next step. (you s
+== frontier fake down -> morrow answers (P1 fallback; P0 wrote a system line here)
+[fake:morrow] That sounds like a decision: ship the skeleton first, then add roles. (you said: "Third, with frontier down"; 5 messages in context)
+{"id":"m-8ed36248","ts":"2026-11-28T19:32:23.885Z","role":"user","text":"Third, with frontier down","model":null}
+{"id":"m-13b870ab","ts":"2026-11-28T19:32:24.890Z","role":"assistant","text":"[fake:morrow] That sounds like a decision: ship the skeleton first, then add roles. (you said: \"Third, with frontier down\"; 5 messages in context)","model":"morrow"}
+== server logs
+CLI Pilot on http://127.0.0.1:4747  (config: pilot.config.dev.json, data: .pilot/)
+CLI Pilot on http://127.0.0.1:4747  (config: pilot.config.dev.json, data: .pilot/)

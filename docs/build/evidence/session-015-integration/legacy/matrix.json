@@ -1,0 +1,1440 @@
+[
+  {
+    "label": "baseline",
+    "case": "p0",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-p0-evidence.peg4hl",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-p0.log",
+    "summary": {
+      "mode": "p0",
+      "isolation": {
+        "netns": "net:[4026532875]",
+        "userns": "user:[4026532929]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 0,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:32:03.097Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "p0",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-candidate-p0-evidence.pUnEgV",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-p0.log",
+    "summary": {
+      "mode": "p0",
+      "isolation": {
+        "netns": "net:[4026532875]",
+        "userns": "user:[4026532929]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 0,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:32:24.932Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "p1",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-p1-evidence.AI0TQF",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-p1.log",
+    "summary": {
+      "mode": "p1",
+      "isolation": {
+        "netns": "net:[4026532875]",
+        "userns": "user:[4026532929]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 17,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:32:56.374Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "p1",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-candidate-p1-evidence.PHHDkZ",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-p1.log",
+    "summary": {
+      "mode": "p1",
+      "isolation": {
+        "netns": "net:[4026532875]",
+        "userns": "user:[4026532929]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 17,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:33:36.537Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "p2",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-p2-evidence.BRPzOb",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-p2.log",
+    "summary": {
+      "mode": "p2",
+      "isolation": {
+        "netns": "net:[4026532875]",
+        "userns": "user:[4026532929]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 24,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:34:46.455Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "p2",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-p2-evidence.s93VUV",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-p2.log",
+    "summary": {
+      "mode": "p2",
+      "isolation": {
+        "netns": "net:[4026532926]",
+        "userns": "user:[4026533164]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 23,
+      "failures": [
+        "FAIL rules.json seeded verbatim from rules.example.json"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:35:58.697Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.3",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-v0-3-evidence.qg2lRn",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-3.log",
+    "summary": {
+      "mode": "v0.3",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 51,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:36:52.203Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.3",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-candidate-v0-3-evidence.A4URnG",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-3.log",
+    "summary": {
+      "mode": "v0.3",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 51,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:37:48.141Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.4",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-v0-4-evidence.p0GZYA",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-4.log",
+    "summary": {
+      "mode": "v0.4",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 90,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:39:30.549Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.4",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-candidate-v0-4-evidence.waeggQ",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-4.log",
+    "summary": {
+      "mode": "v0.4",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 90,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:41:18.509Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.5",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-baseline-v0-5-evidence.40vMRr",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-5.log",
+    "summary": {
+      "mode": "v0.5",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 62,
+      "failures": [
+        "FAIL broken state.json: SSE change event with rev null and the error"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:42:42.696Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.5",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-5-evidence.5Dndt7",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-5.log",
+    "summary": {
+      "mode": "v0.5",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 62,
+      "failures": [
+        "FAIL broken state.json: SSE change event with rev null and the error"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:43:56.913Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.6",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-baseline-v0-6-evidence.sbqwQg",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-6.log",
+    "summary": {
+      "mode": "v0.6",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 76,
+      "failures": [
+        "FAIL a hand-written answer in modules.json -> consent NOT YET, 'pane index ... no consent event (file edit)'"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:44:51.474Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.6",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-6-evidence.tV10rk",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-6.log",
+    "summary": {
+      "mode": "v0.6",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 76,
+      "failures": [
+        "FAIL a hand-written answer in modules.json -> consent NOT YET, 'pane index ... no consent event (file edit)'"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:45:53.306Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.7",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-v0-7-evidence.epsnub",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-7.log",
+    "summary": {
+      "mode": "v0.7",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 57,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:46:55.904Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.7",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-candidate-v0-7-evidence.Q6q5Cr",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-7.log",
+    "summary": {
+      "mode": "v0.7",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 57,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:47:58.168Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.8",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-v0-8-evidence.fnB5qi",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-8.log",
+    "summary": {
+      "mode": "v0.8",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 68,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T19:50:10.559Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.8",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-8-evidence.PN427T",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-8.log",
+    "summary": {
+      "mode": "v0.8",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": {
+        "message": "stale owner on 4815",
+        "pid": 2992,
+        "at": "2026-11-28T19:52:10.348Z"
+      },
+      "passes": 41,
+      "failures": [
+        "FAIL browser checks (v08) all passed",
+        "FAIL demo serves /state within 30 s: kanban a tab, map and index shown",
+        "FAIL demo: one message fades the map and asks to remove the kanban"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": false,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:53:01.185Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.9",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-baseline-v0-9-evidence.IUW0v5",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-9.log",
+    "summary": {
+      "mode": "v0.9",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 62,
+      "failures": [
+        "FAIL the v0.8 fixture is unchanged by the v0.9 generator"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:54:10.211Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.9",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-9-evidence.Xbh66a",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-9.log",
+    "summary": {
+      "mode": "v0.9",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 62,
+      "failures": [
+        "FAIL the v0.8 fixture is unchanged by the v0.9 generator"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:55:23.157Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.10",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-baseline-v0-10-evidence.hNa2CP",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-10.log",
+    "summary": {
+      "mode": "v0.10",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": null,
+      "signal": "SIGKILL",
+      "timedOut": true,
+      "fatal": {
+        "message": "stale owner on 4830",
+        "pid": 2416,
+        "at": "2026-11-28T19:56:32.624Z"
+      },
+      "passes": 44,
+      "failures": [
+        "FAIL local morrow down: fallback to the cloud candidate is blocked (fallback_blocked role frame), frame_error, nothing proposed",
+        "FAIL /model frame frontier pins it: the frame comes from frontier (an explicit choice), recorded as model frontier",
+        "FAIL pinned frontier down: no fallback to morrow (morrow is up), frame_error"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": false,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T19:59:44.573Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.10",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-10-evidence.VHMQKw",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-10.log",
+    "summary": {
+      "mode": "v0.10",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 94,
+      "failures": [
+        "FAIL the v0.9 fixture is unchanged by the v0.10 generator"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T20:01:35.847Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.11",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-baseline-v0-11-evidence.b0GOzX",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-11.log",
+    "summary": {
+      "mode": "v0.11",
+      "isolation": {
+        "netns": "net:[4026532874]",
+        "userns": "user:[4026532927]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 80,
+      "failures": [
+        "FAIL the original pilot/cli-pilot-v1/schemas/state.schema.json is unchanged",
+        "FAIL make-fixture-v11.js is deterministic (the fixture is unchanged by a re-run); the v0.10 fixture is untouched"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T20:02:46.324Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.11",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-11-evidence.7PXi9O",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-11.log",
+    "summary": {
+      "mode": "v0.11",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 80,
+      "failures": [
+        "FAIL the original pilot/cli-pilot-v1/schemas/state.schema.json is unchanged",
+        "FAIL make-fixture-v11.js is deterministic (the fixture is unchanged by a re-run); the v0.10 fixture is untouched"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T20:04:03.800Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.12",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-baseline-v0-12-evidence.krR25w",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-12.log",
+    "summary": {
+      "mode": "v0.12",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 94,
+      "failures": [
+        "FAIL 820 px: the sidebar is a closed drawer, the \u2630 button in the title bar opens it; no horizontal scroll",
+        "FAIL browser checks (v12) all passed",
+        "FAIL make-fixture-v12.js is deterministic; its main transcript is the v0.11 one byte for byte; the v0.11 fixture is untouched"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": false,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T20:05:14.175Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.12",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-12-evidence.NdlIRk",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-12.log",
+    "summary": {
+      "mode": "v0.12",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 94,
+      "failures": [
+        "FAIL 820 px: the sidebar is a closed drawer, the \u2630 button in the title bar opens it; no horizontal scroll",
+        "FAIL browser checks (v12) all passed",
+        "FAIL make-fixture-v12.js is deterministic; its main transcript is the v0.11 one byte for byte; the v0.11 fixture is untouched"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": false,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T20:06:27.797Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.13",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-baseline-v0-13-evidence.tYsCxL",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-13.log",
+    "summary": {
+      "mode": "v0.13",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": {
+        "message": "stale owner on 4865",
+        "pid": 1854,
+        "at": "2026-11-28T20:07:31.567Z"
+      },
+      "passes": 42,
+      "failures": [
+        "FAIL browser checks (v13) all passed",
+        "FAIL demo serves within 30 s: two projects (health insurance claim with 4 chats, move flat with 2), the first one's board",
+        "FAIL demo: move flat has its own, different board (5 items, the kanban shown)"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": false,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T20:08:21.716Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.13",
+    "exit": 1,
+    "evidence": "/tmp/bb-integration-candidate-v0-13-evidence.JKyH2L",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-13.log",
+    "summary": {
+      "mode": "v0.13",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 1,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 68,
+      "failures": [
+        "FAIL a click on a header collapses that project (aria-expanded false, its chats hidden)",
+        "FAIL collapsed stays collapsed after a reload; a second click expands it",
+        "FAIL 820 px: the sidebar is a closed drawer; \u2630 opens it over the page with the project groups; no horizontal scroll",
+        "FAIL a chat of another project picked in the drawer opens that project and chat, and the drawer closes",
+        "FAIL browser checks (v13) all passed"
+      ],
+      "skipped": false,
+      "marker": false,
+      "browserMarker": false,
+      "p0Transcript": true,
+      "ok": false,
+      "finishedAt": "2026-11-28T20:09:46.705Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "browser-all",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-browser-all-evidence.IxrkD2",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-browser-all.log",
+    "summary": {
+      "mode": "browser-all",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 25,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T20:10:35.771Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "browser-all",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-candidate-browser-all-evidence.cd97he",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-browser-all.log",
+    "summary": {
+      "mode": "browser-all",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 25,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T20:11:22.272Z"
+    }
+  },
+  {
+    "label": "baseline",
+    "case": "v0.6-portable",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-baseline-v0-6-portable-evidence.0TagL4",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/baseline-v0-6-portable.log",
+    "summary": {
+      "mode": "v0.6-portable",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP",
+        "portability": "verify-v0.6.sh: exact GNU sed -i substitution (test-only)"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 77,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T20:12:16.254Z"
+    }
+  },
+  {
+    "label": "candidate",
+    "case": "v0.6-portable",
+    "exit": 0,
+    "evidence": "/tmp/bb-integration-candidate-v0-6-portable-evidence.ro50Ph",
+    "log": "/tmp/blackboard-integration/legacy-matrix-04/candidate-v0-6-portable.log",
+    "summary": {
+      "mode": "v0.6-portable",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "overlay": {
+        "path": "/work/pilot/app/dev/browser-check.js",
+        "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+        "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+        "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP",
+        "portability": "verify-v0.6.sh: exact GNU sed -i substitution (test-only)"
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 77,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-28T20:13:03.234Z"
+    }
+  }
+]

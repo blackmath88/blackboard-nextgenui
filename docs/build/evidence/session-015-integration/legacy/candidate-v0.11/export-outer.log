@@ -1,0 +1,42 @@
+Disposable source: /tmp/bb-integration-candidate-v0-11-src.fFVMs3
+Evidence: /tmp/bb-integration-candidate-v0-11-evidence.7PXi9O
+{
+  "mode": "v0.11",
+  "isolation": {
+    "netns": "net:[4026532872]",
+    "userns": "user:[4026532926]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+  },
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 80,
+  "failures": [
+    "FAIL the original pilot/cli-pilot-v1/schemas/state.schema.json is unchanged",
+    "FAIL make-fixture-v11.js is deterministic (the fixture is unchanged by a re-run); the v0.10 fixture is untouched"
+  ],
+  "skipped": false,
+  "marker": false,
+  "browserMarker": true,
+  "p0Transcript": true,
+  "ok": false,
+  "finishedAt": "2026-11-28T20:04:03.800Z"
+}
+sandbox: runner exit status 1

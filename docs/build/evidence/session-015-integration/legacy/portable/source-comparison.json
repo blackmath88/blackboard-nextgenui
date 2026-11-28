@@ -1,0 +1,30 @@
+[
+  {
+    "case": "v0.9-portable",
+    "allExportedFilesEqual": true,
+    "files": 2175,
+    "differences": [],
+    "schemaSHA256": "a4f910b00f29fb77539d8bac830200187b870bf5534b34c869fa24aba4febf8f"
+  },
+  {
+    "case": "v0.10-portable",
+    "allExportedFilesEqual": true,
+    "files": 2175,
+    "differences": [],
+    "schemaSHA256": "a4f910b00f29fb77539d8bac830200187b870bf5534b34c869fa24aba4febf8f"
+  },
+  {
+    "case": "v0.11-portable",
+    "allExportedFilesEqual": true,
+    "files": 2175,
+    "differences": [],
+    "schemaSHA256": "a4f910b00f29fb77539d8bac830200187b870bf5534b34c869fa24aba4febf8f"
+  },
+  {
+    "case": "v0.12-portable",
+    "allExportedFilesEqual": true,
+    "files": 2175,
+    "differences": [],
+    "schemaSHA256": "a4f910b00f29fb77539d8bac830200187b870bf5534b34c869fa24aba4febf8f"
+  }
+]

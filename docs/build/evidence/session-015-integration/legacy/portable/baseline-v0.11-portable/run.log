@@ -1,0 +1,115 @@
+== 1. the order rule (public/board.js, shared by the page and the server; no server)
+   ok  no order anywhere: file order (exactly the board before v0.11); a task without a column is in todo
+   ok  rejected tasks are not on the board, decisions never
+   ok  a to the end of todo: after e (file position 5) -> order 6 (got 6)
+   ok  e to the top of todo: before a (0) -> -1 (got -1)
+   ok  e between a (0) and b (2) -> 1 (got 1)
+   ok  a into the empty done: its own file position 0 (got 0)
+   ok  an index past the end is clamped to the end
+   ok  order and file position mix: z (0.5), y (file 1), x (10)
+   ok  indexOf gives the place in the column; null for a rejected task
+   ok  ties keep file order
+TABLE OK
+PASS every order-rule case gives the documented result
+== 2. the schema copy (pilot/app/schemas, never the original under pilot/cli-pilot-v1)
+PASS state.schema.json (app copy) has order (number), movedBy (enum user), movedAt (date-time); additionalProperties stays false
+PASS the original pilot/cli-pilot-v1/schemas/state.schema.json is unchanged
+PASS every item of the v0.11 fixture uses only keys the schema copy knows
+== 3. POST /move: column, order, movedBy, movedAt on that task only; rev; stale 409
+LEGACY GUARD: no listener on 4840
+PASS the fixture: the kanban shown, map and index tabs; board todo task-4,task-5,task-7,task-8 | doing task-3 | done task-1,task-2
+PASS move task-4 to doing below task-3 -> 200 {changed, from todo, to doing, index 1}, rev +1
+PASS state.json: task-4 column doing, order 8 (after task-3's 7), movedBy user, movedAt; status/decidedAt/decidedBy unchanged
+PASS no other item changed (the move writes only the moved task)
+PASS metrics: item_move {id task-4, from todo, to doing, order 8, by user}, item_write via move, pane_touch kanban how move (first touch of turn 44)
+PASS the server's own write is no file edit: no file_edit for task-4, /state task-4 has no prov
+PASS a stale rev -> 409 {stale: true, file: state.json}; nothing written
+PASS the same place again -> 200 changed false, no write (rev unchanged)
+PASS without rev (curl) a move is accepted: task-7 to the top of todo (order 10, just before task-5 at file position 11)
+== 4. what a move never does: decide, move a rejected task, move a decision
+PASS the proposed task-8 moves to done and stays proposed (no decidedAt, no decidedBy, no decide event)
+PASS /state still counts it as a proposal (status proposed, the pane holds it)
+PASS the rejected task-6 -> 409 'rejected tasks are not on the board and cannot be moved', nothing written
+PASS a decision -> 400; a bad column -> 400; a bad index -> 400; an unknown id -> 404
+== 5. files stay the truth: hand edits, a broken file, a pane that is not shown or is a tab
+PASS a hand edit of column/order shows in /state with prov fields column, order (you (file edit)) and logs file_edit
+PASS /why task-1: column and order edited by you (file edit), and its place on the board
+PASS a page move after a hand edit takes over: task-1 to done -> those fields are the server's again (no prov for column/order)
+PASS a broken state.json: move -> 409, the file untouched
+PASS no kanban shown (answer no by hand): move -> 409 'no kanban pane shown'
+PASS the kanban a tab (by hand): a move is a touch and brings it back (pane_touch move, unfaded)
+== 6. an applied kanban frame is reset by a manual move (the experiment is off here, the reset happens anyway)
+PASS the experiment is off in this config
+PASS move -> 200 with frameReset fr-1; frames.json: applied.kanban gone, resets.kanban {by user, frame fr-1, reason manual move}
+PASS recorded like /frame reset: frame_reset {reason manual move} and a system line saying why
+PASS /why kanban says the frame was reset by your manual move; /why task-2 says this move reset it
+PASS a move with no frame applied leaves frames.json alone
+PASS a broken frames.json never blocks a move: 200, the file untouched, frame_error logged
+== 7. a second client follows by SSE; /why task-N with every source resolved; /stats unchanged
+PASS SSE: a change {file state.json, rev} reaches another client after a move
+     on the kanban now: todo, position 1 of 2 (order 9)  [state.json:148 items task-4]
+     moved by you from todo to doing (position 2) at 2026-11-28T20:32:50.339Z (through the page; a move decides nothing)  [metrics.jsonl:207 item_move task-4]
+     moved by you from doing to todo (position 1) at 2026-11-28T20:33:01.706Z (through the page; a move decides nothing)  [metrics.jsonl:228 item_move task-4]
+PASS /why task-4: its place now and every move, each citing metrics.jsonl:N item_move task-4
+PASS /why task-3 (moved in the fixture) and /why task-6 (rejected: not on the kanban)
+   CITES OK 224 in 23 explanations
+PASS every source /why cites resolves (why-cites.js: all panes and items, item_move and frame_reset included)
+PASS /stats still prints five verdict lines and equals npm run stats
+PASS every item in state.json still uses only keys of the schema copy
+== 8. page (headless Chrome): real drags, Alt+arrows, stale snap-back, two tabs, hand edit, frame reset, touch, reduced motion
+== v11
+PASS the kanban is shown with seven tasks: todo task-4,task-5,task-7,task-8 | doing task-3 | done task-1,task-2 (task-6 rejected, not on the board)  (task-4,task-5,task-7,task-8 | task-3 | task-1,task-2)
+PASS mid-drag: a copy follows the pointer, the card is dimmed, doing is the outlined drop target, the bar sits after task-3  ({"line":true,"lineCol":"doing","before":null,"target":"doing","ghost":true,"dragging":"task-4"})
+PASS drop: the card is in doing at once (optimistic)  (task-5,task-7,task-8 | task-3,task-4 | task-1,task-2)
+PASS state.json: task-4 column doing, order after task-3 (7 -> 8), movedBy user, movedAt; status still confirmed  ({"id":"task-4","kind":"task","text":"print the claim form","status":"confirmed","author":"model","model":"morrow","quote":"Task: print the claim form.","fromMessage":"m-f048","createdAt":"2026-10-16T10:01:27.000Z","column":"doing","decidedAt":"2026-10-16T18:35:00.000Z","decidedBy":"user","order":8,"movedBy":"user","movedAt":"2026-11-28T20:33:07.494Z"})
+PASS metrics.jsonl: item_move {id task-4, from todo, to doing, order 8} and item_write via move; a kanban touch this turn
+PASS the card reads as yours, not as a file edit (no "file edit" on task-4) and keeps focus
+PASS announced: "task-4 moved to doing, position 2 of 2."
+PASS reorder within todo: task-7 above task-5 (todo task-7,task-5,task-8), only task-7 written  (task-7,task-5,task-8)
+PASS the dashed task-8 moved to the top of done and stays proposed (dashed, c/r keys, no decidedAt)  ({"id":"task-8","kind":"task","text":"ask the GP for a copy of the referral","status":"proposed","author":"model","model":"morrow","quote":"Task: ask the GP for a copy of the referral.","fromMessage":"m-f101","createdAt":"2026-10-17T09:20:34.000Z","column":"done","order":1,"movedBy":"user","movedAt":"2026-11-28T20:33:08.756Z"})
+PASS Escape mid-drag cancels: no POST /move, the board unchanged
+PASS a drop outside the columns (on the chat) cancels: no POST /move
+PASS Alt+← on task-4 (doing, position 2): back to todo at position 2  (task-7,task-4,task-5 | task-3 | task-8,task-1,task-2; "task-4 moved to todo, position 2 of 3.")
+PASS announced via aria-live: "task-4 moved to todo, position 2 of 3."  (task-4 moved to todo, position 2 of 3.)
+PASS Alt+↑: task-4 to the top of todo  (task-4,task-7,task-5)
+PASS Alt+↑ at the top: nothing sent, announced "already at the top of todo"  (task-4 is already at the top of todo.)
+PASS Alt+← in the first column: nothing sent, announced  (task-4 is already in the first column, todo.)
+PASS Alt+→ twice: task-4 todo -> doing -> done, focus stays on it  (task-7,task-5 | task-3 | task-4,task-8,task-1,task-2)
+PASS two quick Alt+↓ (no wait between): both written in order, task-4 third in done, no stale refusal  (task-8,task-1,task-4,task-2; "task-4 moved to done, position 3 of 4.")
+PASS a plain ↓ still moves focus to the next card (no move)
+PASS Alt+arrows in the chat input never move a card (input kept, no POST /move)
+PASS a rejected task (shown with "rejected: 1 (show)") cannot be moved: nothing sent, announced  (task-6 is rejected: rejected tasks are not on the board and cannot be moved.)
+PASS … nor dragged
+PASS the server refuses it too (409 rejected)  (task-6 is rejected: rejected tasks are not on the board and cannot be moved)
+PASS doing is empty now (task-3 dragged to done)  (task-7,task-5 |  | task-8,task-1,task-3,task-4,task-2)
+PASS an empty column is a drop zone: outlined, the bar inside it, the card lands there  ({"line":true,"lineCol":"doing","before":null,"target":"doing","ghost":true,"dragging":"task-5"})
+PASS a stale rev: POST /move -> 409, the notice says so, the card snaps back, the file unchanged  (task-7 | task-5 | task-8,task-1,task-3,task-4,task-2 -> task-7 | task-5 | task-8,task-1,task-3,task-4,task-2; task-7 not moved: the board changed meanwhile, reloaded. It is back in todo.)
+PASS a second tab shows the same board  (task-7 | task-5 | task-8,task-1,task-3,task-4,task-2)
+PASS a move in tab 1 shows in tab 2 (213 ms)  ( | task-7,task-5 | task-8,task-1,task-3,task-4,task-2)
+PASS after a move in tab 2, tab 1 is current (SSE): its next move is written (no 409)  (task-7 moved to doing, position 1 of 2.)
+PASS a hand edit (task-2 to doing, order -50) shows at the top of doing (196 ms) and reads "edited by you (file edit): column, order"  ( | task-2,task-7,task-5 | task-8,task-1,task-3,task-4)
+PASS an applied kanban frame shows its line and marks task-1
+PASS a manual move resets it: frames.json resets.kanban {reason "manual move"}, frame_reset logged, the frame line gone, the UI says so  ({"kanban":{"at":"2026-11-28T20:33:17.951Z","by":"user","frame":"fr-1","reason":"manual move"}})
+PASS /why task-4 lists its 7 moves with sources (metrics.jsonl:N item_move task-4)  (moved by you from todo to doing (position 2) at 2026-11-28T20:33:07.494Z (through the page; a move decides nothing) [metrics.jsonl:208 item_move task-4] | moved by you from doing to todo (position 2) at 2026-11-28T20:33:10.110Z (through the page; a move decides nothing) [metrics.jsonl:214 item_move task-4])
+PASS a touch drag moves task-7 to done  (task-5 | task-2 | task-8,task-1,task-7,task-3,task-4)
+PASS reduced motion: the moved card gets no highlight animation (it still moves)  (none)
+PASS 820 px: no horizontal scroll with the kanban
+PASS 390 px: no horizontal scroll with the kanban
+PASS no move wrote status, decidedAt or decidedBy (item_write via move only carries what it moved)
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v11) all passed
+PASS contrast-check.js still passes (no new text colour)
+== 9. demo v0.11 within 30 s (ports +300, dir .pilot-demo-verify11)
+   up after 1 s
+PASS demo serves /state within 30 s: the kanban shown (map, index tabs), 7 tasks on the board, task-8 proposed, experiments off
+PASS demo: a move works at once (task-4 to doing)
+grep: warning: stray \ before "
+grep: warning: stray \ before "
+PASS try lines: drag to doing, reorder, the keyboard way (Alt+arrows), a second tab, /why task-N
+PASS Ctrl+C on the demo leaves no processes on its ports
+PASS make-fixture-v11.js is deterministic (the fixture is unchanged by a re-run); the v0.10 fixture is untouched
+
+ALL v0.11 CHECKS PASSED

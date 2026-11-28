@@ -1,0 +1,29 @@
+== p1
+PASS status bar shows active model per role on load  (chat: frontier · extract: morrow · title: none)
+PASS POST /chat completes without net::ERR_ABORTED  (ok)
+PASS streamed reply rendered with model frontier
+PASS status bar shows chat: morrow after /model  (chat: morrow (pinned) · extract: morrow · title: none)
+PASS next assistant line records morrow
+PASS status bar shows frontier→morrow after a fallback  (chat: frontier→morrow · extract: morrow · title: none)
+PASS status bar after restart shows the persisted choice  (chat: frontier · extract: morrow · title: none)
+PASS no uncaught page errors
+PASS page made no request outside its own server
+== p2
+PASS no question below the threshold
+PASS controller asks at the threshold with y/n/a/x buttons  (controller4 messages. Scrolling back gets slow. Add an index pane?y yesn noa alwaysx never)
+PASS only the chat pane before an answer (n1)
+PASS y adds the index pane (n2 layout)
+PASS the y keystroke was not typed into the input
+PASS pane change used a View Transition  (calls: 1)
+PASS modules.json records the answer yes and the pane
+PASS first message is scrolled out of view before the click
+PASS clicking the first index entry scrolls the chat to that message
+PASS the target line is highlighted
+PASS 3 panes use the n3 template
+PASS 4 panes use the n4 template
+PASS reduced motion: panes swapped without a View Transition  (calls: 1)
+PASS n4: chat on the left, three side panes stacked on the right  (pane-chat:16,16 763x735 | pane-index:787,16 477x240 | pane-map:787,264 477x240 | pane-kanban:787,511 477x240)
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED

@@ -1,0 +1,282 @@
+== 1. the closed FrameIntent (frame.js + schemas/frame-intent.schema.json, no model)
+   ok  {"pane":"map","focus":"dec-2","order":["dec-2","dec-4","src-1"]}       -> ok
+   ok  {"pane":"map","group":"status"}                                        -> ok
+   ok  {"pane":"map","order":["dec-5"],"group":"author"}                      -> ok
+   ok  ```json {"pane":"map","focus":"dec-1"} ```                             -> ok
+   ok  {}                                                                     -> none
+   ok  {"pane": "map", "focus                                                 -> malformed: not JSON: Unterminated string in JSON at position 22 (line 1 column 23)
+   ok  []                                                                     -> schema: $: expected object, got array
+   ok  {"focus":"dec-2"}                                                      -> schema: $: missing "pane"
+   ok  {"pane":"index","focus":"dec-2"}                                       -> schema: $.pane: must be one of map, kanban
+   ok  {"pane":"chat"}                                                        -> schema: $.pane: must be one of map, kanban
+   ok  {"pane":"map","focus":"dec-2","hide":["dec-1"]}                        -> schema: $: unexpected "hide"
+   ok  {"pane":"map","focus":"dec-2","status":{"dec-2":"confirmed"}}          -> schema: $: unexpected "status"
+   ok  {"pane":"map","focus":"dec-2","text":"new title"}                      -> schema: $: unexpected "text"
+   ok  {"pane":"map","add":"kanban"}                                          -> schema: $: unexpected "add"
+   ok  {"pane":"map","focus":2}                                               -> schema: $.focus: expected string, got integer
+   ok  {"pane":"map","order":"dec-2"}                                         -> schema: $.order: expected array, got string
+   ok  {"pane":"map","group":"kind"}                                          -> schema: $.group: must be one of status, author
+   ok  {"pane":"map","focus":""}                                              -> schema: $.focus: shorter than 1
+   ok  {"pane":"map","order":["dec-1","dec-1","dec-1","dec-1","dec-1","dec-1" -> schema: $.order: 61 items, at most 60 allowed
+   ok  {"pane":"map","focus":"dec-99"}                                        -> id: focus: unknown id "dec-99"
+   ok  {"pane":"map","order":["dec-2","dec-99"]}                              -> id: order: unknown id "dec-99"
+   ok  {"pane":"map","focus":"task-1"}                                        -> id: focus: "task-1" is a task, the map pane does not show it
+   ok  {"pane":"map","focus":"dec-3"}                                         -> id: focus: "dec-3" is rejected (a frame must not bring it back)
+   ok  {"pane":"map","order":["dec-2","dec-2"]}                               -> id: order: "dec-2" twice
+   ok  {"pane":"map"}                                                         -> empty: nothing to frame: no focus, order or group
+   ok  {"pane":"map","order":[]}                                              -> empty: nothing to frame: no focus, order or group
+   ok  {"pane":"kanban","focus":"task-1"}                                     -> pane: pane "kanban" is a tab; a frame never brings a pane back
+   ok  kanban not consented -> pane: pane "kanban" is not shown (no consented kanban pane)
+   ok  kanban shown, task ids -> ok
+TABLE OK 29
+PASS every FrameIntent case gives the documented verdict (TABLE OK 29)
+PASS the schema is closed: additionalProperties false, keys pane/focus/order/group only, pane map|kanban, group status|author
+== 2. off by default: no frame call, no frames.json, no event
+LEGACY GUARD: no listener on 4830
+PASS no experiments in the config: frame-proposals off, from the default; /flag shows both flags
+PASS /flag: the settled-input line unchanged and first, then frame-proposals: off
+PASS /help lists /frame and /flag frame-proposals
+PASS pilot.config.json and pilot.config.dev.json ship frameProposals false and a frame role (local morrow, structured)
+PASS off: a turn makes no frame call, writes no frames.json, logs no frame event (the frame fake saw nothing)
+PASS off: POST /frame -> 409 'experiment is off'
+PASS off: /frame says it is off and lists no frame
+LEGACY GUARD: no listener on 4830
+PASS experiments.frameProposals false: off, from the config
+== 3. on with /flag: the frame role proposes after a turn; nothing else is written
+PASS /flag frame-proposals on: flags.json, a system line, a flag event (was false); settled-input untouched
+PASS a turn yields proposal fr-1 for the map in frames.json: focus dec-2, author model, model morrow, fromMessage, turn
+PASS logged: model_call role frame (morrow), frame_propose fr-1 module map; the frame request carried response_format
+PASS the frame prompt lists only shown, non-faded panes and no rejected card (the kanban is a tab)
+PASS /state: frames.pending.map, framing false; a proposal changes nothing on screen (applied empty)
+== 4. POST /frame: only you apply or dismiss; rev, ids, a re-check on apply
+PASS bad pane / bad action -> 400
+PASS a stale rev -> 409 {stale: true, file: frames.json}
+PASS a wrong id -> 409, nothing applied
+PASS apply -> 200: applied.map = fr-1 with appliedBy user and appliedAt, pending gone, rev 2
+PASS recorded: frame_apply (by user, the intent, proposedAt) and a system line naming who suggested it
+PASS apply again -> 409 (no open proposal)
+PASS /frame lists it: map: frame fr-1 applied by you … (suggested by morrow)
+PASS the same frame again is not proposed (frame_reject reason same, nothing written)
+PASS a different message: proposal fr-2 (focus dec-8)
+PASS dismiss fr-2 -> 200: pending gone, applied fr-1 kept, frame_dismiss, a system line
+PASS modules.json and state.json were not written by propose, apply or dismiss
+PASS re-check on apply: fr-3 focuses dec-5, which you then rejected by hand -> 409 'no longer fits', dropped, frame_reject stale, applied fr-1 kept
+== 5. /frame reset; /why map with every source resolved
+     frame fr-1 applied: focus dec-2 · order dec-2, dec-4, src-1, dec-1, dec-8, dec-7, dec-5; it only arranges the cards (nothing hidden, no card changed), and only while the frame-proposals experiment is on  [frames.json:5 applied.map]
+     suggested by model morrow (frame role, model id fake-morrow) at 2026-11-28T20:15:22.875Z, after message m-e1b97744 (turn 39); allographic: written about your workbench by a model, not by you  [metrics.jsonl:194 frame_propose fr-1; transcript.jsonl:105 m-e1b97744]
+     applied by you at 2026-11-28T20:15:24.941Z (through the page); /frame reset map puts the pane back in its own order  [metrics.jsonl:195 frame_apply fr-1]
+     2 frame suggestions for this pane rejected whole (1 same as the applied or open one, 1 no longer fitting when applied); nothing changed  [metrics.jsonl frame_reject ×2]
+PASS /why map: the applied frame (what it does), suggested by morrow after which message, applied by you, rejected suggestions counted
+   CITES OK 88 in 5 explanations
+PASS every source /why and /why map cite resolves (why-cites.js, frames.json labels included)
+PASS /why (whole workbench) has one frames line
+PASS /frame reset kanban: nothing to reset
+PASS /frame reset map: applied gone, resets.map {by user, frame fr-1}, frame_reset, a system line
+PASS /why map after the reset says so, with sources
+PASS /frame reset with a bad argument -> 400 usage
+PASS modules.json and state.json were not written by /frame reset; no item_write since the flag went on
+== 6. every rejection mode of the fake: rejected whole, logged, nothing written
+PASS --frame=bad: rejected whole and logged (frame_reject schema: $: unexpected "hide"), frames.json unchanged
+PASS --frame=badid: rejected whole and logged (frame_reject id: focus: unknown id "dec-99"), frames.json unchanged
+PASS --frame=badkey: rejected whole and logged (frame_reject schema: $: unexpected "status"), frames.json unchanged
+PASS --frame=wrongpane: rejected whole and logged (frame_reject schema: $.pane: must be one of map, kanban), frames.json unchanged
+PASS --frame=malformed: rejected whole and logged (frame_reject malformed: not JSON: Unterminated string in JSON at position 22 (line 1 column 23)), frames.json unchanged
+PASS --frame=none: {} is no suggestion (frame_none), nothing written
+PASS --frame=bad (unknown key hide and unknown id dec-99): rejected by the schema for the key, before any id is looked at
+PASS --frame=badid: unknown id dec-99; --frame=badkey: unexpected status; --frame=wrongpane: pane enum
+PASS state.json and modules.json still untouched
+== 7. the frame role obeys pins, local-only fallback and stall
+LEGACY GUARD: no listener on 4830
+PASS local morrow down: fallback to the cloud candidate is blocked (fallback_blocked role frame), frame_error, nothing proposed
+PASS /model frame frontier pins it: the frame comes from frontier (an explicit choice), recorded as model frontier
+PASS pinned frontier down: no fallback to morrow (morrow is up), frame_error
+LEGACY GUARD: no listener on 4830
+PASS a frame reply that stalls is cut off (stall role frame, frame_error stall), nothing proposed
+== 8. a broken frames.json: last good version, never written; frames never stop or bring back a pane
+LEGACY GUARD: no listener on 4830
+PASS /state reports frames.json in fileErrors and keeps the last good proposal (fr-5)
+PASS POST /frame and /frame reset refuse (409 / 400); the file is unchanged
+PASS a turn with a broken frames.json: frame_error (frames), the file is unchanged
+PASS a repaired hand edit is read (no file error)
+PASS fading ignores frames: fade.status counts item proposals only (a frame proposal never keeps a pane from fading)
+PASS the map faded to a tab (by hand): no frame call at all, the map stays a tab (a frame never brings a pane back)
+PASS map a tab, kanban shown (by hand): the proposal is for the kanban (focus task-2), the prompt had tasks only
+PASS /stats still prints five verdict lines and equals npm run stats
+== 9. page (headless Chrome): off = today, the note, f, apply, reset, dismiss, narrow widths, flag off
+== v10
+PASS flag off: after a turn no frame role call, no frames.json, no note in the map  (dec-1,dec-2,dec-4,dec-5,dec-7,dec-8)
+PASS flag off: f on a map card does nothing (no POST /frame)
+PASS flag off: the status bar does not list the frame role (the old status bar)  (chat: frontier · extract: morrow · title: none)
+PASS flag on: the status bar lists frame: morrow  (chat: frontier · extract: morrow · frame: morrow · title: none)
+PASS flag on: the next turn yields a proposal note in the map (440 ms after the reply)
+PASS the note says "model suggests: focus dec-2 · order dec-2, dec-4, src-1, dec-1, …" and "suggested by morrow, not by you", dashed, focusable  ({"text":"model suggests: focus dec-2 · order dec-2, dec-4, src-1, dec-1, …","by":"suggested by morrow, not by you","author":"model","style":"dashed","tab":0,"keys":["f apply","dismiss","why?"]})
+PASS a proposal changes nothing: the map keeps its own order, no card is marked
+PASS f in the chat input is text, not apply
+PASS f on a focused button in the note does not apply (same rule as c/r)
+PASS the note itself takes focus (tabIndex 0, so Tab reaches it)
+PASS Escape on the note returns to the chat input
+PASS f on a card in the map applies it: order dec-2, dec-4, dec-1, dec-8, dec-7, dec-5 (rejected stay hidden)  (dec-2,dec-4,dec-1,dec-8,dec-7,dec-5)
+PASS dec-2 is marked "frame focus, suggested by morrow", focus moves to it, the note is gone  ({"line":"frame fr-1: focus dec-2 · order dec-2, dec-4, src-1, dec-1, … · suggested by morrow · applied by you 11-28 20:16 · reset","framed":"dec-2","chip":"frame focus, suggested by morrow","active":"dec-2","note":false})
+PASS the frame line says who suggested it and that you applied it  (frame fr-1: focus dec-2 · order dec-2, dec-4, src-1, dec-1, … · suggested by morrow · applied by you 11-28 20:16 · reset)
+PASS recorded: frames.json applied.map (appliedBy user, appliedAt), a frame_apply event, a system line
+PASS sources follow the frame too (src-1 is in the order)
+PASS /why map explains the applied frame: what it does, suggested by morrow after which message, applied by you, with sources  (frame fr-1 applied: focus dec-2 · order dec-2, dec-4, src-1, dec-1, dec-8, dec-7, dec-5; it only arranges the cards (nothing hidden, no card changed), and only while the frame-proposals experiment is on [frames.json:5 applied.map] | suggested by model morrow (frame role, model id fake-morrow) at 2026-11-28T20:16:28.828Z, after message m-16e1f383 (turn 39); allographic: written about your workbench by a model, not by you [metrics.jsonl:193 frame_propose fr-1; transcript.jsonl:105 m-16e1f383] show m-16e1f383 | applied by you at 2026-11-28T20:16:29.516Z (through the page); /frame reset map puts the pane back in its own order [metrics.jsonl:195 frame_apply fr-1])
+PASS reset (the button = /frame reset map): the map is back in its own order, nothing marked, resets.map recorded
+PASS dismiss drops proposal fr-2: no note, nothing applied, frame_dismiss logged, the order unchanged
+PASS 800 px: the note fits its pane, no horizontal scroll  ({"hscroll":false,"inPane":true,"w":712})
+PASS 390 px: the note fits its pane, no horizontal scroll  ({"hscroll":false,"inPane":true,"w":302})
+PASS real Tab presses from the input reach the note (3 presses)  (why > toggle > NOTE)
+PASS f on the note (reached with Tab) applies the proposal
+PASS /flag frame-proposals off: the applied frame is not shown (own order), no note; frames.json keeps it  (dec-5,dec-8,dec-7,dec-4,dec-2,dec-1 -> dec-1,dec-2,dec-4,dec-5,dec-7,dec-8)
+PASS on again: the applied frame is back
+PASS /frame reset: own order again
+PASS map a tab, kanban shown: the proposal comes for the kanban (252 ms), none for the map tab
+PASS the apply button: task-2 marked and first in its column; every column keeps its cards (only the order moves)  (done task-1,task-2 -> task-2,task-1; todo task-3,task-4,task-5,task-7 -> task-7,task-5,task-4,task-3)
+PASS the map tab stayed a tab (a frame never brings a pane back)
+PASS no frame write touched state.json items or modules.json panes
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v10) all passed
+PASS contrast-check.js passes (frame note, byline and keys use checked pairs)
+== 10. demo v0.10 within 30 s (ports +200, dir .pilot-demo-verify10)
+   up after 1 s
+PASS demo serves /state within 30 s: frame-proposals on (demo config only), settled-input off, the map shown with 6 decisions (+3 rejected)
+PASS demo: the next message yields a frame proposal for the map (focus dec-2) within about a second
+PASS try lines: the note, apply with f, /why map, /frame reset map
+PASS Ctrl+C on the demo leaves no processes on its ports
+warning: Not a git repository. Use --no-index to compare two paths outside a working tree
+usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]
+
+Diff output format options
+    -p, --patch           generate patch
+    -s, --no-patch        suppress diff output
+    -u                    generate patch
+    -U, --unified[=<n>]   generate diffs with <n> lines context
+    -W, --[no-]function-context
+                          generate diffs with <n> lines context
+    --raw                 generate the diff in raw format
+    --patch-with-raw      synonym for '-p --raw'
+    --patch-with-stat     synonym for '-p --stat'
+    --numstat             machine friendly --stat
+    --shortstat           output only the last line of --stat
+    -X, --dirstat[=<param1>,<param2>...]
+                          output the distribution of relative amount of changes for each sub-directory
+    --cumulative          synonym for --dirstat=cumulative
+    --dirstat-by-file[=<param1>,<param2>...]
+                          synonym for --dirstat=files,<param1>,<param2>...
+    --check               warn if changes introduce conflict markers or whitespace errors
+    --summary             condensed summary such as creations, renames and mode changes
+    --name-only           show only names of changed files
+    --name-status         show only names and status of changed files
+    --stat[=<width>[,<name-width>[,<count>]]]
+                          generate diffstat
+    --stat-width <width>  generate diffstat with a given width
+    --stat-name-width <width>
+                          generate diffstat with a given name width
+    --stat-graph-width <width>
+                          generate diffstat with a given graph width
+    --stat-count <count>  generate diffstat with limited lines
+    --[no-]compact-summary
+                          generate compact summary in diffstat
+    --binary              output a binary diff that can be applied
+    --[no-]full-index     show full pre- and post-image object names on the "index" lines
+    --[no-]color[=<when>] show colored diff
+    --ws-error-highlight <kind>
+                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff
+    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat
+    --[no-]abbrev[=<n>]   use <n> digits to display object names
+    --src-prefix <prefix> show the given source prefix instead of "a/"
+    --dst-prefix <prefix> show the given destination prefix instead of "b/"
+    --line-prefix <prefix>
+                          prepend an additional prefix to every line of output
+    --no-prefix           do not show any source or destination prefix
+    --default-prefix      use default prefixes a/ and b/
+    --inter-hunk-context <n>
+                          show context between diff hunks up to the specified number of lines
+    --output-indicator-new <char>
+                          specify the character to indicate a new line instead of '+'
+    --output-indicator-old <char>
+                          specify the character to indicate an old line instead of '-'
+    --output-indicator-context <char>
+                          specify the character to indicate a context instead of ' '
+
+Diff rename options
+    -B, --break-rewrites[=<n>[/<m>]]
+                          break complete rewrite changes into pairs of delete and create
+    -M, --find-renames[=<n>]
+                          detect renames
+    -D, --irreversible-delete
+                          omit the preimage for deletes
+    -C, --find-copies[=<n>]
+                          detect copies
+    --[no-]find-copies-harder
+                          use unmodified files as source to find copies
+    --no-renames          disable rename detection
+    --[no-]rename-empty   use empty blobs as rename source
+    --[no-]follow         continue listing the history of a file beyond renames
+    -l <n>                limit to cheap rename/copy detection if the number of rename/copy targets exceeds this value
+
+Diff algorithm options
+    --minimal             produce the smallest possible diff
+    -w, --ignore-all-space
+                          ignore whitespace when comparing lines
+    -b, --ignore-space-change
+                          ignore changes in amount of whitespace
+    --ignore-space-at-eol ignore changes in whitespace at EOL
+    --ignore-cr-at-eol    ignore carrier-return at the end of line
+    --ignore-blank-lines  ignore changes whose lines are all blank
+    -I, --[no-]ignore-matching-lines <regex>
+                          ignore changes whose all lines match <regex>
+    --[no-]indent-heuristic
+                          heuristic to shift diff hunk boundaries for easy reading
+    --patience            generate diff using the "patience diff" algorithm
+    --histogram           generate diff using the "histogram diff" algorithm
+    --diff-algorithm <algorithm>
+                          choose a diff algorithm
+    --anchored <text>     generate diff using the "anchored diff" algorithm
+    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words
+    --word-diff-regex <regex>
+                          use <regex> to decide what a word is
+    --color-words[=<regex>]
+                          equivalent to --word-diff=color --word-diff-regex=<regex>
+    --[no-]color-moved[=<mode>]
+                          moved lines of code are colored differently
+    --[no-]color-moved-ws <mode>
+                          how white spaces are ignored in --color-moved
+
+Other diff options
+    --[no-]relative[=<prefix>]
+                          when run from subdir, exclude changes outside and show relative paths
+    -a, --[no-]text       treat all files as text
+    -R                    swap two inputs, reverse the diff
+    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise
+    --[no-]quiet          disable all output of the program
+    --[no-]ext-diff       allow an external diff helper to be executed
+    --[no-]textconv       run external text conversion filters when comparing binary files
+    --ignore-submodules[=<when>]
+                          ignore changes to submodules in the diff generation
+    --submodule[=<format>]
+                          specify how differences in submodules are shown
+    --ita-invisible-in-index
+                          hide 'git add -N' entries from the index
+    --ita-visible-in-index
+                          treat 'git add -N' entries as real in the index
+    -S <string>           look for differences that change the number of occurrences of the specified string
+    -G <regex>            look for differences that change the number of occurrences of the specified regex
+    --pickaxe-all         show all changes in the changeset with -S or -G
+    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression
+    -O <file>             control the order in which files appear in the output
+    --rotate-to <path>    show the change in the specified path first
+    --skip-to <path>      skip the output to the specified path
+    --find-object <object-id>
+                          look for differences that change the number of occurrences of the specified object
+    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]
+                          select files by diff type
+    --max-depth <depth>   maximum tree depth to recurse
+    --output <file>       output to a specific file
+
+FAIL the v0.9 fixture is unchanged by the v0.10 generator
+
+1 v0.10 CHECK(S) FAILED

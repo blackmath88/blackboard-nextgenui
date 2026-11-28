@@ -1,0 +1,35 @@
+== seeding and threshold edit without restart
+FAIL rules.json seeded verbatim from rules.example.json
+PASS 2 messages, threshold 12: no question
+PASS threshold edited to 4 in .pilot/rules.json: asked on the next turn (4 messages), no restart
+PASS modules.json pending=index, no pane yet
+PASS controller line text uses {n}
+== asks exactly once
+PASS more turns while pending: still exactly 1 question
+PASS after restart: still exactly 1 question
+PASS /rules shows the count and state
+== x (never) survives restart
+PASS answer x accepted
+PASS never: 20 messages (> 2x threshold) after restart, still exactly 1 question
+PASS never: no pane, nothing pending
+PASS answering when nothing is pending: 409
+== y adds the index
+PASS asked at 2 messages
+PASS bad answer: 400
+PASS y: /state lists the index pane
+PASS y: modules.json records pane and answer, rev bumped
+PASS y: pane persists after restart, no new question
+== n: ask again only when the count has doubled
+PASS n at 4 messages: no question at 6
+PASS n: asked again at 8 messages
+== a (always): pane added; re-added without asking if removed by hand
+PASS always: pane shown
+PASS always: pane removed by hand is re-added on the next turn without a question
+== no pane without a recorded answer
+PASS hand-added map pane without an answer is not shown
+== malformed rules.json
+PASS turn still works; controller_error logged
+== two turns at once cross the threshold: one question
+PASS parallel turns: exactly 1 question
+
+1 P2 CHECK(S) FAILED

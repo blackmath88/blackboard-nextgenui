@@ -1,0 +1,12 @@
+Source: /tmp/bb-export-src.ibnawotx 
+Evidence: /tmp/bb-export-evidence.07sjesnh 
+Receipt: /tmp/bb-export-evidence.07sjesnh.source.json
+PASS  guard/guard-test
+PASS  guard/guard-browser-test
+PASS  check/typecheck
+PASS  check/unit
+PASS  check/build
+PASS  prod/server — pid 416 owns http://127.0.0.1:4331 (inodes 19281877)
+FAIL  prod/ux
+PASS  prod/server-stopped
+sandbox: runner exit status 1

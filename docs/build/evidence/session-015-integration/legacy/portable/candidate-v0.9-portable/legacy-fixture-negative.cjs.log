@@ -1,0 +1,9 @@
+PASS unchanged fixture content passes
+PASS changed fixture content fails
+PASS added fixture file fails
+PASS a __proto__ filename is counted as an added file
+PASS deleted fixture file fails
+PASS changed executable bit fails
+PASS owner execute is distinguished from group-only execute
+PASS symlink is refused without following it
+PASS missing fixture is an error, not an empty passing snapshot

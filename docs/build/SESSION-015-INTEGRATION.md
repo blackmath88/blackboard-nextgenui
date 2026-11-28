@@ -1,6 +1,6 @@
-# Session 01.5 integration candidate — verification in progress
+# Session 01.5 integration candidate — verified studio, not merge-ready
 
-Status: **not yet merge-ready**. Codex is the primary builder by the owner's explicit instruction to conserve Claude allowance. No merge, deployment, PR #18 modification, institutional route or application inference is authorised or executed by this work.
+Status: **not merge-ready repository-wide**. Codex is the primary builder by the owner's explicit instruction to conserve Claude allowance. No merge, deployment, PR #18 modification, institutional route or application inference is authorised or executed by this work.
 
 ## Provenance and strategy
 
@@ -54,9 +54,65 @@ The studio and matrix processes have external systemd RuntimeMaxSec/KillMode sup
 
 Matrix scope: P0/P1/P2, v0.3–v0.13 shell suites (14), browser `all` (P1/P2), and a separately labelled v0.6 GNU-sed portability rerun. The raw v0.6 BSD `sed -i ''` failure must remain visible. No legacy product repairs are part of this task. Verdicts require final completion markers, actual assertions/browser coverage, no safety sentinel, and exit status; P0 instead verifies six synthetic transcript entries, two frontier answers, the morrow fallback and restart state.
 
+## Raw paired legacy results
+
+Each row ran in fresh private namespaces with mandatory41 Node/proxy and6 raw-browser controls. Product tree is unchanged; these are observed results under the recorded verification overlay, not unrestricted legacy execution. Raw failures are retained even when a later diagnostic/portable variant passes.
+
+| Case | Baseline | Candidate | Interpretation |
+| --- | --- | --- | --- |
+| p0 | PASS (0 pass lines) | PASS (0 pass lines) | Transcript/fallback/restart assertions passed. |
+| p1 | PASS (17 pass lines) | PASS (17 pass lines) | 17 assertions each. |
+| p2 | PASS (24 pass lines) | FAIL (23 pass lines) | Candidate initial seeding assertion failed. Readiness-controlled diagnostic later passes24/24 on both; pre-wait files were already identical, so timing remains an inference. |
+| v0.3 | PASS (51 pass lines) | PASS (51 pass lines) | 51 assertions each. |
+| v0.4 | PASS (90 pass lines) | PASS (90 pass lines) | 90 assertions each. |
+| v0.5 | FAIL (62 pass lines) | FAIL (62 pass lines) | Same broken-state SSE assertion fails; cause unresolved in this environment. |
+| v0.6 | FAIL (76 pass lines) | FAIL (76 pass lines) | Same GNU/BSD sed incompatibility. Separate portable rerun passes77/77 each. |
+| v0.7 | PASS (57 pass lines) | PASS (57 pass lines) | 57 assertions each. |
+| v0.8 | PASS (68 pass lines) | FAIL (41 pass lines) | Candidate stale-owner4815 refusal during restart; later demo failures follow poisoned gate. |
+| v0.9 | FAIL (62 pass lines) | FAIL (62 pass lines) | Git-only fixture assertion cannot run without metadata; independent seven-file SHA comparison is unchanged on both. |
+| v0.10 | FAIL (44 pass lines) | FAIL (94 pass lines) | Baseline stale-owner4830 refusal; candidate reaches Git-only fixture assertion. |
+| v0.11 | FAIL (80 pass lines) | FAIL (80 pass lines) | Git-only assertions and missing external CLI schema in initial export; portable variants below close these export gaps. |
+| v0.12 | FAIL (94 pass lines) | FAIL (94 pass lines) | Both reproduce the820px drawer failure plus Git-only fixture assertion. |
+| v0.13 | FAIL (42 pass lines) | FAIL (68 pass lines) | Baseline stale-owner4865 refusal; candidate reproduces four historical collapse/drawer assertions. |
+| browser-all | PASS (25 pass lines) | PASS (25 pass lines) | 25 assertions each, P1/P2 browser scenarios. |
+| v0.6-portable | PASS (77 pass lines) | PASS (77 pass lines) | Only exact BSD→GNU sed test substitution; all77 assertions including browser pass. |
+
+P0 emits no PASS lines; its six-row synthetic transcript and restart/fallback state are validated separately by the runner. All raw cases completed; repository-wide regression is **not green**. A refusal is not a product pass or a waiver. Guard-publication timing is a suspected cause of restart refusals, not conclusively established by the current receipts.
+
 ## Product verification and review
 
-Final run receipts, before/after comparison, motion/geometry evidence, independent reviewer outcomes and the merge-readiness verdict will be filled from completed runs. Earlier successful checks are not substituted for a final combined-candidate run.
+Final product source is `bbd35b2`, tree `5664117fdb1ba67108fd2f911f120bb24933c9da`; verification-only commit `5088096` leaves that tree unchanged. The complete isolated run at 20:13:19–20:30:36 UTC completed with inner `ok:true`, outer exit0 and both owned servers stopped. [Final receipt](evidence/session-015-integration/final-studio-bbd35b2/summary.json), source hashes and outer log are committed.
+
+- Typecheck, **108 unit tests**, production build and 11 studio Node guard cases plus the raw-browser guard test pass.
+- Development and production each pass **71 acceptance checks**, **93 UX checks** and **152 journey checks**. Axe is clean in eight acceptance, 21 UX and 12 journey scans per environment; scans can overlap and are not distinct accessibility guarantees.
+- Responsive journeys cover360/430/820/1440px; screenshots cover390/1024/1440 light/dark plus dedicated820px navigation and360px interaction states. Before images are a completed isolated `f14c803` run. Imported upstream mobile-round images remain separately attributed.
+- Each environment captures six actual timestamped CDP motion sequences: streaming/arrival, selection/correspondence, recalculation, revision, phone switching and dark Stop/retry. Independent review sampled actual frames; it did not continuously play every sequence.
+- Final expanded coverage found a real phone pinned-split `scrollable-region-focusable` violation in both themes. `bbd35b2` gives the labelled scroll region keyboard focus and an inset focus ring; PageDown and axe checks now pass. The failed6602649 receipts remain visible.
+
+Independent native Codex reviewers reviewed product code/brief, safety code/receipts and fresh-context final production frames. Product review found no remaining source blocker in the final accessibility change; visual review found no blocking regression in the inspected phone split/artifact states. Earlier Stop, clipboard, copy-key, timeline, menu and dock findings were repaired and tested. Safety review caught a fixture-map `__proto__` omission and executable-bit ambiguity before execution; both now have negative tests. Review is advisory and does not imply independently executed harnesses. See [review receipts](evidence/session-015-integration/review-receipts.json).
+
+### Completed legacy diagnostics and portable variants
+
+All32 raw cases, two P2 diagnostics, six unchanged refusal repeats and eight additional portable cases completed. Every legacy case ran mandatory41 Node/proxy and six raw-browser controls first. Portable variants additionally pass nine fixture-helper controls. Source comparison confirms all16 raw pairs execute identical app/dependency/guard files (2087 files); all four portable pairs also have equal complete export manifests and the pinned CLI schema.
+
+P2 diagnostics retain the original assertion and add only bounded owned-process readiness observation. Both pass24; files were already identical before waiting, so the original cause is unresolved. Fresh unchanged v0.8 repeats pass68 each; v0.10 reaches94 plus the Git-only failure on both. v0.13 repeats retain four collapse/drawer failures on both, with three additional baseline-only new-chat/task/reload failures. Source equality does not explain that asymmetry.
+
+| Portable case | Baseline | Candidate |
+| --- | --- | --- |
+| v0.9 | Refused unregistered listener4820 | PASS63 |
+| v0.10 | PASS95 | PASS95 |
+| v0.11 | PASS82 | PASS82 |
+| v0.12 | 95 pass; drawer/browser failure | Same |
+
+These variants replace exact Git fixture-content assertions with recorded path/SHA/owner-executable comparisons and include the unchanged pinned CLI schema. All resulting fixture-integrity checks are true. They do not claim Git index semantics or erase raw failures. Missing paths, edits, additions (including `__proto__`), deletion, executable changes and symlinks fail closed.
+
+A listener can become observable before its ownership proof is published, causing an unregistered/stale-owner refusal. Publication timing is a plausible explanation, not proven by current timestamps. The refusal remains fatal and forbids unverified contact. A deny-only pending-registration protocol is a **future proposal**, not implemented or waived here. v0.5 SSE and v0.12/v0.13 UI failures remain outside this task's repair scope.
+
+## Integration verdict and recommendation
+
+**Verified studio candidate; not repository-wide merge-ready.** The combined synthetic conversation → workspace → local interaction → explicit conversation loop passes the recorded checks. Legacy runtime coverage is closed as an evidence task, not as a green regression claim. Keep this separate branch reviewable; do not merge PR #18 from this verdict. Resolve or explicitly disposition the paired legacy failures, intermittent strict ownership-publication refusals and remaining asymmetric assertions before a repository-wide merge decision.
+
+Real Safari/devices, screen readers, continuous motion playback and actual model quality remain unverified. This continuation contacted no existing Pilot, production service or application model API; the older incident's uncertainty is preserved. The [evidence index](evidence/session-015-integration/README.md) distinguishes failures, superseded runs and final receipts.
 
 ## Session 02 readiness
 

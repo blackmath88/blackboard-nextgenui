@@ -1,0 +1,7 @@
+{"pid":19,"port":5900,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47612484","netns":"net:[4026532875]","inodes":["18884466"],"generation":"d87c5d95fea27848fc501046"}
+{"pid":27,"port":5907,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"47612499","netns":"net:[4026532875]","inodes":["18885358"],"generation":"423396df25e15fd4ce724191"}
+{"pid":115,"port":5900,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47612679","netns":"net:[4026532875]","inodes":["18885433"],"generation":"397c444d3207e9c001c56560"}
+{"pid":287,"port":19335,"role":"proxy","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-proxy.cjs","start":"47612995","netns":"net:[4026532875]","inodes":["18886454"],"generation":"0e5b0a76f0b8a05188df379f"}
+{"pid":295,"port":5904,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47613011","netns":"net:[4026532875]","inodes":["18886995"],"generation":"b875f7fd37a280c392d7535a"}
+{"pid":303,"port":5904,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47613033","netns":"net:[4026532875]","inodes":["18887025"],"generation":"18f4170c7331b3e042d989d8"}
+{"pid":318,"port":5905,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"47613060","netns":"net:[4026532875]","inodes":["18888732"],"generation":"d831643012e851b2d5f30bbe"}

@@ -1,0 +1,47 @@
+Disposable source: /tmp/bb-integration-candidate-v0-8-src.7LYSq2
+Evidence: /tmp/bb-integration-candidate-v0-8-evidence.PN427T
+{
+  "mode": "v0.8",
+  "isolation": {
+    "netns": "net:[4026532874]",
+    "userns": "user:[4026532927]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+  },
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "fatal": {
+    "message": "stale owner on 4815",
+    "pid": 2992,
+    "at": "2026-11-28T19:52:10.348Z"
+  },
+  "passes": 41,
+  "failures": [
+    "FAIL browser checks (v08) all passed",
+    "FAIL demo serves /state within 30 s: kanban a tab, map and index shown",
+    "FAIL demo: one message fades the map and asks to remove the kanban"
+  ],
+  "skipped": false,
+  "marker": false,
+  "browserMarker": false,
+  "p0Transcript": true,
+  "ok": false,
+  "finishedAt": "2026-11-28T19:53:01.185Z"
+}
+sandbox: runner exit status 1

@@ -1,0 +1,23 @@
+Source: /tmp/bb-export-src.ryyx3qk5 
+Evidence: /tmp/bb-export-evidence.__ywett9 
+Receipt: /tmp/bb-export-evidence.__ywett9.source.json
+PASS  guard/guard-test
+PASS  guard/guard-browser-test
+PASS  check/typecheck
+PASS  check/unit
+PASS  check/build
+PASS  dev/server — pid 401 owns http://127.0.0.1:4330 (inodes 19102259)
+PASS  dev/acceptance
+PASS  dev/ux
+PASS  dev/journeys
+PASS  dev/shots
+PASS  dev/motion
+PASS  dev/server-stopped
+PASS  prod/server — pid 1892 owns http://127.0.0.1:4331 (inodes 19205304)
+PASS  prod/acceptance
+PASS  prod/ux
+PASS  prod/journeys
+PASS  prod/shots
+PASS  prod/motion
+PASS  prod/server-stopped
+sandbox: runner exit status 0

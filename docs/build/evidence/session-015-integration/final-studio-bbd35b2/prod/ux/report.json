@@ -1,0 +1,845 @@
+{
+  "base": "http://127.0.0.1:4331/studio.html",
+  "startedAt": "2026-11-28T20:24:18.483Z",
+  "checks": [
+    {
+      "name": "composer: Shift+Enter adds lines and the field grows",
+      "ok": true,
+      "detail": "40 px → 83 px"
+    },
+    {
+      "name": "composer: Shift+Enter does not send",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "composer: Enter during IME composition does not send",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "composer: multi-line draft survives reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "composer: height is capped and scrolls inside",
+      "ok": true,
+      "detail": "240 px"
+    },
+    {
+      "name": "markdown: raw HTML and javascript: links are inert text",
+      "ok": true,
+      "detail": "{\"flag\":null,\"elements\":0,\"jsLinks\":0}"
+    },
+    {
+      "name": "streaming: text only ever grows",
+      "ok": true,
+      "detail": "50 steps over 4907 ms"
+    },
+    {
+      "name": "streaming: no state ends inside a word",
+      "ok": true,
+      "detail": "0 mid-word states"
+    },
+    {
+      "name": "streaming: paced deterministic reveal (median ≤ 80 ms, punctuation/structural pauses ≤ 750 ms)",
+      "ok": true,
+      "detail": "{\"median\":33,\"max\":541}"
+    },
+    {
+      "name": "markdown: headings, table, code, math, nested list and quote render as elements",
+      "ok": true,
+      "detail": "{\"h2\":1,\"h3\":3,\"table\":1,\"rightAligned\":3,\"code\":1,\"lang\":\"ts\",\"math\":7,\"display\":1,\"nested\":2,\"quote\":1,\"dollars\":0}"
+    },
+    {
+      "name": "typography: reading column 520–720 px (≈ 65–85 characters) at 15–16 px",
+      "ok": true,
+      "detail": "{\"column\":541,\"fontSize\":\"16px\",\"lineHeight\":\"27.2px\",\"family\":\"\\\"SF Pro Text\\\"\"}"
+    },
+    {
+      "name": "actions: reply copies as plain Markdown",
+      "ok": true,
+      "detail": "1105 chars"
+    },
+    {
+      "name": "actions: older messages keep their actions out of the way until hover or focus",
+      "ok": true,
+      "detail": "opacity 0"
+    },
+    {
+      "name": "streaming: stop ends generation without applying a pending workspace revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "long conversation: transcript follows to the newest message",
+      "ok": true,
+      "detail": "{\"scrollHeight\":3861,\"clientHeight\":742,\"messages\":16,\"atEnd\":true}"
+    },
+    {
+      "name": "scroll anchoring: reading older messages is not interrupted by the streaming reply",
+      "ok": true,
+      "detail": "scrollTop 200,200,200,200,200,200 → 200"
+    },
+    {
+      "name": "scroll anchoring: a \"Neueste Nachricht\" control appears while away",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scroll anchoring: composer growth leaves an older reading position alone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scroll anchoring: the control returns to the newest message and hides",
+      "ok": true,
+      "detail": "{\"gap\":0,\"away\":false}"
+    },
+    {
+      "name": "scroll anchoring: composer growth and window resize keep following at the end",
+      "ok": true,
+      "detail": "gap 0 px after growth, 0 px after resize"
+    },
+    {
+      "name": "scroll anchoring: sending a message returns to the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scroll anchoring: replacing an edited turn follows the new user-message identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scroll anchoring: retry follows the replacement turn without adding a user message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow at 1440 px with rich content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-highlight: hovering a reference lights its object on the board",
+      "ok": true,
+      "detail": "opt.events → {\"board\":3,\"chat\":1}"
+    },
+    {
+      "name": "cross-highlight: hovering an object lights its reference in the chat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-highlight: clears when the pointer leaves",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "references: neutral in the reading flow (same colour as the text)",
+      "ok": true,
+      "detail": "{\"color\":\"rgb(237, 237, 238)\",\"body\":\"rgb(237, 237, 238)\"}"
+    },
+    {
+      "name": "references: a click selects the object and keeps it in view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "revision: an evolved pane names its revision and what changed",
+      "ok": true,
+      "detail": "{\"found\":true,\"rev\":\"Fassung 2\",\"delta\":\"4 Elemente neu oder geändert\",\"marked\":6,\"bodyAnimation\":\"arrive\"}"
+    },
+    {
+      "name": "split: divider keyboard operation follows its actual orientation",
+      "ok": true,
+      "detail": "horizontal: 420 → 504 px"
+    },
+    {
+      "name": "split: the divider can be dragged on its active axis",
+      "ok": true,
+      "detail": "504 → 404 px"
+    },
+    {
+      "name": "split: wide board uses a vertical separator and keyboard changes pane width",
+      "ok": true,
+      "detail": "428.6875 → 473.234375"
+    },
+    {
+      "name": "split: fits the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overview: next steps, decisions, own changes and panes — no counter tiles",
+      "ok": true,
+      "detail": "Nächste Schritte · Entscheidungen · Ihre Änderungen · Verlauf · Auf dem Blackboard"
+    },
+    {
+      "name": "reduced motion: the reply arrives in whole blocks, not word by word",
+      "ok": true,
+      "detail": "11 steps (normal: 50)"
+    },
+    {
+      "name": "reduced motion: no running animations",
+      "ok": true,
+      "detail": "live none, pane none"
+    },
+    {
+      "name": "phone dark: no horizontal overflow with table, code and math",
+      "ok": true,
+      "detail": "0 px"
+    },
+    {
+      "name": "phone dark: actions visible without hover, 16 px input",
+      "ok": true,
+      "detail": "{\"table\":0,\"actions\":\"1\",\"input\":\"16px\"}"
+    },
+    {
+      "name": "phone loop: Entwicklung 320000 recalculates the reserve immediately",
+      "ok": true,
+      "detail": "Reserve 70k CHF → Reserve −40k CHF"
+    },
+    {
+      "name": "phone loop: the edit makes no turn",
+      "ok": true,
+      "detail": "4 → 4"
+    },
+    {
+      "name": "phone loop: local edit exposes the explicit conversation action on the board",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: back in the chat, \"Auswirkungen besprechen\" is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: explicit board action returns to the conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: the interaction adds exactly two messages (user + reply)",
+      "ok": true,
+      "detail": "user,assistant"
+    },
+    {
+      "name": "phone loop: the reply names the changed value",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: the newest user packet carries values[b.dev] = 320000",
+      "ok": true,
+      "detail": "{\"dev\":320000,\"interaction\":\"edit-assumption\"}"
+    },
+    {
+      "name": "phone loop: back on the Blackboard, the slider still shows 320000",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone dark: pinned split stacks two usable panes within the viewport",
+      "ok": true,
+      "detail": "{\"axis\":\"horizontal\",\"panes\":[{\"left\":0,\"right\":390,\"top\":98,\"bottom\":467,\"height\":369},{\"left\":0,\"right\":390,\"top\":475,\"bottom\":844,\"height\":369}]}"
+    },
+    {
+      "name": "phone dark: a content-only split pane is keyboard reachable and scrolls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: navigation closes after starting a conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: tapping outside closes the navigation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "artifact on a phone: canvas drawn at device resolution, theme matches the host panel, no inner overflow",
+      "ok": true,
+      "detail": "{\"ratio\":1,\"dpr\":1,\"theme\":\"dark\",\"bg\":\"rgb(38, 38, 40)\",\"overflow\":0,\"hostPanel\":\"rgb(38, 38, 40)\"}"
+    },
+    {
+      "name": "artifact on a phone: sandbox still sealed",
+      "ok": true,
+      "detail": "Speicher: gesperrt · Host-DOM: gesperrt · Netzwerk: gesperrt"
+    },
+    {
+      "name": "phone board: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone artifact: every dock action fits at 360px without sideways scrolling or pane overlap",
+      "ok": true,
+      "detail": "{\"overflow\":0,\"buttons\":[{\"text\":\"Verwerfen\",\"x\":276.875,\"right\":349.15625,\"bottom\":688,\"height\":36},{\"text\":\"Im Gespräch aufgreifen\",\"x\":16,\"right\":170.625,\"bottom\":732,\"height\":36}],\"paneBottom\":643,\"top\":643}"
+    },
+    {
+      "name": "phone artifact: choosing a scenario offers an explicit discussion on the board",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone artifact: explicit discuss returns to chat and acknowledges the scenario",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone light: no horizontal overflow with table, code and math",
+      "ok": true,
+      "detail": "0 px"
+    },
+    {
+      "name": "phone light: actions visible without hover, 16 px input",
+      "ok": true,
+      "detail": "{\"table\":0,\"actions\":\"1\",\"input\":\"16px\"}"
+    },
+    {
+      "name": "phone loop: Entwicklung 320000 recalculates the reserve immediately",
+      "ok": true,
+      "detail": "Reserve 70k CHF → Reserve −40k CHF"
+    },
+    {
+      "name": "phone loop: the edit makes no turn",
+      "ok": true,
+      "detail": "4 → 4"
+    },
+    {
+      "name": "phone loop: local edit exposes the explicit conversation action on the board",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: back in the chat, \"Auswirkungen besprechen\" is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: explicit board action returns to the conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: the interaction adds exactly two messages (user + reply)",
+      "ok": true,
+      "detail": "user,assistant"
+    },
+    {
+      "name": "phone loop: the reply names the changed value",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: the newest user packet carries values[b.dev] = 320000",
+      "ok": true,
+      "detail": "{\"dev\":320000,\"interaction\":\"edit-assumption\"}"
+    },
+    {
+      "name": "phone loop: back on the Blackboard, the slider still shows 320000",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone light: pinned split stacks two usable panes within the viewport",
+      "ok": true,
+      "detail": "{\"axis\":\"horizontal\",\"panes\":[{\"left\":0,\"right\":390,\"top\":98,\"bottom\":467,\"height\":369},{\"left\":0,\"right\":390,\"top\":475,\"bottom\":844,\"height\":369}]}"
+    },
+    {
+      "name": "phone light: a content-only split pane is keyboard reachable and scrolls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: navigation closes after starting a conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: tapping outside closes the navigation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "artifact on a phone: canvas drawn at device resolution, theme matches the host panel, no inner overflow",
+      "ok": true,
+      "detail": "{\"ratio\":1,\"dpr\":1,\"theme\":\"light\",\"bg\":\"rgb(255, 255, 255)\",\"overflow\":0,\"hostPanel\":\"rgb(255, 255, 255)\"}"
+    },
+    {
+      "name": "artifact on a phone: sandbox still sealed",
+      "ok": true,
+      "detail": "Speicher: gesperrt · Host-DOM: gesperrt · Netzwerk: gesperrt"
+    },
+    {
+      "name": "phone board: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone artifact: every dock action fits at 360px without sideways scrolling or pane overlap",
+      "ok": true,
+      "detail": "{\"overflow\":0,\"buttons\":[{\"text\":\"Verwerfen\",\"x\":276.875,\"right\":349.15625,\"bottom\":688,\"height\":36},{\"text\":\"Im Gespräch aufgreifen\",\"x\":16,\"right\":170.625,\"bottom\":732,\"height\":36}],\"paneBottom\":643,\"top\":643}"
+    },
+    {
+      "name": "phone artifact: choosing a scenario offers an explicit discussion on the board",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone artifact: explicit discuss returns to chat and acknowledges the scenario",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet 820 light: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet 820 light: with navigation shown, the board's rectangle fits the viewport",
+      "ok": true,
+      "detail": "{\"viewport\":820,\"rail\":{\"left\":0,\"right\":272,\"width\":272},\"chat\":{\"left\":0,\"right\":377,\"width\":377},\"board\":{\"left\":377,\"right\":820,\"width\":443},\"railVisibility\":\"visible\"}"
+    },
+    {
+      "name": "tablet 820 light: navigation overlays the chat within the viewport with a dismissing scrim",
+      "ok": true,
+      "detail": "{\"left\":0,\"right\":272,\"width\":272}"
+    },
+    {
+      "name": "tablet 820 dark: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet 820 dark: with navigation shown, the board's rectangle fits the viewport",
+      "ok": true,
+      "detail": "{\"viewport\":820,\"rail\":{\"left\":0,\"right\":272,\"width\":272},\"chat\":{\"left\":0,\"right\":377,\"width\":377},\"board\":{\"left\":377,\"right\":820,\"width\":443},\"railVisibility\":\"visible\"}"
+    },
+    {
+      "name": "tablet 820 dark: navigation overlays the chat within the viewport with a dismissing scrim",
+      "ok": true,
+      "detail": "{\"left\":0,\"right\":272,\"width\":272}"
+    },
+    {
+      "name": "tablet 1024 light: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet 1024 light: with navigation shown, the board's rectangle fits the viewport",
+      "ok": true,
+      "detail": "{\"viewport\":1024,\"rail\":{\"left\":0,\"right\":272,\"width\":272},\"chat\":{\"left\":0,\"right\":471,\"width\":471},\"board\":{\"left\":471,\"right\":1024,\"width\":553},\"railVisibility\":\"visible\"}"
+    },
+    {
+      "name": "tablet 1024 light: navigation overlays the chat within the viewport with a dismissing scrim",
+      "ok": true,
+      "detail": "{\"left\":0,\"right\":272,\"width\":272}"
+    },
+    {
+      "name": "tablet 1024 dark: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet 1024 dark: with navigation shown, the board's rectangle fits the viewport",
+      "ok": true,
+      "detail": "{\"viewport\":1024,\"rail\":{\"left\":0,\"right\":272,\"width\":272},\"chat\":{\"left\":0,\"right\":471,\"width\":471},\"board\":{\"left\":471,\"right\":1024,\"width\":553},\"railVisibility\":\"visible\"}"
+    },
+    {
+      "name": "tablet 1024 dark: navigation overlays the chat within the viewport with a dismissing scrim",
+      "ok": true,
+      "detail": "{\"left\":0,\"right\":272,\"width\":272}"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: no violations in any scanned state",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "axe": {
+    "rich-light-1440": [],
+    "architecture-dark-1440": [],
+    "split-wide-dark-1920": [],
+    "split-dark-1440": [],
+    "overview-dark-1440": [],
+    "phone-chat-dark-390": [],
+    "phone-pinned-split-dark": [],
+    "phone-board-dark-390": [],
+    "phone-artifact-pending-dark-360": [],
+    "phone-chat-light-390": [],
+    "phone-pinned-split-light": [],
+    "phone-board-light-390": [],
+    "phone-artifact-pending-light-360": [],
+    "tablet-light-820": [],
+    "tablet-nav-open-light-820": [],
+    "tablet-dark-820": [],
+    "tablet-nav-open-dark-820": [],
+    "tablet-light-1024": [],
+    "tablet-nav-open-light-1024": [],
+    "tablet-dark-1024": [],
+    "tablet-nav-open-dark-1024": []
+  },
+  "motion": {
+    "streaming": {
+      "frames": 296,
+      "steps": 50,
+      "durationMs": 4907,
+      "finalChars": 990,
+      "charsPerStep": {
+        "median": 13,
+        "max": 86
+      },
+      "msPerStep": {
+        "median": 33,
+        "max": 541
+      },
+      "midWordStates": 0,
+      "samples": [
+        [
+          43,
+          0
+        ],
+        [
+          469,
+          7
+        ],
+        [
+          500,
+          10
+        ],
+        [
+          517,
+          23
+        ],
+        [
+          584,
+          37
+        ],
+        [
+          617,
+          46
+        ],
+        [
+          635,
+          68
+        ],
+        [
+          667,
+          92
+        ],
+        [
+          700,
+          99
+        ],
+        [
+          717,
+          116
+        ],
+        [
+          750,
+          121
+        ],
+        [
+          1291,
+          171
+        ],
+        [
+          1351,
+          181
+        ],
+        [
+          1367,
+          199
+        ],
+        [
+          1734,
+          225
+        ],
+        [
+          1767,
+          290
+        ],
+        [
+          1804,
+          332
+        ],
+        [
+          1819,
+          366
+        ],
+        [
+          1967,
+          379
+        ],
+        [
+          2250,
+          390
+        ],
+        [
+          2284,
+          413
+        ],
+        [
+          2300,
+          454
+        ],
+        [
+          2659,
+          458
+        ],
+        [
+          2734,
+          514
+        ],
+        [
+          2767,
+          575
+        ],
+        [
+          2800,
+          661
+        ],
+        [
+          2834,
+          663
+        ],
+        [
+          3017,
+          675
+        ],
+        [
+          3450,
+          681
+        ],
+        [
+          3485,
+          693
+        ],
+        [
+          3500,
+          706
+        ],
+        [
+          3534,
+          724
+        ],
+        [
+          3567,
+          732
+        ],
+        [
+          3584,
+          744
+        ],
+        [
+          3617,
+          752
+        ],
+        [
+          3650,
+          765
+        ],
+        [
+          3850,
+          778
+        ],
+        [
+          3867,
+          789
+        ],
+        [
+          3900,
+          821
+        ],
+        [
+          4217,
+          835
+        ],
+        [
+          4234,
+          852
+        ],
+        [
+          4267,
+          870
+        ],
+        [
+          4305,
+          892
+        ],
+        [
+          4634,
+          904
+        ],
+        [
+          4667,
+          916
+        ],
+        [
+          4684,
+          923
+        ],
+        [
+          4717,
+          951
+        ],
+        [
+          4751,
+          964
+        ],
+        [
+          4784,
+          975
+        ],
+        [
+          4800,
+          981
+        ]
+      ]
+    },
+    "reduced": {
+      "steps": 11,
+      "lengths": [
+        23,
+        121,
+        171,
+        199,
+        366,
+        379,
+        454,
+        663,
+        675,
+        892,
+        981
+      ],
+      "liveAnimation": "none",
+      "paneAnimation": "none"
+    }
+  },
+  "measures": {
+    "reading": {
+      "column": 541,
+      "fontSize": "16px",
+      "lineHeight": "27.2px",
+      "family": "\"SF Pro Text\""
+    },
+    "revision": {
+      "delta": "",
+      "marked": 0,
+      "rev": ""
+    },
+    "revisionPlan": {
+      "found": true,
+      "rev": "Fassung 2",
+      "delta": "4 Elemente neu oder geändert",
+      "marked": 6,
+      "bodyAnimation": "arrive"
+    },
+    "overview": {
+      "sections": [
+        "Nächste Schritte",
+        "Entscheidungen",
+        "Ihre Änderungen",
+        "Verlauf",
+        "Auf dem Blackboard"
+      ],
+      "nextSteps": "Nächste Schritte\nWeiter mit Protokoll persistieren\nWeiter mit Kontextpaket begrenzen\nWeiter mit Wiederherstellung testen"
+    },
+    "phoneSplit-dark": {
+      "axis": "horizontal",
+      "panes": [
+        {
+          "left": 0,
+          "right": 390,
+          "top": 98,
+          "bottom": 467,
+          "height": 369
+        },
+        {
+          "left": 0,
+          "right": 390,
+          "top": 475,
+          "bottom": 844,
+          "height": 369
+        }
+      ]
+    },
+    "artifactDock360-dark": {
+      "overflow": 0,
+      "buttons": [
+        {
+          "text": "Verwerfen",
+          "x": 276.875,
+          "right": 349.15625,
+          "bottom": 688,
+          "height": 36
+        },
+        {
+          "text": "Im Gespräch aufgreifen",
+          "x": 16,
+          "right": 170.625,
+          "bottom": 732,
+          "height": 36
+        }
+      ],
+      "paneBottom": 643,
+      "top": 643
+    },
+    "phoneSplit-light": {
+      "axis": "horizontal",
+      "panes": [
+        {
+          "left": 0,
+          "right": 390,
+          "top": 98,
+          "bottom": 467,
+          "height": 369
+        },
+        {
+          "left": 0,
+          "right": 390,
+          "top": 475,
+          "bottom": 844,
+          "height": 369
+        }
+      ]
+    },
+    "artifactDock360-light": {
+      "overflow": 0,
+      "buttons": [
+        {
+          "text": "Verwerfen",
+          "x": 276.875,
+          "right": 349.15625,
+          "bottom": 688,
+          "height": 36
+        },
+        {
+          "text": "Im Gespräch aufgreifen",
+          "x": 16,
+          "right": 170.625,
+          "bottom": 732,
+          "height": 36
+        }
+      ],
+      "paneBottom": 643,
+      "top": 643
+    }
+  },
+  "finishedAt": "2026-11-28T20:26:31.580Z",
+  "passed": 93,
+  "failed": 0,
+  "blockedRequests": []
+}

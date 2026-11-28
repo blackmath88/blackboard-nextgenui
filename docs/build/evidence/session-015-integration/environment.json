@@ -1,0 +1,13 @@
+{
+  "browserRuntime": {
+    "name": "Chromium",
+    "os_type": "Linux: 7.2.15-1-omarchy (x86_64)",
+    "version": "155.0.8059.84",
+    "version_mod": "Arch Linux"
+  },
+  "nodeRuntime": "v26.12.0",
+  "dependencies": "existing installed workbench node_modules mounted read-only; no installs or downloads",
+  "sourceProductTree": "5664117fdb1ba67108fd2f911f120bb24933c9da",
+  "legacyAppTree": "3a4983924d68ab060499a8a8a3f9f490699984ac",
+  "legacySchemaBlob": "a6b02b60dbc8aa59f0b4d0ffd988c4c08f72e1bc"
+}

@@ -1,0 +1,166 @@
+[
+  {
+    "name": "relative-path fake script registers its canonical role",
+    "ok": true
+  },
+  {
+    "name": "owned fixture HTTP succeeds",
+    "ok": true
+  },
+  {
+    "name": "forged token refuses before TCP",
+    "ok": true
+  },
+  {
+    "name": "wrong role refuses before TCP",
+    "ok": true
+  },
+  {
+    "name": "dead PID refuses before TCP",
+    "ok": true
+  },
+  {
+    "name": "PID start time mismatch refuses before TCP",
+    "ok": true
+  },
+  {
+    "name": "replaced socket inode refuses before TCP",
+    "ok": true
+  },
+  {
+    "name": "missing proof refuses before TCP",
+    "ok": true
+  },
+  {
+    "name": "owned curl positive control succeeds",
+    "ok": true
+  },
+  {
+    "name": "mixed Unix transport and resolver overrides are refused",
+    "ok": true
+  },
+  {
+    "name": "expected stopped fake is normal refusal without fatal sentinel",
+    "ok": true
+  },
+  {
+    "name": "legitimate restart gets a new verified generation",
+    "ok": true
+  },
+  {
+    "name": "fetch refuses unregistered listener before TCP",
+    "ok": true
+  },
+  {
+    "name": "socket positional refuses unregistered listener before TCP",
+    "ok": true
+  },
+  {
+    "name": "socket object refuses unregistered listener before TCP",
+    "ok": true
+  },
+  {
+    "name": "socket normalized array refuses unregistered listener before TCP",
+    "ok": true
+  },
+  {
+    "name": "TLS refuses unregistered listener before TCP",
+    "ok": true
+  },
+  {
+    "name": "WebSocket refuses unregistered listener before TCP",
+    "ok": true
+  },
+  {
+    "name": "curl refuses --config",
+    "ok": true
+  },
+  {
+    "name": "curl refuses -K",
+    "ok": true
+  },
+  {
+    "name": "curl refuses --proxy",
+    "ok": true
+  },
+  {
+    "name": "curl refuses --resolve",
+    "ok": true
+  },
+  {
+    "name": "curl refuses --connect-to",
+    "ok": true
+  },
+  {
+    "name": "curl refuses --unix-socket",
+    "ok": true
+  },
+  {
+    "name": "curl refuses -L",
+    "ok": true
+  },
+  {
+    "name": "curl refuses unregistered listener before TCP",
+    "ok": true
+  },
+  {
+    "name": "occupied app port fails closed with zero TCP",
+    "ok": true
+  },
+  {
+    "name": "occupied fake port fails closed with zero TCP",
+    "ok": true
+  },
+  {
+    "name": "occupied CDP port fails closed with zero TCP",
+    "ok": true
+  },
+  {
+    "name": "proxy forwards only an owned positive target",
+    "ok": true
+  },
+  {
+    "name": "proxy flushes SSE headers and closes an interrupted upstream stream",
+    "ok": true
+  },
+  {
+    "name": "proxy refuses forged target proof before target TCP",
+    "ok": true
+  },
+  {
+    "name": "proxy refuses replaced target socket before target TCP",
+    "ok": true
+  },
+  {
+    "name": "proxy refuses dead target PID before target TCP",
+    "ok": true
+  },
+  {
+    "name": "proxy refuses foreign replacement target with zero TCP",
+    "ok": true
+  },
+  {
+    "name": "proxy refuses a model fixture role even with valid ownership",
+    "ok": true
+  },
+  {
+    "name": "proxy refuses CONNECT tunnel with zero target TCP",
+    "ok": true
+  },
+  {
+    "name": "proxy refuses WebSocket upgrade with zero target TCP",
+    "ok": true
+  },
+  {
+    "name": "external and Unix endpoints refused before connection",
+    "ok": true
+  },
+  {
+    "name": "bad CDP target rejected before WebSocket",
+    "ok": true
+  },
+  {
+    "name": "missing runner proof blocks preload",
+    "ok": true
+  }
+]

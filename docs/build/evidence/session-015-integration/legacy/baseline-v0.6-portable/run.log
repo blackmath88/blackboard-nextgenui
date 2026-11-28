@@ -1,0 +1,93 @@
+== 1. P5 events: server_start, turn, consent id -> controller_add answerRef
+PASS server_start at boot with counts (lines 0, items 0, panes 0, answers 0)
+PASS turn event after the reply: ok, lines and messages as in the transcript
+PASS (setup) the controller asked for the index (threshold 2)
+PASS consent event has an id (c-b206749d); modules.json answers.index.consentId is the same
+PASS controller_add {module: index, answer: yes, answerRef: c-b206749d} logged with the consent
+PASS the pane entry records its rule {metric: messages, threshold: 2}
+PASS /state paneInfo.index: rule, answer yes, recorded
+PASS (setup) map asked (decisions 1)
+PASS always path: the controller re-adds map, controller_add answer always with answerRef = the always answer (c-add4b74b)
+PASS metrics.jsonl is append-only (the content before this section is an unchanged prefix)
+== 2. POST /metric: only index_jump with a message id that exists
+PASS index_jump to m-8519ea66: 200, logged with target and position 1
+PASS unknown target -> 400
+PASS any other event -> 400
+PASS not JSON -> 400
+PASS rejected posts logged nothing (exactly one new line)
+== 3. authorship: item_write ledger, hand edits as file edits
+PASS extraction: one item_write per new item, equal to the item in state.json
+PASS /state: untouched model items carry no prov
+PASS decide: item_write via decide, then decide as the last metrics line
+PASS /state: dec-1 decided through the server -> no prov (decidedBy user)
+PASS hand edit of task-1 text -> /state prov {added: false, fields: [text]}
+PASS the watcher logged file_edit {file: state.json, itemId: task-1, fields: [text]}
+PASS then confirmed through the server: the hand-edited text stays attributed (handFields [text])
+PASS a hand edit undone by hand -> no prov again
+LEGACY GUARD: no listener on 4790
+PASS edited while the server was down: dec-1 status -> prov fields [status]
+PASS hand-added user item task-9 -> prov added
+PASS a model item without ledger entry (older data) -> no prov: the declared author is shown
+PASS state.json carries no authorship field the server added (keys only from the schema)
+== 4. continuity across a restart
+PASS second server_start: lines = the last turn's lines or more
+PASS /stats continuity PASS after 1 restart
+LEGACY GUARD: no listener on 4790
+PASS a transcript cut while the server was down -> continuity NOT YET, 'LOST ... transcript lines'
+== 5. /stats and npm run stats on the v0.6 fixture
+PASS npm run stats -- .pilot-verify-v06c: exit 0, five measures
+PASS fixture verdicts: continuity PASS, consent PASS, usefulness NOT YET, signal PASS, quiet NOT YET
+PASS labelled as fixture data (FIXTURE DATA: 130 of 130 metrics events ...)
+PASS each measure names its threshold from 04-build-plan.md and the numbers behind it
+PASS npm run stats from another directory with an absolute path: same output
+PASS a relative path resolves against the directory npm was run from (INIT_CWD)
+PASS npm run stats is read-only (every file byte-identical, no file added)
+PASS a missing dir: exit 2, usage, nothing created
+LEGACY GUARD: no listener on 4790
+PASS /stats in the server prints exactly the lines of npm run stats (same dir, same moment)
+PASS the live server_start counts as a restart: '4 server starts (3 restarts)', nothing lost
+PASS three index jumps now -> usefulness PASS (3 in this session)
+PASS a hand-written answer in modules.json -> consent NOT YET, 'pane index ... no consent event (file edit)'
+PASS signal counts the hand-made decision of dec-8 as 'decided by file edit'
+== 6. page (headless Chrome): authorship on lines, cards and panes; hand edit -> 'you (file edit)'; jumps; /stats
+== v06
+PASS (setup) the three role pairs differ  (rgb(43, 45, 66)|rgb(255, 200, 168) / rgb(43, 45, 66)|rgb(167, 216, 240) / rgb(43, 45, 66)|rgb(195, 177, 225))
+PASS transcript: every line names its author (you / model + model name / controller / system)  ({"user":"you","userA":"you","asst":"model","asstModel":"frontier","ctl":"controller","sys":"system","sysA":"system","title":"authored by model · frontier"})
+PASS transcript labels use the palette roles: peach you, sky model, lavender controller
+PASS model item decided through the page: "model · morrow · confirmed · confirmed by you <time>"  (dec-1 · model · morrow · confirmed · confirmed by you 10-14 09:06)
+PASS pristine proposal: "model · morrow · proposed", no file-edit mark  (dec-7 · model · morrow · proposed)
+PASS status flipped in the file: "confirmed by you (file edit)"  (dec-8 · model · morrow · confirmed · confirmed by you (file edit))
+PASS column moved in the file: "edited by you (file edit): column"  (task-1 · model · morrow · confirmed · confirmed by you 10-14 09:33 · edited by you (file edit): column)
+PASS item added in the file: "task-7 · you (file edit) · confirmed"  (task-7 · you (file edit) · confirmed)
+PASS the proposed tag is not drawn in the controller pair (lavender stays the controller's)
+PASS times on cards are local with the ISO timestamp as tooltip
+PASS card chips: model sky, you peach
+PASS pane bars name the rule (controller) and the answer (you)  ({"index":"controller · messages ≥ 12 · you: yes 10-15 14:14","map":"controller · decisions ≥ 2 · you: yes 10-14 09:05","kanban":"controller · tasks ≥ 3 · you: always 10-16 10:06"})
+PASS pane bar chips: controller lavender, you peach
+PASS hand edit (dec-7 proposed -> confirmed): the card says "confirmed by you (file edit)" within 1 s  (217 ms)
+PASS the watcher logged file_edit {itemId: dec-7, fields: [status]}
+PASS flipped back by hand: the card is pristine again ("model · morrow · proposed")
+PASS an answer in modules.json without a consent event: pane bar says "you (file edit): yes"
+PASS c on a focused proposal: "confirmed by you <time>"  (task-4 · model · morrow · confirmed · confirmed by you 11-28 20:12)
+PASS then a hand edit of its text: "confirmed by you <time> · edited by you (file edit): text"  (task-4 · model · morrow · confirmed · confirmed by you 11-28 20:12 · edited by you (file edit): text)
+PASS three index clicks -> three index_jump events with the message ids  (["m-f002","m-f010","m-f014"])
+PASS /stats in the page: five verdict lines; usefulness now PASS (three jumps in this session), quiet NOT YET  (pass continuity,pass consent,pass usefulness,pass signal,notyet quiet)
+PASS /stats labels the fixture data
+PASS live reply: "model frontier"  (model frontier)
+PASS live proposal dec-10: "model · morrow · proposed", no file-edit mark  (dec-10 · model · morrow · proposed)
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v06) all passed
+PASS contrast-check.js passes, including the new author chips on the pane bar
+== 7. demo v0.6 within 30 s (ports +200, dir .pilot-demo-verify06)
+   up after 1 s
+PASS demo serves /state within 30 s: three panes with rule and answer; items from model, you, and file edits
+PASS demo /stats: 3 PASS, 2 NOT YET, labelled as fixture data
+PASS try lines: /stats, index clicks, the npm run stats line and the flip one-liner for the demo's own dir
+PASS the printed flip one-liner: dec-7 confirmed, /state prov fields [status] ("confirmed by you (file edit)")
+PASS the printed npm run stats line works as printed (FIXTURE DATA, five measures)
+PASS Ctrl+C on the demo leaves no processes on its ports
+
+ALL v0.6 CHECKS PASSED

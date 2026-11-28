@@ -1,0 +1,14 @@
+{"pid":19,"port":5900,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47620975","netns":"net:[4026532875]","inodes":["18899067"],"generation":"e348eb2801234ca9331862b1"}
+{"pid":27,"port":5907,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"47620991","netns":"net:[4026532875]","inodes":["18897142"],"generation":"776cbf812c2491183e111668"}
+{"pid":115,"port":5900,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47621168","netns":"net:[4026532875]","inodes":["18897236"],"generation":"a525d2ebb989c2b96d16c2c5"}
+{"pid":287,"port":19335,"role":"proxy","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-proxy.cjs","start":"47621488","netns":"net:[4026532875]","inodes":["18897391"],"generation":"e12ec07d2a563ca437b02e46"}
+{"pid":295,"port":5904,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47621504","netns":"net:[4026532875]","inodes":["18899319"],"generation":"8b8dc83fca64703017d5f2e0"}
+{"pid":303,"port":5904,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47621533","netns":"net:[4026532875]","inodes":["18898396"],"generation":"f7044f48aa92fca8f6c42352"}
+{"pid":318,"port":5905,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"47621565","netns":"net:[4026532875]","inodes":["18896751"],"generation":"278a816cd866a6866a4b30bc"}
+{"pid":349,"port":5902,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"47621625","netns":"net:[4026532875]","inodes":["18899382"],"generation":"22ab195d2aa4fa0d388b8042"}
+{"pid":372,"port":19334,"role":"proxy","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-proxy.cjs","start":"47621664","netns":"net:[4026532875]","inodes":["18897493"],"generation":"6b7b3efb414dd6ec3bfc89dc"}
+{"pid":380,"port":9334,"role":"chrome","script":"/usr/lib/chromium/chromium","start":"47621685","netns":"net:[4026532875]","inodes":["18898509"],"generation":"c300da06e7febcab66e5c8df"}
+{"pid":536,"port":5702,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"47622396","netns":"net:[4026532875]","inodes":["18897807"],"generation":"0e79d14e1c0b3eb14e538c08"}
+{"pid":535,"port":5701,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"47622396","netns":"net:[4026532875]","inodes":["18899758"],"generation":"7dfdd2b7b0db15ca4455e92d"}
+{"pid":571,"port":4747,"role":"app","script":"/work/pilot/app/server.js","start":"47622486","netns":"net:[4026532875]","inodes":["18900091"],"generation":"a617c50c517ef87cb86fab51"}
+{"pid":632,"port":4747,"role":"app","script":"/work/pilot/app/server.js","start":"47622817","netns":"net:[4026532875]","inodes":["18899893"],"generation":"dc2002e187135b4343d3ecca"}

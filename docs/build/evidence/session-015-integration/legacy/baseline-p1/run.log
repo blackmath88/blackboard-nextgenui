@@ -1,0 +1,35 @@
+== status bar data at start
+{"chat":{"policy":"fallback","active":"frontier","pinned":false,"last":null,"candidates":["frontier","morrow"],"local":["morrow"],"allowCloudFallback":false},"extract":{"policy":"manual","active":"morrow","pinned":false,"last":null,"candidates":["morrow"],"local":["morrow"],"allowCloudFallback":false},"frame":{"policy":"manual","active":"morrow","pinned":false,"last":null,"candidates":["morrow"],"local":["morrow"],"allowCloudFallback":false},"title":{"policy":"manual","active":null,"pinned":false,"last":null,"candidates":[],"local":[],"allowCloudFallback":false}}
+PASS first reply from frontier
+== /model chat morrow
+{"ok":true,"lines":["chat now uses morrow (pinned: no fallback until /model chat auto)"]}
+PASS /model chat morrow: next assistant line records morrow
+PASS system line records the switch
+PASS status data shows chat active=morrow
+PASS unknown candidate rejected
+PASS /help answers
+PASS commands are not sent or stored as user lines
+== restart: /model choice persists
+PASS after restart chat active=morrow
+== fallback: frontier stopped
+PASS second candidate answered
+{"ts":"2026-11-28T19:32:47.885Z","event":"model_call","role":"chat","candidate":"frontier","model":"fake-frontier","ok":false,"latencyMs":39,"error":"fetch failed"}
+{"ts":"2026-11-28T19:32:47.886Z","event":"fallback","role":"chat","from":"frontier","to":"morrow","reason":"fetch failed"}
+{"ts":"2026-11-28T19:32:48.839Z","event":"model_call","role":"chat","candidate":"morrow","model":"fake-morrow","ok":true,"latencyMs":953,"chars":137}
+{"ts":"2026-11-28T19:32:48.842Z","event":"turn","ok":true,"lines":8,"messages":6}
+{"ts":"2026-11-28T19:32:48.937Z","event":"model_call","role":"extract","candidate":"morrow","model":"fake-morrow","ok":true,"latencyMs":93,"chars":12}
+{"ts":"2026-11-28T19:32:48.939Z","event":"extract","candidate":"morrow","model":"fake-morrow","fromMessage":"m-c05e7559","returned":0,"proposed":0,"dropped":0,"ids":[],"rev":0,"latencyMs":95}
+PASS metrics: failed frontier call, fallback, ok morrow call
+PASS status data shows frontier→morrow (last answer)
+== fallback on HTTP 500
+PASS HTTP 500 falls back to morrow
+PASS metrics logs the HTTP 500
+== fallback on timeout (temp config, timeoutMs 1000, frontier delays 5 s)
+PASS timeout falls back to morrow
+PASS metrics logs 'no reply within 1000 ms'
+   took 2 s
+== manual policy: no fallback
+PASS manual: failure becomes a system line, morrow not tried
+PASS manual: no fallback event
+
+ALL P1 CHECKS PASSED
