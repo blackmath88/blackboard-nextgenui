@@ -22,7 +22,7 @@ import { type ChatEntry, type Model, type Pane, active, assumptionValues } from 
 import { AutoGrow, FollowStudioChat, RevealActiveTab, OrientSplit } from './mount.js'
 import { evaluate, objectIndex, type Expr, type Node, type Representation, type Tone } from './spec.js'
 import { undiscussed } from './update.js'
-import { OverviewId, overviewOf, promotable } from './derive.js'
+import { OverviewId, overviewOf, promotable, revisionChanges } from './derive.js'
 
 type H = HtmlBuilder<Message>
 type Html = ReturnType<H['div']>
@@ -42,27 +42,6 @@ const time = (iso: string) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
 }
 
-/** Object ids whose content differs from the previous revision. */
-const changedIds = (pane: Pane): Set<string> => {
-  const before = pane.history[0]
-  if (!before) return new Set()
-  const snapshot = (root: unknown): Map<string, string> => {
-    const out = new Map<string, string>()
-    const visit = (value: unknown): void => {
-      if (Array.isArray(value)) { value.forEach(visit); return }
-      if (!value || typeof value !== 'object') return
-      const record = value as Record<string, unknown>
-      if (typeof record['id'] === 'string' && !('children' in record)) out.set(record['id'], JSON.stringify(record))
-      Object.values(record).forEach(visit)
-    }
-    visit(root)
-    return out
-  }
-  const old = snapshot(before.root)
-  const changed = new Set<string>()
-  for (const [id, json] of snapshot(pane.rep.root)) if (old.get(id) !== json) changed.add(id)
-  return changed
-}
 
 export const studioView = (model: Model, h: H, deps: { restoreNote: string | undefined; bootedAt: string }): Document => {
   const c = active(model)
@@ -615,7 +594,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     const derivedPane = pane.rep.id === OverviewId
     const fresh = !derivedPane && pane.turnId === lastAssistantId && pane.history.length > 0
     const arrived = !derivedPane && pane.turnId === lastAssistantId
-    const changed = fresh ? changedIds(pane) : new Set<string>()
+    const changed = fresh ? new Set(revisionChanges(pane).keys()) : new Set<string>()
     const turn = c.messages.find((m) => m.id === pane.turnId)
     const ids = objectIndex(pane.rep.root)
     const human = [...Object.keys(c.assumptions), ...Object.keys(c.cards)].some((id) => ids.has(id))

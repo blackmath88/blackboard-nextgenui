@@ -103,7 +103,7 @@ const snapshot = (value: unknown, into: Map<string, string> = new Map()): Map<st
   if (Array.isArray(value)) value.forEach((v) => snapshot(v, into))
   else if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>
-    if (typeof record['id'] === 'string') into.set(record['id'], JSON.stringify(record))
+    if (typeof record['id'] === 'string' && !('children' in record)) into.set(record['id'], JSON.stringify(record))
     Object.values(record).forEach((v) => snapshot(v, into))
   }
   return into
