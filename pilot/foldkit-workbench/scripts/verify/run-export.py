@@ -73,6 +73,11 @@ exported_wrapper = work / 'pilot/foldkit-workbench/scripts/verify/sandbox.sh'
 wrapper = Path(__file__).with_name('sandbox.sh')
 if wrapper.read_bytes() != exported_wrapper.read_bytes():
     raise RuntimeError('Checkout sandbox wrapper differs from requested revision; use its matching checkout')
-result = subprocess.run(['/usr/bin/bash', str(wrapper), args.mode, str(work),
+# Bash reads incrementally: freeze the validated wrapper outside the disposable export.
+wrapper_root = Path(tempfile.mkdtemp(prefix='bb-export-wrapper.', dir='/tmp'))
+frozen_wrapper = wrapper_root / 'pilot/foldkit-workbench/scripts/verify/sandbox.sh'
+frozen_wrapper.parent.mkdir(parents=True)
+frozen_wrapper.write_bytes(exported_wrapper.read_bytes())
+result = subprocess.run(['/usr/bin/bash', str(frozen_wrapper), args.mode, str(work),
                          str(args.node_modules.resolve(strict=True)), str(evidence), *runner_args])
 raise SystemExit(result.returncode)

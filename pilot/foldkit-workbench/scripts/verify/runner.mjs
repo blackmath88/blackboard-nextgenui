@@ -29,7 +29,7 @@ const stages = arg('stages', 'check,dev,prod').split(',').filter((s) => s !== 'g
 const harnesses = arg('harness', 'acceptance,ux,shots').split(',')
 const ports = { dev: Number(arg('dev-port', '4330')), prod: Number(arg('prod-port', '4331')) }
 const KNOWN_STAGES = ['check', 'dev', 'prod']
-const HARNESS = { acceptance: 'scripts/studio-acceptance.mjs', ux: 'scripts/studio-ux.mjs', shots: 'scripts/studio-shots.mjs', gallery: 'scripts/studio-gallery.mjs', motion: 'scripts/studio-motion.mjs' }
+const HARNESS = { journeys: 'scripts/studio-journeys.mjs', acceptance: 'scripts/studio-acceptance.mjs', ux: 'scripts/studio-ux.mjs', shots: 'scripts/studio-shots.mjs', gallery: 'scripts/studio-gallery.mjs', motion: 'scripts/studio-motion.mjs' }
 const LIMIT = { tool: 300_000, harness: 420_000, ready: 60_000, guard: 180_000 }
 const GUARD_PORTS = [4390, 4391, 4392, 4393, 4394, 4395, 4396, 4397]
 

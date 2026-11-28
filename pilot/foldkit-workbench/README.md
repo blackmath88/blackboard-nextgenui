@@ -34,7 +34,7 @@ systemd-run --user --unit=blackboard-verify-UNIQUE \
   --node-modules /path/to/node_modules -- --stages check,dev,prod --harness acceptance,ux,shots
 ```
 
-The output gives the source receipt and fresh evidence directory. Read `summary.json` and individual reports; a missing summary, timeout, failed guard or nonzero status is not a pass. `gallery` and `motion` can be selected as additional guarded harnesses. No reusable host server or fallback port is allowed.
+The validated sandbox wrapper is frozen separately so later checkout edits cannot alter a running shell. The output gives the source receipt and fresh evidence directory. Read `summary.json` and individual reports; a missing summary, timeout, failed guard or nonzero status is not a pass. `gallery`, `motion` and `journeys` can be selected as additional guarded harnesses. No reusable host server or fallback port is allowed.
 
 For one legacy case, use the same supervisor with `run-export.py legacy --node-modules … --npm-root /path/to/lib/node_modules/npm -- p0` (cases: `p0`, `p1`, `p2`, `v0.3`–`v0.13`, `browser-all`, `v0.6-portable`). The installed npm package is copied into the disposable export; the system shasum at `/usr/bin/core_perl/shasum` is required. Every runtime case first executes the negative guard suites. `guards` runs only non-browser negatives; `browser-guards` runs only the browser negatives. `--legacy-baseline <SHA>` before `--` selects a paired unchanged-tree comparison. Legacy scripts only see a disposable `pilot/app`; test-only CDP/CSP overlays and the separately labelled GNU-sed rerun are recorded. Raw legacy failures remain failures. See [integration record](../../docs/build/SESSION-015-INTEGRATION.md).
 

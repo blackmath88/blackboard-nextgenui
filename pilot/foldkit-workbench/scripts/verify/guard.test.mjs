@@ -178,9 +178,9 @@ test('dead child and replaced listener are refused; the replacement receives zer
   assert.equal(replacement.connections, 0)
 })
 
-test('all five harness entrypoints refuse (exit 3) without proof, before any browser launch', () => {
+test('all six harness entrypoints refuse (exit 3) without proof, before any browser launch', () => {
   const env = { PATH: '/usr/bin', HOME: process.env.HOME, TMPDIR: tmpdir(), VERIFY_HOST_NETNS: host.hostNetns, VERIFY_HOST_USERNS: host.hostUserns }
-  for (const harness of ['studio-acceptance.mjs', 'studio-ux.mjs', 'studio-shots.mjs', 'studio-gallery.mjs', 'studio-motion.mjs']) {
+  for (const harness of ['studio-journeys.mjs', 'studio-acceptance.mjs', 'studio-ux.mjs', 'studio-shots.mjs', 'studio-gallery.mjs', 'studio-motion.mjs']) {
     const r = spawnSync(process.execPath, [join(import.meta.dirname, '..', harness), 'http://example.com/studio.html', join(work, 'h')], { env, timeout: 30_000, encoding: 'utf8' })
     assert.equal(r.status, 3, `${harness}: ${r.stderr}`)
     assert.match(r.stderr, /^REFUSED {2}no isolation proof/m, harness)

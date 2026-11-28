@@ -10,6 +10,12 @@ Status: **not yet merge-ready**. Codex is the primary builder by the owner's exp
 - Separate local worktree: `/home/nuc/Projects/mcp/.lab/blackboard-studio-integration-01`; branch `codex/studio-integration-01`, created from the PR head. The Mac worktree was not accessed.
 - Strategy: selective reconciliation on the newer PR product base, not a merge or whole-file overwrite. Preserve the dedicated Session 02 handoff byte-for-byte. Historical evidence imported from closure is labelled historical, not evidence of this candidate.
 
+### PR movement during verification
+
+PR #18 advanced to `1a7a23e1e2b2b139415be3c9b4c7d339e617a1f0` (mobile experience round) while the initial candidate was being verified. The branch remains based on `f14c803`; the newer revision is reconciled by exact context hunks and explicit semantic resolutions, without merging or writing PR #18. Upstream `mobile-round` evidence/screenshots and its build-record additions are imported verbatim as **upstream evidence**, not our execution receipts.
+
+The second reconciliation retains the mobile graph overview/outline, touch card lane actions, docked conversation context, matrix totals and representation chooser. Rich Markdown's numeric heading base remains separate from the new recursive code-copy key; nested code keys cannot collide. Clipboard feedback still waits for success. The docked tray counts all pending conversation edits because its action consumes that same scope. Timeline status follows the current card lane, clearing stale completed/in-progress tones after reopening. Menu focus/keyboard navigation and navigation cleanup receive explicit checks. The new journeys script must pass guarded startup and missing-proof refusal before running. No Fable proposal is imported.
+
 Fourteen paths changed on both sides: README, acceptance harness, and `src/studio/{artifact,derive,markdown,message,model,mount,replay,studio,subscriptions,update,view}` (with `studio.css` and `studio.test.ts` as separate files). Their overlap is substantial; a clean textual application would not establish semantic compatibility.
 
 | Area | Overlap / incompatible assumption | Integration decision |

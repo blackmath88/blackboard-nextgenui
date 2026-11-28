@@ -128,6 +128,32 @@ describe('workspace talks back', () => {
     expect(c.messages.at(-1)!.markdown).toContain('**7 Wochen** (bis W8)')
   })
 
+  it('the representations menu opens, closes on Escape and closes when a pane is chosen', () => {
+    let m = start(starters[0]!.prompt)
+    m = run(m, Message.ToggledTabMenu())
+    expect(m.tabMenu).toBe(true)
+    m = run(m, Message.PressedGlobalKey({ key: 'Escape', inField: false, meta: false }))
+    expect(m.tabMenu).toBe(false)
+    m = run(m, Message.ToggledTabMenu(), Message.FocusedPane({ paneId: 'arch.options' }))
+    expect(m.tabMenu).toBe(false)
+    expect(active(m).focusPaneId).toBe('arch.options')
+    expect(run(m, Message.ToggledTabMenu(), Message.StartedConversation()).tabMenu).toBe(false)
+    expect(run(m, Message.ToggledTabMenu(), Message.OpenedRecentPane({ conversationId: active(m).id, paneId: 'arch.options' })).tabMenu).toBe(false)
+    // View state only: never persisted.
+    expect(encodeStudio(run(m, Message.ToggledTabMenu()))).not.toContain('tabMenu')
+  })
+
+  it('copying a code block marks that block and leaves the conversation untouched', () => {
+    const m0 = start(starters[0]!.prompt)
+    const { model, commands } = update(m0, Message.CopiedCode({ key: 'm-1/2', text: 'npm ci' }))
+    expect(model.copied).toBe(m0.copied)
+    expect(run(model, Message.FinishedCopy({ messageId: 'm-1/2' })).copied).toBe('m-1/2')
+    expect(run(model, Message.FinishedCopy({ messageId: null })).copied).toBeNull()
+    expect(commands?.length).toBe(1)
+    expect(model.conversations).toEqual(m0.conversations)
+    expect(run(model, Message.FinishedCopy({ messageId: 'm-1/2' }), Message.ClearedCopied({ messageId: 'm-1/2' })).copied).toBeNull()
+  })
+
   it('the scenario comparison fills the reserve delta', () => {
     let m = start(starters[1]!.prompt)
     m = settle(run(m, Message.ChangedAssumption({ paneId: 'budget.plan', id: 'b.dev', value: 300_000 }), Message.ClickedAction({ action: 'edit-assumption' })))

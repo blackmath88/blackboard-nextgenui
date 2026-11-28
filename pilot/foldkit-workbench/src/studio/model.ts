@@ -150,6 +150,8 @@ export const Model = Schema.Struct({
   hover: Schema.optional(Schema.NullOr(Schema.String)),
   /** Message whose text was just copied. Not persisted. */
   copied: Schema.optional(Schema.NullOr(Schema.String)),
+  /** The "all representations" menu of the Blackboard is open. Not persisted. */
+  tabMenu: Schema.optional(Schema.Boolean),
   /** User message being edited in the composer. Not persisted. */
   editing: Schema.optional(Schema.NullOr(Schema.String)),
   /** The Blackboard changed while the phone showed the chat. Not persisted. */

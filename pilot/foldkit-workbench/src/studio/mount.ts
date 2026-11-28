@@ -154,3 +154,29 @@ export const OrientSplit = Mount.define('OrientSplit', {
     return () => observer.disconnect()
   }), cleanup => Effect.sync(cleanup)).pipe(Effect.as(Message.Saved())),
 })
+
+/** Keyboard navigation for the representation chooser; Foldkit owns menu state. */
+export const FocusTabMenu = Mount.define('FocusTabMenu', {
+  messages: [Message.Saved],
+  execute: ({ element }) => Effect.acquireRelease(
+    Effect.sync(() => {
+      if (!(element instanceof HTMLElement)) return () => {}
+      const items = () => [...element.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+      const toggle = document.querySelector<HTMLButtonElement>('.tab-menu-toggle')
+      const first = element.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? items()[0]
+      first?.focus()
+      const keydown = (event: KeyboardEvent) => {
+        const all = items(), current = all.indexOf(document.activeElement as HTMLButtonElement)
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? all.length - 1 : event.key === 'ArrowDown' ? (current + 1) % all.length : event.key === 'ArrowUp' ? (current - 1 + all.length) % all.length : -1
+        if (index >= 0) { event.preventDefault(); all[index]?.focus() }
+        if (event.key === 'Escape') toggle?.focus()
+        if (event.key === 'Tab') toggle?.click()
+      }
+      element.addEventListener('keydown', keydown)
+      return () => {
+        element.removeEventListener('keydown', keydown)
+        if (!document.activeElement || document.activeElement === document.body || element.contains(document.activeElement)) toggle?.focus()
+      }
+    }), cleanup => Effect.sync(cleanup),
+  ).pipe(Effect.as(Message.Saved())),
+})

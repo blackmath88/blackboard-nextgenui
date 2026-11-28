@@ -1,6 +1,6 @@
 # Session 02 implementation brief — proposed, not started
 
-This is a proposed implementation brief, not authorisation to run inference. The dedicated `GENERATIVE-EXPERIENCE-SESSION-02-HANDOFF.md` and original Session 02 section remain authoritative historical handoffs, unchanged. Session 01.5 closure `3786f7b` is accepted as implementation closure, not merge-ready. Integration is being verified separately on `codex/studio-integration-01`, based on PR #18 head `f14c803`; see [integration evidence and verdict](SESSION-015-INTEGRATION.md). Do not use the earlier closure's verification as evidence for the combined candidate.
+This is a proposed implementation brief, not authorisation to run inference. The dedicated `GENERATIVE-EXPERIENCE-SESSION-02-HANDOFF.md` and original Session 02 section remain authoritative historical handoffs, unchanged. Session 01.5 closure `3786f7b` is accepted as implementation closure, not merge-ready. Integration is being verified separately on `codex/studio-integration-01`, based on PR #18 head `f14c803` with the later `1a7a23e` mobile round reconciled; see [integration evidence and verdict](SESSION-015-INTEGRATION.md). Do not use the earlier closure's verification as evidence for the combined candidate.
 
 ## Outcome to prove
 

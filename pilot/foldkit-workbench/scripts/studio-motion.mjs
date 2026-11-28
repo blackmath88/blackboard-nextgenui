@@ -71,7 +71,7 @@ await record('02-selection-and-correspondence', 'Auswahl, Hover-Verknüpfung, Di
   await page.waitForTimeout(500)
   await page.getByRole('tab', { name: 'Systemlandkarte' }).click()
   await page.waitForTimeout(500)
-  await page.locator('g.dnode', { hasText: 'Artefakt-Brücke' }).click()
+  await page.locator('.diagram-scroll g.dnode', { hasText: 'Artefakt-Brücke' }).click()
   await page.waitForTimeout(900)
 })
 

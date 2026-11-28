@@ -158,7 +158,7 @@ const FormulaPrompt = 'Zeig mir die Formel für die Reserve mit einem Rechenweg.
   const rich = page.locator('.msg.assistant').last()
   const counts = await rich.evaluate((el) => ({
     h2: el.querySelectorAll('h2.md-h').length, h3: el.querySelectorAll('h3.md-h').length, table: el.querySelectorAll('.md-table table').length,
-    rightAligned: el.querySelectorAll('.md-table td.num').length, code: el.querySelectorAll('.md-code pre code').length, lang: el.querySelector('.md-code-head')?.textContent ?? '',
+    rightAligned: el.querySelectorAll('.md-table td.num').length, code: el.querySelectorAll('.md-code pre code').length, lang: el.querySelector('.md-code-head > span')?.textContent ?? '',
     math: el.querySelectorAll('math').length, display: el.querySelectorAll('.math-block math').length, nested: el.querySelectorAll('ol li ul li').length, quote: el.querySelectorAll('blockquote').length,
     dollars: (el.querySelector('.prose')?.innerText.match(/\$/g) ?? []).length,
   }))

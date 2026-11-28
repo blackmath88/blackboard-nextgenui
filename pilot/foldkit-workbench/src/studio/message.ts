@@ -31,6 +31,8 @@ export const Message = defineMessageUnion({
   ResetBoardWidth: {},
   StoppedStream: {},
   CopiedMessage: { messageId: Schema.String },
+  CopiedCode: { key: Schema.String, text: Schema.String },
+  ToggledTabMenu: {},
   FinishedCopy: { messageId: Schema.NullOr(Schema.String) },
   ClearedCopied: { messageId: Schema.String },
   RetriedLast: {},

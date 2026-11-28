@@ -83,7 +83,7 @@ const run = async (width, scheme) => {
   await page.getByRole('tab', { name: 'Systemlandkarte' }).click()
   await page.waitForTimeout(400)
   // Phones show the diagram as a layered outline.
-  await (phone ? page.locator('.do-node').filter({ has: page.locator('.do-label', { hasText: /^Artefakt-Brücke$/ }) }) : page.locator('g.dnode', { hasText: 'Artefakt-Brücke' })).click()
+  await (phone ? page.locator('.do-node').filter({ has: page.locator('.do-label', { hasText: /^Artefakt-Brücke$/ }) }) : page.locator('.diagram-scroll g.dnode', { hasText: 'Artefakt-Brücke' })).click()
   await page.waitForTimeout(400)
   await shot('05-diagram-selected')
   if (!phone) await act('Untersuchen')

@@ -19,7 +19,7 @@ import { starters } from './director.js'
 import { blocks, inlines, streamSafe, mathMarkup, type Inline, type Block } from './markdown.js'
 import { Message, type ExplicitAction } from './message.js'
 import { type ChatEntry, type Model, type Pane, active, assumptionValues } from './model.js'
-import { AutoGrow, FollowStudioChat, RevealActiveTab, OrientSplit } from './mount.js'
+import { AutoGrow, FollowStudioChat, RevealActiveTab, OrientSplit, FocusTabMenu } from './mount.js'
 import { evaluate, objectIndex, type Expr, type Node, type Representation, type Tone } from './spec.js'
 import { undiscussed } from './update.js'
 import { OverviewId, overviewOf, promotable, revisionChanges } from './derive.js'
@@ -95,7 +95,8 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
 
   const alignClass = (a: 'start' | 'end' | 'center' | undefined) => (a === 'end' ? 'num' : a === 'center' ? 'mid' : '')
   /** `base` is the heading level a top-level Markdown heading maps to (keeps the page outline in order). */
-  const blockNodes = (list: ReadonlyArray<Block>, base: number): Html[] => list.map((b): Html => {
+  const blockNodes = (list: ReadonlyArray<Block>, base: number, copyKey?: string): Html[] => list.map((b, bi): Html => {
+    const key = copyKey ? `${copyKey}/${bi}` : undefined
     switch (b.kind) {
       case 'heading': {
         // Replies usually open at "##": "#" and "##" both map to the first rank.
@@ -105,17 +106,20 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         return tag([h.Class(`md-h md-h${rank}`)], inlineNodes(b.inline))
       }
       case 'paragraph': return h.p([], inlineNodes(b.inline))
-      case 'quote': return h.blockquote([], blockNodes(b.blocks, base))
+      case 'quote': return h.blockquote([], blockNodes(b.blocks, base, key))
       case 'rule': return h.hr([])
       case 'math': return model.mathReady ? h.div([h.Class('math-block'), h.InnerHTML(mathMarkup(b.tex, true))], []) : h.div([h.Class('math-block')], [h.code([h.Class('math-src')], [b.tex])])
       case 'code': return h.div([h.Class('md-code')], [
-        ...(b.lang ? [h.span([h.Class('md-code-head')], [b.lang])] : []),
+        ...(b.lang || key ? [h.div([h.Class('md-code-head')], [
+          h.span([], [b.lang || 'Code']),
+          ...(key ? [h.button([h.Type('button'), h.Class('code-copy'), h.AriaLabel(model.copied === key ? 'Code kopiert' : 'Code kopieren'), h.OnClick(Message.CopiedCode({ key, text: b.text }))], [model.copied === key ? checkIcon(h) : copyIcon(h), model.copied === key ? 'Kopiert' : 'Kopieren'])] : []),
+        ])] : []),
         h.pre([h.Tabindex(0), ...(b.lang ? [h.AriaLabel(`Code, ${b.lang}`)] : [h.AriaLabel('Code')])], [h.code([], [b.text])]),
       ])
-      case 'list': return (b.ordered ? h.ol : h.ul)([...(b.items.some((i) => i.checked !== undefined) ? [h.Class('tasks')] : []), ...(b.ordered && b.start !== undefined ? [h.Attribute('start', String(b.start))] : [])], b.items.map((item) => h.li([], [
+      case 'list': return (b.ordered ? h.ol : h.ul)([...(b.items.some((i) => i.checked !== undefined) ? [h.Class('tasks')] : []), ...(b.ordered && b.start !== undefined ? [h.Attribute('start', String(b.start))] : [])], b.items.map((item, ii) => h.li([], [
         ...(item.checked !== undefined ? [h.span([h.Class(`task${item.checked ? ' done' : ''}`), h.Role('img'), h.AriaLabel(item.checked ? 'erledigt' : 'offen')], [item.checked ? '✓' : ''])] : []),
         ...inlineNodes(item.inline),
-        ...blockNodes(item.blocks, base),
+        ...blockNodes(item.blocks, base, key ? `${key}/item${ii}` : undefined),
       ])))
       case 'table': return h.div([h.Class('md-table'), h.Tabindex(0), h.Role('group'), h.AriaLabel('Tabelle')], [h.table([], [
         h.thead([], [h.tr([], b.headInline.map((cell, i) => h.th([h.Class(alignClass(b.align[i]))], inlineNodes(cell))))]),
@@ -124,7 +128,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     }
   })
 
-  const prose = (markdown: string, cls = 'prose', base = 2): Html => h.div([h.Class(cls)], blockNodes(blocks(markdown), base))
+  const prose = (markdown: string, cls = 'prose', base = 2, copyKey?: string): Html => h.div([h.Class(cls)], blockNodes(blocks(markdown), base, copyKey))
 
   // ------------------------------------------------------------ rail
   const pinnedPanes = model.conversations.flatMap((conv) => conv.panes.filter((p) => p.pinned).map((p) => ({ conv, p }))).slice(0, 6)
@@ -171,7 +175,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
       return h.li([h.Class(`msg user${model.editing === entry.id ? ' editing' : ''}`), h.Key(entry.id), h.DataAttribute('message-id', entry.id)], [
         ...(entry.context.length ? [h.div([h.Class('msg-context')], entry.context.map((ref) =>
           h.button([h.Type('button'), h.Class(`ctx${hover === ref.objectId ? ' linked' : ''}`), h.Title(ref.kind), h.OnClick(Message.ClickedRef({ objectId: ref.objectId })), ...hoverOn(ref.objectId)], [ref.label])))] : []),
-        h.div([h.Class('bubble')], [prose(entry.markdown)]),
+        h.div([h.Class('bubble')], [prose(entry.markdown, 'prose', 2, entry.id)]),
         h.div([h.Class('msg-actions')], [
           ...(entry.packet ? [iconButton('Was die KI sieht', infoIcon(h), Message.InspectedPacket({ messageId: entry.id }))] : []),
           iconButton(model.copied === entry.id ? 'Kopiert' : 'Kopieren', model.copied === entry.id ? checkIcon(h) : copyIcon(h), Message.CopiedMessage({ messageId: entry.id })),
@@ -185,7 +189,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     return h.li([h.Class(`msg assistant${live ? ' live' : ''}`), h.Key(live ? 'live' : entry.id), ...(live ? [h.AriaBusy(true)] : [])], [
       thinking
         ? h.div([h.Class('thinking'), h.Role('status')], [h.span([h.Class('thinking-dot'), h.AriaHidden(true)], []), 'Denkt nach'])
-        : prose(live ? streamSafe(entry.markdown) : entry.markdown),
+        : prose(live ? streamSafe(entry.markdown) : entry.markdown, 'prose', 2, live ? undefined : entry.id),
       ...(entry.refused ? [h.p([h.Class('refused'), h.Role('status')], [entry.refused])] : []),
       ...(entry.stopped ? [h.p([h.Class('stopped')], ['Angehalten. Das Blackboard wurde nicht verändert.'])] : []),
       ...(!live ? [h.div([h.Class(`msg-actions${last ? ' last' : ''}`)], [
@@ -386,14 +390,17 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         // Narrow Blackboards (phone, stacked split): option totals pinned on top, each criterion a row with one
         // narrow column per option, so a criterion still compares across options without sideways scrolling.
         const cards = h.div([h.Class('matrix-cards'), h.Style({ '--n': String(node.options.length) })], [
+          // The option names stay in view while totals and criteria scroll, so a pip column never loses its option.
           h.div([h.Class('mc-opts')], node.options.map((o) => h.button([
             h.Type('button'), h.Class(`mc-opt${o.id === best ? ' best' : ''}${mark(o.id)}`), h.AriaPressed(String(selected.has(o.id))), h.OnClick(pick(paneId, o.id)), ...hoverOn(o.id),
-          ], [
-            h.span([h.Class('mc-label')], [o.label]),
-            h.span([h.Class('mc-total')], [h.span([h.Class('total-num')], [`${total(o.id)}`]), h.span([h.Class('mc-max')], [` / ${max}`])]),
-            h.span([h.Class('total-bar')], [h.span([h.Style({ width: `${(total(o.id) / max) * 100}%` })], [])]),
-            h.span([h.Class('best-note')], [o.id === best ? 'vorn' : '\u00a0']),
-          ]))),
+          ], [h.span([h.Class('mc-label')], [o.label]), ...(o.id === best ? [h.span([h.Class('best-note')], ['vorn'])] : [])]))),
+          h.div([h.Class('mc-row mc-totals')], [
+            h.div([h.Class('mc-crit')], ['Gewichtete Punkte', h.span([h.Class('weight')], [`von ${max}`])]),
+            h.div([h.Class('mc-cells')], node.options.map((o) => h.span([h.Class(`mc-cell mc-total${o.id === best ? ' best' : ''}${mark(o.id)}`)], [
+              h.span([h.Class('total-num')], [`${total(o.id)}`]),
+              h.span([h.Class('total-bar')], [h.span([h.Style({ width: `${(total(o.id) / max) * 100}%` })], [])]),
+            ]))),
+          ]),
           ...node.criteria.map((cr) => h.div([h.Class('mc-row')], [
             h.div([h.Class('mc-crit')], [cr.label, h.span([h.Class(weightClass(cr)), h.Title('Gewicht')], [`×${weightOf(cr)}`])]),
             h.div([h.Class('mc-cells')], node.options.map((o) => {
@@ -451,7 +458,18 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
       case 'diagram': return diagram(h, node, paneId, selected, hover, changed)
       case 'timeline': {
         const weeks = Array.from({ length: Math.max(1, node.span) }, (_, i) => i)
-        const tones = new Set<string>(node.items.map((i) => i.tone ?? 'none'))
+        // Status comes from the plan's own board where one exists (matched by id suffix), so a moved card shows
+        // at once. A flagged risk stays flagged until its card is done.
+        const walk = (n: Node): Node[] => (n.type === 'section' || n.type === 'grid' ? n.children.flatMap(walk) : [n])
+        const planBoard = walk(pane.rep.root).find((n) => n.type === 'board')
+        const suffix = (id: string) => id.split('.').slice(1).join('.')
+        const statusOf = (item: (typeof node.items)[number]): Tone | undefined => {
+          const card = planBoard?.type === 'board' ? planBoard.cards.find((x) => suffix(x.id) === suffix(item.id)) : undefined
+          if (!card) return item.tone
+          const lane = c.cards[card.id] ?? card.lane
+          return lane === 'done' ? 'positive' : item.tone === 'caution' ? 'caution' : lane === 'doing' ? 'accent' : undefined
+        }
+        const tones = new Set<string>(node.items.map((i) => statusOf(i) ?? 'none'))
         const legend: Array<[string, string]> = ([['positive', 'erledigt'], ['accent', 'in Arbeit'], ['none', 'geplant'], ['caution', 'Risiko']] as Array<[string, string]>).filter(([t]) => tones.has(t))
         return h.div([h.Class('n-timeline'), h.Style({ '--span': String(node.span) })], [
           h.div([h.Class('tl-scroll')], [
@@ -463,9 +481,10 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
                 ...weeks.map((w) => h.span([h.Class('tl-cell'), h.Style({ gridColumn: String(w + 2) }), h.AriaHidden(true)], [])),
                 h.button([
                   h.Type('button'),
-                  h.Class(`tl-bar${item.milestone ? ' milestone' : ''}${toneClass(item.tone)}${mark(item.id)}`),
+                  h.Class(`tl-bar${item.milestone ? ' milestone' : ''}${toneClass(statusOf(item))}${mark(item.id)}`),
                   h.Style({ gridColumn: `${item.start + 2} / span ${Math.max(1, item.length)}` }),
                   h.AriaLabel(`${item.label}: Woche ${item.start + 1} bis ${item.start + item.length}${!item.milestone && item.length >= 3 ? ` · ${item.length} W` : ''}`),
+                  h.Title(({ positive: 'erledigt', accent: 'in Arbeit', caution: 'Risiko' } as Record<string, string>)[statusOf(item) ?? ''] ?? 'geplant'),
                   h.AriaPressed(String(selected.has(item.id))),
                   h.OnClick(pick(paneId, item.id)),
                 ], [item.milestone ? '' : (item.length >= 3 ? `${item.length} W` : '')]),
@@ -506,6 +525,14 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
                   ...(li > 0 ? [h.button([h.Type('button'), h.Class('mini'), h.AriaLabel(`${card.title} nach ${node.lanes[li - 1]!.label}`), h.Title(`Nach ${node.lanes[li - 1]!.label}`), h.OnClick(Message.MovedCard({ paneId, cardId: card.id, lane: node.lanes[li - 1]!.id }))], [chevronIcon(h, 'left')])] : []),
                   ...(li < node.lanes.length - 1 ? [h.button([h.Type('button'), h.Class('mini'), h.AriaLabel(`${card.title} nach ${node.lanes[li + 1]!.label}`), h.Title(`Nach ${node.lanes[li + 1]!.label}`), h.OnClick(Message.MovedCard({ paneId, cardId: card.id, lane: node.lanes[li + 1]!.id }))], [chevronIcon(h, 'right')])] : []),
                 ]),
+                // A selected card offers its lanes directly: the touch-sized way to move it (drag and arrows remain).
+                ...(selected.has(card.id) ? [h.div([h.Class('lane-pick'), h.Role('group'), h.AriaLabel(`${card.title} verschieben`)], [
+                  h.span([h.Class('lane-pick-label')], ['Verschieben']),
+                  ...node.lanes.map((l) => h.button([
+                    h.Type('button'), h.Class(l.id === lane.id ? 'on' : ''), h.AriaPressed(String(l.id === lane.id)), h.AriaLabel(`Verschieben nach ${l.label}`),
+                    ...(l.id === lane.id ? [] : [h.OnClick(Message.MovedCard({ paneId, cardId: card.id, lane: l.id }))]),
+                  ], [l.label])),
+                ])] : []),
               ])
             }),
             ...(cards.length === 0 ? [h.p([h.Class('lane-empty')], ['Hierher ziehen'])] : []),
@@ -647,6 +674,10 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         ...(pendingPatch?.upsert.filter((r) => !c.panes.some((p) => p.rep.id === r.id)).map((r) => h.span([h.Class('tab ghost-tab'), h.AriaHidden(true)], [h.span([h.Class('tab-label')], [r.title])])) ?? []),
       ]),
       h.div([h.Class('board-tools')], [
+        ...(ordered.length >= 3 ? [h.button([
+          h.Type('button'), h.Class(`icon tab-menu-toggle${model.tabMenu ? ' on' : ''}`), h.AriaExpanded(Boolean(model.tabMenu)), h.AriaLabel('Alle Darstellungen'), h.Title('Alle Darstellungen'),
+          h.OnClick(Message.ToggledTabMenu()),
+        ], [chevronDownIcon(h)])] : []),
         h.button([
           h.Type('button'), h.Class(`icon split-toggle${model.split ? ' on' : ''}`), h.Disabled(!canSplit),
           h.AriaPressed(String(model.split)), h.AriaLabel('Angeheftete Darstellung daneben zeigen'),
@@ -656,6 +687,15 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         h.button([h.Type('button'), h.Class(`icon log-toggle${model.showLog ? ' on' : ''}`), h.AriaPressed(String(model.showLog)), h.AriaLabel('Interaktionsprotokoll'), h.Title('Interaktionsprotokoll (technisch)'), h.OnClick(Message.ToggledLog())], [listIcon(h)]),
       ]),
     ]),
+    ...(model.tabMenu ? [
+      h.button([h.Type('button'), h.Class('tab-menu-scrim'), h.AriaLabel('Liste schliessen'), h.Tabindex(-1), h.OnClick(Message.ToggledTabMenu())], []),
+      h.div([h.Class('tab-menu'), h.OnMount(FocusTabMenu()), h.Role('menu'), h.AriaLabel('Alle Darstellungen')], ordered.map((p) => h.button([
+        h.Type('button'), h.Role('menuitemradio'), h.AriaChecked(p === focus), h.Class(p === focus ? 'on' : ''), h.OnClick(Message.FocusedPane({ paneId: p.rep.id })),
+      ], [
+        h.span([h.Class('tm-title')], [...(p.pinned ? [pinIcon(h)] : []), p.rep.title]),
+        ...(p.rep.purpose ? [h.span([h.Class('tm-sub')], [p.rep.purpose])] : []),
+      ]))),
+    ] : []),
     focus
       ? (secondary ? h.div([h.Class('panes'), h.Style({ '--split-first': `${model.splitRatio}fr`, '--split-second': `${1 - model.splitRatio}fr` })], [paneView(focus, 'primary'),
         h.div([h.Class('split-resizer'), h.Role('separator'), h.AriaOrientation('vertical'), h.OnMount(OrientSplit()), h.Tabindex(0), h.AriaLabel('Aufteilung der beiden Darstellungen'), h.AriaValuemin(30), h.AriaValuemax(70), h.AriaValuenow(Math.round(model.splitRatio * 100)),
@@ -671,16 +711,32 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
             h.p([h.Class('board-empty-sub')], ['Sobald das Gespräch Struktur bekommt, erscheint sie hier — und bleibt, während Sie weiterdenken.']),
           ]),
         ]),
-    ...(c.selection.length || edits.length || moves.length || c.pendingArtifact ? [h.div([h.Class('board-tray narrow-only'), h.Role('group'), h.AriaLabel('Aktionen auf dem Blackboard')], [
-      ...(c.selection.length ? [
+    // Phone: whatever the Blackboard has pending for the conversation is offered where the thumb is —
+    // a selection, changed assumptions, moved cards, a simulator scenario. Same actions as the composer tray.
+    ...(c.selection.length || edits.length || moves.length || c.pendingArtifact ? [h.div([h.Class('board-tray narrow-only'), h.Role('group'), h.AriaLabel('Kontext für das Gespräch')], [
+      ...(c.selection.length ? [h.div([h.Class('bt-row')], [
         h.span([h.Class('board-tray-count')], [`${c.selection.length} ausgewählt`]),
-        h.button([h.Type('button'), h.Class('quiet'), h.OnClick(Message.ClearedSelection())], ['Aufheben']),
+        h.button([h.Type('button'), h.Class('icon bt-clear'), h.AriaLabel('Auswahl aufheben'), h.Title('Auswahl aufheben'), h.OnClick(Message.ClearedSelection())], [closeIcon(h)]),
+        h.span([h.Class('spacer')], []),
         ...actions.map(([action, label]) => actButton(action, label)),
         h.button([h.Type('button'), h.Class('act ghost-act'), h.OnClick(Message.AskedAboutSelection())], ['Fragen']),
-      ] : []),
-      ...(edits.length ? [actButton('edit-assumption', 'Auswirkungen besprechen')] : []),
-      ...(moves.length ? [actButton('move-card', 'Plan neu bewerten')] : []),
-      ...(c.pendingArtifact ? [actButton('artifact-event', 'Im Gespräch aufgreifen')] : []),
+      ])] : []),
+      ...(edits.length ? [h.div([h.Class('bt-row')], [
+        h.span([h.Class('board-tray-count human-dot')], [`${countOf(edits)} geändert`]),
+        h.span([h.Class('spacer')], []),
+        actButton('edit-assumption', 'Auswirkungen besprechen'),
+      ])] : []),
+      ...(moves.length ? [h.div([h.Class('bt-row')], [
+        h.span([h.Class('board-tray-count human-dot')], [`${countOf(moves)} verschoben`]),
+        h.span([h.Class('spacer')], []),
+        actButton('move-card', 'Plan neu bewerten'),
+      ])] : []),
+      ...(c.pendingArtifact ? [h.div([h.Class('bt-row')], [
+        h.span([h.Class('board-tray-count human-dot')], [`Szenario: ${String(c.pendingArtifact.payload['weeks'] ?? '?').replace('.', ',')} Wochen`]),
+        h.span([h.Class('spacer')], []),
+        h.button([h.Type('button'), h.Class('quiet'), h.OnClick(Message.DiscardedArtifactEvent())], ['Verwerfen']),
+        actButton('artifact-event', 'Im Gespräch aufgreifen'),
+      ])] : []),
     ])] : []),
     ...(model.showLog ? [h.div([h.Class('log'), h.Role('region'), h.AriaLabel('Interaktionsprotokoll')], [
       h.div([h.Class('log-head')], [h.h3([], ['Interaktionsprotokoll']), h.span([h.Class('faint')], ['typisiert, neueste zuerst'])]),
@@ -740,128 +796,164 @@ const wrap = (text: string, width: number, lines: number): string[] => {
 
 const diagram = (h: H, node: Extract<Node, { type: 'diagram' }>, paneId: string, selected: ReadonlySet<string>, hover: string | null, changed: ReadonlySet<string>): Html => {
   const layers = Math.max(1, ...node.nodes.map((n) => n.layer + 1))
-  // Wide systems (four or more layers) read top-down so they fit a Blackboard column at real type size.
-  const vertical = layers >= 4
-  const nodeW = 164, gapX = vertical ? 20 : 44, gapY = vertical ? 46 : 14, padX = 12
-  const labelLines = new Map(node.nodes.map((n) => [n.id, wrap(n.label, 19, 2)]))
-  const detailLines = new Map(node.nodes.map((n) => [n.id, n.detail ? wrap(n.detail, 24, 2) : []]))
-  const heightOf = (id: string) => 18 + (labelLines.get(id)!.length * 17) + (detailLines.get(id)!.length * 15) + 4
   const perLayer = Array.from({ length: layers }, (_, l) => node.nodes.filter((n) => n.layer === l))
-  const pos = new Map<string, { x: number; y: number; h: number }>()
-  const bands: Array<{ x: number; y: number; w: number; h: number; label: string | undefined }> = []
-  let W: number
-  let H: number
-  if (vertical) {
-    const widest = Math.max(...perLayer.map((l) => l.length))
-    W = widest * nodeW + (widest - 1) * gapX + padX * 2
-    const labelH = node.layers ? 26 : 8
-    let y = 4
-    perLayer.forEach((list, l) => {
-      const rowH = Math.max(40, ...list.map((n) => heightOf(n.id)))
-      const rowW = list.length * nodeW + Math.max(0, list.length - 1) * gapX
-      let x = (W - rowW) / 2
-      bands.push({ x: 4, y, w: W - 8, h: labelH + rowH + 12, label: node.layers?.[l] })
-      list.forEach((n) => {
-        pos.set(n.id, { x, y: y + labelH + (rowH - heightOf(n.id)) / 2, h: heightOf(n.id) })
-        x += nodeW + gapX
-      })
-      y += labelH + rowH + 12 + (l < layers - 1 ? gapY - 12 : 0)
-    })
-    H = y + 6
-  } else {
-    const top = node.layers ? 34 : 12
-    W = layers * nodeW + (layers - 1) * gapX + padX * 2
-    const columnHeight = (list: typeof node.nodes) => list.reduce((sum, n) => sum + heightOf(n.id) + gapY, -gapY)
-    const tallest = Math.max(...perLayer.map(columnHeight))
-    H = top + tallest + 34
-    perLayer.forEach((list, l) => {
-      const x = padX + l * (nodeW + gapX)
-      bands.push({ x: x - 8, y: 4, w: nodeW + 16, h: H - 8, label: node.layers?.[l] })
-      let y = top + (tallest - columnHeight(list)) / 2
-      list.forEach((n) => {
-        const nh = heightOf(n.id)
-        pos.set(n.id, { x, y, h: nh })
-        y += nh + gapY
-      })
-    })
-  }
-  const focusId = [...selected].find((id) => pos.has(id)) ?? (hover && pos.has(hover) ? hover : undefined)
+  const known = new Set(node.nodes.map((n) => n.id))
+  const focusId = [...selected].find((id) => known.has(id)) ?? (hover && known.has(hover) ? hover : undefined)
   const lit = (id: string) => selected.has(id) || hover === id
   const hasFocus = focusId !== undefined
   const touches = (e: { from: string; to: string }) => lit(e.from) || lit(e.to)
-  const edge = (e: (typeof node.edges)[number], i: number) => {
-    const a = pos.get(e.from), b = pos.get(e.to)
-    if (!a || !b) return h.g([], [])
-    let d: string
-    const forward = vertical ? b.y > a.y + a.h / 2 : b.x > a.x
-    const backward = vertical ? b.y + b.h / 2 < a.y : b.x < a.x
-    if (vertical && forward) {
-      const x1 = a.x + nodeW / 2, y1 = a.y + a.h, x2 = b.x + nodeW / 2, y2 = b.y - 5, my = (y1 + y2) / 2
-      d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`
-    } else if (vertical && backward) {
-      const side = Math.max(a.x, b.x) + nodeW, x1 = a.x + nodeW, y1 = a.y + a.h / 2, x2 = b.x + nodeW + 5, y2 = b.y + b.h / 2
-      d = `M${x1},${y1} C${side + 28},${y1} ${side + 28},${y2} ${x2},${y2}`
-    } else if (vertical) {
-      const leftToRight = b.x > a.x
-      const x1 = leftToRight ? a.x + nodeW : a.x, x2 = leftToRight ? b.x - 5 : b.x + nodeW + 5, y1 = a.y + a.h / 2, y2 = b.y + b.h / 2
-      d = `M${x1},${y1} L${x2},${y2}`
-    } else if (forward) {
-      const x1 = a.x + nodeW, y1 = a.y + a.h / 2, x2 = b.x - 5, y2 = b.y + b.h / 2, mx = (x1 + x2) / 2
-      d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`
-    } else if (backward) {
-      const x1 = a.x + nodeW / 2, y1 = a.y + a.h, x2 = b.x + nodeW / 2, y2 = b.y + b.h + 5, low = Math.max(y1, y2) + 26
-      d = `M${x1},${y1} C${x1},${low} ${x2},${low} ${x2},${y2}`
-    } else {
-      const x = a.x + nodeW / 2, y1 = a.y + (b.y > a.y ? a.h : 0), y2 = b.y + (b.y > a.y ? -5 : b.h + 5)
-      d = `M${x},${y1} L${x},${y2}`
-    }
-    return h.path([h.Key(`e${i}`), h.D(d), h.Class(`edge${e.dashed ? ' dashed' : ''}${hasFocus ? (touches(e) ? ' lit' : ' dim') : ''}`), h.MarkerEnd(`url(#arrow-${paneId.replace(/[^\w-]/g, '')})`)], [])
-  }
-  const focused = focusId ? node.nodes.find((n) => n.id === focusId) : undefined
+  const nearOf = (id: string) => hasFocus && node.edges.some((e) => (e.from === id && lit(e.to)) || (e.to === id && lit(e.from)))
   const label = (id: string) => node.nodes.find((n) => n.id === id)?.label ?? id
-  const incoming = focused ? node.edges.filter((e) => e.to === focused.id) : []
-  const outgoing = focused ? node.edges.filter((e) => e.from === focused.id) : []
-  const markerId = `arrow-${paneId.replace(/[^\w-]/g, '')}`
-  return h.figure([h.Class('n-diagram')], [
-    h.div([h.Class('diagram-scroll')], [h.svg([h.ViewBox(`0 0 ${W} ${H}`), h.Style({ width: '100%', maxWidth: `${W}px`, minWidth: `${Math.round(W * 0.82)}px`, height: 'auto' }), h.Role('group'), h.AriaLabel('Diagramm')], [
+  const key = paneId.replace(/[^\w-]/g, '')
+
+  /**
+   * One layout, two densities. Full: real-size labels with details (desktop, wide Blackboard).
+   * Compact: a graph overview that fits a phone column without scrolling — always top-down, narrow nodes,
+   * labels only; details live in the inspector and the outline below it.
+   */
+  const draw = (compact: boolean): Html => {
+    const widest = Math.max(...perLayer.map((l) => l.length))
+    const vertical = compact || layers >= 4
+    const gapX = compact ? 8 : vertical ? 20 : 44
+    const gapY = compact ? 30 : vertical ? 46 : 14
+    const padX = compact ? 4 : 12
+    const loops = compact && node.edges.some((e) => { const a = node.nodes.find((n) => n.id === e.from), b = node.nodes.find((n) => n.id === e.to); return a && b && b.layer < a.layer })
+    const frame = 344 - (loops ? 22 : 0)
+    const widthFor = (count: number) => (compact ? Math.min(156, Math.floor((frame - padX * 2 - (count - 1) * gapX) / count)) : 164)
+    const widthOf = new Map(node.nodes.map((n) => [n.id, widthFor(perLayer[n.layer]!.length)]))
+    const nodeW = widthFor(widest)
+    const lineH = compact ? 14 : 17
+    const labelLines = new Map(node.nodes.map((n) => [n.id, wrap(n.label, compact ? Math.max(8, Math.floor((widthOf.get(n.id)! - 14) / 6.2)) : 19, 2)]))
+    const detailLines = new Map(node.nodes.map((n) => [n.id, !compact && n.detail ? wrap(n.detail, 24, 2) : []]))
+    const heightOf = (id: string) => (compact ? 16 : 18) + (labelLines.get(id)!.length * lineH) + (detailLines.get(id)!.length * 15) + (compact ? 6 : 4)
+    const pos = new Map<string, { x: number; y: number; h: number; w: number }>()
+    const bands: Array<{ x: number; y: number; w: number; h: number; label: string | undefined }> = []
+    let W: number
+    let H: number
+    if (vertical) {
+      W = compact ? 344 : widest * nodeW + (widest - 1) * gapX + padX * 2
+      const inner = compact ? frame : W
+      const labelH = node.layers ? (compact ? 20 : 26) : 8
+      let y = 4
+      perLayer.forEach((list, l) => {
+        const rowH = Math.max(compact ? 36 : 40, ...list.map((n) => heightOf(n.id)))
+        const lw = widthFor(list.length)
+        const rowW = list.length * lw + Math.max(0, list.length - 1) * gapX
+        let x = (inner - rowW) / 2
+        bands.push({ x: 4, y, w: inner - 8, h: labelH + rowH + 12, label: node.layers?.[l] })
+        list.forEach((n) => {
+          pos.set(n.id, { x, y: y + labelH + (rowH - heightOf(n.id)) / 2, h: heightOf(n.id), w: lw })
+          x += lw + gapX
+        })
+        y += labelH + rowH + 12 + (l < layers - 1 ? gapY - 12 : 0)
+      })
+      H = y + 6
+    } else {
+      const top = node.layers ? 34 : 12
+      W = layers * nodeW + (layers - 1) * gapX + padX * 2
+      const columnHeight = (list: typeof node.nodes) => list.reduce((sum, n) => sum + heightOf(n.id) + gapY, -gapY)
+      const tallest = Math.max(...perLayer.map(columnHeight))
+      H = top + tallest + 34
+      perLayer.forEach((list, l) => {
+        const x = padX + l * (nodeW + gapX)
+        bands.push({ x: x - 8, y: 4, w: nodeW + 16, h: H - 8, label: node.layers?.[l] })
+        let y = top + (tallest - columnHeight(list)) / 2
+        list.forEach((n) => {
+          const nh = heightOf(n.id)
+          pos.set(n.id, { x, y, h: nh, w: nodeW })
+          y += nh + gapY
+        })
+      })
+    }
+    const markerId = `arrow-${key}${compact ? '-c' : ''}`
+    const edge = (e: (typeof node.edges)[number], i: number) => {
+      const a = pos.get(e.from), b = pos.get(e.to)
+      if (!a || !b) return h.g([], [])
+      let d: string
+      const forward = vertical ? b.y > a.y + a.h / 2 : b.x > a.x
+      const backward = vertical ? b.y + b.h / 2 < a.y : b.x < a.x
+      if (vertical && forward) {
+        const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y - 5, my = (y1 + y2) / 2
+        d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`
+      } else if (vertical && backward) {
+        const side = Math.max(a.x + a.w, b.x + b.w), bulge = compact ? 18 : 28, x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x + b.w + 5, y2 = b.y + b.h / 2
+        d = `M${x1},${y1} C${side + bulge},${y1} ${side + bulge},${y2} ${x2},${y2}`
+      } else if (vertical) {
+        const leftToRight = b.x > a.x
+        const x1 = leftToRight ? a.x + a.w : a.x, x2 = leftToRight ? b.x - 5 : b.x + b.w + 5, y1 = a.y + a.h / 2, y2 = b.y + b.h / 2
+        d = `M${x1},${y1} L${x2},${y2}`
+      } else if (forward) {
+        const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x - 5, y2 = b.y + b.h / 2, mx = (x1 + x2) / 2
+        d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`
+      } else if (backward) {
+        const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y + b.h + 5, low = Math.max(y1, y2) + 26
+        d = `M${x1},${y1} C${x1},${low} ${x2},${low} ${x2},${y2}`
+      } else {
+        const x = a.x + a.w / 2, y1 = a.y + (b.y > a.y ? a.h : 0), y2 = b.y + (b.y > a.y ? -5 : b.h + 5)
+        d = `M${x},${y1} L${x},${y2}`
+      }
+      return h.path([h.Key(`e${i}`), h.D(d), h.Class(`edge${e.dashed ? ' dashed' : ''}${hasFocus ? (touches(e) ? ' lit' : ' dim') : ''}`), h.MarkerEnd(`url(#${markerId})`)], [])
+    }
+    const tx = compact ? '8' : '12'
+    return h.svg([
+      h.Class(compact ? 'compact' : 'full'), h.ViewBox(`0 0 ${W} ${H}`),
+      h.Style(compact ? { width: '100%', maxWidth: `${W + 80}px`, height: 'auto' } : { width: '100%', maxWidth: `${W}px`, minWidth: `${Math.round(W * 0.82)}px`, height: 'auto' }),
+      h.Role('group'), h.AriaLabel(compact ? 'Diagramm, Übersicht' : 'Diagramm'),
+    ], [
       h.defs([], [h.marker([h.Id(markerId), h.Attribute('viewBox', '0 0 8 8'), h.Attribute('refX', '7'), h.Attribute('refY', '4'), h.Attribute('markerWidth', '6'), h.Attribute('markerHeight', '6'), h.Attribute('orient', 'auto-start-reverse')], [
         h.path([h.D('M0,0 L8,4 L0,8 z'), h.Class('arrow-head')], []),
       ])]),
       ...(node.layers ? bands.map((band) => h.g([], [
         h.rect([h.X(String(band.x)), h.Y(String(band.y)), h.Width(String(band.w)), h.Height(String(band.h)), h.Rx('10'), h.Class('layer-band')], []),
-        ...(band.label ? [h.text([h.X(String(band.x + 12)), h.Y(String(band.y + 18)), h.Class('layer-label')], [band.label])] : []),
+        ...(band.label ? [h.text([h.X(String(band.x + (compact ? 4 : 12))), h.Y(String(band.y + (compact ? 14 : 18))), h.Class('layer-label')], [band.label])] : []),
       ])) : []),
       ...node.edges.map(edge),
       ...node.nodes.map((n) => {
         const p = pos.get(n.id)!
         const on = selected.has(n.id)
-        const near = hasFocus && node.edges.some((e) => (e.from === n.id && lit(e.to)) || (e.to === n.id && lit(e.from)))
+        const near = nearOf(n.id)
         const lines = labelLines.get(n.id)!
         const details = detailLines.get(n.id)!
         return h.g([
-          h.Class(`dnode${on ? ' selected' : ''}${hover === n.id ? ' linked' : ''}${near ? ' near' : ''}${hasFocus && !lit(n.id) && !near ? ' dim' : ''}${n.tone ? ` tone-${n.tone}` : ''}${changed.has(n.id) ? ' changed' : ''}`),
+          h.DataAttribute('oid', n.id), h.Class(`dnode${on ? ' selected' : ''}${hover === n.id ? ' linked' : ''}${near ? ' near' : ''}${hasFocus && !lit(n.id) && !near ? ' dim' : ''}${n.tone ? ` tone-${n.tone}` : ''}${changed.has(n.id) ? ' changed' : ''}`),
           h.Transform(`translate(${p.x},${p.y})`),
           h.Tabindex(0), h.Role('button'), ...(n.detail ? [h.AriaDescription(n.detail)] : []), h.AriaPressed(String(on)),
           h.OnClick(Message.ToggledObject({ paneId, objectId: n.id })),
           h.OnMouseEnter(Message.HoveredObject({ objectId: n.id })), h.OnMouseLeave(Message.HoveredObject({ objectId: null })),
-          h.OnKeyDownPreventDefault((key) => (key === 'Enter' || key === ' ' ? Option.some(Message.ToggledObject({ paneId, objectId: n.id })) : Option.none())),
+          h.OnKeyDownPreventDefault((k) => (k === 'Enter' || k === ' ' ? Option.some(Message.ToggledObject({ paneId, objectId: n.id })) : Option.none())),
         ], [
-          h.rect([h.Width(String(nodeW)), h.Height(String(p.h)), h.Rx('8')], []),
-          h.text([h.X('12'), h.Y('22'), h.Class('dn-label')], lines.map((line, i) => h.tspan([h.X('12'), h.Attribute('dy', i === 0 ? '0' : '17')], [line]))),
+          h.rect([h.Width(String(p.w)), h.Height(String(p.h)), h.Rx(compact ? '7' : '8')], []),
+          h.text([h.X(tx), h.Y(compact ? '22' : '22'), h.Class('dn-label')], lines.map((line, i) => h.tspan([h.X(tx), h.Attribute('dy', i === 0 ? '0' : String(lineH))], [line]))),
           ...(details.length ? [h.text([h.X('12'), h.Y(String(22 + lines.length * 17)), h.Class('dn-detail')], details.map((line, i) => h.tspan([h.X('12'), h.Attribute('dy', i === 0 ? '0' : '15')], [line])))] : []),
         ])
       }),
-    ])]),
-    // Narrow Blackboards: the same system as a layered outline at reading size, flow shown as "→" targets.
+    ])
+  }
+
+  const focused = focusId ? node.nodes.find((n) => n.id === focusId) : undefined
+  const incoming = focused ? node.edges.filter((e) => e.to === focused.id) : []
+  const outgoing = focused ? node.edges.filter((e) => e.from === focused.id) : []
+  return h.figure([h.Class('n-diagram')], [
+    h.div([h.Class('diagram-scroll')], [draw(false)]),
+    // Narrow Blackboards: the graph overview keeps the shape of the system; the inspector answers a tap right
+    // below it; the outline carries every element at reading size.
+    h.div([h.Class('diagram-mini')], [draw(true)]),
+    ...(focused ? [h.figcaption([h.Class('inspector'), h.AriaLive('polite')], [
+      h.div([h.Class('inspector-title')], [focused.label]),
+      ...(focused.detail ? [h.p([h.Class('inspector-detail')], [focused.detail])] : []),
+      ...(incoming.length || outgoing.length ? [h.dl([h.Class('inspector-links')], [
+        ...(incoming.length ? [h.dt([], ['Von']), h.dd([], incoming.map((e) => h.button([h.Type('button'), h.Class('inline-link'), h.OnClick(Message.ToggledObject({ paneId, objectId: e.from }))], [`${label(e.from)}${e.label ? ` · ${e.label}` : ''}`])))] : []),
+        ...(outgoing.length ? [h.dt([], ['Nach']), h.dd([], outgoing.map((e) => h.button([h.Type('button'), h.Class('inline-link'), h.OnClick(Message.ToggledObject({ paneId, objectId: e.to }))], [`${label(e.to)}${e.label ? ` · ${e.label}` : ''}`])))] : []),
+      ])] : []),
+    ])] : [h.figcaption([h.Class('diagram-hint')], ['Element wählen, um Details und Verbindungen zu sehen.'])]),
     h.ol([h.Class('diagram-outline'), h.AriaLabel('Diagramm als Liste')], perLayer.filter((list) => list.length).map((list) => h.li([h.Class('do-layer')], [
       ...(node.layers?.[list[0]!.layer] ? [h.div([h.Class('do-layer-label')], [node.layers[list[0]!.layer]!])] : []),
       h.ul([], list.map((n) => {
         const on = selected.has(n.id)
-        const near = hasFocus && node.edges.some((e) => (e.from === n.id && lit(e.to)) || (e.to === n.id && lit(e.from)))
         const targets = node.edges.filter((e) => e.from === n.id)
         return h.li([], [h.button([
           h.Type('button'),
-          h.Class(`do-node${on ? ' selected' : ''}${hover === n.id ? ' linked' : ''}${near ? ' near' : ''}${n.tone ? ` tone-${n.tone}` : ''}${changed.has(n.id) ? ' changed' : ''}`),
+          h.DataAttribute('oid', n.id), h.Class(`do-node${on ? ' selected' : ''}${hover === n.id ? ' linked' : ''}${nearOf(n.id) ? ' near' : ''}${n.tone ? ` tone-${n.tone}` : ''}${changed.has(n.id) ? ' changed' : ''}`),
           h.AriaPressed(String(on)),
           h.OnClick(Message.ToggledObject({ paneId, objectId: n.id })),
           h.OnMouseEnter(Message.HoveredObject({ objectId: n.id })), h.OnMouseLeave(Message.HoveredObject({ objectId: null })),
@@ -873,14 +965,6 @@ const diagram = (h: H, node: Extract<Node, { type: 'diagram' }>, paneId: string,
         ])])
       })),
     ]))),
-    ...(focused ? [h.figcaption([h.Class('inspector'), h.AriaLive('polite')], [
-      h.div([h.Class('inspector-title')], [focused.label]),
-      ...(focused.detail ? [h.p([h.Class('inspector-detail')], [focused.detail])] : []),
-      ...(incoming.length || outgoing.length ? [h.dl([h.Class('inspector-links')], [
-        ...(incoming.length ? [h.dt([], ['Von']), h.dd([], incoming.map((e) => h.button([h.Type('button'), h.Class('inline-link'), h.OnClick(Message.ToggledObject({ paneId, objectId: e.from }))], [`${label(e.from)}${e.label ? ` · ${e.label}` : ''}`])))] : []),
-        ...(outgoing.length ? [h.dt([], ['Nach']), h.dd([], outgoing.map((e) => h.button([h.Type('button'), h.Class('inline-link'), h.OnClick(Message.ToggledObject({ paneId, objectId: e.to }))], [`${label(e.to)}${e.label ? ` · ${e.label}` : ''}`])))] : []),
-      ])] : []),
-    ])] : [h.figcaption([h.Class('diagram-hint')], ['Element wählen, um Details und Verbindungen zu sehen.'])]),
   ])
 }
 
@@ -903,6 +987,7 @@ const chevronIcon = (h: H, dir: 'left' | 'right') => icon(h, dir === 'left' ? 'M
 const sidebarIcon = (h: H) => icon(h, 'M2.5 3.5h11v9h-11zM6 3.5v9')
 const splitIcon = (h: H) => icon(h, 'M2.5 3.5h11v9h-11zM8 3.5v9')
 const infoIcon = (h: H) => icon(h, 'M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8 7.3v3.7M8 5h.01')
+const chevronDownIcon = (h: H) => icon(h, 'M4 6l4 4 4-4')
 const listIcon = (h: H) => icon(h, 'M3 4.5h10M3 8h10M3 11.5h6')
 
 export type { Representation }

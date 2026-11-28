@@ -314,20 +314,20 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
   return Message.match(message, {
     // ------------------------------------------------------------ navigation
     SelectedConversation: ({ id }) => model.conversations.some((x) => x.id === id) && !model.streaming
-      ? save({ ...model, activeId: id, inspectPacket: null, railOpen: true, ...(model.split ? { split: false, boardWidth: model.widthBeforeSplit ?? model.boardWidth, widthBeforeSplit: null } : {}) })
+      ? save({ ...model, activeId: id, tabMenu: false, inspectPacket: null, railOpen: true, ...(model.split ? { split: false, boardWidth: model.widthBeforeSplit ?? model.boardWidth, widthBeforeSplit: null } : {}) })
       : { model },
     StartedConversation: () => {
       if (model.streaming) return { model }
       const empty = model.conversations.find((x) => x.messages.length === 0)
-      if (empty) return save({ ...model, activeId: empty.id, narrowView: 'chat', railOpen: true })
+      if (empty) return save({ ...model, activeId: empty.id, tabMenu: false, narrowView: 'chat', railOpen: true })
       const id = `c-${model.sequence}`
-      return save({ ...model, conversations: [emptyConversation(id, at), ...model.conversations], activeId: id, sequence: model.sequence + 1, narrowView: 'chat', railOpen: true })
+      return save({ ...model, conversations: [emptyConversation(id, at), ...model.conversations], activeId: id, tabMenu: false, sequence: model.sequence + 1, narrowView: 'chat', railOpen: true })
     },
     ToggledRail: () => ({ model: { ...model, railOpen: !model.railOpen } }),
     SelectedNarrowView: ({ view }) => ({ model: { ...model, narrowView: view, ...(view === 'board' ? { boardUnseen: false } : {}) } }),
     OpenedRecentPane: ({ conversationId, paneId }) => model.streaming ? { model } : save({
       ...model,
-      activeId: conversationId,
+      activeId: conversationId, tabMenu: false,
       narrowView: 'board',
       conversations: model.conversations.map((x) => x.id === conversationId ? { ...x, focusPaneId: paneId } : x),
     }),
@@ -385,6 +385,8 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     FinishedCopy: ({ messageId }) => messageId
       ? { model: { ...model, copied: messageId }, commands: [ClearCopiedLater({ messageId })] }
       : { model: { ...model, copied: null, notice: 'Kopieren wurde vom Browser nicht erlaubt.' } },
+    CopiedCode: ({ key, text }) => ({ model, commands: [CopyText({ messageId: key, text })] }),
+    ToggledTabMenu: () => ({ model: { ...model, tabMenu: !model.tabMenu } }),
     ClearedCopied: ({ messageId }) => ({ model: model.copied === messageId ? { ...model, copied: null } : model }),
     RetriedLast: () => {
       if (model.streaming) return { model }
@@ -408,6 +410,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     PressedGlobalKey: ({ key, inField, meta }) => {
       if (key === 'Escape') {
         if (model.streaming) return save(stopStream(model, at))
+        if (model.tabMenu) return { model: { ...model, tabMenu: false } }
         if (model.inspectPacket) return { model: { ...model, inspectPacket: null } }
         if (model.editing) return save({ ...updateActive(model, (x) => ({ ...x, draft: '' })), editing: null })
         if (c.selection.length) return save(updateActive(model, (x) => ({ ...x, selection: [] })))
@@ -495,7 +498,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     DiscardedArtifactEvent: () => save(updateActive(model, (x) => ({ ...x, pendingArtifact: null }))),
 
     // ------------------------------------------------------------ panes
-    FocusedPane: ({ paneId }) => save({ ...updateActive(model, (x) => ({ ...x, focusPaneId: paneId })), narrowView: 'board', boardUnseen: false }),
+    FocusedPane: ({ paneId }) => save({ ...updateActive(model, (x) => ({ ...x, focusPaneId: paneId })), narrowView: 'board', boardUnseen: false, tabMenu: false }),
     ToggledPin: ({ paneId }) => {
       const pane = c.panes.find((p) => p.rep.id === paneId)
       if (!pane) return { model }
