@@ -416,3 +416,28 @@ describe('premium chat behaviour', () => {
     expect(JSON.stringify(overviewOf(active(m)))).toContain('Überzeichnet')
   })
 })
+
+describe('Blackboard width ownership', () => {
+  it('fills by default; a dragged width wins and persists; old documents still decode', () => {
+    const fresh = initialModel('2026-11-28T08:00:00.000Z')
+    expect(fresh.boardSized ?? false).toBe(false)
+    // Opening a split widens the board but does not make it human-sized.
+    expect(run(start(starters[0]!.prompt), Message.ToggledPin({ paneId: 'arch.map' }), Message.ToggledSplit()).boardSized ?? false).toBe(false)
+
+    const dragged = run(fresh, Message.StartedResize(), Message.MovedResize({ width: 560 }), Message.EndedResize())
+    expect(dragged.boardSized).toBe(true)
+    expect(dragged.boardWidth).toBe(560)
+    const restored = restoreStudio(encodeStudio(dragged), 'x')
+    expect(restored.restored).toBe(true)
+    expect(restored.model.boardSized).toBe(true)
+    expect(restored.model.boardWidth).toBe(560)
+    expect(run(fresh, Message.NudgedBoard({ delta: 40 })).boardSized).toBe(true)
+
+    const legacy = JSON.parse(encodeStudio(fresh))
+    delete legacy.boardSized
+    const old = restoreStudio(JSON.stringify({ ...legacy, boardWidth: 720 }), 'x')
+    expect(old.restored).toBe(true)
+    expect(old.model.boardSized ?? false).toBe(false)
+    expect(old.model.boardWidth).toBe(720)
+  })
+})

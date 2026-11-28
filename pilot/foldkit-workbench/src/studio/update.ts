@@ -92,7 +92,7 @@ export const plainText = (c: Conversation, markdown: string): string =>
   markdown.replace(/\[\[([^\]]+)\]\]/g, (_, id: string) => refFor(c, id)?.label ?? id)
 
 export const encodeStudio = (model: Model): string =>
-  JSON.stringify({ version: 1, conversations: model.conversations, activeId: model.activeId, boardWidth: model.boardWidth })
+  JSON.stringify({ version: 1, conversations: model.conversations, activeId: model.activeId, boardWidth: model.boardWidth, ...(model.boardSized ? { boardSized: true } : {}) })
 
 export const restoreStudio = (raw: string | null, at: string): { model: Model; restored: boolean; ignored: boolean } => {
   const fresh = initialModel(at)
@@ -100,10 +100,10 @@ export const restoreStudio = (raw: string | null, at: string): { model: Model; r
   try {
     const decoded = Schema.decodeUnknownResult(Persisted)(JSON.parse(raw))
     if (decoded._tag === 'Failure' || decoded.success.conversations.length === 0) return { model: fresh, restored: false, ignored: true }
-    const { conversations, activeId, boardWidth } = decoded.success
+    const { conversations, activeId, boardWidth, boardSized } = decoded.success
     const sequence = conversations.reduce((n, c) => n + c.messages.length + c.interactions.length + 1, 1)
     return {
-      model: { ...fresh, conversations, activeId: conversations.some((c) => c.id === activeId) ? activeId : conversations[0]!.id, boardWidth, sequence: sequence + 100 },
+      model: { ...fresh, conversations, activeId: conversations.some((c) => c.id === activeId) ? activeId : conversations[0]!.id, boardWidth, ...(boardSized ? { boardSized: true } : {}), sequence: sequence + 100 },
       restored: true,
       ignored: false,
     }
@@ -313,7 +313,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
       narrowView: 'board',
       conversations: model.conversations.map((x) => x.id === conversationId ? { ...x, focusPaneId: paneId } : x),
     }),
-    ResetStudio: () => save({ ...initialModel(at), boardWidth: model.boardWidth }),
+    ResetStudio: () => save({ ...initialModel(at), boardWidth: model.boardWidth, ...(model.boardSized ? { boardSized: true } : {}) }),
     DismissedNotice: () => ({ model: { ...model, notice: null } }),
 
     // ------------------------------------------------------------ conversation
@@ -529,9 +529,9 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
 
     // ------------------------------------------------------------ layout
     StartedResize: () => ({ model: { ...model, resizing: true } }),
-    MovedResize: ({ width }) => ({ model: { ...model, boardWidth: clampWidth(width) } }),
+    MovedResize: ({ width }) => ({ model: { ...model, boardWidth: clampWidth(width), boardSized: true } }),
     EndedResize: () => save({ ...model, resizing: false }),
-    NudgedBoard: ({ delta }) => save({ ...model, boardWidth: clampWidth(model.boardWidth + delta) }),
+    NudgedBoard: ({ delta }) => save({ ...model, boardWidth: clampWidth(model.boardWidth + delta), boardSized: true }),
 
     // ------------------------------------------------------------ artifact bridge
     ReceivedArtifactMessage: ({ artifactId, paneId, raw }) => {

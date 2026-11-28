@@ -69,7 +69,7 @@ const nodesOf = (node: Node): Node[] => [node, ...('children' in node ? node.chi
 /** What a representation is, named from its first substantive node. */
 const kindNames: Partial<Record<Node['type'], string>> = {
   diagram: 'Diagramm', matrix: 'Matrix', table: 'Tabelle', board: 'Plan', timeline: 'Zeitachse',
-  assumptions: 'Rechner', records: 'Befunde', sources: 'Befunde', artifact: 'Artefakt',
+  assumptions: 'Rechner', records: 'Befunde', sources: 'Quellen', artifact: 'Artefakt',
 }
 const kindOf = (root: Node): Node['type'] | undefined => nodesOf(root).find((n) => kindNames[n.type])?.type
 
@@ -85,9 +85,11 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   const hover = model.hover ?? null
   const values = assumptionValues(c)
   const busy = !!model.streaming
-  // Until the human drags the separator (560 is the untouched default; split widens it to 900), the thread keeps
-  // its fixed measure and the Blackboard takes all remaining width. A dragged width wins.
-  const autoBoard = model.boardWidth === 560 || (model.split && model.widthBeforeSplit === 560 && model.boardWidth === 900)
+  // Until the human sizes it (drag or keyboard), the thread keeps its fixed measure and the Blackboard takes all
+  // remaining width. A human-set width wins.
+  const autoBoard = !model.boardSized
+  // Below 1180 px the rail is an overlay that `railOpen=false` opens; above, `railOpen` shows it in the grid.
+  const railVisible = typeof matchMedia === 'function' && matchMedia('(max-width: 1180px)').matches ? !model.railOpen : model.railOpen
   const boardWidth = `${model.boardWidth}px`
 
   const hoverOn = (id: string) => [h.OnMouseEnter(Message.HoveredObject({ objectId: id })), h.OnMouseLeave(Message.HoveredObject({ objectId: null }))]
@@ -226,7 +228,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
           h.span([h.Class('pr-kind')], [type ? kindNames[type]! : 'Darstellung']),
           ...(pane.revision > 1 ? [h.span([h.Class('pr-ver')], [`Fassung ${pane.revision}`])] : []),
           ...(pane.pinned ? [pinIcon(h)] : []),
-          ...(hasHumanEdits(pane, c) ? [h.span([h.Class('mine-dot'), h.Title('enthält Ihre Änderungen'), h.AriaHidden(true)], [])] : []),
+          ...(hasHumanEdits(pane, c) ? [h.span([h.Class('mine-dot'), h.Title('enthält Ihre Änderungen')], [h.span([h.Class('sr')], ['enthält Ihre Änderungen'])])] : []),
         ])
       }))] : []),
       ...(!live ? [h.div([h.Class(`msg-actions${last ? ' last' : ''}`)], [
@@ -330,7 +332,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
 
   const chat = h.main([h.Class('chat'), h.AriaLabel('Gespräch')], [
     h.header([h.Class('chat-head')], [
-      h.button([h.Type('button'), h.Class('icon rail-toggle'), h.AriaLabel('Navigation ein- oder ausblenden'), h.OnClick(Message.ToggledRail())], [sidebarIcon(h)]),
+      h.button([h.Type('button'), h.Class('icon rail-toggle'), h.AriaLabel('Navigation ein- oder ausblenden'), h.AriaExpanded(railVisible), h.OnClick(Message.ToggledRail())], [sidebarIcon(h)]),
       h.h1([h.Class('chat-title')], [c.title]),
       narrowSwitch,
     ]),
@@ -642,7 +644,6 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     ], [
       h.div([h.Class('pane-head')], [
         h.h2([], [pane.rep.title]),
-        ...(pane.rep.purpose ? [h.p([h.Class('purpose'), h.Title(pane.rep.purpose)], [pane.rep.purpose])] : []),
         ...(derivedPane ? [] : [
           h.div([h.Class('pane-meta')], [
             ...(pane.revision > 1 ? [h.span([h.Title(turn ? `aus der Antwort von ${time(turn.at)}` : '')], [`Fassung ${pane.revision}`])] : []),
@@ -657,6 +658,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
           ]),
         ]),
       ]),
+      ...(pane.rep.purpose ? [h.p([h.Class('purpose')], [pane.rep.purpose])] : []),
       h.keyed('div')(`${pane.rep.id}/${pane.revision}`, [h.Class(`pane-body${arrived ? ' arriving' : ''}`)], [render(pane.rep.root, pane, changed)]),
     ])
   }
@@ -664,7 +666,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   const board = h.aside([h.Class(`board${secondary ? ' split' : ''}`), h.AriaLabel('Blackboard'), h.Style({ '--board-w': boardWidth })], [
     h.div([
       h.Class('handle'), h.Role('separator'), h.AriaOrientation('vertical'), h.AriaLabel('Breite des Blackboards'), h.Tabindex(0),
-      h.AriaValuenow(model.boardWidth),
+      ...(model.boardSized ? [h.AriaValuenow(model.boardWidth)] : []),
       h.OnPointerDown(() => Option.some(Message.StartedResize())),
       h.OnKeyDownPreventDefault((key) => key === 'ArrowLeft' ? Option.some(Message.NudgedBoard({ delta: 40 })) : key === 'ArrowRight' ? Option.some(Message.NudgedBoard({ delta: -40 })) : Option.none()),
     ], []),
@@ -684,7 +686,8 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         ], [
           ...(p.pinned ? [pinIcon(h)] : []),
           h.span([h.Class('tab-label')], [p.rep.title]),
-          ...(p !== overviewPane && hasHumanEdits(p, c) ? [h.span([h.Class('mine-dot'), h.Title('enthält Ihre Änderungen'), h.AriaHidden(true)], [])] : []),
+          ...(p === secondary || p === companion ? [h.span([h.Class('beside-mark'), h.AriaHidden(true)], [splitIcon(h)]), h.span([h.Class('sr beside-sr')], [', daneben gezeigt'])] : []),
+          ...(p !== overviewPane && hasHumanEdits(p, c) ? [h.span([h.Class('mine-dot'), h.Title('enthält Ihre Änderungen')], [h.span([h.Class('sr')], ['enthält Ihre Änderungen'])])] : []),
         ])),
         ...(pendingPatch?.upsert.filter((r) => !c.panes.some((p) => p.rep.id === r.id)).map((r) => h.span([h.Class('tab ghost-tab'), h.AriaHidden(true)], [h.span([h.Class('tab-label')], [r.title])])) ?? []),
       ]),
@@ -743,7 +746,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
 
   // ------------------------------------------------------------ title bar · status bar (wide screens)
   const titlebar = h.header([h.Class('titlebar')], [
-    h.button([h.Type('button'), h.Class('icon rail-toggle'), h.AriaLabel('Navigation ein- oder ausblenden'), h.AriaPressed(String(model.railOpen)), h.OnClick(Message.ToggledRail())], [sidebarIcon(h)]),
+    h.button([h.Type('button'), h.Class('icon rail-toggle'), h.AriaLabel('Navigation ein- oder ausblenden'), h.AriaExpanded(railVisible), h.OnClick(Message.ToggledRail())], [sidebarIcon(h)]),
     h.div([h.Class('crumb')], [
       h.span([h.Class('mark'), h.AriaHidden(true)], []),
       h.span([h.Class('crumb-root')], ['Blackboard Labor']),

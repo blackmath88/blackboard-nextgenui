@@ -52,7 +52,7 @@ tracking labels. Numbers that align use `tabular-nums`. Minimum text size 12 px 
 
 4 px grid: 4 · 8 · 12 · 16 · 24 · 32. Row heights 24 (status), 28 (rail, dense rows), 32 (controls), 36 (tabs),
 40 (title bar). Radius: 0 on structural surfaces, 4 px on rows and inputs, 6 px on buttons and the composer,
-never more. Shadows only on things that float (command bar, dragged card, toast): one soft shadow token.
+never more. Shadows only on things that float (dragged card, toast, sheet): one soft shadow token.
 
 ## Colour
 
@@ -70,7 +70,7 @@ a 2 px rule or text colour — never as a filled panel, except the warning callo
 | `--fg-2` | #5c5c58 | #a3a4a0 |
 | `--fg-3` (smallest text tone) | #6b6b65 | #8f908b |
 | `--mark` (non-text marks only) | #c9c9c4 | #45484e |
-| `--accent` | #2f6fde | #6ea0ff |
+| `--accent` | #2559c0 | #6ea0ff |
 | `--accent-wash` | accent at 9 % | accent at 16 % |
 
 All text tokens meet 4.5:1 on their surfaces; placeholders, hints and keyboard hints use `--fg-3`, never `--mark`. Dark is tuned separately (no pure black, no navy).
@@ -103,12 +103,14 @@ All text tokens meet 4.5:1 on their surfaces; placeholders, hints and keyboard h
 
 - **Tabs**: editor-style, 36 px, active tab = `--bg` with a 2 px accent top rule; pin glyph; a dot for
   "enthält Ihre Änderungen"; a quiet "daneben" mark on the companion pane.
-- **Pane header**: one row — title (15/600), purpose (13, `--fg-2`, truncates), then meta
-  ("Fassung 2 · 3 geändert · Ihre Änderungen") and icon tools (previous version, pin, close).
+- **Pane header**: one row — title (15/600), meta ("Fassung 2 · 3 geändert · Ihre Änderungen") and icon
+  tools (previous version, pin, close). The purpose follows on its own line, in full (13, `--fg-2`); it is
+  information, so it is never truncated.
 - **Companion pane**: when the Blackboard is ≥ 1180 px wide, a second representation is shown beside the
   focused one (the pinned pane if split is on, otherwise the neighbouring pane). Below that width only the
   explicit split shows it. The focused pane keeps the larger share (`minmax(620px, 1.25fr)` / `minmax(480px, 1fr)`).
-- **Selection bar**: a floating bar at the bottom of the Blackboard whenever something is selected:
+- **Selection bar**: a docked, in-flow bar at the foot of the Blackboard whenever something is selected
+  (it never overlays content):
   "n ausgewählt · labels · actions · Fragen · Aufheben (Esc)". Actions happen where the selection is.
 - **Components** share one grammar: a 12 px/600 section title, hairline rows, right-aligned tabular figures.
   - *Records / options*: key column (A, B, C) · title 13/600 · detail 13 `--fg-2` · note right-aligned.
@@ -129,6 +131,7 @@ changed objects wash once. Everything collapses under `prefers-reduced-motion`.
 
 ## Anti-patterns (rejected on sight)
 
-Card stacks · pill-shaped anything · gradients, glows, glass · more than one accent · tone-filled panels ·
+Card stacks · pill-shaped anything · gradients, glows, glass (hard-stop fills for the slider track and
+risk hatching are the only exception) · more than one accent · tone-filled panels ·
 headings above 20 px · centred empty space on wide screens · labels that restate their content ·
 decorative icons · uppercase tracked labels · emoji.
