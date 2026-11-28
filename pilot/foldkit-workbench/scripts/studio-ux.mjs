@@ -418,7 +418,7 @@ for (const scheme of ['dark', 'light']) {
     const afterEdit = await budgetState()
     check('phone loop: the edit makes no turn', msgsBefore > 0 && afterEdit?.messages.length === msgsBefore && (await page.locator('.msg.live').count()) === 0, `${msgsBefore} → ${afterEdit?.messages.length}`)
     check('phone loop: local edit exposes the explicit conversation action on the board', await page.locator('.board-tray').getByRole('button', { name: 'Auswirkungen besprechen' }).isVisible())
-    await shot(page, '12a-phone-edit-ready-dark')
+    await shot(page, `12a-phone-edit-ready-${scheme}`)
     await page.getByRole('tab', { name: 'Chat' }).click()
     await page.waitForTimeout(250)
     const discuss = page.getByRole('button', { name: 'Auswirkungen besprechen' })
@@ -438,7 +438,20 @@ for (const scheme of ['dark', 'light']) {
     await page.getByRole('tab', { name: 'Budget 2027' }).click()
     await page.waitForTimeout(250)
     check('phone loop: back on the Blackboard, the slider still shows 320000', (await page.getByRole('slider', { name: 'Entwicklung' }).inputValue()) === '320000')
-    await shot(page, '12-phone-loop-dark')
+    await shot(page, `12-phone-loop-${scheme}`)
+    await page.locator('.pane.primary').getByRole('button', { name: 'Anheften', exact: true }).click()
+    await page.getByRole('tab', { name: 'Überblick', exact: true }).click()
+    await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).click()
+    await page.waitForTimeout(350)
+    const phoneSplit = await page.locator('.panes').evaluate(el => ({
+      axis: el.querySelector('.split-resizer')?.getAttribute('aria-orientation'),
+      panes: [...el.querySelectorAll(':scope > .pane')].map(p => { const r=p.getBoundingClientRect(); return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, height:r.height } }),
+    }))
+    report.measures[`phoneSplit-${scheme}`] = phoneSplit
+    check(`phone ${scheme}: pinned split stacks two usable panes within the viewport`, phoneSplit.axis === 'horizontal' && phoneSplit.panes.length === 2 && phoneSplit.panes.every(p => p.left >= 0 && p.right <= 390 && p.top >= 0 && p.bottom <= 844 && p.height >= 80), JSON.stringify(phoneSplit))
+    await shot(page, `12b-phone-pinned-split-${scheme}`)
+    await axe(page, `phone-pinned-split-${scheme}`)
+    await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).click()
     await page.getByRole('tab', { name: 'Chat' }).click()
     await page.waitForTimeout(250)
 
@@ -463,7 +476,7 @@ for (const scheme of ['dark', 'light']) {
     await page.waitForTimeout(400)
     const art = await frame.locator('#curve').evaluate((c) => ({ ratio: c.width / c.clientWidth, dpr: devicePixelRatio, theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, overflow: document.documentElement.scrollWidth - innerWidth, probe: document.getElementById('probe').dataset.detail }))
     const hostPanel = await page.evaluate(() => getComputedStyle(document.querySelector('.n-artifact')).backgroundColor)
-    check('artifact on a phone: canvas drawn at device resolution, dark theme matches the host panel, no inner overflow', Math.abs(art.ratio - art.dpr) < 0.05 && art.theme === scheme && art.bg === hostPanel && art.overflow <= 0, JSON.stringify({ ...art, hostPanel, probe: undefined }))
+    check('artifact on a phone: canvas drawn at device resolution, theme matches the host panel, no inner overflow', Math.abs(art.ratio - art.dpr) < 0.05 && art.theme === scheme && art.bg === hostPanel && art.overflow <= 0, JSON.stringify({ ...art, hostPanel, probe: undefined }))
     check('artifact on a phone: sandbox still sealed', /Speicher: gesperrt/.test(art.probe) && /Host-DOM: gesperrt/.test(art.probe) && /Netzwerk: gesperrt/.test(art.probe), art.probe)
     check('phone board: no horizontal overflow', (await overflow(page)) <= 0)
     await shot(page, `09-phone-artifact-${scheme}`)
