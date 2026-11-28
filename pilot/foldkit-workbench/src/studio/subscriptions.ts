@@ -17,10 +17,19 @@ const fromEvents = <E extends Event>(target: EventTarget, names: ReadonlyArray<s
     (handler) => Effect.sync(() => names.forEach((name) => target.removeEventListener(name, handler))),
   ))
 
+/** One reveal step per tick; the cadence itself lives in `nextShown` (pure, deterministic). */
+export const StreamTickMs = 24
+const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+async function* once(ms: number, message: Message): AsyncGenerator<Message> {
+  await new Promise((resolve) => setTimeout(resolve, ms))
+  yield message
+}
+
 async function* ticks(): AsyncGenerator<Message> {
   while (true) {
-    await new Promise((resolve) => setTimeout(resolve, 22))
-    yield Message.TickedStream()
+    await new Promise((resolve) => setTimeout(resolve, StreamTickMs))
+    yield Message.TickedStream({ reduced: prefersReducedMotion() })
   }
 }
 
@@ -56,6 +65,20 @@ export const studioSubscriptions = Subscription.make<Model, Message>()((entry) =
           event.type === 'pointermove'
             ? Message.MovedResize({ width: window.innerWidth - event.clientX })
             : Message.EndedResize()),
+  }),
+  split: entry({ resizing: Schema.Boolean }, {
+    modelToDependencies: (model) => ({ resizing: model.resizingSplit }),
+    dependenciesToStream: ({ resizing }) => !resizing
+      ? Stream.empty
+      : fromEvents<PointerEvent>(window, ['pointermove', 'pointerup', 'pointercancel'], (event) => {
+          if (event.type !== 'pointermove') return Message.EndedResize()
+          const box = document.querySelector('.panes')?.getBoundingClientRect()
+          return box && box.width > 0 ? Message.MovedSplit({ ratio: (event.clientX - box.left) / box.width }) : null
+        }),
+  }),
+  copied: entry({ id: Schema.NullOr(Schema.String) }, {
+    modelToDependencies: (model) => ({ id: model.copied }),
+    dependenciesToStream: ({ id }) => (id === null ? Stream.empty : Stream.fromAsyncIterable(once(1600, Message.ClearedCopied()), () => null).pipe(Stream.catch(() => Stream.empty))),
   }),
   bridge: entry({ on: Schema.Boolean }, {
     modelToDependencies: () => ({ on: true }),

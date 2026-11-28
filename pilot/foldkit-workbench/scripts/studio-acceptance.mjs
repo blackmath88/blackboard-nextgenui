@@ -10,17 +10,22 @@
  * profile. Runs the three reference conversations, exercises every
  * workspace→chat action, reloads, probes the artifact sandbox, scans with axe
  * and writes screenshots, a video, the interaction trace and a JSON report.
+ *
+ * Exits non-zero when any check fails — including any axe violation.
+ * Env: SHOTS=0 skips screenshots (report and trace only); PW_EXECUTABLE /
+ * PW_CHANNEL choose the browser (see browser.mjs).
  */
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
+import { launchOptions } from './browser.mjs'
 
 const require = createRequire(import.meta.url)
 const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
 const label = process.env.LABEL ?? 'run'
 const out = resolve(process.argv[3] ?? join(import.meta.dirname, '../../../docs/build/evidence', label))
-mkdirSync(join(out, 'shots'), { recursive: true })
+mkdirSync(process.env.SHOTS === '0' ? out : join(out, 'shots'), { recursive: true })
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 
 const report = { base, startedAt: new Date().toISOString(), checks: [], axe: {}, overflow: {}, security: {} }
@@ -29,7 +34,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`)
 }
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
+const browser = await chromium.launch(launchOptions())
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: Number(process.env.DPR ?? 1),
@@ -48,7 +53,7 @@ page.on('console', (m) => {
   else errors.push(m.text())
 })
 
-const shot = (name) => page.screenshot({ path: join(out, 'shots', `${name}.png`) })
+const shot = (name) => (process.env.SHOTS === '0' ? Promise.resolve() : page.screenshot({ path: join(out, 'shots', `${name}.png`) }))
 const settle = async () => {
   await page.waitForTimeout(120)
   await page.waitForFunction(() => !document.querySelector('.msg.live'), null, { timeout: 15000 })
@@ -318,6 +323,8 @@ await page.getByRole('tab', { name: 'Simulator' }).click()
 await page.waitForTimeout(800)
 await shot('17-dark-research-artifact')
 check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+const violations = Object.entries(report.axe).filter(([, list]) => list.length)
+check('axe: no violations in any scanned state', violations.length === 0, violations.map(([state, list]) => `${state}: ${list.map((v) => `${v.id}×${v.nodes}`).join(', ')}`).join(' | '))
 report.finishedAt = new Date().toISOString()
 report.passed = report.checks.filter((c) => c.ok).length
 report.failed = report.checks.filter((c) => !c.ok).length

@@ -27,6 +27,7 @@ import {
   type ChatEntry, type ContextRef, type Conversation, type Interaction, type Model, type Pane,
   Persisted, StudioStorageKey, active, assumptionValues, emptyConversation, initialModel,
 } from './model.js'
+import { loadMath, nextShown } from './markdown.js'
 import { decodePatch, type Representation } from './spec.js'
 
 type Result = Return<Model, Message>
@@ -54,6 +55,43 @@ export const SendArtifactState = Command.define('SendArtifactState', {
   }),
 })
 
+export const CopyText = Command.define('CopyText', {
+  args: { messageId: Schema.String, text: Schema.String },
+  messages: [Message.FinishedCopy],
+  execute: ({ messageId, text }) => Effect.tryPromise({
+    try: async () => {
+      await globalThis.navigator.clipboard.writeText(text)
+      return Message.FinishedCopy({ messageId })
+    },
+    catch: (cause) => String(cause),
+  }).pipe(Effect.catch(() => Effect.succeed(Message.FinishedCopy({ messageId: null })))),
+})
+
+/** Fetch the math renderer chunk; the view shows TeX source until it is there. */
+export const LoadMath = Command.define('LoadMath', {
+  args: {},
+  messages: [Message.LoadedMath],
+  execute: () => Effect.promise(() => loadMath()).pipe(Effect.map((ready) => Message.LoadedMath({ ready }))),
+})
+
+/** Bring a workspace object into view after its pane has rendered. Presentation only. */
+export const RevealObject = Command.define('RevealObject', {
+  args: { objectId: Schema.String },
+  messages: [Message.RevealedObject],
+  execute: ({ objectId }) => Effect.promise(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    try {
+      const reduce = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      globalThis.document?.querySelector(`.pane [data-oid="${CSS.escape(objectId)}"]`)?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+    } catch { /* presentation only */ }
+    return Message.RevealedObject()
+  }),
+})
+
+/** Plain text of a reply for the clipboard: references become their labels. */
+export const plainReply = (c: Conversation, markdown: string): string =>
+  markdown.replace(/\[\[([A-Za-z0-9][A-Za-z0-9._-]*)\]\]/g, (_, id: string) => refFor(c, id)?.label ?? id)
+
 export const encodeStudio = (model: Model): string =>
   JSON.stringify({ version: 1, conversations: model.conversations, activeId: model.activeId, boardWidth: model.boardWidth })
 
@@ -77,7 +115,6 @@ export const restoreStudio = (raw: string | null, at: string): { model: Model; r
 
 const MaxInteractions = 120
 const MaxHistory = 5
-const StreamStep = 14
 
 const updateActive = (model: Model, change: (c: Conversation) => Conversation): Model => ({
   ...model,
@@ -215,14 +252,14 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
   return Message.match(message, {
     // ------------------------------------------------------------ navigation
     SelectedConversation: ({ id }) => model.conversations.some((x) => x.id === id) && !model.streaming
-      ? save({ ...model, activeId: id, inspectPacket: null, ...(model.split ? { split: false, boardWidth: model.widthBeforeSplit ?? model.boardWidth, widthBeforeSplit: null } : {}) })
+      ? save({ ...model, activeId: id, inspectPacket: null, railOpen: true, hoverObject: null, ...(model.split ? { split: false, boardWidth: model.widthBeforeSplit ?? model.boardWidth, widthBeforeSplit: null } : {}) })
       : { model },
     StartedConversation: () => {
       if (model.streaming) return { model }
       const empty = model.conversations.find((x) => x.messages.length === 0)
-      if (empty) return save({ ...model, activeId: empty.id, narrowView: 'chat' })
+      if (empty) return save({ ...model, activeId: empty.id, narrowView: 'chat', railOpen: true })
       const id = `c-${model.sequence}`
-      return save({ ...model, conversations: [emptyConversation(id, at), ...model.conversations], activeId: id, sequence: model.sequence + 1, narrowView: 'chat' })
+      return save({ ...model, conversations: [emptyConversation(id, at), ...model.conversations], activeId: id, sequence: model.sequence + 1, narrowView: 'chat', railOpen: true })
     },
     ToggledRail: () => ({ model: { ...model, railOpen: !model.railOpen } }),
     SelectedNarrowView: ({ view }) => ({ model: { ...model, narrowView: view } }),
@@ -230,6 +267,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
       ...model,
       activeId: conversationId,
       narrowView: 'board',
+      railOpen: true,
       conversations: model.conversations.map((x) => x.id === conversationId ? { ...x, focusPaneId: paneId } : x),
     }),
     ResetStudio: () => save({ ...initialModel(at), boardWidth: model.boardWidth }),
@@ -251,17 +289,28 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
       const ref = refFor(c, objectId)
       if (!ref) return { model: { ...model, notice: 'Dieses Element ist nicht mehr auf der Arbeitsfläche.' } }
       const already = c.selection.some((s) => s.objectId === objectId)
-      return save({
+      const next = save({
         ...updateActive(model, (x) => ({ ...x, focusPaneId: ref.paneId, selection: already ? x.selection : [...x.selection, ref] })),
         narrowView: 'board',
       })
+      return { ...next, commands: [...(next.commands ?? []), RevealObject({ objectId })] }
     },
     InspectedPacket: ({ messageId }) => ({ model: { ...model, inspectPacket: messageId } }),
     ClosedPacket: () => ({ model: { ...model, inspectPacket: null } }),
-    TickedStream: () => {
+    SkippedStream: () => (model.streaming ? save(finishStream(model, at)) : { model }),
+    CopiedMessage: ({ messageId }) => {
+      const entry = c.messages.find((m) => m.id === messageId)
+      return entry ? { model, commands: [CopyText({ messageId, text: plainReply(c, entry.markdown) })] } : { model }
+    },
+    FinishedCopy: ({ messageId }) => ({ model: messageId ? { ...model, copied: messageId } : { ...model, notice: 'Kopieren wurde vom Browser nicht erlaubt.' } }),
+    ClearedCopied: () => ({ model: { ...model, copied: null } }),
+    HoveredObject: ({ objectId }) => (model.hoverObject === objectId ? { model } : { model: { ...model, hoverObject: objectId } }),
+    RevealedObject: () => ({ model }),
+    LoadedMath: ({ ready }) => ({ model: { ...model, mathReady: ready } }),
+    TickedStream: ({ reduced }) => {
       const s = model.streaming
       if (!s) return { model }
-      const shown = s.shown + StreamStep
+      const shown = nextShown(s.entry.markdown, s.shown, reduced)
       return shown >= s.entry.markdown.length
         ? save(finishStream(model, at))
         : { model: { ...model, streaming: { ...s, shown } } }
@@ -391,7 +440,11 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     // ------------------------------------------------------------ layout
     StartedResize: () => ({ model: { ...model, resizing: true } }),
     MovedResize: ({ width }) => ({ model: { ...model, boardWidth: clampWidth(width) } }),
-    EndedResize: () => save({ ...model, resizing: false }),
+    EndedResize: () => save({ ...model, resizing: false, resizingSplit: false }),
+    ResetBoardWidth: () => save({ ...model, boardWidth: model.split ? 900 : 560 }),
+    StartedSplitResize: () => ({ model: { ...model, resizingSplit: true } }),
+    MovedSplit: ({ ratio }) => ({ model: { ...model, splitRatio: clampRatio(ratio) } }),
+    NudgedSplit: ({ delta }) => ({ model: { ...model, splitRatio: clampRatio(model.splitRatio + delta) } }),
     NudgedBoard: ({ delta }) => save({ ...model, boardWidth: clampWidth(model.boardWidth + delta) }),
 
     // ------------------------------------------------------------ artifact bridge
@@ -440,6 +493,7 @@ export const reorder = (panes: ReadonlyArray<Pane>, moving: string, before: stri
   return at < 0 ? [...rest, item] : [...rest.slice(0, at), item, ...rest.slice(at)]
 }
 
+const clampRatio = (ratio: number) => (Number.isFinite(ratio) ? Math.round(Math.min(0.7, Math.max(0.3, ratio)) * 100) / 100 : 0.5)
 const clampWidth = (width: number) => Math.round(Math.min(1100, Math.max(380, width)))
 
 const moveCard = (model: Model, c: Conversation, paneId: string, cardId: string, lane: string, at: string, save: (m: Model) => Result): Result => {

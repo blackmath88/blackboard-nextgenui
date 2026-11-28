@@ -23,7 +23,14 @@ export const Message = defineMessageUnion({
   ClickedRef: { objectId: Schema.String },
   InspectedPacket: { messageId: Schema.String },
   ClosedPacket: {},
-  TickedStream: {},
+  TickedStream: { reduced: Schema.Boolean },
+  SkippedStream: {},
+  CopiedMessage: { messageId: Schema.String },
+  FinishedCopy: { messageId: Schema.NullOr(Schema.String) },
+  ClearedCopied: {},
+  HoveredObject: { objectId: Schema.NullOr(Schema.String) },
+  RevealedObject: {},
+  LoadedMath: { ready: Schema.Boolean },
 
   // workspace → conversation
   ToggledObject: { paneId: Schema.String, objectId: Schema.String },
@@ -56,6 +63,10 @@ export const Message = defineMessageUnion({
   MovedResize: { width: Schema.Number },
   EndedResize: {},
   NudgedBoard: { delta: Schema.Number },
+  ResetBoardWidth: {},
+  StartedSplitResize: {},
+  MovedSplit: { ratio: Schema.Number },
+  NudgedSplit: { delta: Schema.Number },
 
   // artifact bridge (untrusted)
   ReceivedArtifactMessage: { artifactId: Schema.String, paneId: Schema.String, raw: Schema.Unknown },

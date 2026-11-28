@@ -78,9 +78,13 @@ export const artifactDocument = (html: string, dark: boolean): string => `<!doct
 <meta http-equiv="Content-Security-Policy" content="${ArtifactCsp}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--fg:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0a63d6;--bg:#fff;--soft:#f5f5f7;--good:#1f8a4c}
-[data-theme=dark]{--fg:#f2f2f7;--muted:#a1a1a6;--line:#38383a;--accent:#4c9aff;--bg:#1c1c1e;--soft:#2c2c2e;--good:#4cc27a}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+:root{color-scheme:light;--fg:#1d1d1f;--fg2:#424245;--muted:#6e6e73;--line:#e5e5ea;--line2:#d2d2d7;--accent:#0a63d6;--accent-soft:rgba(10,99,214,.09);--bg:#fff;--soft:#f5f5f7;--good:#1f8a4c}
+[data-theme=dark]{color-scheme:dark;--fg:#f2f2f7;--fg2:#d1d1d6;--muted:#a1a1a6;--line:#38383a;--line2:#48484a;--accent:#4c9aff;--accent-soft:rgba(76,154,255,.14);--bg:#242426;--soft:#2f2f32;--good:#4cc27a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>
 (() => {
@@ -110,28 +114,34 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-sy
 /** A miniature simulator the research conversation can generate. Synthetic model. */
 const simulatorHtml = `
 <style>
-.wrap{padding:14px 16px 16px}
-.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-label{display:flex;gap:6px;align-items:center;color:var(--muted)}
-input[type=range]{width:140px;accent-color:var(--accent)}
-.big{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)}
-canvas{width:100%;height:150px;display:block;border-top:1px solid var(--line);margin-top:6px}
-button{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:7px;padding:5px 10px;cursor:pointer}
-button:hover{border-color:var(--accent)}
-#probe{color:var(--muted);font-size:11px;margin-top:8px}
+.wrap{padding:16px 18px 14px;display:grid;gap:14px}
+.controls{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}
+.check{display:inline-flex;gap:8px;align-items:center;min-height:36px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg2);cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
+.check:has(input:checked){background:var(--accent-soft);border-color:transparent;color:var(--fg)}
+.check input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.team{display:inline-flex;gap:10px;align-items:center;min-height:36px;color:var(--fg2);flex:1 1 220px}
+.team input{flex:1;min-width:90px;accent-color:var(--accent)}
+.team output{min-width:2ch;text-align:right;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.result{display:flex;gap:12px 18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.big{font-size:34px;line-height:1.05;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.big small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:6px}
+.muted{color:var(--muted);font-size:13px;margin-top:3px}
+canvas{width:100%;height:170px;display:block}
+.choose{border:0;background:var(--fg);color:var(--bg);border-radius:999px;padding:8px 16px;font-weight:500;cursor:pointer;min-height:36px;transition:opacity .15s}
+.choose:hover{opacity:.85}
+#probe{color:var(--muted);font-size:11.5px;line-height:1.45;border-top:1px solid var(--line);padding-top:10px}
 </style>
 <div class="wrap">
-  <div class="row">
-    <label><input type="checkbox" id="buddy" checked> Buddy</label>
-    <label><input type="checkbox" id="docs" checked> Dokumentation</label>
-    <label>Teamgrösse <input type="range" id="team" min="3" max="20" value="8"><span id="teamv">8</span></label>
+  <div class="controls">
+    <label class="check"><input type="checkbox" id="buddy" checked> Buddy</label>
+    <label class="check"><input type="checkbox" id="docs" checked> Dokumentation</label>
+    <label class="team">Teamgrösse <input type="range" id="team" min="3" max="20" value="8"><output id="teamv">8</output></label>
   </div>
-  <div class="row" style="justify-content:space-between">
-    <div><div class="big" id="weeks">8</div><div class="muted">Wochen bis zur vollen Produktivität · <span id="delta"></span></div></div>
-    <button id="choose">Szenario übernehmen</button>
+  <div class="result">
+    <div><div class="big"><span id="weeks">8</span><small>Wochen</small></div><div class="muted">bis zur vollen Produktivität · <span id="delta"></span></div></div>
+    <button class="choose" id="choose">Szenario übernehmen</button>
   </div>
-  <canvas id="curve" width="560" height="150" aria-label="Produktivitätskurve: gewähltes Szenario gegenüber ohne Struktur"></canvas>
+  <canvas id="curve" role="img" aria-label="Produktivitätskurve: gewähltes Szenario gegenüber ohne Struktur"></canvas>
   <div id="probe"></div>
 </div>
 <script>
@@ -145,26 +155,35 @@ const weeksFor = () => {
 };
 const draw = () => {
   const c = $('curve'), g = c.getContext('2d'), w = weeksFor();
+  const W = Math.max(240, c.clientWidth), H = 170, dpr = Math.min(3, window.devicePixelRatio || 1);
+  if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const css = getComputedStyle(document.documentElement);
   const muted = css.getPropertyValue('--muted'), line = css.getPropertyValue('--line'), accent = css.getPropertyValue('--accent'), fg = css.getPropertyValue('--fg');
-  const X = (t) => 44 + t / 16 * 496, Y = (p) => 122 - p * 104;
-  g.clearRect(0, 0, c.width, c.height);
-  g.font = '11px -apple-system, sans-serif'; g.lineWidth = 1;
-  for (let i = 0; i <= 16; i += 4) { g.strokeStyle = line; g.beginPath(); g.moveTo(X(i), 14); g.lineTo(X(i), 122); g.stroke(); g.fillStyle = muted; g.fillText(i + ' W', X(i) - 8, 140); }
-  g.fillStyle = muted; g.fillText('100 %', 4, Y(1) + 4); g.fillText('0 %', 16, Y(0) + 4);
-  const curve = (weeks, color, dash) => { g.setLineDash(dash); g.strokeStyle = color; g.lineWidth = dash.length ? 1.5 : 2.5; g.beginPath(); for (let t = 0; t <= 16; t += 0.25) { const p = 1 - Math.exp(-3 * t / weeks); t ? g.lineTo(X(t), Y(p)) : g.moveTo(X(t), Y(p)); } g.stroke(); g.setLineDash([]); };
+  const left = 42, right = W - 14, base = H - 28, top = 26;
+  const X = (t) => left + t / 16 * (right - left), Y = (p) => base - p * (base - top);
+  g.clearRect(0, 0, W, H);
+  g.font = '11.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif'; g.lineWidth = 1; g.textBaseline = 'middle';
+  g.textAlign = 'center';
+  for (let i = 0; i <= 16; i += 4) { g.strokeStyle = line; g.beginPath(); g.moveTo(X(i), top); g.lineTo(X(i), base); g.stroke(); g.fillStyle = muted; g.fillText(i + ' W', X(i), base + 15); }
+  g.strokeStyle = line; g.beginPath(); g.moveTo(left, Y(1)); g.lineTo(right, Y(1)); g.moveTo(left, Y(0)); g.lineTo(right, Y(0)); g.stroke();
+  g.textAlign = 'right'; g.fillStyle = muted; g.fillText('100 %', left - 7, Y(1)); g.fillText('0 %', left - 7, Y(0));
+  const curve = (weeks, color, dash) => { g.setLineDash(dash); g.strokeStyle = color; g.lineWidth = dash.length ? 1.5 : 2.5; g.lineJoin = 'round'; g.beginPath(); for (let t = 0; t <= 16; t += 0.25) { const p = 1 - Math.exp(-3 * t / weeks); t ? g.lineTo(X(t), Y(p)) : g.moveTo(X(t), Y(p)); } g.stroke(); g.setLineDash([]); };
   curve(14, muted, [4, 4]);
   curve(w, accent, []);
   const p = 1 - Math.exp(-3);
+  g.strokeStyle = accent; g.globalAlpha = 0.3; g.lineWidth = 1; g.beginPath(); g.moveTo(X(w), Y(p) + 6); g.lineTo(X(w), base); g.stroke(); g.globalAlpha = 1;
   g.fillStyle = accent; g.beginPath(); g.arc(X(w), Y(p), 4.5, 0, Math.PI * 2); g.fill();
-  g.fillStyle = fg; g.fillText(String(w).replace('.', ',') + ' W', X(w) + 8, Y(p) + 16);
-  g.fillStyle = muted; g.beginPath(); g.arc(X(14), Y(p), 3.5, 0, Math.PI * 2); g.fill(); g.fillText('ohne Struktur: 14 W', X(14) - 50, Y(p) - 10);
-  g.strokeStyle = accent; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(X(w), Y(p) + 6); g.lineTo(X(w), 122); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = muted; g.beginPath(); g.arc(X(14), Y(p), 3.5, 0, Math.PI * 2); g.fill();
+  g.textAlign = 'right'; g.fillText('ohne Struktur · 14 W', right, 11);
+  g.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif'; g.fillStyle = fg; g.textAlign = X(w) > right - 60 ? 'right' : 'left';
+  g.fillText(String(w).replace('.', ',') + ' W', X(w) + (g.textAlign === 'left' ? 9 : -9), Y(p) + 16);
   $('weeks').textContent = String(w).replace('.', ',');
   $('delta').textContent = w < 14 ? (14 - w).toFixed(0) + ' Wochen schneller als ohne Struktur' : 'so langsam wie ohne Struktur';
   $('teamv').textContent = $('team').value;
 };
 ['buddy', 'docs', 'team'].forEach((id) => $(id).addEventListener('input', draw));
+new ResizeObserver(draw).observe($('curve'));
 blackboard.onState((state) => {
   if (typeof state.buddy === 'boolean') $('buddy').checked = state.buddy;
   if (typeof state.docs === 'boolean') $('docs').checked = state.docs;
@@ -188,7 +207,7 @@ export const onboardingSimulator: Representation = {
   root: {
     type: 'section',
     children: [
-      { type: 'artifact', id: 'art.onboarding', title: 'Einarbeitungs-Simulator', html: simulatorHtml, allowedEvents: ['scenario.chosen', 'sandbox.probe'], height: 300 },
+      { type: 'artifact', id: 'art.onboarding', title: 'Einarbeitungs-Simulator', html: simulatorHtml, allowedEvents: ['scenario.chosen', 'sandbox.probe'], height: 380 },
       { type: 'callout', tone: 'neutral', markdown: 'Das Artefakt läuft ohne Zugriff auf Speicher, Netzwerk oder diese Seite. Nur die Ereignisse *scenario.chosen* und *sandbox.probe* werden angenommen und geprüft.' },
     ],
   },
