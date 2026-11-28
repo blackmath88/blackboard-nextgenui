@@ -64,6 +64,16 @@ try{
  })
  let target=start(here+'/legacy-probe.cjs',['5904',count]);await g.waitOwned(5904,'probe')
  await test('proxy forwards only an owned positive target',async()=>{const r=await proxyRequest('http://127.0.0.1:5904/');assert.equal(r.status,200);assert.match(r.body,/synthetic probe/)})
+ await test('proxy flushes SSE headers and closes an interrupted upstream stream',async()=>{
+  const request=require('node:http').get({hostname:'127.0.0.1',port:19335,path:'http://127.0.0.1:5904/stream',agent:false})
+  const response=await Promise.race([new Promise((resolve,reject)=>{request.on('response',resolve);request.on('error',reject)}),pause(1500).then(()=>{throw Error('SSE headers buffered')})])
+  const closed=new Promise(resolve=>{response.on('aborted',resolve);response.on('close',resolve);response.on('error',resolve);response.resume()})
+  await stop(target)
+  await Promise.race([closed,pause(1500).then(()=>{throw Error('interrupted SSE remained open')})])
+  const previous=JSON.parse(readFileSync(proof(5904))).generation
+  target=start(here+'/legacy-probe.cjs',['5904',count]);await wait(()=>JSON.parse(readFileSync(proof(5904))).generation!==previous)
+  assert.equal((await proxyRequest('http://127.0.0.1:5904/')).status,200)
+ })
  for(const [name,change] of [['forged target proof',p=>({...p,token:'bad'})],['replaced target socket',p=>({...p,inodes:['0']})],['dead target PID',p=>({...p,pid:999999})]])await test('proxy refuses '+name+' before target TCP',async()=>{
   const raw=readFileSync(proof(5904));writeFileSync(count,'');writeFileSync(proof(5904),JSON.stringify(change(JSON.parse(raw))));try{assert.equal((await proxyRequest('http://127.0.0.1:5904/')).status,403);zero();assert.ok(existsSync(g.fatalPath))}finally{writeFileSync(proof(5904),raw)}
  })

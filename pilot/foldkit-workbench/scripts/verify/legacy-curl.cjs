@@ -16,7 +16,7 @@ try {
  if(urls.length!==1)throw g.error('curl requires exactly one URL',true)
  g.verifyURL(urls[0].includes('://')?urls[0]:`http://${urls[0]}`)
  // -q must be first: no .curlrc. No redirects/proxy/resolver overrides are accepted above.
- const child=spawn('/usr/bin/curl',['-q','--noproxy','*','--proto','=http','--max-time','20',...args],{stdio:'inherit'})
+ const child=spawn('/usr/bin/curl',['-q','--noproxy','*','--proto','=http',...args],{stdio:'inherit'})
  child.on('exit',(code,signal)=>process.exit(code??(signal?98:0)))
  child.on('error',()=>process.exit(98))
 } catch(e){console.error(e.message);process.exit(97)}

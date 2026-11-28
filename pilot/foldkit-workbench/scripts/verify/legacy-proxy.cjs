@@ -9,8 +9,8 @@ const server=http.createServer((req,res)=>{
  try{url=new URL(req.url);if(url.protocol!=='http:'||url.hostname!=='127.0.0.1'){blocked('external request refused without DNS or TCP',req.url);res.writeHead(403);res.end('External destination refused');return}const p=guard.verifyURL(url.href);if(!['app','probe'].includes(p.role))throw guard.error('browser proxy target is not an app',true)}
  catch{res.writeHead(403);res.end('Unowned destination refused');return}
  const headers={...req.headers};delete headers['proxy-connection'];delete headers['proxy-authorization']
- const upstream=http.request(url,{method:req.method,headers,agent:false},reply=>{res.writeHead(reply.statusCode,reply.headers);reply.pipe(res)})
- upstream.on('error',()=>{res.writeHead(502);res.end('Owned app unavailable')})
+ const upstream=http.request(url,{method:req.method,headers,agent:false},reply=>{res.writeHead(reply.statusCode,reply.headers);res.flushHeaders();reply.on('aborted',()=>res.destroy());reply.on('error',()=>res.destroy());reply.pipe(res)})
+ upstream.on('error',()=>{if(res.headersSent){res.destroy();return}res.writeHead(502);res.end('Owned app unavailable')})
  req.pipe(upstream);res.on('close',()=>upstream.destroy())
 })
 // This legacy app uses HTTP/EventSource, not HTTPS or WebSocket. No tunnel bypass.

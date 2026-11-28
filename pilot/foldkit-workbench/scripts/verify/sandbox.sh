@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Fail-closed bubblewrap sandbox for studio verification. NOT run during preparation; each
+# Fail-closed bubblewrap sandbox for studio and legacy verification. NOT run during preparation; each
 # invocation needs explicit approval. No host-network fallback exists: if bwrap cannot create
 # the namespaces, the run stops with bwrap's exit status.
 #
 #   bash sandbox.sh studio <work-root> <node_modules> <evidence-dir> [runner.mjs args…]
-#   bash sandbox.sh legacy …   → refused (exit 2), see below
+#   bash sandbox.sh legacy <work-root> <node_modules> <evidence-dir> <case>
+# Legacy cases require the private npm package export and mandatory ownership/browser negatives.
 #
 # <work-root>     disposable export that contains pilot/foldkit-workbench: under /tmp, owned by this
 #                 user, not group/other-writable, no .git, only directories and regular files, every

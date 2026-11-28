@@ -64,7 +64,7 @@ if args.mode == 'legacy':
     shutil.copytree(npm, work / 'verification-tools/npm', symlinks=False)
 manifest = {str(p.relative_to(work)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in work.rglob('*') if p.is_file()}
-receipt = evidence.with_suffix('.source.json')
+receipt = evidence.with_name(evidence.name + '.source.json')
 receipt.write_text(json.dumps({'revision': head, 'legacyBaseline': baseline, 'source': str(work),
                                'evidence': str(evidence), 'files': manifest}, indent=2))
 print('Source:', work, '\nEvidence:', evidence, '\nReceipt:', receipt, flush=True)
