@@ -1,0 +1,31 @@
+DIAG {"perPhase":{"owned-load":{"http":0,"ws":0},"api-navigation":{"http":0,"ws":0},"idle":{"http":0,"ws":0},"teardown":{"http":0,"ws":0}},"ownedLoad":"failed: frame.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:4395/studio.html","apiNavigation":"refused-by-guard","pageNavigation":null,"connections":{"4396":[],"4397":[]},"netLogSources":0}
+✖ guarded context blocks foreign HTTP and WebSocket targets; foreign listeners get zero connections (4251.428025ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4965.231569
+
+✖ failing tests:
+
+test at scripts/verify/guard.browser.test.mjs:116:1
+✖ guarded context blocks foreign HTTP and WebSocket targets; foreign listeners get zero connections (4251.428025ms)
+  AssertionError [ERR_ASSERTION]: the owned page must load (if this fails, check the host:port EXCLUDE resolver rule): failed: frame.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:4395/studio.html
+  + actual - expected
+  
+  + 'failed: frame.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:4395/studio.html'
+  - 'ok'
+  
+      at TestContext.<anonymous> (file:///work/pilot/foldkit-workbench/scripts/verify/guard.browser.test.mjs:181:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed: frame.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:4395/studio.html',
+    expected: 'ok',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

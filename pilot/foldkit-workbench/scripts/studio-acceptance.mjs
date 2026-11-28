@@ -2,29 +2,28 @@
 /**
  * Reproducible acceptance run for the Blackboard studio.
  *
- * Usage (dev server running):  node scripts/studio-acceptance.mjs [baseUrl] [outDir]
- *   baseUrl default http://127.0.0.1:4330/studio.html
- *   outDir  default ../../docs/build/evidence/<label>
+ * Usage: started by scripts/verify/runner.mjs inside the sandbox (see README "Verification"):
+ *   node scripts/studio-acceptance.mjs <ownedOrigin>/studio.html <outDir>
+ * Both arguments are required and vetted by scripts/verify/guard.mjs; there are no defaults.
  *
  * Uses a fresh browser context (empty, synthetic storage) — never a real
  * profile. Runs the three reference conversations, exercises every
  * workspace→chat action, reloads, probes the artifact sandbox, scans with axe
- * and writes screenshots, a video, the interaction trace and a JSON report.
+ * and writes screenshots, the interaction trace and a JSON report.
  *
  * Exits non-zero when any check fails — including any axe violation.
- * Env: SHOTS=0 skips screenshots (report and trace only); PW_EXECUTABLE /
- * PW_CHANNEL choose the browser (see browser.mjs).
+ * The isolated runner selects the browser; host PW_* overrides are refused.
  */
 import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
-import { launchOptions } from './browser.mjs'
+import { guardedStart } from './verify/guard.mjs'
 
 const require = createRequire(import.meta.url)
-const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
-const label = process.env.LABEL ?? 'run'
-const out = resolve(process.argv[3] ?? join(import.meta.dirname, '../../../docs/build/evidence', label))
+// Refuses (exit 3) before any browser launch or navigation unless runner.mjs proved isolation
+// and ownership of the server behind this exact origin. See scripts/verify/.
+const { base, out, browser, blocked } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
 mkdirSync(process.env.SHOTS === '0' ? out : join(out, 'shots'), { recursive: true })
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 
@@ -34,7 +33,6 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`)
 }
 
-const browser = await chromium.launch(launchOptions())
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: Number(process.env.DPR ?? 1),
@@ -330,6 +328,7 @@ report.passed = report.checks.filter((c) => c.ok).length
 report.failed = report.checks.filter((c) => !c.ok).length
 await context.close()
 await browser.close()
+report.blockedRequests = blocked // requests outside the owned origin, aborted by the guard (informational)
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2))
 console.log(`\n${report.passed} passed, ${report.failed} failed → ${out}`)
 console.log('axe:', Object.fromEntries(Object.entries(report.axe).map(([k, v]) => [k, v.map((x) => `${x.id}:${x.impact}×${x.nodes}`).join(', ') || 'clean'])))

@@ -20,3 +20,39 @@ Reviewed by parent Codex and three bounded fresh-context Codex reviewers against
 Baseline IME concern was retracted: Foldkit 0.170.0 already guards composition events and keyCode 229. The browser regression verifies this inherited behavior. Raw HTML/unsafe-link probes stayed inert; sandbox CSP, sender validation, message bounds, stable IDs, human-edit/pin merge logic and the Session 02 handoff remain intact.
 
 Final recorded checks: 71 unit tests and typecheck pass. The build passed after the continuation repair; subsequent CSS-only tablet correction was not rebuilt. Earlier studio acceptance 47/47 and dev/production UX 47/47 passed, with axe clean in six/nine states. Current UX harness has 51 assertions, not yet all executed. No claim of Safari, real-device, screen-reader or live-model verification.
+
+## Verification-closure infrastructure review — in progress
+
+Fresh-context Codex source review, before any runtime execution in this continuation:
+
+[FIX] pilot/foldkit-workbench/scripts/verify/guard.mjs:preflight — Require proof.origin exactly `http://127.0.0.1:${proof.port}` before identity(), otherwise a malformed proof can cause an HTTP probe to a different listener. Add a zero-contact negative check.
+[FIX] pilot/foldkit-workbench/scripts/verify/runner.mjs:run — Stop before browser stages if guard tests fail; handle child spawn errors and await readiness-timeout cleanup before returning.
+[FIX] pilot/foldkit-workbench/scripts/verify/owned-server.mjs:config — Vite config bundling writes node_modules/.vite-temp independently of cacheDir. Use supported nonbundling config loading or a private writable mount, including build/unit configuration.
+[CHECK] pilot/foldkit-workbench/scripts/verify/guard.test.mjs:occupied-port — Require collision-specific failure and a successful startup control; an unrelated startup error must not count as occupied-port protection.
+
+Wrapper and runtime evidence remain pending. No test or browser was run by this reviewer.
+
+Additional independent product review (source only):
+
+[FIX] pilot/foldkit-workbench/scripts/studio-ux.mjs:291 — Revision assertion succeeds when revision is missing or still 1. Require expected revision 2 and change marks.
+[CHECK] pilot/foldkit-workbench/scripts/studio-ux.mjs:414 — Tablet accessibility scan precedes navigation opening. Add nav-open axe coverage and a responsive workspace → interaction → conversation exercise.
+
+Additional isolation review: remove wrapper exec so EXIT cleanup runs; reject hardlinked or special files in writable exports; restrict WebSockets as well as HTTP. Legacy preload alone does not prove client/server ownership; legacy execution must remain refused until that boundary is implemented.
+
+## Verification closure — finding dispositions
+
+Independent reviewers: `closure_safety_review`, `closure_product_review`, and fresh-context `closure_visual_review` (Codex; advisory, read-only). Claude implemented source repairs; parent Codex ran approved checks and corrected one explanatory comment.
+
+- **Resolved:** canonical proof origin before HTTP; mandatory guard failure gating; child-spawn errors and awaited startup cleanup; native Vite config loading; collision-specific refusal plus positive startup control; private exports/evidence; wrapper cleanup; HTTP/WebSocket and navigation restrictions. Eleven node guards and the browser negative test pass in the isolated runtime.
+- **Resolved:** the revision assertion now requires the named plan at revision 2 with change marks. All original 51 UX assertions pass, plus seven phone-loop checks. Tablet navigation-open axe scans and screenshots exist in both themes. Dev and production reports show 58/58 UX and 47/47 acceptance; the first full run lost its final orchestration receipt; the supervised production rerun then passed all stages, stopped its owned server and exited 0 (`production/summary.json`).
+- **Resolved test weaknesses:** foreign browser contact is checked with zero-TCP counters, positive owned-page loading, phased diagnostics and proof that page navigation actually dispatched. Failed attempts are preserved. Effective Chromium policy and the original TCP connection's precise cause remain unverified; only combined guard behavior is claimed.
+- **Source/brief review:** the conversation → interaction → reply and human-value preservation paths remain intact. The proposed Session 02 brief now explicitly requires semantic validation beyond schema shape, pane-qualified references, hard packet bounds and request-generation/pane-revision handling. No live route was introduced.
+
+### Remaining checks and visual limitations
+
+[CHECK] `docs/build/SESSION-015-LEGACY-CHECKS.md` — Legacy source tree is identical at baseline and checkpoint; no fresh paired runtime run. Legacy startup still lacks client/server ownership proof, so the new wrapper refuses it. Repository-wide regression is not green.
+[CHECK] `docs/build/SESSION-015-CLOSURE.md` — PR #18 independently contains overlapping UX work at `113dfbfd`; integration/reconciliation remains untested. Do not merge this branch on local test results alone.
+[CHECK] `pilot/foldkit-workbench/src/studio/view.ts` — Final phone screenshots show substantial vertical header/metadata overhead before editing controls; follow-up actions require returning to chat. Functional loop passes, touch discoverability remains unverified.
+[CHECK] `pilot/foldkit-workbench/src/studio/studio.css` — Mobile code has weak visible horizontal-scroll affordance; tablet nav-open geometry fits but compresses prose. No new functional blocker inferred from these screenshots.
+
+Visual verdict: coherent and visibly improved prototype, with stronger prose, restrained references and clearer workspace state. Premium direction is credible; full ChatGPT/Claude/native-app parity is not established. Reviewer inspected nine final and four baseline images. Motion was measured (53 normal updates over 1,949 ms; median 33 ms, max 200 ms; reduced-motion 10 blocks), not visually watched. No live competitor, Safari, real-device or screen-reader evaluation was performed.

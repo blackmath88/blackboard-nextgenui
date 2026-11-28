@@ -1,0 +1,11 @@
+{
+  "unit": "blackboard-production-verification",
+  "requestedRuntimeMaxSec": 1200,
+  "requestedKillMode": "control-group",
+  "startUTC": "2026-11-28T18:17:05Z",
+  "finishedUTC": "2026-11-28T18:20:02Z",
+  "runnerExit": 0,
+  "runnerSummaryOK": true,
+  "postRunUnitLoadState": "not-found",
+  "note": "Transient unit was unloaded; post-run default systemctl properties are not runtime configuration evidence. Journal records start and 2min56.933s elapsed. Inner/outer wrapper timeouts independently bound execution to1800/1860seconds."
+}

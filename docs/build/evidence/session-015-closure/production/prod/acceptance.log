@@ -1,0 +1,57 @@
+PASS  architecture: options pane composed
+PASS  architecture: reply references workspace objects
+PASS  selection does not start a turn
+PASS  compare: new pane focused
+PASS  compare: reply names both options
+PASS  investigate diagram node
+PASS  ask why on a decision
+PASS  weight edit re-ranks the matrix locally
+PASS  weight change explained as a flipped recommendation
+PASS  card move is local
+PASS  reassess plan after move
+PASS  assumption edit recalculates locally — Reserve 70k CHF → Reserve −40k CHF
+PASS  assumption edit makes no turn
+PASS  interpretive copy follows the state (overdrawn warning, no stale advice) — Überzeichnet
+PASS  implications cite the human value
+PASS  later turn still uses the edit
+PASS  promote: reply table becomes a pane with a chart
+PASS  promote makes no turn
+PASS  overview lists the human edit
+PASS  split shows pinned pane beside focus
+PASS  split fits the viewport — 1440
+PASS  source relevance
+PASS  artifact: storage, host DOM and network blocked — Sandbox · Speicher: gesperrt · Host-DOM: gesperrt · Netzwerk: gesperrt
+PASS  artifact event becomes pending context, no turn
+PASS  rogue frame cannot inject an event — ArtefaktSzenario: 12 WochenVerwerfenIm Gespräch aufgreifen
+PASS  host cannot read artifact document (opaque origin) — null
+PASS  artifact context reaches the reply
+PASS  artifact state survives remount (host replays last accepted state) — weeks=12 buddy=false
+PASS  learning plan composed (calculator + timeline + board + resources)
+PASS  learning hours recalculate locally
+PASS  learning implications use the edited hours
+PASS  learning reassessment warns about the dependency
+PASS  replay: novel question composed via model contract
+PASS  keyboard selection reaches the context tray
+PASS  replay pane weights flip the recommendation
+PASS  out-of-catalogue representation refused in the UI, workspace kept
+PASS  reload keeps state byte-identical
+PASS  reload keeps human budget edit
+PASS  reload keeps moved card
+PASS  reload keeps pins
+PASS  reopened conversation keeps its focused pane — Szenarien
+PASS  reopened budget shows the edit
+PASS  no horizontal overflow at 390 px — {"split":1440,"phoneChat":390,"phoneBoard":390}
+PASS  no horizontal overflow at 1024 px
+PASS  artifact network attempt refused by CSP (console evidence) — 6 CSP refusals
+PASS  no page errors
+PASS  axe: no violations in any scanned state
+
+47 passed, 0 failed → /evidence/prod/acceptance
+axe: {
+  empty: 'clean',
+  architecture: 'clean',
+  budget: 'clean',
+  research: 'clean',
+  learning: 'clean',
+  'dark-architecture': 'clean'
+}

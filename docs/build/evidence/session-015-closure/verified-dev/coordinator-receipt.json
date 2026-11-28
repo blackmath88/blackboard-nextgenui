@@ -1,0 +1,34 @@
+{
+  "kind": "coordinator observation, not a runner summary",
+  "run": "browser-final-4",
+  "outerCommandExit": 143,
+  "runnerSummaryPresent": false,
+  "completedReports": {
+    "devAcceptance": [
+      47,
+      0
+    ],
+    "devUX": [
+      58,
+      0
+    ],
+    "prodAcceptance": [
+      47,
+      0
+    ],
+    "prodUX": [
+      58,
+      0
+    ]
+  },
+  "ownedHostPidsAbsentOnInspection": [
+    2896737,
+    2896738,
+    2896739,
+    2896740,
+    2896741,
+    2904635,
+    2905632
+  ],
+  "limitation": "Command session ended with SIGTERM; inner bounded run continued. No final runner receipt was written. Production repeated under systemd for clean exit/shutdown evidence."
+}

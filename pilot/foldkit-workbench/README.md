@@ -24,11 +24,28 @@ cd pilot/foldkit-workbench
 npm ci
 npm run check                        # typecheck, unit/behaviour tests, build
 npm run dev -- --port 4330           # then open http://127.0.0.1:4330/studio.html
-node scripts/studio-acceptance.mjs   # browser acceptance (needs the dev server; writes docs/build/evidence/run)
-node scripts/studio-ux.mjs           # Session 01.5: Markdown, composer, streaming, scroll anchoring, motion, phone/tablet, axe
-node scripts/studio-shots.mjs        # 390/1024/1440 × light/dark screenshot matrix
 ```
 
-All three scripts take `[baseUrl] [outDir]`, use fresh synthetic browser contexts, and exit non-zero on a failed check or any axe violation. The browser is a system Chromium when one exists (`/usr/bin/chromium`), otherwise the Chrome channel; `PW_EXECUTABLE` or `PW_CHANNEL` override it (`scripts/browser.mjs`). See `docs/build/STUDIO-UX-SESSION-015.md`.
+### Verification (browser harnesses)
+
+The three browser harnesses — `studio-acceptance.mjs` (existing regression, 47 checks), `studio-ux.mjs` (Session 01.5, 58 checks: 51 + 7 phone-loop checks; 11 axe states) and `studio-shots.mjs` (screenshot matrix) — **only run inside the verification sandbox**. Each one calls `scripts/verify/guard.mjs` before it launches a browser or opens a URL and exits 3 (`REFUSED …`) unless the runner proved isolation and ownership of the server behind that exact origin. There is no bypass flag; on macOS or a plain host shell they refuse.
+
+```sh
+# from the repository root, with browser execution authorised (starts isolated servers and Chromium)
+W=$(mktemp -d /tmp/bb-studio-src.XXXXXX); EV=$(mktemp -d /tmp/bb-studio-evidence.XXXXXX)
+# tracked + intended untracked files of the working tree (not node_modules, not ignored files);
+# use `git archive <rev> pilot/foldkit-workbench | tar -x -C "$W"` for a committed revision instead
+git ls-files -z --cached --others --exclude-standard pilot/foldkit-workbench | tar --null -T - -cf - | tar -x -C "$W"
+rm -rf "$W/pilot/foldkit-workbench/dist"                             # tracked dist is not used; build goes to the sandbox /tmp
+bash pilot/foldkit-workbench/scripts/verify/sandbox.sh studio "$W" "$PWD/pilot/foldkit-workbench/node_modules" "$EV" \
+  --stages check,dev,prod --harness acceptance,ux,shots
+echo "exit $?"
+```
+
+- `sandbox.sh` — bubblewrap: fresh user/pid/net/ipc/uts namespaces, only `lo`, `/usr` read-only, tmpfs `/tmp`, no `/home`, no `/run` sockets, cleared environment, node_modules read-only, the disposable export writable, evidence written to `$EV`. The export must contain only directories and regular files (link count 1); `$EV` must be a fresh private (0700) empty dir disjoint from the export, node_modules and the repository. Fails if bwrap cannot create the namespaces; no host-network fallback. Exits with the runner's status. `sandbox.sh legacy` is disabled (refuses).
+- `runner.mjs` — inside the sandbox: isolation proof → **mandatory guard tests** (always first; any failure aborts before check, server or browser) → `check` (tsc, vitest, `vite build --outDir /tmp/verify/dist`, native config loading so nothing is written to node_modules) → `dev` / `prod` (owned server, then harnesses). `check`/`dev`/`prod` and the harnesses are selectable; the guard is not.
+- `owned-server.mjs` — Vite dev server or Vite preview of the temporary build from `vite.isolated.config.mjs` (the `unibas` model plugin is not imported), `strictPort` (exit 23 when the port is taken), ready report over IPC; the runner matches the listening socket inode to the child pid in `/proc` before any HTTP request. Browser contexts may reach only `http://127.0.0.1:<port>`, `data:`/`blob:`/`about:`, and WebSockets at `ws://127.0.0.1:<port>`.
+
+Design, verified results and remaining limitations: `docs/build/SESSION-015-CLOSURE.md`.
 
 Start from one of the four starters (Architektur, Budget, Forschung, Lernplan), or ask about PostgreSQL vs SQLite to see a replayed model-format reply. Select objects on the Blackboard; the tray above the composer offers the matching action. State is kept in `localStorage` under `blackboard.studio.v1`; **Labor zurücksetzen** in the rail clears it.

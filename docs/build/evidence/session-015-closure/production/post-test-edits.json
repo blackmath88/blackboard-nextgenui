@@ -1,0 +1,7 @@
+{
+  "changedSinceExport": [
+    "pilot/foldkit-workbench/README.md",
+    "pilot/foldkit-workbench/scripts/studio-acceptance.mjs"
+  ],
+  "scope": "README wording and acceptance script header comment only; no executable code or product source changed after this export."
+}

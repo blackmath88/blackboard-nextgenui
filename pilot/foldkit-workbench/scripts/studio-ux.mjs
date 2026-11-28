@@ -2,7 +2,8 @@
 /**
  * Session 01.5 browser checks: reading and writing quality of the studio.
  *
- * Usage (dev server running):  node scripts/studio-ux.mjs [baseUrl] [outDir]
+ * Usage: started by scripts/verify/runner.mjs inside the sandbox (see README "Verification"):
+ *   node scripts/studio-ux.mjs <ownedOrigin>/studio.html <outDir>   (vetted by scripts/verify/guard.mjs)
  *
  * Covers what `studio-acceptance.mjs` does not: rich safe Markdown (and that
  * raw HTML stays text), the composer (multiline, Enter / Shift+Enter / IME,
@@ -19,11 +20,12 @@ import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
-import { launchOptions } from './browser.mjs'
+import { guardedStart } from './verify/guard.mjs'
 
 const require = createRequire(import.meta.url)
-const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
-const out = resolve(process.argv[3] ?? join(import.meta.dirname, '../../../docs/build/evidence/ux-run'))
+// Refuses (exit 3) before any browser launch or navigation unless runner.mjs proved isolation
+// and ownership of the server behind this exact origin. See scripts/verify/.
+const { base, out, browser, blocked } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
 mkdirSync(join(out, 'shots'), { recursive: true })
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 
@@ -33,7 +35,6 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`)
 }
 
-const browser = await chromium.launch(launchOptions())
 // A hung page must not hang the run: hard stop after five minutes.
 setTimeout(() => { console.error('FAIL  run exceeded 300 s — aborted'); browser.close().finally(() => process.exit(2)) }, 300_000).unref()
 const errors = []
@@ -281,13 +282,19 @@ const FormulaPrompt = 'Zeig mir die Formel für die Reserve mit einem Rechenweg.
   await page.getByRole('button', { name: 'Artefakt-Brücke härten nach In Arbeit' }).click()
   await page.getByRole('button', { name: 'Plan neu bewerten' }).click()
   await settle(page)
-  const rev = await page.evaluate(() => ({
-    rev: document.querySelector('.pane .rev')?.textContent ?? '', delta: document.querySelector('.pane .delta')?.textContent ?? '',
-    marked: document.querySelectorAll('.pane .rev-new, .pane .rev-changed').length,
-    bodyAnimation: getComputedStyle(document.querySelector('.pane-body')).animationName,
-  }))
+  // The plan pane (arch.plan, aria-label "Umsetzungsplan") is Rev. 1 from the plan reply; the reassess
+  // reply re-upserts it with re-toned timeline items → Rev. 2 with change marks. No fallback pass.
+  const rev = await page.evaluate(() => {
+    const pane = document.querySelector('.pane.primary[aria-label="Umsetzungsplan"]')
+    return {
+      found: !!pane,
+      rev: pane?.querySelector('.rev')?.textContent ?? '', delta: pane?.querySelector('.delta')?.textContent ?? '',
+      marked: pane?.querySelectorAll('.rev-new, .rev-changed').length ?? 0,
+      bodyAnimation: pane ? getComputedStyle(pane.querySelector('.pane-body')).animationName : '',
+    }
+  })
   report.measures.revisionPlan = rev
-  check('revision: an evolved pane names its revision and what changed', /Rev\. [2-9]/.test(rev.rev) ? rev.marked > 0 && /neu|geändert/.test(rev.delta) : true, JSON.stringify(rev))
+  check('revision: an evolved pane names its revision and what changed', rev.found && rev.rev.trim() === 'Rev. 2' && rev.marked > 0 && /\d+ (neu|geändert)/.test(rev.delta), JSON.stringify(rev))
   await shot(page, '05-revision-dark')
   await axe(page, 'architecture-dark-1440')
 
@@ -371,6 +378,41 @@ for (const scheme of ['dark', 'light']) {
   await axe(page, `phone-chat-${scheme}-390`)
 
   if (scheme === 'dark') {
+    // ---- responsive loop: workspace edit → interaction → conversation → workspace (same selectors as the acceptance run)
+    const budgetState = () => page.evaluate(() => JSON.parse(localStorage.getItem('blackboard.studio.v1') ?? '{}').conversations?.find((c) => c.scenario === 'budget') ?? null)
+    await page.getByRole('tab', { name: /^Blackboard/ }).click()
+    await page.waitForTimeout(350)
+    await page.getByRole('tab', { name: 'Budget 2027' }).click()
+    await page.waitForTimeout(250)
+    const msgsBefore = (await budgetState())?.messages.length ?? -1
+    const reserveBefore = await page.locator('.pane.primary .n-metric', { hasText: 'Reserve' }).first().innerText()
+    await page.getByRole('slider', { name: 'Entwicklung' }).fill('320000')
+    await page.waitForTimeout(250)
+    const reserveAfter = await page.locator('.pane.primary .n-metric', { hasText: 'Reserve' }).first().innerText()
+    check('phone loop: Entwicklung 320000 recalculates the reserve immediately', reserveBefore !== reserveAfter && /[−-]40/.test(reserveAfter), `${reserveBefore.replace(/\s+/g, ' ')} → ${reserveAfter.replace(/\s+/g, ' ')}`)
+    const afterEdit = await budgetState()
+    check('phone loop: the edit makes no turn', msgsBefore > 0 && afterEdit?.messages.length === msgsBefore && (await page.locator('.msg.live').count()) === 0, `${msgsBefore} → ${afterEdit?.messages.length}`)
+    await page.getByRole('tab', { name: 'Chat' }).click()
+    await page.waitForTimeout(250)
+    const discuss = page.getByRole('button', { name: 'Auswirkungen besprechen' })
+    check('phone loop: back in the chat, "Auswirkungen besprechen" is offered', await discuss.isVisible())
+    await discuss.click()
+    await settle(page)
+    const afterTurn = await budgetState()
+    const added = afterTurn ? afterTurn.messages.slice(msgsBefore) : []
+    check('phone loop: the interaction adds exactly two messages (user + reply)', added.length === 2 && added[0]?.role === 'user' && added[1]?.role === 'assistant', added.map((m) => m.role).join(','))
+    check('phone loop: the reply names the changed value', /320.000/.test(await page.locator('.msg.assistant').last().innerText()))
+    const packet = (() => { try { return JSON.parse([...(afterTurn?.messages ?? [])].reverse().find((m) => m.role === 'user')?.packet ?? 'null') } catch { return null } })()
+    check('phone loop: the newest user packet carries values[b.dev] = 320000', packet?.values?.['b.dev'] === 320000, JSON.stringify({ dev: packet?.values?.['b.dev'], interaction: packet?.interaction?.type }))
+    await page.getByRole('tab', { name: /^Blackboard/ }).click()
+    await page.waitForTimeout(350)
+    await page.getByRole('tab', { name: 'Budget 2027' }).click()
+    await page.waitForTimeout(250)
+    check('phone loop: back on the Blackboard, the slider still shows 320000', (await page.getByRole('slider', { name: 'Entwicklung' }).inputValue()) === '320000')
+    await shot(page, '12-phone-loop-dark')
+    await page.getByRole('tab', { name: 'Chat' }).click()
+    await page.waitForTimeout(250)
+
     // off-canvas navigation closes after a choice, and on a tap outside
     await page.getByRole('button', { name: 'Navigation ein- oder ausblenden' }).click()
     await page.getByRole('button', { name: 'Neues Gespräch' }).click()
@@ -417,12 +459,14 @@ for (const scheme of ['light', 'dark']) {
   await page.getByRole('button', { name: 'Navigation ein- oder ausblenden' }).click()
   await page.locator('.rail').waitFor({ state: 'visible' })
   await page.waitForTimeout(250)
+  await shot(page, `11-tablet-nav-open-${scheme}`) // final visual evidence for the tablet correction
   const fit = await page.evaluate(() => {
     const box = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) } }
     return { viewport: window.innerWidth, rail: box('.rail'), chat: box('.chat'), board: box('.board'), railVisibility: getComputedStyle(document.querySelector('.rail')).visibility }
   })
   check(`tablet ${scheme}: with navigation shown, the board's rectangle fits the viewport`, fit.board.left >= 0 && fit.board.right <= fit.viewport && fit.board.width >= 200 && fit.chat.width >= 340 && fit.chat.right <= fit.board.left + 1, JSON.stringify(fit))
   check(`tablet ${scheme}: navigation is visible beside the chat`, fit.railVisibility === 'visible' && fit.rail.left >= 0 && fit.rail.width >= 200 && fit.rail.right <= fit.chat.left + 1, JSON.stringify(fit.rail))
+  await axe(page, `tablet-nav-open-${scheme}-1024`)
   await context.close()
 }
 
@@ -433,6 +477,7 @@ check('axe: no violations in any scanned state', violations === 0, Object.entrie
 report.finishedAt = new Date().toISOString()
 report.passed = report.checks.filter((c) => c.ok).length
 report.failed = report.checks.filter((c) => !c.ok).length
+report.blockedRequests = blocked // requests outside the owned origin, aborted by the guard (informational)
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2))
 console.log(`\n${report.passed} passed, ${report.failed} failed → ${out}`)
 console.log('axe:', Object.fromEntries(Object.entries(report.axe).map(([k, v]) => [k, v.map((x) => `${x.id}:${x.impact}×${x.nodes} ${x.targets.join(' | ')}`).join(', ') || 'clean'])))

@@ -17,3 +17,9 @@ All subsequent legacy checks ran in a private user/network namespace with only l
 - The v0.6 shell check uses BSD `sed -i ''` syntax, which fails under GNU sed before the assertion about a hand-written consent entry. Its browser checks passed on rerun.
 
 No legacy product or verification source was edited to hide these failures. Synthetic test directories were created only in the separate worktree. The namespace/Chromium launchers and raw logs are temporary local test infrastructure, not application changes.
+
+## Closure comparison — 2026-11-28 (source evidence, no rerun)
+
+Executed `git rev-parse 4279278:pilot/app 378eb85:pilot/app` in the separate worktree. Both return the complete tree identity `3a4983924d68ab060499a8a8a3f9f490699984ac`. Thus the legacy product **and its test sources** are byte-identical between the unchanged baseline and the Session 01.5 checkpoint. The previously recorded v0.6 GNU/BSD sed failure, v12 drawer assertion and four v13 assertions are not attributable to a change in that tree on this branch. This is a source comparison, not a fresh paired runtime comparison or proof that environment-dependent failures reproduce identically.
+
+No legacy harness was executed in the closure continuation. Review found that the proposed legacy listener preload still allowed shell clients to continue after a failed server: an isolated network alone does not prove which synthetic server a client contacted. Legacy execution is therefore refused by the new wrapper pending an ownership-aware legacy runner. No product repair was attempted. This deliberately leaves repository-wide runtime regression coverage incomplete; studio results must be reported separately. The original incident and its unverified upstream-usage limitation remain unchanged.

@@ -3,8 +3,8 @@
  * Compact before/after screenshot matrix for the studio:
  * 390 / 1024 / 1440 px × light / dark, each in a fresh synthetic browser context.
  *
- * Usage (dev server running):  node scripts/studio-shots.mjs [baseUrl] [outDir]
- * Env: PW_EXECUTABLE=/usr/bin/chromium (optional), PW_CHANNEL (default chrome).
+ * Usage: started by scripts/verify/runner.mjs inside the sandbox (see README "Verification"):
+ *   node scripts/studio-shots.mjs <ownedOrigin>/studio.html <outDir>   (vetted by scripts/verify/guard.mjs)
  *
  * Only selectors that exist in both the Session 01 and Session 01.5 builds are
  * used, so the same script produces comparable "before" and "after" sets.
@@ -12,13 +12,12 @@
 import { chromium } from 'playwright-core'
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { launchOptions } from './browser.mjs'
+import { guardedStart } from './verify/guard.mjs'
 
-const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
-const out = resolve(process.argv[3] ?? join(import.meta.dirname, '../../../docs/build/evidence/shots'))
+// Refuses (exit 3) before any browser launch or navigation unless runner.mjs proved isolation
+// and ownership of the server behind this exact origin. See scripts/verify/.
+const { base, out, browser } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
 mkdirSync(out, { recursive: true })
-
-const browser = await chromium.launch(launchOptions())
 
 const sizes = [[390, 844], [1024, 768], [1440, 900]]
 for (const [width, height] of sizes) {

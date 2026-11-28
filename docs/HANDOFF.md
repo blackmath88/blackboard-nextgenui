@@ -2,6 +2,22 @@
 
 Current state of the Blackboard studio work. Newest entry first.
 
+## 2026-11-28 — Session 01.5 verification closure
+
+**State:** studio verification gaps closed on the separate `codex/studio-ux-polish-01` branch from `378eb8598e993717a70d02c142c22dbe28110c61`. **Not merge-ready against current PR #18**: its source independently advanced to `113dfbfd73408c8a45258b79c4dd0b2a93fdef0d` with overlapping UX work. No original worktree, PR #18, product source, legacy product, tracked `dist` or original Session 02 handoff was modified.
+
+**Checks:** 11 fail-closed node guards + browser negative test; typecheck; 71 unit tests; production build; dev and production acceptance **47/47** and UX **58/58** (original 51 strengthened + seven phone-loop checks). Axe clean in six acceptance and eleven UX states each, including tablet navigation open in both themes. Production matrix captures 390/1024/1440 light/dark. Final supervised run at 18:17–18:20 UTC exited 0 and confirmed owned-server shutdown. Full record: [build/SESSION-015-CLOSURE.md](build/SESSION-015-CLOSURE.md); exact evidence: [production/summary.json](build/evidence/session-015-closure/production/summary.json).
+
+**Isolation:** disposable plain-file export, private user/network/PID namespaces, only loopback/no outward routes, no host home/runtime sockets, clean environment, read-only dependencies, temporary build. Strict ports, child IPC and socket-inode ownership precede HTTP identity; every harness requires a private per-run proof. Guards run first and abort subsequent stages. Chromium runs inside the outer bubblewrap boundary. Failed guard attempts are retained. One full-run command session ended with SIGTERM while its bounded inner run continued; all reports passed, but missing final receipt led to the clean detached production rerun. No host Pilot, production endpoint or application model route was reached in this continuation.
+
+**Independent review:** Codex safety and product reviewers drove origin, cleanup, config-loading and false-pass repairs. A fresh-context visual reviewer inspected nine final/four baseline images: coherent and improved, but mobile header overhead, code-scroll cues and prominent technical copy still limit polish. Motion was measured, not visually watched; Safari, real devices, screen readers and live-model behavior remain unverified. Findings/dispositions: `REVIEW.md`.
+
+**Legacy:** complete product/test tree at both baseline `4279278` and checkpoint `378eb85` equals `3a4983924d68ab060499a8a8a3f9f490699984ac`. No paired runtime rerun; previous v0.6/v12/v13 failures and incident uncertainty remain. Legacy execution is refused until ownership-aware startup exists. No repository-wide green regression claim.
+
+**Next:** review [Session 02 implementation brief](build/SESSION-02-IMPLEMENTATION-BRIEF.md), reconcile parallel PR #18 work, then prove the offline conversation → workspace → interaction → conversation loop through the existing contract. Preserve human edits/stable IDs and the dedicated remote Session 02 handoff. Its live-route/account/model/budget/data/supervision decisions remain unauthorised. No merge, deployment or inference was started.
+
+**Receipt:** Claude built the bounded repairs (27% weekly allowance remaining at selection; short window available; overage disabled); Codex coordinated approved checks and independent review. systemd bounded workers; test wrapper enforced 1800/1860-second inner/outer timeouts, with the final detached service additionally requesting 1200 seconds. Practice: advisory draft `blackmath88/development-practice@8a416833d269475653861964984cb8cfb6aa37c1`, prototype profile/build method, resolved once; applied through bounded changes, synthetic evidence, independent review and explicit limitations. Committed evidence includes source manifests; post-test changes are documentation/comments only.
+
 ## 2026-11-28 — Session 01.5: studio UX polish — branch checkpoint
 
 **State.** Implementation finished in the worktree `/home/nuc/Projects/mcp/.lab/blackboard-studio-ux-polish-01` on `codex/studio-ux-polish-01`, based on `4279278ae5d03a42635c2bf50b61b3626df51c96`. This handoff accompanies the separate branch checkpoint; PR #18 and its source branch remain untouched. Independent Codex review and finding dispositions are recorded in `REVIEW.md`. Full record: [build/STUDIO-UX-SESSION-015.md](build/STUDIO-UX-SESSION-015.md).

@@ -1,0 +1,73 @@
+PASS  composer: Shift+Enter adds lines and the field grows — 33 px → 78 px
+PASS  composer: Shift+Enter does not send
+PASS  composer: Enter during IME composition does not send
+PASS  composer: multi-line draft survives reload
+PASS  composer: height is capped and scrolls inside — 208 px
+PASS  markdown: raw HTML and javascript: links are inert text — {"flag":null,"elements":0,"jsLinks":0}
+PASS  streaming: text only ever grows — 53 steps over 1949 ms
+PASS  streaming: no state ends inside a word — 0 mid-word states
+PASS  streaming: steady cadence (median step ≤ 2 frames, no stall > 250 ms) — {"median":33,"max":200}
+PASS  markdown: headings, table, code, math, nested list and quote render as elements — {"h2":1,"h3":3,"table":1,"rightAligned":3,"code":1,"lang":"ts","math":7,"display":1,"nested":2,"quote":1,"dollars":0}
+PASS  typography: reading column 520–720 px (≈ 65–85 characters) at 15–16 px — {"column":554,"fontSize":"15.5px","lineHeight":"25.575px","family":"-apple-system"}
+PASS  actions: reply copies as plain Markdown — 1105 chars
+PASS  actions: older messages keep their actions out of the way until hover or focus — opacity 0
+PASS  streaming: the reply can be completed at once
+PASS  long conversation: transcript follows to the newest message — {"scrollHeight":3466,"clientHeight":763,"messages":16,"atEnd":true}
+PASS  scroll anchoring: reading older messages is not interrupted by the streaming reply — scrollTop 200,200,200,200,200,200 → 200
+PASS  scroll anchoring: a "Neueste Nachricht" control appears while away
+PASS  scroll anchoring: composer growth leaves an older reading position alone
+PASS  scroll anchoring: the control returns to the newest message and hides — {"gap":0,"away":false}
+PASS  scroll anchoring: composer growth and window resize keep following at the end — gap 0 px after growth, 0 px after resize
+PASS  scroll anchoring: sending a message returns to the end
+PASS  no horizontal overflow at 1440 px with rich content
+PASS  cross-highlight: hovering a reference lights its object on the board — opt.events → {"board":2,"chat":1}
+PASS  cross-highlight: hovering an object lights its reference in the chat
+PASS  cross-highlight: clears when the pointer leaves
+PASS  references: neutral in the reading flow (same colour as the text) — {"color":"rgb(242, 242, 247)","body":"rgb(242, 242, 247)"}
+PASS  references: a click selects the object and keeps it in view
+PASS  revision: an evolved pane names its revision and what changed — {"found":true,"rev":"Rev. 2","delta":"4 geändert","marked":6,"bodyAnimation":"revise"}
+PASS  split: the divider is keyboard-operable — 371 → 445 px
+PASS  split: the divider can be dragged — 445 → 282 px
+PASS  split: fits the viewport
+PASS  overview: next steps, decisions, own changes and panes — no counter tiles — Nächste Schritte · Entscheidungen · Von Ihnen geändert · Auf der Fläche
+PASS  reduced motion: the reply arrives in whole blocks, not word by word — 10 steps (normal: 53)
+PASS  reduced motion: no running animations — live none, pane none
+PASS  phone dark: no horizontal overflow with table, code and math — 0 px
+PASS  phone dark: actions visible without hover, 16 px input — {"table":0,"actions":"1","input":"16px"}
+PASS  phone loop: Entwicklung 320000 recalculates the reserve immediately — Reserve 70k CHF → Reserve −40k CHF
+PASS  phone loop: the edit makes no turn — 4 → 4
+PASS  phone loop: back in the chat, "Auswirkungen besprechen" is offered
+PASS  phone loop: the interaction adds exactly two messages (user + reply) — user,assistant
+PASS  phone loop: the reply names the changed value
+PASS  phone loop: the newest user packet carries values[b.dev] = 320000 — {"dev":320000,"interaction":"edit-assumption"}
+PASS  phone loop: back on the Blackboard, the slider still shows 320000
+PASS  phone: navigation closes after starting a conversation
+PASS  phone: tapping outside closes the navigation
+PASS  artifact on a phone: canvas drawn at device resolution, dark theme matches the host panel, no inner overflow — {"ratio":1,"dpr":1,"theme":"dark","bg":"rgb(36, 36, 38)","overflow":0,"hostPanel":"rgb(36, 36, 38)"}
+PASS  artifact on a phone: sandbox still sealed — Sandbox · Speicher: gesperrt · Host-DOM: gesperrt · Netzwerk: gesperrt
+PASS  phone board: no horizontal overflow
+PASS  phone light: no horizontal overflow with table, code and math — 0 px
+PASS  phone light: actions visible without hover, 16 px input — {"table":0,"actions":"1","input":"16px"}
+PASS  tablet light: no horizontal overflow
+PASS  tablet light: with navigation shown, the board's rectangle fits the viewport — {"viewport":1024,"rail":{"left":0,"right":232,"width":232},"chat":{"left":232,"right":572,"width":340},"board":{"left":572,"right":1024,"width":452},"railVisibility":"visible"}
+PASS  tablet light: navigation is visible beside the chat — {"left":0,"right":232,"width":232}
+PASS  tablet dark: no horizontal overflow
+PASS  tablet dark: with navigation shown, the board's rectangle fits the viewport — {"viewport":1024,"rail":{"left":0,"right":232,"width":232},"chat":{"left":232,"right":572,"width":340},"board":{"left":572,"right":1024,"width":452},"railVisibility":"visible"}
+PASS  tablet dark: navigation is visible beside the chat — {"left":0,"right":232,"width":232}
+PASS  no page errors
+PASS  axe: no violations in any scanned state
+
+58 passed, 0 failed → /evidence/dev/ux
+axe: {
+  'rich-light-1440': 'clean',
+  'architecture-dark-1440': 'clean',
+  'split-dark-1440': 'clean',
+  'overview-dark-1440': 'clean',
+  'phone-chat-dark-390': 'clean',
+  'phone-board-dark-390': 'clean',
+  'phone-chat-light-390': 'clean',
+  'tablet-light-1024': 'clean',
+  'tablet-nav-open-light-1024': 'clean',
+  'tablet-dark-1024': 'clean',
+  'tablet-nav-open-dark-1024': 'clean'
+}
