@@ -1010,9 +1010,9 @@ button:disabled { cursor: default; opacity: 0.4; }
 @media (max-width: 760px) {
   /* the selection bar docks under the pane: it never covers content */
   .board-tray { position: static; margin: 0; border-radius: 0; border: 0; border-top: 1px solid var(--line-2); box-shadow: none; padding: 4px 12px calc(4px + env(safe-area-inset-bottom)) 16px; animation: none; flex: none; flex-direction: column; align-items: stretch; gap: 0; background: var(--raised); }
-  .bt-row { display: flex; align-items: center; gap: 8px; min-height: 44px; overflow-x: auto; scrollbar-width: none; }
+  .bt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; flex-shrink: 0; }
   .bt-row + .bt-row { border-top: 1px solid var(--line); }
-  .bt-row::-webkit-scrollbar { display: none; }
+  .board-tray { max-height: 42dvh; overflow-y: auto; }
   .bt-row .spacer { flex: 1; }
   .human-dot::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; }
   .pane { --pt: 18px; }

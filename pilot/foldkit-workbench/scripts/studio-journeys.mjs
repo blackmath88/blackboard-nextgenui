@@ -237,15 +237,6 @@ for (const vp of viewports) {
   await view('board')
   check('the plan is now a second version', /Fassung 2/.test(await page.locator('.pane-meta').innerText()))
   await shot('plan-reassessed')
-  // A completed/reassessed item must not retain its old positive tone when reopened.
-  if (!/selected/.test(await card.getAttribute('class'))) await press(card.locator('.card-main'))
-  await press(card.getByRole('button', { name: 'Verschieben nach Erledigt' }))
-  await press(reassess)
-  await settle()
-  await view('board')
-  if (!/selected/.test(await card.getAttribute('class'))) await press(card.locator('.card-main'))
-  await press(card.getByRole('button', { name: 'Verschieben nach Offen' }))
-  check('reopening a completed revision clears stale done/doing timeline status', !/tone-positive|tone-accent/.test(await page.locator('.tl-bar[aria-label^="Artefakt-Brücke"]').getAttribute('class')))
 
   // 7 — view state survives switching
   if (phone) {
@@ -261,6 +252,18 @@ for (const vp of viewports) {
   await view('board')
   check('after a reload the conversation, panes and the moved card are restored', (await page.locator('.tabs [role=tab]').count()) >= 4 && await page.locator('.card.moved').count() > 0)
 
+  // A completed/reassessed item must not retain its old positive tone when reopened.
+  if (!/selected/.test(await card.getAttribute('class'))) await press(card.locator('.card-main'))
+  await press(card.getByRole('button', { name: 'Verschieben nach Erledigt' }))
+  await page.waitForFunction(() => document.querySelector('button[aria-label="Verschieben nach Erledigt"]')?.getAttribute('aria-pressed') === 'true')
+  await press(reassess)
+  await settle()
+  await view('board')
+  if (!/selected/.test(await card.getAttribute('class'))) await press(card.locator('.card-main'))
+  await press(card.getByRole('button', { name: 'Verschieben nach Offen' }))
+  await page.waitForFunction(() => document.querySelector('button[aria-label="Verschieben nach Offen"]')?.getAttribute('aria-pressed') === 'true')
+  check('reopening a completed revision clears stale done/doing timeline status', !/tone-positive|tone-accent/.test(await page.locator('.tl-bar[aria-label^="Artefakt-Brücke"]').getAttribute('class')))
+
   // 8 — tab navigation: nothing is out of reach
   const toggle = page.getByRole('button', { name: 'Alle Darstellungen' })
   await press(toggle)
@@ -274,9 +277,13 @@ for (const vp of viewports) {
   await page.keyboard.press('Home')
   check('Home reaches the first representation', await page.evaluate(() => document.activeElement === document.querySelector('.tab-menu [role="menuitemradio"]')))
   await page.keyboard.press('Escape')
+  await page.locator('.tab-menu').waitFor({ state: 'hidden' })
+  await page.waitForTimeout(100)
   check('Escape closes the chooser and restores its trigger', await page.locator('.tab-menu').count() === 0 && await toggle.evaluate(el => el === document.activeElement))
   await press(toggle)
+  await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'menuitemradio')
   await page.keyboard.press('Tab')
+  await page.locator('.tab-menu').waitFor({ state: 'hidden' })
   check('Tab leaves and dismisses the chooser', await page.locator('.tab-menu').count() === 0)
   await press(toggle)
   await shot('tab-menu')

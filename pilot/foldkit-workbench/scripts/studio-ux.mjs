@@ -179,8 +179,8 @@ const FormulaPrompt = 'Zeig mir die Formel für die Reserve mit einem Rechenweg.
   // ---- message actions
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => undefined)
   await rich.hover()
-  await rich.getByRole('button', { name: 'Kopieren' }).click()
-  await rich.getByRole('button', { name: 'Kopiert' }).waitFor({ timeout: 3000 }).catch(() => undefined)
+  await rich.getByRole('button', { name: 'Kopieren', exact: true }).click()
+  await rich.getByRole('button', { name: 'Kopiert', exact: true }).waitFor({ timeout: 3000 }).catch(() => undefined)
   const copied = await page.evaluate(() => navigator.clipboard.readText().catch(() => null))
   check('actions: reply copies as plain Markdown', typeof copied === 'string' && copied.includes('## Reserve in einer Formel'), copied === null ? 'clipboard not readable in this browser context' : `${copied.length} chars`)
   const firstReply = page.locator('.msg.assistant').first()
@@ -402,7 +402,7 @@ for (const scheme of ['dark', 'light']) {
   await shot(page, `08-phone-rich-${scheme}`)
   await axe(page, `phone-chat-${scheme}-390`)
 
-  if (scheme === 'dark') {
+  {
     // ---- responsive loop: workspace edit → interaction → conversation → workspace (same selectors as the acceptance run)
     const budgetState = () => page.evaluate(() => JSON.parse(localStorage.getItem('blackboard.studio.v1') ?? '{}').conversations?.find((c) => c.scenario === 'budget') ?? null)
     await page.getByRole('tab', { name: /^Blackboard/ }).click()
@@ -463,13 +463,26 @@ for (const scheme of ['dark', 'light']) {
     await page.waitForTimeout(400)
     const art = await frame.locator('#curve').evaluate((c) => ({ ratio: c.width / c.clientWidth, dpr: devicePixelRatio, theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, overflow: document.documentElement.scrollWidth - innerWidth, probe: document.getElementById('probe').dataset.detail }))
     const hostPanel = await page.evaluate(() => getComputedStyle(document.querySelector('.n-artifact')).backgroundColor)
-    check('artifact on a phone: canvas drawn at device resolution, dark theme matches the host panel, no inner overflow', Math.abs(art.ratio - art.dpr) < 0.05 && art.theme === 'dark' && art.bg === hostPanel && art.overflow <= 0, JSON.stringify({ ...art, hostPanel, probe: undefined }))
+    check('artifact on a phone: canvas drawn at device resolution, dark theme matches the host panel, no inner overflow', Math.abs(art.ratio - art.dpr) < 0.05 && art.theme === scheme && art.bg === hostPanel && art.overflow <= 0, JSON.stringify({ ...art, hostPanel, probe: undefined }))
     check('artifact on a phone: sandbox still sealed', /Speicher: gesperrt/.test(art.probe) && /Host-DOM: gesperrt/.test(art.probe) && /Netzwerk: gesperrt/.test(art.probe), art.probe)
     check('phone board: no horizontal overflow', (await overflow(page)) <= 0)
-    await shot(page, '09-phone-artifact-dark')
-    await axe(page, 'phone-board-dark-390')
+    await shot(page, `09-phone-artifact-${scheme}`)
+    await axe(page, `phone-board-${scheme}-390`)
     await frame.locator('#choose').click()
     await page.waitForTimeout(200)
+    // Narrower than the primary phone fixture: verify action geometry, not only DOM visibility.
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.waitForTimeout(200)
+    const dock = await page.locator('.board-tray').evaluate(el => ({
+      overflow: el.scrollWidth - el.clientWidth,
+      buttons: [...el.querySelectorAll('button')].map(b => { const r=b.getBoundingClientRect(); return { text: b.textContent, x:r.x, right:r.right, bottom:r.bottom, height:r.height } }),
+      paneBottom: document.querySelector('.pane.primary').getBoundingClientRect().bottom,
+      top: el.getBoundingClientRect().top,
+    }))
+    report.measures[`artifactDock360-${scheme}`] = dock
+    check('phone artifact: every dock action fits at 360px without sideways scrolling or pane overlap', dock.overflow <= 1 && dock.buttons.every(b => b.x >= 0 && b.right <= 360 && b.bottom <= 740 && b.height >= 36) && dock.paneBottom <= dock.top + 1, JSON.stringify(dock))
+    await shot(page, `09b-phone-artifact-pending-${scheme}-360`)
+    await axe(page, `phone-artifact-pending-${scheme}-360`)
     check('phone artifact: choosing a scenario offers an explicit discussion on the board', await page.locator('.board-tray').getByRole('button', { name: 'Im Gespräch aufgreifen' }).isVisible() && (await page.locator('.msg.live').count()) === 0)
     await page.locator('.board-tray').getByRole('button', { name: 'Im Gespräch aufgreifen' }).click()
     await settle(page)

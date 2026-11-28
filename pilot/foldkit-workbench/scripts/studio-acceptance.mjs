@@ -377,11 +377,11 @@ await page.getByRole('button', { name: 'Neu generieren' }).click()
 await settle()
 check('retry replaces the stopped answer (one question, one answer)', (await page.locator('.msg.user').count()) === 1 && (await page.locator('.msg.assistant').count()) === 1 && (await page.locator('.stopped').count()) === 0)
 // copy: plain text with labels instead of [[ids]]
-await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopieren' }).click()
+await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopieren', exact: true }).click()
 await page.waitForTimeout(150)
 const clip = await page.evaluate(() => navigator.clipboard.readText())
 check('copy puts readable text on the clipboard', clip.includes('Ereignisprotokoll') && !clip.includes('[['), clip.slice(0, 60))
-check('copy confirms in place', (await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopiert' }).count()) === 1)
+check('copy confirms in place', (await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopiert', exact: true }).count()) === 1)
 // correspondence: hovering a reference lights the object on the Blackboard
 await page.locator('.msg.assistant .ref', { hasText: 'Ereignisprotokoll' }).first().hover()
 await page.waitForTimeout(150)
