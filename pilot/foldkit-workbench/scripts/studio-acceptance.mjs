@@ -291,8 +291,11 @@ writeFileSync(join(out, 'trace.json'), JSON.stringify(state.conversations.map((c
 
 // ------------------------------------------------------------ 5 narrow
 await page.setViewportSize({ width: 390, height: 844 })
-await page.locator('.rail-item.conv', { hasText: 'Synchronisation' }).click({ force: true }).catch(() => undefined)
+// DOM click: on a phone the rail is an overlay that starts closed.
+await page.locator('.rail-item.conv', { hasText: 'Synchronisation' }).evaluate((b) => b.click())
 await page.waitForTimeout(300)
+if (await page.locator('nav.rail').isVisible().catch(() => false)) await page.getByRole('button', { name: /Navigation/ }).first().evaluate((b) => b.click())
+await page.waitForTimeout(250)
 report.overflow.phoneChat = await page.evaluate(() => document.documentElement.scrollWidth)
 await shot('13-phone-chat')
 await page.getByRole('tab', { name: /^Blackboard/ }).click()
@@ -305,6 +308,27 @@ await page.waitForTimeout(200)
 // The conversation may already hold a selection; a click then toggles it off.
 if (!(await page.locator('.board-tray').isVisible().catch(() => false))) { await pickable.click().catch(() => undefined); await page.waitForTimeout(200) }
 check('phone: selecting on the Blackboard shows a selection bar with actions', await page.locator('.board-tray').isVisible().catch(() => false))
+await page.locator('.board-tray').getByRole('button', { name: 'Aufheben' }).click().catch(() => undefined)
+// Narrow Blackboard reflows instead of scrolling sideways.
+const sideways = () => page.evaluate(() => [...document.querySelectorAll('.board .pane-body *')]
+  .filter((el) => el.offsetParent !== null && getComputedStyle(el).overflowX === 'auto' && el.scrollWidth > el.clientWidth + 1)
+  .map((el) => el.className))
+await page.getByRole('tab', { name: 'Alternativen' }).click()
+await page.waitForTimeout(300)
+check('phone: the matrix compares options in a narrow grid with pinned totals', await page.locator('.matrix-cards .mc-opt').first().isVisible() && !(await page.locator('.matrix > .n-matrix').isVisible()))
+report.overflow.phoneMatrix = await sideways()
+check('phone: the options pane has no sideways scroll', report.overflow.phoneMatrix.length === 0, JSON.stringify(report.overflow.phoneMatrix))
+await shot('14b-phone-matrix')
+await page.getByRole('tab', { name: 'Systemlandkarte' }).click()
+await page.waitForTimeout(300)
+check('phone: the diagram reads as a layered outline', await page.locator('.diagram-outline .do-node').first().isVisible() && !(await page.locator('.diagram-scroll').isVisible()))
+report.overflow.phoneDiagram = await sideways()
+check('phone: the diagram pane has no sideways scroll', report.overflow.phoneDiagram.length === 0, JSON.stringify(report.overflow.phoneDiagram))
+await page.locator('.do-node').filter({ has: page.locator('.do-label', { hasText: /^Artefakt-Brücke$/ }) }).click()
+await page.waitForTimeout(300)
+check('phone: choosing an outline node shows its connections in place', /Von /.test(await page.locator('.do-node.selected').innerText()))
+await shot('14c-phone-diagram')
+await axe('phone-architecture')
 await page.locator('.board-tray').getByRole('button', { name: 'Aufheben' }).click().catch(() => undefined)
 check('no horizontal overflow at 390 px', report.overflow.phoneChat <= 390 && report.overflow.phoneBoard <= 390, JSON.stringify(report.overflow))
 await page.setViewportSize({ width: 1024, height: 768 })

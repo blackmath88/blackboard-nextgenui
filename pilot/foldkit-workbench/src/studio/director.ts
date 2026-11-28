@@ -379,7 +379,7 @@ const budgetImplications = (conversation: Conversation, packet: Packet, question
                 ...(current !== proposed ? { tone: 'accent' as const } : {}),
               }
             }),
-            { id: 'diff.reserve', cells: { item: 'Reserve', proposed: chf(proposedReserve), current: chf(reserve), delta: '' }, tone: share < 8 ? 'critical' as const : 'positive' as const },
+            { id: 'diff.reserve', cells: { item: 'Reserve', proposed: chf(proposedReserve), current: chf(reserve), delta: reserve === proposedReserve ? '—' : `${reserve > proposedReserve ? '+' : '−'}${chf(Math.abs(reserve - proposedReserve))}` }, tone: share < 8 ? 'critical' as const : 'positive' as const },
           ],
         },
         ...(hires ? [{
@@ -440,8 +440,16 @@ const reassess = (conversation: Conversation, packet: Packet): Turn => {
   const vals = values(conversation)
   const span = learning ? (vals['l.weeks'] ?? 6) : 8
   const remaining = board.cards.length - done.length
-  const weeksLeft = Math.max(1, Math.round((span * remaining) / board.cards.length))
   const suffix = (id: string) => id.split('.').slice(1).join('.')
+  // Read the remaining time off the plan's own timeline, so the answer and the Blackboard agree.
+  const timeline = collect(pane.rep.root).find((n) => n.type === 'timeline')
+  const openItems = timeline && timeline.type === 'timeline'
+    ? timeline.items.filter((item) => { const card = board.cards.find((c) => suffix(c.id) === suffix(item.id)); return !card || lane(card.id) !== 'done' })
+    : []
+  const planEnd = timeline && timeline.type === 'timeline' ? Math.max(...timeline.items.map((i) => i.start + i.length)) : span
+  const weeksLeft = openItems.length
+    ? Math.max(1, planEnd - Math.min(...openItems.map((i) => i.start)))
+    : Math.max(remaining ? 1 : 0, Math.round((span * remaining) / board.cards.length))
   const toneFor = (itemId: string) => {
     const card = board.cards.find((c) => suffix(c.id) === suffix(itemId))
     if (!card) return undefined
@@ -451,7 +459,8 @@ const reassess = (conversation: Conversation, packet: Packet): Turn => {
     if (node.type === 'section' || node.type === 'grid') {
       return { ...node, children: node.children.filter((n) => !(n.type === 'callout' && n.title === 'Neu bewertet')).map(retone) }
     }
-    if (node.type === 'timeline') return { ...node, items: node.items.map((item) => { const tone = toneFor(item.id); return tone ? { ...item, tone } : item }) }
+    // A flagged risk stays flagged until its card is done; starting work does not remove the risk.
+    if (node.type === 'timeline') return { ...node, items: node.items.map((item) => { const tone = toneFor(item.id); return tone && !(item.tone === 'caution' && tone !== 'positive') ? { ...item, tone } : item }) }
     return node
   }
   const root = retone(pane.rep.root)
@@ -465,7 +474,7 @@ const reassess = (conversation: Conversation, packet: Packet): Turn => {
     markdown: [
       moved.length ? `Sie haben ${moved.map((m) => `[[${m.id}]] → **${laneName(m.lane)}**`).join(', ')} verschoben.` : 'Der Plan ist unverändert.',
       '',
-      `Stand: ${done.length} ${learning ? 'geschafft' : 'erledigt'}, ${doing.length} ${learning ? 'laufen' : 'in Arbeit'}. Bei gleichem Tempo bleiben etwa **${weeksLeft} Wochen**.`,
+      `Stand: ${done.length} ${learning ? 'geschafft' : 'erledigt'}, ${doing.length} ${learning ? 'laufen' : 'in Arbeit'}. ${remaining === 0 ? 'Alles ist abgeschlossen.' : `Bei gleichem Tempo bleiben etwa **${weeksLeft} ${weeksLeft === 1 ? 'Woche' : 'Wochen'}**${openItems.length ? ` (bis W${planEnd})` : ''}.`}`,
       ...(warnings.length ? ['', ...warnings.map((w) => `- ${w}`)] : ['', 'Keine Abhängigkeitskonflikte. Die Zeitleiste ist entsprechend eingefärbt.']),
     ].join('\n'),
     patch: { upsert: [updated], focus: pane.rep.id },

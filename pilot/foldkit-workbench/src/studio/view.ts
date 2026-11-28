@@ -219,7 +219,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
 
   const emptyChat = h.div([h.Class('empty')], [
     h.h2([h.Class('empty-title')], ['Woran denken wir heute?']),
-    h.p([h.Class('empty-lede')], ['Das Gespräch bleibt hier. Was dabei an Struktur entsteht — Alternativen, Zahlen, Befunde, Pläne —, legt Blackboard rechts ab, wo Sie damit weiterarbeiten.']),
+    h.p([h.Class('empty-lede')], ['Das Gespräch bleibt hier. Was dabei an Struktur entsteht — Alternativen, Zahlen, Befunde, Pläne —, legt Blackboard daneben ab, wo Sie damit weiterarbeiten.']),
     h.div([h.Class('starters')], starters.map((s) => h.button([h.Type('button'), h.Class('starter'), h.OnClick(Message.ClickedStarter({ prompt: s.prompt }))], [
       h.span([h.Class('starter-label')], [s.label]),
       h.span([h.Class('starter-prompt')], [s.prompt]),
@@ -385,7 +385,27 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         const max = Math.max(1, node.criteria.reduce((sum, cr) => sum + 5 * weightOf(cr), 0))
         const best = [...node.options].sort((a, b) => total(b.id) - total(a.id))[0]?.id
         const col = (id: string) => `${id === best ? ' best-col' : ''}${mark(id)}`
-        return h.div([h.Class('n-matrix')], [h.table([], [
+        const weightClass = (cr: (typeof node.criteria)[number]) => `weight${cr.assumption && c.assumptions[cr.assumption] ? ' edited' : ''}`
+        // Narrow Blackboards (phone, stacked split): option totals pinned on top, each criterion a row with one
+        // narrow column per option, so a criterion still compares across options without sideways scrolling.
+        const cards = h.div([h.Class('matrix-cards'), h.Style({ '--n': String(node.options.length) })], [
+          h.div([h.Class('mc-opts')], node.options.map((o) => h.button([
+            h.Type('button'), h.Class(`mc-opt${o.id === best ? ' best' : ''}${mark(o.id)}`), h.AriaPressed(String(selected.has(o.id))), h.OnClick(pick(paneId, o.id)), ...hoverOn(o.id),
+          ], [
+            h.span([h.Class('mc-label')], [o.label]),
+            h.span([h.Class('mc-total')], [h.span([h.Class('total-num')], [`${total(o.id)}`]), h.span([h.Class('mc-max')], [` / ${max}`])]),
+            h.span([h.Class('total-bar')], [h.span([h.Style({ width: `${(total(o.id) / max) * 100}%` })], [])]),
+            h.span([h.Class('best-note')], [o.id === best ? 'vorn' : '\u00a0']),
+          ]))),
+          ...node.criteria.map((cr) => h.div([h.Class('mc-row')], [
+            h.div([h.Class('mc-crit')], [cr.label, h.span([h.Class(weightClass(cr)), h.Title('Gewicht')], [`×${weightOf(cr)}`])]),
+            h.div([h.Class('mc-cells')], node.options.map((o) => {
+              const s = node.scores[o.id]?.[cr.id] ?? 0
+              return h.span([h.Class(`mc-cell${o.id === best ? ' best' : ''}${mark(o.id)}`), h.Role('img'), h.AriaLabel(`${o.label}: ${s} von 5`)], [0, 1, 2, 3, 4].map((i) => h.span([h.Class(i < s ? 'pip on' : 'pip')], [])))
+            })),
+          ])),
+        ])
+        return h.div([h.Class('matrix')], [cards, h.div([h.Class('n-matrix')], [h.table([], [
           h.thead([], [h.tr([], [
             h.th([h.Class('crit'), h.Attribute('scope', 'col')], ['Kriterium']),
             ...node.options.map((o) => h.th([h.Class(`opt${col(o.id)}`), h.Attribute('scope', 'col')], [h.button([h.Type('button'), h.Class(`opt-head${mark(o.id)}`), h.AriaPressed(String(selected.has(o.id))), h.OnClick(pick(paneId, o.id)), ...hoverOn(o.id)], [
@@ -414,7 +434,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
               ])),
             ]),
           ]),
-        ])])
+        ])])])
       }
       case 'bars': {
         const items = node.items.map((i) => ({ ...i, v: i.assumption ? valueOf(i.assumption) : (i.value ?? 0) }))
@@ -828,6 +848,27 @@ const diagram = (h: H, node: Extract<Node, { type: 'diagram' }>, paneId: string,
         ])
       }),
     ])]),
+    // Narrow Blackboards: the same system as a layered outline at reading size, flow shown as "→" targets.
+    h.ol([h.Class('diagram-outline'), h.AriaLabel('Diagramm als Liste')], perLayer.filter((list) => list.length).map((list) => h.li([h.Class('do-layer')], [
+      ...(node.layers?.[list[0]!.layer] ? [h.div([h.Class('do-layer-label')], [node.layers[list[0]!.layer]!])] : []),
+      h.ul([], list.map((n) => {
+        const on = selected.has(n.id)
+        const near = hasFocus && node.edges.some((e) => (e.from === n.id && lit(e.to)) || (e.to === n.id && lit(e.from)))
+        const targets = node.edges.filter((e) => e.from === n.id)
+        return h.li([], [h.button([
+          h.Type('button'),
+          h.Class(`do-node${on ? ' selected' : ''}${hover === n.id ? ' linked' : ''}${near ? ' near' : ''}${n.tone ? ` tone-${n.tone}` : ''}${changed.has(n.id) ? ' changed' : ''}`),
+          h.AriaPressed(String(on)),
+          h.OnClick(Message.ToggledObject({ paneId, objectId: n.id })),
+          h.OnMouseEnter(Message.HoveredObject({ objectId: n.id })), h.OnMouseLeave(Message.HoveredObject({ objectId: null })),
+        ], [
+          h.span([h.Class('do-label')], [n.label]),
+          ...(n.detail ? [h.span([h.Class('do-detail')], [n.detail])] : []),
+          ...(on && node.edges.some((e) => e.to === n.id) ? [h.span([h.Class('do-flow do-from')], [`Von ${node.edges.filter((e) => e.to === n.id).map((e) => `${label(e.from)}${e.label ? ` (${e.label})` : ''}`).join(', ')}`])] : []),
+          ...(targets.length ? [h.span([h.Class('do-flow')], [arrowRightIcon(h), targets.map((e) => `${label(e.to)}${on && e.label ? ` (${e.label})` : ''}`).join(', ')])] : []),
+        ])])
+      })),
+    ]))),
     ...(focused ? [h.figcaption([h.Class('inspector'), h.AriaLive('polite')], [
       h.div([h.Class('inspector-title')], [focused.label]),
       ...(focused.detail ? [h.p([h.Class('inspector-detail')], [focused.detail])] : []),

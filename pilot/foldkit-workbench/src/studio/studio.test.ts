@@ -114,6 +114,27 @@ describe('workspace talks back', () => {
     expect(c.cards).toEqual({ 't.bridge': 'doing' })
     expect(c.panes.find((p) => p.rep.id === 'arch.plan')!.revision).toBe(2)
   })
+
+  it('reassessment keeps a flagged risk and states the time the timeline shows', () => {
+    let m = start(starters[0]!.prompt)
+    m = settle(run(m, Message.ChangedDraft({ value: 'Mach daraus einen Umsetzungsplan' }), Message.SubmittedDraft()))
+    m = settle(run(m, Message.MovedCard({ paneId: 'arch.plan', cardId: 't.bridge', lane: 'doing' }), Message.ClickedAction({ action: 'move-card' })))
+    const c = active(m)
+    const find = (n: any): any => n.type === 'timeline' ? n : (n.children ?? []).map(find).find(Boolean)
+    const timeline = find(c.panes.find((p) => p.rep.id === 'arch.plan')!.rep.root)
+    expect(timeline.items.find((i: any) => i.id === 'tl.bridge').tone).toBe('caution')
+    expect(timeline.items.find((i: any) => i.id === 'tl.schema').tone).toBe('positive')
+    // Schema done after W1; the rest runs W2–W8.
+    expect(c.messages.at(-1)!.markdown).toContain('**7 Wochen** (bis W8)')
+  })
+
+  it('the scenario comparison fills the reserve delta', () => {
+    let m = start(starters[1]!.prompt)
+    m = settle(run(m, Message.ChangedAssumption({ paneId: 'budget.plan', id: 'b.dev', value: 300_000 }), Message.ClickedAction({ action: 'edit-assumption' })))
+    const find = (n: any): any => n.type === 'table' && n.id === 'budget.diff' ? n : (n.children ?? []).map(find).find(Boolean)
+    const table = active(m).panes.map((p) => find(p.rep.root)).find(Boolean)
+    expect(table.rows.find((r: any) => r.id === 'diff.reserve').cells.delta).toMatch(/^−90.000 CHF$/)
+  })
 })
 
 describe('continuity', () => {

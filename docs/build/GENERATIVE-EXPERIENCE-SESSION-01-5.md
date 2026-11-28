@@ -245,3 +245,74 @@ npm run dev -- --port 4330
 ```
 
 Then open `http://127.0.0.1:4330/studio.html`.
+
+## Phone round (follow-up, same day)
+
+The goal was to close the main open R3 finding: on a phone, the Blackboard's matrix and diagram scrolled sideways. The architecture and the component catalogue are unchanged. The view renders a second, narrow composition for the same node, and a container query on the Blackboard (≤ 560 px) chooses between them. It therefore also applies to a stacked split view, not only to phones.
+
+**Changes**
+- **Matrix → narrow comparison grid.** A first version used one card per option. Review R4 found that it made comparison impossible, because criteria had to be compared across cards. The final version:
+  - shows the option totals as three tiles on top, for example "47 / 55", with a bar and a "vorn" note on the leader; the tiles stay in view while you scroll
+  - gives each criterion a row, with its weight and one narrow pip column per option
+  - so a criterion still compares across options without sideways scrolling
+  - keeps selection, hover correspondence and edited weights working
+- **Diagram → layered outline at reading size.**
+  - The layers appear as headings, joined by a thin connector, and each node is a button with label, detail and "→" targets.
+  - A selected node shows its incoming connections ("Von …") and its edge labels in place. Its connected nodes are outlined and labelled "verbunden".
+  - The accent tone is a left rule rather than a fill, so it can no longer be mistaken for a selection. On a narrow Blackboard the detached inspector below the diagram is hidden, because it sat a full screen away from the tap.
+- **Fixture semantics found in R3:**
+  - After "Plan neu bewerten", a flagged risk stays flagged until its card is done.
+  - The remaining time is read off the plan's own timeline, for example "**7 Wochen** (bis W8)", so the chat and the Blackboard agree.
+  - The Reserve Δ cell in "Szenarien" is filled.
+- **Timeline change highlight:** a row wash, not rings, which collided on adjacent rows.
+- **Smaller phone fixes from R4:**
+  - plan-card move buttons are at least 36 px
+  - the selection bar has a hairline edge in dark mode
+  - the empty state no longer says the Blackboard is "rechts"
+
+**Checks**
+- **Typecheck:** clean.
+- **Unit tests:** 64 pass. They add reassessment that keeps the risk and matches the timeline, and the filled Reserve Δ.
+- **Browser acceptance:** 70 of 70 pass. Five new phone checks cover:
+  - the matrix as a narrow comparison grid with totals on top
+  - no sideways scroll inside the options pane
+  - the diagram as an outline
+  - no sideways scroll inside the diagram pane (this measures scroll containers inside the pane, which the R3 page-level overflow check missed)
+  - a selected node shows its connections
+- **axe:** clean in 8 states, including the new phone architecture state. One contrast finding on the flow line of a selected node was fixed.
+- **Build:** `vite build` passes.
+
+**Evidence**
+- `docs/build/screenshots/after-phone/`: 390 px, light and dark, plus the 1440 dark set the script also produces.
+- `docs/build/evidence/phone-final/`: acceptance report, trace and shots, including `14b-phone-matrix.jpg`, `14c-phone-diagram.jpg` and `14d-phone-matrix-criteria.jpg`.
+
+**Fresh-context reviews (phone only, same-model subagents, screenshots only)**
+
+| Round | Evidence | Phone Blackboard before → after | Phone overall |
+| --- | --- | --- | --- |
+| R4 | first phone version (matrix as cards) | 5.5 → 7 | 7 |
+| R5 | comparison grid, connected nodes, R4 fixes | 5.5 → 7 | 7 |
+
+- **R4, fixed:**
+  - cards that prevented comparison
+  - no score scale
+  - unmarked connected nodes
+  - the accent tone looking like a selection
+  - connector stubs
+  - dark selection bar
+  - small move buttons
+  - "rechts" in the empty state
+- **R5, fixed after it (not re-scored):**
+  - hyphen breaks in option tiles
+  - the keyboard hint shown on touch screens
+- **Open, from R4 and R5:**
+  - The diagram outline is easier to read, but you now read the system's shape instead of seeing it. Both reviewers note this as a soft loss.
+  - The pip columns have no labels once the totals have scrolled away.
+  - The selection bar sits over content until you scroll to the end (the padding exists, but nothing fades behind the bar).
+  - The tab strip is clipped hard at its edges.
+  - Plan-board moves still use ‹ › buttons instead of a menu or swipe.
+  - The timeline before reassessment has only grey bars.
+  - Pane icons are small; header titles truncate early.
+  - Code blocks have no copy button.
+
+**Reading:** the phone Blackboard rose from 5.5 to 7 in both reviews. Sideways scrolling inside panes is gone, and that is now checked automatically. The phone experience is not at benchmark level: both reviewers describe the Blackboard as a well-stacked web page rather than a native-feeling sheet.
