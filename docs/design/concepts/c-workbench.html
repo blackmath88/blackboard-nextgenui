@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Blackboard — Werkbank (Konzept C)</title>
+<style>
+:root{
+  --font:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Inter","Adwaita Sans",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono","JetBrainsMono Nerd Font",monospace;
+  --conv-w:clamp(340px,25vw,400px);
+
+  --bg-chrome:#eeeeef; --bg-panel:#f6f6f7; --bg-tabbar:#f0f0f1; --bg-editor:#ffffff; --bg-conv:#fbfbfb;
+  --line:#e0e0e3; --line-soft:#ececee; --line-strong:#cdcdd1; --guide:#e3e3e6;
+  --fg:#1c1c1e; --fg-2:#3d3d42; --fg-muted:#6a6a71; --fg-faint:#9a9aa1;
+  --hover:rgba(0,0,0,.04); --active:rgba(0,0,0,.065);
+  --accent:#2160d8; --accent-text:#1b54c0; --accent-solid:#2160d8; --on-accent:#ffffff;
+  --accent-tint:rgba(33,96,216,.085); --accent-tint-2:rgba(33,96,216,.16); --accent-line:rgba(33,96,216,.42);
+  --track:#e7e7ea; --bar:#8b8b93; --bar-strong:#3d3d42;
+  --node-bg:#ffffff; --node-stroke:#c2c2c8; --band:#f6f6f7; --edge:#86868e; --em-fill:#edf2fc;
+  --done:#e1e1e5; --hatch:rgba(0,0,0,.13);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg-chrome:#141415; --bg-panel:#19191b; --bg-tabbar:#171718; --bg-editor:#1f1f21; --bg-conv:#1b1b1d;
+    --line:#2c2c2f; --line-soft:#252528; --line-strong:#3d3d42; --guide:#2d2d31;
+    --fg:#e7e7e9; --fg-2:#c3c3c8; --fg-muted:#8e8e95; --fg-faint:#63636a;
+    --hover:rgba(255,255,255,.045); --active:rgba(255,255,255,.075);
+    --accent:#5f97ff; --accent-text:#82adff; --accent-solid:#3a74e2; --on-accent:#ffffff;
+    --accent-tint:rgba(95,151,255,.12); --accent-tint-2:rgba(95,151,255,.2); --accent-line:rgba(95,151,255,.5);
+    --track:#323236; --bar:#7d7d85; --bar-strong:#d4d4d9;
+    --node-bg:#252528; --node-stroke:#47474d; --band:#1b1b1d; --edge:#7a7a82; --em-fill:rgba(95,151,255,.13);
+    --done:#35353a; --hatch:rgba(255,255,255,.12);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:13px/1.4 var(--font);color:var(--fg);background:var(--bg-chrome);-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+svg.i.s14{width:14px;height:14px}
+svg.i.s12{width:12px;height:12px}
+kbd{font:11px/16px var(--mono);color:var(--fg-muted);padding:0 4px;border:1px solid var(--line);border-bottom-color:var(--line-strong);border-radius:3px;background:var(--bg-editor);white-space:nowrap}
+.ib{width:24px;height:24px;display:inline-grid;place-items:center;border-radius:4px;color:var(--fg-muted);flex:none}
+.ib:hover{background:var(--hover);color:var(--fg)}
+.lt{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border:1px solid var(--line-strong);border-radius:3px;font:600 10px/1 var(--mono);color:var(--fg-muted);background:var(--bg-editor)}
+.lt.on{border-color:var(--accent);color:var(--accent-text);background:var(--accent-tint)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;display:inline-block}
+
+/* ───────── shell ───────── */
+.app{display:grid;height:100vh;overflow:hidden;
+  grid-template-rows:40px minmax(0,1fr) 24px;
+  grid-template-columns:44px 208px minmax(0,1fr) var(--conv-w);
+  grid-template-areas:"title title title title" "act exp ed conv" "status status status status"}
+
+/* title bar */
+.titlebar{grid-area:title;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:0 12px 0 14px;border-bottom:1px solid var(--line);background:var(--bg-chrome)}
+.crumbs{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;font-size:13px}
+.crumbs .p{color:var(--fg-muted)}
+.crumbs .sep{color:var(--fg-faint)}
+.crumbs .c{font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.crumbs .ib{margin-left:-2px}
+.palette{width:clamp(280px,30vw,440px);height:26px;display:flex;align-items:center;gap:8px;padding:0 4px 0 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg-editor);color:var(--fg-faint);font-size:12.5px;cursor:text}
+.palette:hover{border-color:var(--line-strong)}
+.palette span{flex:1}
+.sysstat{justify-self:end;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--fg-2);white-space:nowrap}
+.sysstat .ring{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--fg-muted)}
+.sysstat .q{color:var(--fg-faint)}
+
+/* activity bar */
+.activity{grid-area:act;display:flex;flex-direction:column;padding-top:4px;background:var(--bg-chrome);border-right:1px solid var(--line)}
+.activity button{position:relative;width:44px;height:40px;display:grid;place-items:center;color:var(--fg-faint)}
+.activity button:hover{color:var(--fg-2)}
+.activity button[aria-current]{color:var(--fg)}
+.activity button[aria-current]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:0 2px 2px 0;background:var(--fg)}
+
+/* explorer */
+.explorer{grid-area:exp;display:flex;flex-direction:column;min-height:0;background:var(--bg-panel);border-right:1px solid var(--line)}
+.ph{height:30px;flex:none;display:flex;align-items:center;gap:2px;padding:0 6px 0 12px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-muted)}
+.ph span{flex:1}
+.tree{overflow:auto;min-height:0;padding-bottom:6px}
+.tree.grow{flex:1}
+.grp{position:relative}
+.grp::before{content:"";position:absolute;top:0;bottom:4px;left:calc(14px + var(--d)*12px);border-left:1px solid var(--guide)}
+.row{position:relative;height:22px;display:flex;align-items:center;gap:5px;padding:0 8px 0 calc(8px + var(--d,0)*12px);color:var(--fg-2);white-space:nowrap;cursor:default}
+.row:hover{background:var(--hover)}
+.row .tw{width:12px;flex:none;color:var(--fg-faint);display:grid;place-items:center}
+.row .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row .g{color:var(--fg-muted)}
+.row .aux{color:var(--fg-faint);display:flex;align-items:center}
+.row.conv-cur{color:var(--fg);font-weight:500}
+.row.cur{background:var(--active);color:var(--fg)}
+.row.sel{background:var(--accent-tint);color:var(--fg)}
+.row.sel::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.row .lt{width:14px;height:14px;font-size:9.5px}
+.ph.sec{border-top:1px solid var(--line);margin-top:auto}
+.row .sub{color:var(--fg-faint);font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+
+/* editor area */
+.editor{grid-area:ed;display:grid;min-width:0;min-height:0;background:var(--bg-editor);
+  grid-template-columns:minmax(0,1.2fr) 5px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.pg{display:grid;grid-template-rows:32px 28px minmax(0,1fr) auto;min-width:0;min-height:0}
+.tabs{display:flex;min-width:0;background:var(--bg-tabbar);border-bottom:1px solid var(--line)}
+.tab{position:relative;display:flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 10px;border-right:1px solid var(--line);color:var(--fg-muted);white-space:nowrap;min-width:0;cursor:default}
+.tab:hover{color:var(--fg-2)}
+.tab .tl{overflow:hidden;text-overflow:ellipsis}
+.tab .end{width:18px;height:18px;display:grid;place-items:center;border-radius:3px;color:var(--fg-faint)}
+.tab .end:hover{background:var(--hover)}
+.tab.on{background:var(--bg-editor);color:var(--fg);height:33px;margin-bottom:-1px}
+.pg.focus .tab.on::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent)}
+.tabs .fill{flex:1}
+.tabs .tools{display:flex;align-items:center;gap:2px;padding:0 4px}
+.bc{display:flex;align-items:center;gap:5px;min-width:0;padding:0 6px 0 14px;font-size:12px;color:var(--fg-muted);white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+.bc .cv{color:var(--fg-faint)}
+.bc .on{color:var(--fg);display:flex;align-items:center;gap:5px}
+.bc .rev{margin-left:auto;display:flex;align-items:center;gap:6px;height:22px;padding:0 6px;border-radius:4px;color:var(--fg-2)}
+.bc .rev:hover{background:var(--hover)}
+.bc .rev .m{color:var(--fg-muted)}
+.doc{overflow:auto;min-height:0;padding:16px 14px 24px}
+.dt{font-size:14.5px;line-height:1.35;font-weight:600;letter-spacing:-.005em;text-wrap:balance}
+.dm{margin-top:4px;font-size:12px;color:var(--fg-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dm .ch{display:inline-flex;align-items:center;gap:5px;color:var(--fg-2)}
+.sh{display:flex;align-items:center;gap:8px;margin:18px 0 6px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-muted)}
+.sh::after{content:"";flex:1;height:1px;background:var(--line-soft);order:1}
+.sh .r{order:2;text-transform:none;letter-spacing:0;font-weight:400;color:var(--fg-faint)}
+
+/* divider */
+.split{position:relative;cursor:col-resize;
+  background:linear-gradient(var(--line),var(--line)) 2px 0/1px 100% no-repeat,
+             linear-gradient(var(--line),var(--line)) 0 31px/100% 1px no-repeat,
+             linear-gradient(var(--bg-tabbar),var(--bg-tabbar)) 0 0/100% 32px no-repeat,
+             var(--bg-editor)}
+.split::after{content:"";position:absolute;left:1px;top:50%;width:3px;height:28px;margin-top:-14px;border-radius:2px;background:var(--line-strong)}
+.split:hover::after{background:var(--accent)}
+
+/* options */
+.opts{border-top:1px solid var(--line-soft)}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"l t n" "l d d";column-gap:8px;padding:7px 8px 8px 6px;border-bottom:1px solid var(--line-soft);position:relative}
+.opt:hover{background:var(--hover)}
+.opt .lt{grid-area:l;margin-top:1px}
+.opt .t{grid-area:t;font-weight:600;font-size:13px;min-width:0}
+.opt .n{grid-area:n;font-size:12px;color:var(--fg-muted);white-space:nowrap}
+.opt .n.strong{color:var(--fg);font-weight:600}
+.opt .d{grid-area:d;margin-top:2px;font-size:12px;line-height:1.45;color:var(--fg-2)}
+.opt.sel{background:var(--accent-tint)}
+.opt.sel::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:2px;background:var(--accent)}
+
+/* matrix */
+.mx{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+.mx col.cw{width:76px}
+.mx col.cs{width:68px}
+.mx th{font-weight:500;font-size:11.5px;color:var(--fg-muted);text-align:left;vertical-align:bottom;padding:6px 6px 6px;border-bottom:1px solid var(--line)}
+.mx th.k{padding-left:0}
+.mx th.o{line-height:1.25;hyphens:manual}
+.mx th.o .lt{display:grid;margin-bottom:4px}
+.mx th.o.b{color:var(--fg);box-shadow:inset 0 2px 0 var(--accent);background:var(--accent-tint)}
+.mx td{padding:5px 6px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.mx td.k{padding-left:0;color:var(--fg);line-height:1.3}
+.mx td.k .iw{display:block;font-size:11px;color:var(--accent-text);margin-top:1px}
+.mx tr:hover td{background:var(--hover)}
+.mx td.b{background:var(--accent-tint)}
+.mx tr:hover td.b{background:var(--accent-tint-2)}
+.sc{display:flex;align-items:center;gap:6px}
+.sc .n{width:9px;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg-muted)}
+.bar{position:relative;flex:1;max-width:34px;height:3px;border-radius:2px;background:var(--track);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:2px}
+.sc.top .n{color:var(--fg);font-weight:600}
+.sc.top .bar i{background:var(--bar-strong)}
+.wt{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg-editor);cursor:ew-resize}
+.wt:hover{border-color:var(--line-strong)}
+.wt .tr{position:relative;width:32px;height:2px;border-radius:1px;background:var(--track)}
+.wt .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--bar-strong);border-radius:1px}
+.wt .tr b{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--bg-editor);border:1.5px solid var(--bar-strong)}
+.wt .v{font:11.5px/1 var(--mono);color:var(--fg);width:7px}
+.wt.mine{border-color:var(--accent-line)}
+.wt.mine .tr i{background:var(--accent)}
+.wt.mine .tr b{border-color:var(--accent)}
+.wt.mine .v{color:var(--accent-text)}
+.mx tr.tot td{border-bottom:0;border-top:1px solid var(--line);padding-top:7px;padding-bottom:7px}
+.mx tr.tot td.k{font-weight:600}
+.mx tr.tot .mt{display:block;font-weight:400;font-size:11px;color:var(--fg-muted)}
+.mx tr.tot .sc .n{width:auto;font-size:14px;font-weight:600;color:var(--fg)}
+.mx tr.tot .sc .bar{max-width:28px}
+.mx tr.tot .ld{display:block;font-size:11px;color:var(--fg-muted);margin-top:1px}
+.cap{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--fg-muted)}
+
+/* inspector */
+.insp{border-top:1px solid var(--line);background:var(--bg-panel);min-width:0}
+.ih{height:30px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-bottom:1px solid var(--line-soft)}
+.ih .tt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ih .ty{font-size:12px;color:var(--fg-muted);margin-left:auto;white-space:nowrap}
+.props{display:flex;flex-wrap:wrap;gap:2px 16px;padding:7px 14px 0;font-size:12px;white-space:nowrap}
+.props dt{color:var(--fg-muted);display:inline;margin-right:5px}
+.props dd{display:inline;color:var(--fg)}
+.props dd .of{color:var(--fg-muted)}
+.props a{text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.props a:hover{text-decoration-color:var(--accent);color:var(--accent-text)}
+.sw{padding:8px 14px 0}
+.swh{display:flex;justify-content:space-between;font-size:11.5px;color:var(--fg-muted);margin-bottom:3px}
+.swh b{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.swr{display:grid;grid-template-columns:minmax(0,1fr) 24px 112px 26px;align-items:center;column-gap:8px;height:17px;font-size:12px}
+.swr .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2)}
+.swr .w{font:11px var(--mono);color:var(--fg-faint)}
+.swr .v{font:11.5px var(--mono);text-align:right;color:var(--fg-muted)}
+.swr .v.pos{color:var(--accent-text)}
+.db{position:relative;height:6px}
+.db::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line-strong)}
+.db i{position:absolute;top:0;bottom:0;border-radius:1px;background:var(--bar)}
+.db i.pos{background:var(--accent)}
+.acts{display:flex;align-items:center;gap:6px;padding:9px 14px 10px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line-strong);border-radius:5px;background:var(--bg-editor);font-size:12px;color:var(--fg);white-space:nowrap}
+.btn:hover{background:var(--hover);border-color:var(--fg-faint)}
+.btn kbd{border:0;padding:0;background:none;color:var(--fg-faint)}
+.btn.pri{background:var(--accent-solid);border-color:var(--accent-solid);color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.pri kbd{color:rgba(255,255,255,.72)}
+.acts .note{margin-left:auto;min-width:0;font-size:11.5px;color:var(--fg-muted);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.acts .note span{overflow:hidden;text-overflow:ellipsis}
+
+/* Systemlandkarte */
+.map{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-start;margin-top:14px}
+.map svg.dg{flex:1 1 320px;width:100%;max-width:470px;height:auto;display:block}
+.map aside{flex:1 1 150px;min-width:0}
+.dg .band{fill:var(--band)}
+.dg .frame{fill:none;stroke:var(--line)}
+.dg .bline{stroke:var(--line-soft)}
+.dg .bl{font:600 8.5px var(--font);letter-spacing:.07em;fill:var(--fg-faint)}
+.dg .n rect{fill:var(--node-bg);stroke:var(--node-stroke)}
+.dg .n.tb rect{stroke-dasharray:3 2.5;fill:var(--bg-editor)}
+.dg .n.em rect{fill:var(--em-fill);stroke:var(--accent);stroke-width:1.5}
+.dg .t{font:600 11px var(--font);fill:var(--fg)}
+.dg .s{font:9.5px var(--font);fill:var(--fg-muted)}
+.dg .n.em .t{fill:var(--accent-text)}
+.dg .e{fill:none;stroke:var(--edge);stroke-width:1.1}
+.dg .e.w{stroke:var(--accent);stroke-width:1.6}
+.dg .e.p{stroke-dasharray:4 3}
+.dg .ah{fill:var(--edge)}
+.dg .ahw{fill:var(--accent)}
+.dg .lbg{fill:var(--bg-editor)}
+.dg .el{font:italic 9.5px var(--font);fill:var(--fg-muted)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px 14px}
+.metric .v{font-size:18px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.metric .k{font-size:12px;color:var(--fg);margin-top:2px}
+.metric .s{font-size:11.5px;color:var(--fg-muted)}
+.legend{margin-top:14px;padding-top:10px;border-top:1px solid var(--line-soft);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--fg-muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend svg{width:22px;height:10px;flex:none}
+
+/* bottom panel (≥1800) */
+.bottom{display:none;grid-column:1/-1;border-top:1px solid var(--line);background:var(--bg-panel);min-height:0;grid-template-rows:30px minmax(0,1fr)}
+.bph{display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+.bph b{font-weight:600}
+.bph .m{color:var(--fg-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.bph .sp{flex:1}
+.bpb{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:0}
+.tlw{padding:10px 16px 12px 14px;min-width:0;overflow:hidden}
+.tlg{display:grid;grid-template-columns:96px repeat(8,minmax(0,1fr));grid-template-rows:20px repeat(4,34px);position:relative}
+.tlg .wk{grid-row:1;font:11px var(--mono);color:var(--fg-muted);padding-left:6px;border-left:1px solid var(--line)}
+.tlg .gd{grid-row:2/6;border-left:1px solid var(--line-soft)}
+.tlg .ln{grid-column:1;font-size:12px;color:var(--fg-2);align-self:center}
+.tlg .ls{grid-column:1/-1;border-top:1px solid var(--line-soft);align-self:start}
+.tb{align-self:center;height:22px;margin:0 3px;border-radius:3px;display:flex;align-items:center;gap:5px;padding:0 7px;font-size:11.5px;white-space:nowrap;overflow:hidden;z-index:1}
+.tb.done{background:var(--done);color:var(--fg-2)}
+.tb.wip{background:var(--accent-solid);color:var(--on-accent)}
+.tb.open{background:var(--bg-editor);border:1px solid var(--line-strong);color:var(--fg)}
+.tb.risk{background:repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 6px),var(--bg-editor);border:1px solid var(--fg-muted);color:var(--fg)}
+.tb.risk .r{font-weight:600}
+.ms{align-self:center;display:flex;align-items:center;gap:6px;padding-left:2px;font-size:11.5px;z-index:1;margin-left:-5px}
+.ms i{width:9px;height:9px;transform:rotate(45deg);background:var(--fg);flex:none}
+.board{border-left:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0}
+.bcol{padding:10px 12px;min-width:0}
+.bcol+.bcol{border-left:1px solid var(--line-soft)}
+.bcol h4{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-muted);display:flex;gap:6px;margin-bottom:6px}
+.bcol h4 .c{color:var(--fg-faint);font-variant-numeric:tabular-nums}
+.card{display:flex;gap:7px;padding:5px 0;border-top:1px solid var(--line-soft)}
+.card .st{margin-top:3px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--fg-muted);flex:none}
+.card .st.wip{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}
+.card .st.done{border-color:var(--fg-muted);background:var(--fg-muted)}
+.card .ct{font-size:12px;line-height:1.3;color:var(--fg)}
+.card .co{font-size:11.5px;color:var(--fg-muted)}
+
+/* conversation */
+.conv{grid-area:conv;display:grid;grid-template-rows:30px minmax(0,1fr) auto;min-width:0;min-height:0;background:var(--bg-conv);border-left:1px solid var(--line)}
+.cvh{display:flex;align-items:center;gap:4px;padding:0 6px 0 16px;border-bottom:1px solid var(--line-soft);font-size:12px;color:var(--fg-muted)}
+.cvh span{flex:1}
+.thread{overflow:auto;min-height:0;display:flex;flex-direction:column-reverse}
+.thread-in{padding:4px 16px 18px}
+.turn{margin-top:20px}
+.who{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:11px;font-weight:600;color:var(--fg-muted)}
+.who .syn{font-weight:400;color:var(--fg-faint)}
+.who .ctxl{font-weight:400;color:var(--fg-faint)}
+.turn.u{padding-left:10px;border-left:2px solid var(--line-strong)}
+.msg{font-size:13.5px;line-height:1.55;color:var(--fg)}
+.turn.u .msg{color:var(--fg)}
+.msg p+p,.msg p+ol,.msg ol+p,.msg p+ul,.msg ul+p{margin-top:8px}
+.msg ol,.msg ul{padding-left:20px}
+.msg li+li{margin-top:3px}
+.msg li::marker{color:var(--fg-muted);font-variant-numeric:tabular-nums}
+.msg ul li::marker{content:"–  "}
+.msg b{font-weight:600}
+.msg .w{color:var(--fg-muted)}
+.ref{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--fg-faint);text-underline-offset:3px;border-radius:2px}
+.ref:hover{text-decoration-color:var(--accent);color:var(--accent-text)}
+.ref.sel{background:var(--accent-tint-2);color:var(--accent-text);text-decoration-color:var(--accent);box-shadow:0 0 0 2px var(--accent-tint-2)}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px}
+.tok{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px 0 3px;border:1px solid var(--line);border-radius:4px;background:var(--bg-editor);font-size:12px;color:var(--fg-2);white-space:nowrap}
+.tok .lt{width:14px;height:14px;font-size:9px}
+.tok.sel{border-color:var(--accent-line);background:var(--accent-tint);color:var(--fg)}
+.prods{margin-top:10px}
+.prods .pl{font-size:11px;color:var(--fg-faint);margin-bottom:2px}
+.prod{display:flex;align-items:center;gap:7px;height:26px;padding:0 6px;margin:0 -6px;border-radius:4px;font-size:12.5px;color:var(--fg)}
+.prod:hover{background:var(--hover)}
+.prod .g{color:var(--fg-muted)}
+.prod .pin{color:var(--fg-faint)}
+.prod .m{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--fg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prod .m .ch{color:var(--fg-2)}
+.prod .go{color:var(--fg-faint)}
+
+.compose{padding:8px 12px 12px;border-top:1px solid var(--line-soft)}
+.cbox{border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-editor)}
+.cbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.cctx{display:flex;align-items:center;gap:6px;padding:6px 6px 0}
+.ctok{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 2px 0 4px;border-radius:4px;background:var(--accent-tint);box-shadow:inset 0 0 0 1px var(--accent-line);font-size:12px;white-space:nowrap}
+.ctok .lt{width:14px;height:14px;font-size:9px}
+.ctok .x{width:16px;height:16px;display:grid;place-items:center;border-radius:3px;color:var(--fg-muted)}
+.ctok .x:hover{background:var(--hover)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:4px;font-size:12px;color:var(--fg-2);white-space:nowrap}
+.chip:hover{border-color:var(--line-strong);color:var(--fg)}
+.chip kbd{border:0;background:none;padding:0;color:var(--fg-faint)}
+.cbox textarea{display:block;width:100%;height:46px;border:0;background:none;resize:none;outline:none;padding:6px 10px 0;font:13.5px/1.55 var(--font);color:var(--fg)}
+.cbox textarea::placeholder{color:var(--fg-faint)}
+.cfoot{display:flex;align-items:center;gap:8px;padding:2px 6px 6px 10px;font-size:11.5px;color:var(--fg-faint)}
+.cfoot .sp{flex:1}
+.send{width:24px;height:24px;display:grid;place-items:center;border-radius:5px;background:var(--accent-solid);color:var(--on-accent)}
+
+/* status bar */
+.status{grid-area:status;display:flex;align-items:center;gap:16px;padding:0 10px;font-size:12px;color:var(--fg-muted);border-top:1px solid var(--line);background:var(--bg-chrome);white-space:nowrap;overflow:hidden}
+.status span{display:inline-flex;align-items:center;gap:5px}
+.status .sp{flex:1}
+
+/* ───────── responsive ───────── */
+@media (max-width:1360px){
+  .app{grid-template-columns:44px minmax(0,1fr) var(--conv-w);grid-template-areas:"title title title" "act ed conv" "status status status"}
+  .explorer{display:none}
+  .editor{grid-template-columns:minmax(0,1.4fr) 5px minmax(0,1fr)}
+}
+@media (max-height:820px){
+  .opt .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .doc{padding-top:12px}
+}
+@media (min-width:1800px){
+  .editor{grid-template-rows:minmax(0,1fr) 236px}
+  .bottom{display:grid}
+  .doc{padding-left:18px;padding-right:18px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chat" viewBox="0 0 16 16"><path d="M3 3h10a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7.5L4.5 14v-2.5H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 16 16"><path d="M8 2l6 3-6 3-6-3z"/><path d="M2 8l6 3 6-3"/><path d="M2 11l6 3 6-3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 16 16"><path d="M5.5 2.5h5"/><path d="M6.5 2.5v3.8L4.3 9h7.4L9.5 6.3V2.5"/><path d="M8 9v4.5"/></symbol>
+    <symbol id="i-log" viewBox="0 0 16 16"><path d="M2.6 8a5.4 5.4 0 1 0 1.6-3.8"/><path d="M2.6 2.6v2.6h2.6"/><path d="M8 5.2V8l2 1.4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M6 7.5h4M6 10h4"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 16 16"><rect x="2" y="2.5" width="5" height="3.5" rx=".6"/><rect x="9" y="10" width="5" height="3.5" rx=".6"/><rect x="9" y="2.5" width="5" height="3.5" rx=".6"/><path d="M4.5 6v5.75H9M7 4.25h2"/></symbol>
+    <symbol id="i-matrix" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M6.5 3v10"/></symbol>
+    <symbol id="i-cols" viewBox="0 0 16 16"><rect x="2.5" y="3" width="4.5" height="10" rx=".8"/><rect x="9" y="3" width="4.5" height="10" rx=".8"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 16 16"><path d="M2.5 4.5h5M5 8h6M8.5 11.5h5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M2.5 8h11M8 2.5v11"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6" fill="var(--bg-panel)"/><circle cx="10.5" cy="11" r="1.6" fill="var(--bg-panel)"/></symbol>
+    <symbol id="i-cr" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+    <symbol id="i-cd" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2l3.3 3.3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></symbol>
+    <symbol id="i-split" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M8 3v10"/></symbol>
+    <symbol id="i-more" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="12.5" cy="8" r=".6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></symbol>
+    <symbol id="i-rev" viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="11" cy="7" r="1.6"/><path d="M5 5.6v4.8M11 8.6c0 1.8-1.6 2.2-4.3 3"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 16 16"><path d="M4 3l8 4.5-3.6 1-1.4 3.8z"/></symbol>
+    <symbol id="i-why" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.4"/><circle cx="8" cy="11.4" r=".3"/></symbol>
+    <symbol id="i-cmp" viewBox="0 0 16 16"><path d="M5 2.5v11M11 2.5v11M2.5 5.5L5 3l2.5 2.5M8.5 10.5L11 13l2.5-2.5"/></symbol>
+    <symbol id="i-inspect" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2l3.3 3.3M7 5v4M5 7h4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 0 1 4.5 9l1-1"/></symbol>
+    <symbol id="i-max" viewBox="0 0 16 16"><path d="M3.5 10.5l4.5-4.5 4.5 4.5"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M10 3v10"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.5l6 10.5H2z"/><path d="M8 6.5v3"/><circle cx="8" cy="11.3" r=".3"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ═════ title bar ═════ -->
+  <header class="titlebar">
+    <nav class="crumbs" aria-label="Pfad">
+      <span class="p">Blackboard Labor</span><span class="sep">/</span>
+      <span class="c">Synchronisation Chat ↔ Arbeitsfläche</span>
+      <button class="ib" title="Gespräch wechseln"><svg class="i s12"><use href="#i-cd"/></svg></button>
+    </nav>
+    <div class="palette" role="search">
+      <svg class="i s14"><use href="#i-search"/></svg>
+      <span>Befehl oder Darstellung …</span>
+      <kbd>⌘K</kbd>
+    </div>
+    <div class="sysstat" title="Antworten stammen aus Fixtures, es ist kein Modell angebunden">
+      <span class="ring"></span>Synthetisch · Fixtures<span class="q">· kein Modell</span>
+    </div>
+  </header>
+
+  <!-- ═════ activity bar ═════ -->
+  <nav class="activity" aria-label="Bereiche">
+    <button aria-current="page" title="Gespräche  ⇧⌘E"><svg class="i"><use href="#i-chat"/></svg></button>
+    <button title="Darstellungen  ⇧⌘D"><svg class="i"><use href="#i-layers"/></svg></button>
+    <button title="Angeheftet  ⇧⌘P"><svg class="i"><use href="#i-pin"/></svg></button>
+    <button title="Protokoll  ⇧⌘L"><svg class="i"><use href="#i-log"/></svg></button>
+  </nav>
+
+  <!-- ═════ explorer ═════ -->
+  <aside class="explorer" aria-label="Gespräche und Darstellungen">
+    <div class="ph"><span>Gespräche</span>
+      <button class="ib" title="Neues Gespräch  ⌘N"><svg class="i s14"><use href="#i-plus"/></svg></button>
+      <button class="ib" title="Alle einklappen"><svg class="i s14"><use href="#i-hist"/></svg></button>
+    </div>
+    <div class="tree grow" role="tree">
+      <div class="row conv-cur" style="--d:0"><span class="tw"><svg class="i s12"><use href="#i-cd"/></svg></span><svg class="i s14 g"><use href="#i-chat"/></svg><span class="lbl">Synchronisation Chat ↔ Arbeitsfläche</span></div>
+      <div class="grp" style="--d:0">
+        <div class="row" style="--d:1"><span class="tw"></span><svg class="i s14 g"><use href="#i-doc"/></svg><span class="lbl">Überblick</span></div>
+        <div class="row" style="--d:1"><span class="tw"></span><svg class="i s14 g"><use href="#i-graph"/></svg><span class="lbl">Systemlandkarte</span><span class="aux" title="Angeheftet"><svg class="i s12"><use href="#i-pin"/></svg></span></div>
+        <div class="row cur" style="--d:1"><span class="tw"><svg class="i s12"><use href="#i-cd"/></svg></span><svg class="i s14 g"><use href="#i-matrix"/></svg><span class="lbl">Alternativen</span><span class="aux" title="Fassung 2 · enthält Ihre Änderungen"><span class="dot"></span></span></div>
+        <div class="grp" style="--d:1">
+          <div class="row" style="--d:2"><span class="tw"></span><span class="lt">A</span><span class="lbl">Ereignisprotokoll</span></div>
+          <div class="row sel" style="--d:2"><span class="tw"></span><span class="lt on">B</span><span class="lbl">CRDT-Dokument</span></div>
+          <div class="row" style="--d:2"><span class="tw"></span><span class="lt">C</span><span class="lbl">Direkte Aufrufe</span></div>
+          <div class="row" style="--d:2"><span class="tw"></span><svg class="i s14 g"><use href="#i-grid"/></svg><span class="lbl">Bewertung</span></div>
+          <div class="row" style="--d:2"><span class="tw"></span><svg class="i s14 g"><use href="#i-sliders"/></svg><span class="lbl">Gewichtung</span><span class="aux" title="Ihr Wert: Mehrbenutzer"><span class="dot"></span></span></div>
+        </div>
+        <div class="row" style="--d:1"><span class="tw"></span><svg class="i s14 g"><use href="#i-cols"/></svg><span class="lbl">Gegenüberstellung</span></div>
+        <div class="row" style="--d:1"><span class="tw"></span><svg class="i s14 g"><use href="#i-plan"/></svg><span class="lbl">Umsetzungsplan</span></div>
+      </div>
+      <div class="row" style="--d:0"><span class="tw"><svg class="i s12"><use href="#i-cr"/></svg></span><svg class="i s14 g"><use href="#i-chat"/></svg><span class="lbl">Budget Produktteam 2027</span></div>
+      <div class="row" style="--d:0"><span class="tw"><svg class="i s12"><use href="#i-cr"/></svg></span><svg class="i s14 g"><use href="#i-chat"/></svg><span class="lbl">Ablauf eines Turns</span></div>
+      <div class="row" style="--d:0"><span class="tw"><svg class="i s12"><use href="#i-cr"/></svg></span><svg class="i s14 g"><use href="#i-chat"/></svg><span class="lbl">Remote-Onboarding: Forschung</span></div>
+      <div class="row" style="--d:0"><span class="tw"><svg class="i s12"><use href="#i-cr"/></svg></span><svg class="i s14 g"><use href="#i-chat"/></svg><span class="lbl">Lernplan Effect &amp; Foldkit</span></div>
+    </div>
+    <div class="ph sec"><span>Angeheftet</span></div>
+    <div class="tree">
+      <div class="row" style="--d:0"><span class="tw"></span><svg class="i s14 g"><use href="#i-graph"/></svg><span class="lbl">Systemlandkarte <span class="sub">· Synchronisation</span></span></div>
+    </div>
+  </aside>
+
+  <!-- ═════ editor ═════ -->
+  <main class="editor">
+
+    <!-- left group: Alternativen (focused) -->
+    <section class="pg focus" aria-label="Gruppe 1">
+      <div class="tabs" role="tablist">
+        <div class="tab on" role="tab" aria-selected="true"><svg class="i s14"><use href="#i-matrix"/></svg><span class="tl">Alternativen</span><span class="end" title="Enthält Ihre Änderungen · schliessen"><span class="dot"></span></span></div>
+        <div class="tab" role="tab"><svg class="i s14"><use href="#i-cols"/></svg><span class="tl">Gegenüberstellung</span><span class="end"></span></div>
+        <div class="fill"></div>
+        <div class="tools">
+          <button class="ib" title="Rechts teilen  ⌘\"><svg class="i s14"><use href="#i-split"/></svg></button>
+          <button class="ib" title="Weitere Aktionen"><svg class="i s14"><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <div class="bc">
+        <span>Alternativen</span><svg class="i s12 cv"><use href="#i-cr"/></svg>
+        <span>Optionen</span><svg class="i s12 cv"><use href="#i-cr"/></svg>
+        <span class="on"><span class="lt on" style="width:14px;height:14px;font-size:9px">B</span>CRDT-Dokument</span>
+        <button class="rev" title="Fassungen vergleichen"><svg class="i s14"><use href="#i-rev"/></svg>Fassung 2<span class="m">· enthält Ihre Änderungen</span><svg class="i s12"><use href="#i-cd"/></svg></button>
+      </div>
+
+      <div class="doc">
+        <h1 class="dt">Drei Wege, Chat und Arbeitsfläche zu synchronisieren</h1>
+        <p class="dm">Erzeugt in Antwort 1 · Fassung 2 · <span class="ch"><span class="dot"></span>Gewicht Mehrbenutzer von Ihnen gesetzt</span></p>
+
+        <div class="sh">Optionen<span class="r">3</span></div>
+        <div class="opts">
+          <div class="opt"><span class="lt">A</span><span class="t">Ereignisprotokoll mit abgeleitetem Zustand</span><span class="n strong">Empfohlen</span><p class="d">Jede Interaktion wird als typisiertes Ereignis angehängt; Ansichten und Modellkontext werden daraus abgeleitet.</p></div>
+          <div class="opt sel" aria-selected="true"><span class="lt on">B</span><span class="t">Gemeinsames Dokument (CRDT)</span><span class="n">Stark für Mehrbenutzer</span><p class="d">Chat und Arbeitsfläche schreiben in ein gemeinsames, zusammenführbares Dokument.</p></div>
+          <div class="opt"><span class="lt">C</span><span class="t">Direkte Modellaufrufe pro Klick</span><span class="n">Einfach, aber teuer</span><p class="d">Jede Interaktion ruft das Modell auf, das die Ansicht neu erzeugt.</p></div>
+        </div>
+
+        <div class="sh">Bewertung<span class="r">Punkte 0–5 · Gewicht 0–5</span></div>
+        <table class="mx num">
+          <colgroup><col><col class="cw"><col class="cs"><col class="cs"><col class="cs"></colgroup>
+          <thead><tr>
+            <th class="k">Kriterium</th>
+            <th>Gewicht</th>
+            <th class="o"><span class="lt">A</span>Ereignis&shy;protokoll</th>
+            <th class="o b"><span class="lt on">B</span>CRDT-Dokument</th>
+            <th class="o"><span class="lt">C</span>Direkte Aufrufe</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td class="k">Nachvollziehbarkeit</td>
+              <td><span class="wt" title="Gewicht 3"><span class="tr"><i style="width:60%"></i><b style="left:60%"></b></span><span class="v">3</span></span></td>
+              <td><span class="sc top"><span class="n">5</span><span class="bar"><i style="width:100%"></i></span></span></td>
+              <td class="b"><span class="sc"><span class="n">3</span><span class="bar"><i style="width:60%"></i></span></span></td>
+              <td><span class="sc"><span class="n">2</span><span class="bar"><i style="width:40%"></i></span></span></td>
+            </tr>
+            <tr>
+              <td class="k">Schutz menschlicher Änderungen</td>
+              <td><span class="wt" title="Gewicht 3"><span class="tr"><i style="width:60%"></i><b style="left:60%"></b></span><span class="v">3</span></span></td>
+              <td><span class="sc top"><span class="n">5</span><span class="bar"><i style="width:100%"></i></span></span></td>
+              <td class="b"><span class="sc"><span class="n">4</span><span class="bar"><i style="width:80%"></i></span></span></td>
+              <td><span class="sc"><span class="n">1</span><span class="bar"><i style="width:20%"></i></span></span></td>
+            </tr>
+            <tr>
+              <td class="k">Modellkosten</td>
+              <td><span class="wt" title="Gewicht 2"><span class="tr"><i style="width:40%"></i><b style="left:40%"></b></span><span class="v">2</span></span></td>
+              <td><span class="sc top"><span class="n">4</span><span class="bar"><i style="width:80%"></i></span></span></td>
+              <td class="b"><span class="sc top"><span class="n">4</span><span class="bar"><i style="width:80%"></i></span></span></td>
+              <td><span class="sc"><span class="n">1</span><span class="bar"><i style="width:20%"></i></span></span></td>
+            </tr>
+            <tr>
+              <td class="k">Mehrbenutzer<span class="iw">Ihr Wert</span></td>
+              <td><span class="wt mine" title="Gewicht 1 · Ihr Wert"><span class="tr"><i style="width:20%"></i><b style="left:20%"></b></span><span class="v">1</span></span></td>
+              <td><span class="sc"><span class="n">3</span><span class="bar"><i style="width:60%"></i></span></span></td>
+              <td class="b"><span class="sc top"><span class="n">5</span><span class="bar"><i style="width:100%"></i></span></span></td>
+              <td><span class="sc"><span class="n">2</span><span class="bar"><i style="width:40%"></i></span></span></td>
+            </tr>
+            <tr>
+              <td class="k">Umsetzungsaufwand</td>
+              <td><span class="wt" title="Gewicht 2"><span class="tr"><i style="width:40%"></i><b style="left:40%"></b></span><span class="v">2</span></span></td>
+              <td><span class="sc"><span class="n">3</span><span class="bar"><i style="width:60%"></i></span></span></td>
+              <td class="b"><span class="sc"><span class="n">2</span><span class="bar"><i style="width:40%"></i></span></span></td>
+              <td><span class="sc top"><span class="n">5</span><span class="bar"><i style="width:100%"></i></span></span></td>
+            </tr>
+            <tr class="tot">
+              <td class="k">Gewichtet<span class="mt">max. 55</span></td>
+              <td></td>
+              <td><span class="sc"><span class="n">47</span><span class="bar"><i style="width:85.5%;background:var(--bar-strong)"></i></span></span><span class="ld">vorn</span></td>
+              <td class="b"><span class="sc"><span class="n">38</span><span class="bar"><i style="width:69.1%"></i></span></span><span class="ld">Rang 2</span></td>
+              <td><span class="sc"><span class="n">23</span><span class="bar"><i style="width:41.8%"></i></span></span><span class="ld">Rang 3</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="cap"><svg class="i s14"><use href="#i-sliders"/></svg>Gewichtung — verschieben Sie, was Ihnen wichtig ist.</p>
+      </div>
+
+      <!-- inspector for the selected object -->
+      <section class="insp" aria-label="Eigenschaften der Auswahl">
+        <div class="ih">
+          <span class="lt on">B</span>
+          <span class="tt">Gemeinsames Dokument (CRDT)</span>
+          <span class="ty">1 ausgewählt</span>
+          <button class="ib" title="Auswahl aufheben  Esc"><svg class="i s14"><use href="#i-x"/></svg></button>
+        </div>
+        <dl class="props num">
+          <div><dt>Typ</dt><dd>Option</dd></div>
+          <div><dt>Gewichtet</dt><dd>38 <span class="of">/ 55</span></dd></div>
+          <div><dt>Rang</dt><dd>2 <span class="of">von 3</span></dd></div>
+          <div><dt>Erwähnt in</dt><dd><a>Antwort 1</a>, <a>Antwort 2</a></dd></div>
+        </dl>
+        <div class="sw">
+          <div class="swh"><span>Stärken und Schwächen · gewichtet, gegenüber A</span><b>−9</b></div>
+          <div class="swr"><span class="l">Mehrbenutzer</span><span class="w">×1</span><span class="db"><i class="pos" style="left:50%;width:16.7%"></i></span><span class="v pos">+2</span></div>
+          <div class="swr"><span class="l">Modellkosten</span><span class="w">×2</span><span class="db"></span><span class="v">±0</span></div>
+          <div class="swr"><span class="l">Umsetzungsaufwand</span><span class="w">×2</span><span class="db"><i style="right:50%;width:16.7%"></i></span><span class="v">−2</span></div>
+          <div class="swr"><span class="l">Schutz menschlicher Änderungen</span><span class="w">×3</span><span class="db"><i style="right:50%;width:25%"></i></span><span class="v">−3</span></div>
+          <div class="swr"><span class="l">Nachvollziehbarkeit</span><span class="w">×3</span><span class="db"><i style="right:50%;width:50%"></i></span><span class="v">−6</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn pri"><svg class="i s14"><use href="#i-why"/></svg>Warum?<kbd>W</kbd></button>
+          <button class="btn"><svg class="i s14"><use href="#i-cmp"/></svg>Vergleichen …<kbd>V</kbd></button>
+          <button class="btn"><svg class="i s14"><use href="#i-inspect"/></svg>Untersuchen<kbd>U</kbd></button>
+          <span class="note"><svg class="i s12"><use href="#i-link"/></svg><span>Kontext im Gespräch</span></span>
+        </div>
+      </section>
+    </section>
+
+    <div class="split" role="separator" aria-orientation="vertical" title="Ziehen, um die Gruppen zu verteilen"></div>
+
+    <!-- right group: Systemlandkarte -->
+    <section class="pg" aria-label="Gruppe 2">
+      <div class="tabs" role="tablist">
+        <div class="tab on" role="tab" aria-selected="true"><svg class="i s14"><use href="#i-graph"/></svg><span class="tl">Systemlandkarte</span><span class="end" title="Angeheftet"><svg class="i s12"><use href="#i-pin"/></svg></span></div>
+        <div class="tab" role="tab"><svg class="i s14"><use href="#i-plan"/></svg><span class="tl">Umsetzungsplan</span><span class="end"></span></div>
+        <div class="fill"></div>
+        <div class="tools">
+          <button class="ib" title="Weitere Aktionen"><svg class="i s14"><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <div class="bc">
+        <span class="on">Systemlandkarte</span>
+        <button class="rev"><svg class="i s14"><use href="#i-rev"/></svg>Fassung 1<span class="m">· angeheftet</span></button>
+      </div>
+      <div class="doc">
+        <h1 class="dt">Wie Chat, Arbeitsfläche und Modell über einen gemeinsamen Zustand verbunden sind</h1>
+        <p class="dm">Erzeugt in Antwort 1 · 4 Schichten</p>
+
+        <div class="map">
+          <svg class="dg" viewBox="0 0 360 312" role="img" aria-label="Systemlandkarte in vier Schichten">
+            <defs>
+              <marker id="ah" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0 0.5L8 4L0 7.5z"/></marker>
+              <marker id="ahw" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="ahw" d="M0 0.5L8 4L0 7.5z"/></marker>
+            </defs>
+            <!-- bands -->
+            <rect class="band" x="0" y="0" width="360" height="84"/>
+            <rect class="band" x="0" y="160" width="360" height="76"/>
+            <line class="bline" x1="0" y1="84" x2="360" y2="84"/>
+            <line class="bline" x1="0" y1="160" x2="360" y2="160"/>
+            <line class="bline" x1="0" y1="236" x2="360" y2="236"/>
+            <rect class="frame" x=".5" y=".5" width="359" height="311" rx="4"/>
+            <text class="bl" x="8" y="15">OBERFLÄCHE</text>
+            <text class="bl" x="8" y="99">PROTOKOLL</text>
+            <text class="bl" x="8" y="175">ZUSTAND</text>
+            <text class="bl" x="8" y="251">INTELLIGENZ</text>
+
+            <!-- edges -->
+            <path class="e" d="M90 70V108" marker-end="url(#ah)"/>
+            <path class="e" d="M150 70V108" marker-end="url(#ah)"/>
+            <path class="e" d="M300 70V108" marker-end="url(#ah)"/>
+            <path class="e" d="M200 128H176" marker-end="url(#ah)"/>
+            <path class="e w" d="M110 148V184" marker-end="url(#ahw)"/>
+            <path class="e" d="M176 204H200" marker-end="url(#ah)"/>
+            <path class="e" d="M300 224V260" marker-end="url(#ah)"/>
+            <path class="e" d="M200 280H176" marker-end="url(#ah)"/>
+            <path class="e p" d="M150 260V242H230V224" marker-end="url(#ah)"/>
+            <rect class="lbg" x="180" y="227" width="44" height="12" rx="2"/>
+            <text class="el" x="183" y="236">Vorschlag</text>
+
+            <!-- Oberfläche -->
+            <g class="n"><rect x="8" y="24" width="108" height="46" rx="3"/><text class="t" x="16" y="40">Chat</text><text class="s" x="16" y="53">Gespräch, Composer,</text><text class="s" x="16" y="64">Verweise</text></g>
+            <g class="n"><rect x="124" y="24" width="116" height="46" rx="3"/><text class="t" x="132" y="40">Arbeitsfläche</text><text class="s" x="132" y="53">Native Komponenten</text></g>
+            <g class="n tb"><rect x="248" y="24" width="104" height="46" rx="3"/><text class="t" x="256" y="40">HTML-Artefakt</text><text class="s" x="256" y="53">Isolierte Sandbox</text></g>
+            <!-- Protokoll -->
+            <g class="n"><rect x="44" y="108" width="132" height="40" rx="3"/><text class="t" x="52" y="124">Interaktionen</text><text class="s" x="52" y="137">Typisierte Ereignisse</text></g>
+            <g class="n tb"><rect x="200" y="108" width="152" height="40" rx="3"/><text class="t" x="208" y="124">Artefakt-Brücke</text><text class="s" x="208" y="137">Absender + Schema geprüft</text></g>
+            <!-- Zustand -->
+            <g class="n em"><rect x="44" y="184" width="132" height="40" rx="3"/><text class="t" x="52" y="200">Ereignisprotokoll</text><text class="s" x="52" y="213">Unveränderlich, geordnet</text></g>
+            <g class="n"><rect x="200" y="184" width="152" height="40" rx="3"/><text class="t" x="208" y="200">Sitzungszustand</text><text class="s" x="208" y="213">Abgeleitet aus dem Protokoll</text></g>
+            <!-- Intelligenz -->
+            <g class="n"><rect x="44" y="260" width="132" height="40" rx="3"/><text class="t" x="52" y="276">Sprachmodell</text><text class="s" x="52" y="289">Schlägt Darstellungen vor</text></g>
+            <g class="n"><rect x="200" y="260" width="152" height="40" rx="3"/><text class="t" x="208" y="276">Kontextaufbau</text><text class="s" x="208" y="289">Begrenztes Paket je Turn</text></g>
+          </svg>
+
+          <aside>
+            <div class="metrics">
+              <div class="metric"><div class="v">1</div><div class="k">Schreibende Pfade</div><div class="s">nur über das Protokoll</div></div>
+              <div class="metric"><div class="v">2</div><div class="k">Vertrauensgrenzen</div><div class="s">Modell, Artefakt</div></div>
+              <div class="metric"><div class="v">2</div><div class="k">Darstellungspfade</div><div class="s">nativ und HTML</div></div>
+            </div>
+            <div class="legend">
+              <span><svg viewBox="0 0 22 10"><path d="M1 5H21" stroke="var(--accent)" stroke-width="1.6"/></svg>Schreibender Pfad</span>
+              <span><svg viewBox="0 0 22 10"><rect x="1" y="1" width="20" height="8" rx="2" fill="none" stroke="var(--node-stroke)" stroke-dasharray="3 2.5"/></svg>Vertrauensgrenze</span>
+              <span><svg viewBox="0 0 22 10"><path d="M1 5H21" stroke="var(--edge)" stroke-width="1.1" stroke-dasharray="4 3"/></svg>Vorschlag des Modells</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- bottom panel, only ≥1800 px: Umsetzungsplan timeline + board -->
+    <section class="bottom" aria-label="Umsetzungsplan">
+      <div class="bph">
+        <svg class="i s14"><use href="#i-plan"/></svg><b>Umsetzungsplan</b>
+        <span class="m">Acht Wochen bis zum belastbaren Interaktionsprotokoll</span>
+        <span class="sp"></span>
+        <button class="ib" title="Im Editor öffnen"><svg class="i s14"><use href="#i-max"/></svg></button>
+        <button class="ib" title="Panel schliessen  ⌘J"><svg class="i s14"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="bpb">
+        <div class="tlw">
+          <div class="tlg">
+            <span class="wk" style="grid-column:2">W1</span><span class="wk" style="grid-column:3">W2</span><span class="wk" style="grid-column:4">W3</span><span class="wk" style="grid-column:5">W4</span>
+            <span class="wk" style="grid-column:6">W5</span><span class="wk" style="grid-column:7">W6</span><span class="wk" style="grid-column:8">W7</span><span class="wk" style="grid-column:9">W8</span>
+            <i class="gd" style="grid-column:2"></i><i class="gd" style="grid-column:3"></i><i class="gd" style="grid-column:4"></i><i class="gd" style="grid-column:5"></i>
+            <i class="gd" style="grid-column:6"></i><i class="gd" style="grid-column:7"></i><i class="gd" style="grid-column:8"></i><i class="gd" style="grid-column:9"></i>
+            <i class="ls" style="grid-row:2"></i><i class="ls" style="grid-row:3"></i><i class="ls" style="grid-row:4"></i><i class="ls" style="grid-row:5"></i>
+            <span class="ln" style="grid-row:2">Grundlage</span>
+            <span class="ln" style="grid-row:3">Modell</span>
+            <span class="ln" style="grid-row:4">Sicherheit</span>
+            <span class="ln" style="grid-row:5">Qualität</span>
+            <div class="tb done" style="grid-row:2;grid-column:2/3"><svg class="i s12"><use href="#i-check"/></svg>Ereignisschema</div>
+            <div class="tb wip" style="grid-row:2;grid-column:3/5">Protokoll · in Arbeit</div>
+            <div class="tb open" style="grid-row:3;grid-column:4/6">Kontextpaket</div>
+            <div class="tb risk" style="grid-row:4;grid-column:5/8"><svg class="i s12"><use href="#i-warn"/></svg>Artefakt-Brücke · <span class="r">Risiko</span></div>
+            <div class="tb open" style="grid-row:5;grid-column:7/9">Wiederherstellung</div>
+            <div class="ms" style="grid-row:5;grid-column:9"><i></i>Review</div>
+          </div>
+        </div>
+        <div class="board">
+          <div class="bcol"><h4>Offen <span class="c">3</span></h4>
+            <div class="card"><span class="st"></span><div><div class="ct">Kontextpaket begrenzen</div><div class="co">Mira</div></div></div>
+            <div class="card"><span class="st"></span><div><div class="ct">Artefakt-Brücke härten</div><div class="co">Lea</div></div></div>
+            <div class="card"><span class="st"></span><div><div class="ct">Wiederherstellung testen</div><div class="co">Jonas</div></div></div>
+          </div>
+          <div class="bcol"><h4>In Arbeit <span class="c">1</span></h4>
+            <div class="card"><span class="st wip"></span><div><div class="ct">Protokoll persistieren</div><div class="co">Jonas</div></div></div>
+          </div>
+          <div class="bcol"><h4>Erledigt <span class="c">1</span></h4>
+            <div class="card"><span class="st done"></span><div><div class="ct">Ereignisschema festlegen</div><div class="co">Mira</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════ conversation (docked) ═════ -->
+  <aside class="conv" aria-label="Gespräch">
+    <div class="cvh">
+      <span>2 Fragen · 2 Antworten</span>
+      <button class="ib" title="Verlauf"><svg class="i s14"><use href="#i-log"/></svg></button>
+      <button class="ib" title="Panel ausblenden  ⌘L"><svg class="i s14"><use href="#i-panel"/></svg></button>
+    </div>
+
+    <div class="thread">
+      <div class="thread-in">
+        <div class="turn u">
+          <div class="who">Sie</div>
+          <div class="msg">Wie sollten wir die Synchronisation zwischen Chat und Arbeitsfläche architektonisch aufbauen?</div>
+        </div>
+
+        <div class="turn a">
+          <div class="who">Antwort 1 <span class="syn">· synthetisch</span></div>
+          <div class="msg">
+            <p>Der Kern ist eine Frage der <b>Autorität</b>: Wer darf den gemeinsamen Zustand verändern, und wie bleibt nachvollziehbar, was Mensch und Modell beigetragen haben?</p>
+            <p>Ich sehe drei tragfähige Wege. Auf der Arbeitsfläche liegen jetzt eine <a class="ref">Systemlandkarte</a> und die Alternativen mit gewichteter Bewertung:</p>
+            <ol>
+              <li><a class="ref">Ereignisprotokoll</a> — jede Interaktion wird ein typisiertes Ereignis; Ansichten und Modellkontext werden daraus abgeleitet.</li>
+              <li><a class="ref sel">CRDT-Dokument</a> — ein zusammenführbares Dokument, stark bei mehreren Personen.</li>
+              <li><a class="ref">Direkte Aufrufe</a> — einfach, aber jeder Klick kostet einen Modellaufruf und überschreibt leicht menschliche Änderungen.</li>
+            </ol>
+            <p>Meine Empfehlung ist das Ereignisprotokoll.</p>
+          </div>
+          <div class="prods">
+            <div class="pl">Erzeugt</div>
+            <a class="prod"><svg class="i s14 g"><use href="#i-graph"/></svg>Systemlandkarte<svg class="i s12 pin"><use href="#i-pin"/></svg><span class="m">Fassung 1<span class="go">↗</span></span></a>
+            <a class="prod"><svg class="i s14 g"><use href="#i-matrix"/></svg>Alternativen<span class="m"><span class="ch">Fassung 2</span><span class="dot" title="enthält Ihre Änderungen"></span><span class="go">↗</span></span></a>
+          </div>
+        </div>
+
+        <div class="turn u">
+          <div class="who">Sie <span class="ctxl">· mit Kontext</span></div>
+          <div class="toks">
+            <span class="tok"><span class="lt">A</span>Ereignisprotokoll</span>
+            <span class="tok sel"><span class="lt on">B</span>CRDT-Dokument</span>
+          </div>
+          <div class="msg">Vergleiche «Ereignisprotokoll» und «CRDT-Dokument».</div>
+        </div>
+
+        <div class="turn a">
+          <div class="who">Antwort 2 <span class="syn">· synthetisch</span></div>
+          <div class="msg">
+            <p><a class="ref">Ereignisprotokoll</a> liegt mit <span class="num">47</span> von <span class="num">55</span> Punkten vor <a class="ref sel">CRDT-Dokument</a> (<span class="num">38</span>). Den grössten Unterschied machen:</p>
+            <ul>
+              <li><b>Nachvollziehbarkeit</b> <span class="w">(Gewicht 3)</span>: +2 für Ereignisprotokoll</li>
+              <li><b>Mehrbenutzer</b> <span class="w">(Gewicht 1)</span>: +2 für CRDT-Dokument</li>
+              <li><b>Schutz menschlicher Änderungen</b> <span class="w">(Gewicht 3)</span>: +1 für Ereignisprotokoll</li>
+            </ul>
+            <p>Wenn Mehrbenutzerfähigkeit später wichtiger wird, lohnt es sich, das Gewicht dieses Kriteriums zu erhöhen.</p>
+          </div>
+          <div class="prods">
+            <div class="pl">Erzeugt</div>
+            <a class="prod"><svg class="i s14 g"><use href="#i-cols"/></svg>Gegenüberstellung<span class="m">Fassung 1<span class="go">↗</span></span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="compose">
+      <div class="cbox">
+        <div class="cctx">
+          <span class="ctok" title="Auswahl auf der Arbeitsfläche"><span class="lt on">B</span>CRDT-Dokument<span class="x" title="Kontext entfernen"><svg class="i s12"><use href="#i-x"/></svg></span></span>
+          <button class="chip"><svg class="i s12"><use href="#i-why"/></svg>Warum?<kbd>W</kbd></button>
+        </div>
+        <textarea rows="2" placeholder="Frage zur Auswahl …" aria-label="Nachricht"></textarea>
+        <div class="cfoot">
+          <span><kbd>⏎</kbd> senden</span><span><kbd>⇧⏎</kbd> Zeile</span>
+          <span class="sp"></span>
+          <button class="send" title="Senden"><svg class="i s14"><use href="#i-send"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═════ status bar ═════ -->
+  <footer class="status num">
+    <span><svg class="i s12"><use href="#i-rev"/></svg>Fassung 2</span>
+    <span><svg class="i s12"><use href="#i-cursor"/></svg>1 ausgewählt</span>
+    <span><svg class="i s12"><use href="#i-check"/></svg>Gespeichert</span>
+    <span class="sp"></span>
+    <span>Tastenkürzel <kbd>⌘/</kbd></span>
+  </footer>
+</div>
+</body>
+</html>
