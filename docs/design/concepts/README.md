@@ -16,6 +16,15 @@ Open the files locally to judge them visually; that judgement is still owed.
 | Selection | row rule + wash, matrix column, docked command bar, composer token | tinted band, in-row action cluster, matching "B" markers, dashed tether | lit in tree, list, matrix, references, composer; inspector with backlinks |
 | Codex (static) | 7 / 10 | 5 / 10 | 6 / 10 |
 
+## After rendering (round 2)
+
+The concepts were rendered at 1280 / 1440 / 1920 in both themes (`../evidence/concepts/`). Seen, they rank
+differently from the code-only review: **B is the strongest composition** — its artifact reads as the subject of
+the screen, with a real title block and actions beside the selected object; **A** is solid but busy with
+shortcut hints and repeated status; **C** is visibly cluttered (its breadcrumb overlaps the revision text) and is
+the one that most resembles an IDE. The implementation consequently moved toward B in iteration 3 (title block,
+calmer hierarchy, wider thread) while keeping A's shell. Codex, shown the renders, reached the same reading.
+
 ## Strengths and weaknesses
 
 **A.** Strongest foundation: stable thread width, thread anchored at the latest turn, "produced" rows and

@@ -579,7 +579,16 @@ export const reorder = (panes: ReadonlyArray<Pane>, moving: string, before: stri
   return at < 0 ? [...rest, item] : [...rest.slice(0, at), item, ...rest.slice(at)]
 }
 
-const clampWidth = (width: number) => Math.round(Math.min(1100, Math.max(380, width)))
+const clampWidth = (width: number) => Math.round(Math.min(1600, Math.max(380, width)))
+
+/**
+ * Keyboard nudge for the separator. While the Blackboard fills (not human-sized), the step starts from the width
+ * it is rendered at, not from the stored default; the result is expressed as a delta to the stored width.
+ */
+export const nudgeFrom = (model: Model, rendered: number | undefined, step: number): Message => {
+  const from = model.boardSized || rendered === undefined || !Number.isFinite(rendered) ? model.boardWidth : rendered
+  return Message.NudgedBoard({ delta: Math.round(from + step - model.boardWidth) })
+}
 
 const moveCard = (model: Model, c: Conversation, paneId: string, cardId: string, lane: string, at: string, save: (m: Model) => Result): Result => {
   const found = findObject(c, cardId)

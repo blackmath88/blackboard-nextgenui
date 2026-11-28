@@ -7,7 +7,7 @@ import { Message } from './message.js'
 import { active, assumptionValues, initialModel, type Model } from './model.js'
 import { archOptions, archPlan, budgetPlan, researchEvidence, researchFindings } from './scenarios.js'
 import { decodePatch, decodeRepresentation, evaluate } from './spec.js'
-import { applyPatch, encodeStudio, makeStudioUpdate, restoreStudio } from './update.js'
+import { applyPatch, encodeStudio, makeStudioUpdate, nudgeFrom, restoreStudio } from './update.js'
 
 let clock = 0
 const update = makeStudioUpdate({ now: () => new Date(Date.UTC(2026, 10, 28, 9, 0, clock++)).toISOString() })
@@ -432,6 +432,12 @@ describe('Blackboard width ownership', () => {
     expect(restored.model.boardSized).toBe(true)
     expect(restored.model.boardWidth).toBe(560)
     expect(run(fresh, Message.NudgedBoard({ delta: 40 })).boardSized).toBe(true)
+    // A keyboard nudge while the board fills starts from its rendered width (1244 px at 1920), not the stored 560.
+    const nudged = run(fresh, nudgeFrom(fresh, 1244, -40))
+    expect(nudged.boardSized).toBe(true)
+    expect(nudged.boardWidth).toBe(1204)
+    // Once human-sized, the stored width is the reference.
+    expect(run(nudged, nudgeFrom(nudged, 999, 40)).boardWidth).toBe(1244)
 
     const legacy = JSON.parse(encodeStudio(fresh))
     delete legacy.boardSized

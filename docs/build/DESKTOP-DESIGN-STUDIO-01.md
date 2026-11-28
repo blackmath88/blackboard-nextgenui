@@ -125,3 +125,112 @@ timeline durations and full purposes restored; minimum 12 px HTML text; "Quellen
    these slices on top of whichever branch becomes the base rather than merging stylesheets.
 4. Compare with the sibling exploration on `fable/desktop-design-studio-01` before choosing; keep one.
 5. Next slice after integration: the object inspector, then ⌘K.
+
+---
+
+# Round 2 — consolidation, visual verification, three iterations (2026-11-28, from 20:32 CET)
+
+## Machines, sessions, branches
+
+- **Everything is on `linuc`** (`hostname` and `/etc/hostname`; user `nuc`), not on bruh. Both sessions ran in the
+  Claude desktop app on linuc from the same folder; both worktrees are local git worktrees of
+  `/home/nuc/projects/blackboard-nextgenui`. Nothing in this work touched bruh. The original mission text and the
+  earlier session records name bruh because sessions 01 / 01.5 ran there.
+- **`fable/desktop-design-studio-01`** (worktree `/home/nuc/projects/bb-desktop-studio-01`): local only, never
+  pushed, **zero commits** beyond `f14c803`. Its session stopped at 19:30 CET. Content: three one-line script
+  tweaks (a `PW_EXECUTABLE` option) and 60 untracked baseline PNGs taken with an un-sandboxed dev server on
+  `127.0.0.1:4377`, **which is still running** (pid 2924323). It contains no design decision and no
+  implementation. It was left exactly as found: not deleted, not merged, server not stopped.
+- **`fable/desktop-design-studio-01b`** (this branch, PR #19): all design work.
+
+A comparison of design decisions between the two branches is therefore a comparison of `f14c803` with this
+branch; that is what `docs/design/evidence/compare.html` shows.
+
+## Execution — what was authorised, verified and run
+
+The owner authorised the narrowly scoped isolated screenshot run for synthetic fixtures. Before the first run:
+
+| Check | Result |
+| --- | --- |
+| Runner integrity | 7 of 8 files in `scripts/verify/` byte-identical to `codex/studio-ux-polish-01` @ `3786f7b`; `runner.mjs` differs by one line (registers the `design` harness). |
+| Institutional middleware | `vite.isolated.config.mjs` never imports `unibas`; no verify script does. |
+| Environment | `bwrap --clearenv`; the host's `ANTHROPIC_BASE_URL` does not enter the sandbox. |
+| Disposable directories | fresh `/tmp/bb-design-src.*` export and `/tmp/bb-design-ev.*` evidence dir per run, removed afterwards. |
+| Isolation proof (each run) | private net and user namespaces, only `lo`, no IPv4 routes — `evidence/run/summary.json`. |
+| Server ownership (each run) | listening socket inode matched to the spawned child before any request — `evidence/run/ownership.json`. |
+
+The first run **aborted fail-closed**: the mandatory guard self-test requires every harness entry point to refuse
+without an ownership proof, and this branch still carried the unguarded `studio-acceptance.mjs`. Fixed by guarding
+that entry point (same conversion as the approved branch) and importing the two guarded harnesses — the test was
+not changed. Nine isolated runs followed; no browser or server ran outside the sandbox.
+
+## Final result
+
+`evidence/run/summary.json`: guard tests, typecheck, 65 unit tests, build, 102 screenshots, **71 / 71 acceptance
+checks, axe clean in all 8 scanned states** (acceptance now fails on any axe violation). An axe critical
+(`aria-required-attr` on the separator) that round 1's review advice had introduced was found by this run and fixed.
+
+## Three iterations, each from rendered evidence
+
+| | Seen in the render | Changed |
+| --- | --- | --- |
+| **1** | Four stacked chrome layers (title bar, boxed tabs, pane title, purpose) plus a status bar repeating on-screen facts: it read as a code editor. Companion pane degraded the system map into bordered cards. Selection shown three times. Arial-like fallback font. | Title bar and status bar removed; one 40 px band; plain text tabs with roving arrow-key navigation and `tabpanel` wiring; companion renders the real diagram; separator nudge starts from the rendered width; `aria-expanded` tracks resizes. |
+| **2** | Diagram scaled up too far; 70 px gaps between turns; font stack still resolving to the default sans; axe critical on the separator. | Font stack reordered (now Inter / Adwaita Sans); diagram scale capped; earlier-turn tools float instead of reserving a row; separator exposes value and value text. |
+| **3** | Codex on the renders: thread too narrow, artifact titles like toolbar labels, winner and recommendation flattened, dark dimming too faint, emphasis using the selection colour, inert empty workspace. | Artifact title block (20 px title, purpose, meta); thread 480 px at 15 px; leader total 20/600 with green "vorn", "Empfohlen" green again; neutral emphasis stroke; legible dark dimming; actions complete in both composer and selection bar; informative empty workspace; companion visibly secondary. A 1920 regression this caused (matrix flipping to its phone variant) was caught in the next render and fixed. |
+
+## Does it read as a code editor?
+
+The first render did; the final does not. Evidence: `evidence/first-render/` against `evidence/after/`. The title
+bar and status bar were the editor signals and carried no information of their own; boxed tabs with separators
+were the third. What remains — a rail, a thread, text tabs and a hairline between panes — reads, in Codex's words
+on the final renders, as "a professional thinking tool, albeit still visually austere".
+
+## Independent review of the rendered results (Codex CLI 0.172, read-only, images attached)
+
+| Dimension | Baseline `f14c803` | After iteration 2 | Final |
+| --- | --- | --- | --- |
+| Visual craftsmanship | 6 | 6 | 7 |
+| Information hierarchy | 5–6 | 5 | 7 |
+| Interaction clarity | 5 | 6 | 6 |
+| Cohesion | 6 | 7 | 7 |
+| Accessibility (as visible) | 5–6 | 5 | 6 |
+| Information fidelity | 6–7 | 8 | 7 |
+| Sustained professional use | 6 | 6 | 7 |
+| AI-native distinctiveness | 5–6 | 6 | 6 |
+
+Texts: [r2](../design/reviews/codex-rendered-review-r2.md), [r3](../design/reviews/codex-rendered-review-r3.md).
+The two reviews scored the baseline slightly differently (ranges shown). **The 9/10 target is not met; the honest
+reading is a move from about 6 to about 7.** The reviewer is a different vendor's model looking at screenshots,
+not a person using the application.
+
+Of the ten criticisms of iteration 2, Codex judged five resolved, three partly, two not (empty workspace has no
+action; icon glyphs still look small — their hit areas are 28 px but that is not visible in a still).
+
+## Remaining weaknesses (seen, not guessed)
+
+1. **Conclusion before machinery.** In Alternativen the two proposed decisions now sit below the fold at 1440;
+   the scoring apparatus outranks the conclusion it supports. The next slice should lead with the conclusion
+   and the next decision, and let weights collapse.
+2. **Two homes for contextual actions.** Composer tray and selection bar both carry them. Each is complete, but
+   one canonical place (beside the selected object, as concept B shows) would be clearer.
+3. **AI-native distinctiveness did not move.** This round improved presentation, not the human–model working
+   relationship. The object inspector with backlinks from concept C is still the strongest unbuilt idea.
+4. The matrix is tight in the 600 px focused pane at 1920 (two headers wrap).
+5. Timeline bars are all "geplant" grey before a reassessment (fixture semantics, inherited).
+6. Screenshots were rendered in Adwaita Sans (Inter) on Linux; on macOS the stack resolves to SF. Not seen on a Mac.
+7. Phone layouts pass the phone acceptance and axe checks but were not looked at or improved.
+8. `studio-gallery.mjs` and `studio-motion.mjs` remain unguarded legacy launchers (not run here).
+
+## Recommendation — one desktop direction
+
+**Adopt `fable/desktop-design-studio-01b` as the single desktop direction and retire
+`fable/desktop-design-studio-01`**, which holds no design work. Concretely:
+
+1. Judge `docs/design/evidence/compare.html` yourself first; the decision is yours, and it is a visual one.
+2. If accepted: delete the local branch and worktree `fable/desktop-design-studio-01` and stop its dev server on
+   port 4377 (owner action; nothing there is worth keeping — this branch has its own before-set).
+3. Do **not** merge PR #19 as it stands into PR #18. `codex/studio-ux-polish-01` rewrote the same `view.ts` and
+   `studio.css` for mobile. Choose the base first, then re-apply in reviewable slices: tokens and type → top band
+   and thread column → artifact title block and text tabs → selection bar → companion pane → primitives.
+4. Adopt `DESIGN-LANGUAGE.md` now for both lines of work; it is independent of the code.
+5. Next design slice, in order: conclusion-first artifact layout; one canonical action location; object inspector.

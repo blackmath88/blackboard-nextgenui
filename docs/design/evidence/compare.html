@@ -1,0 +1,261 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blackboard desktop — before / after</title>
+<style>
+:root{--bg:#fff;--fg:#1b1b1a;--fg2:#5c5c58;--line:#e4e4e1;--side:#f7f7f6}
+@media (prefers-color-scheme: dark){:root{--bg:#17181a;--fg:#e8e8e6;--fg2:#a3a4a0;--line:#2c2e33;--side:#1c1d20}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,sans-serif}
+header{padding:20px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+h1{font-size:18px;margin:0 0 4px} p{margin:0;color:var(--fg2);max-width:90ch}
+nav{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap} nav a{color:var(--fg);text-decoration:none;border:1px solid var(--line);padding:3px 9px;border-radius:6px;font-size:13px}
+section{padding:24px;border-bottom:1px solid var(--line)} h2{font-size:15px;margin:0 0 12px} h3{font-size:13px;margin:0 0 6px;color:var(--fg2);font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px} .three{grid-template-columns:1fr 1fr 1fr}
+figure{margin:0} figcaption{font-size:12px;color:var(--fg2);margin-bottom:4px} img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+@media (max-width:900px){.pair,.three{grid-template-columns:1fr}}
+</style></head><body><header><h1>Blackboard desktop — before / after</h1>
+<p>Left: <code>f14c803</code> (base; identical to branch <code>fable/desktop-design-studio-01</code>, which has no commits). Right: <code>fable/desktop-design-studio-01b</code>. Same scripted states, same harness, headless Chromium inside the isolated sandbox, synthetic fixtures only. Click an image for full size.</p><nav>
+<a href="#s1280light">1280 · light</a>
+<a href="#s1280dark">1280 · dark</a>
+<a href="#s1440light">1440 · light</a>
+<a href="#s1440dark">1440 · dark</a>
+<a href="#s1920light">1920 · light</a>
+<a href="#s1920dark">1920 · dark</a>
+<a href="#concepts">Three concepts</a><a href="#first">First render vs final</a></nav></header>
+<section id="s1280light"><h2>1280 px · light</h2>
+<h3>Leerer Zustand</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-light-01-empty.jpg"><img loading="lazy" src="before/1280-light-01-empty.jpg" alt="Before: Leerer Zustand, 1280px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-01-empty.jpg"><img loading="lazy" src="after/1280-light-01-empty.jpg" alt="After: Leerer Zustand, 1280px light"></a></figure></div>
+<h3>Erste Antwort, Arbeitsfläche entsteht</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-light-03-arch-answer.jpg"><img loading="lazy" src="before/1280-light-03-arch-answer.jpg" alt="Before: Erste Antwort, Arbeitsfläche entsteht, 1280px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-03-arch-answer.jpg"><img loading="lazy" src="after/1280-light-03-arch-answer.jpg" alt="After: Erste Antwort, Arbeitsfläche entsteht, 1280px light"></a></figure></div>
+<h3>Alternativen: Optionen und gewichtete Matrix</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-light-04-alternativen.jpg"><img loading="lazy" src="before/1280-light-04-alternativen.jpg" alt="Before: Alternativen: Optionen und gewichtete Matrix, 1280px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-04-alternativen.jpg"><img loading="lazy" src="after/1280-light-04-alternativen.jpg" alt="After: Alternativen: Optionen und gewichtete Matrix, 1280px light"></a></figure></div>
+<h3>Auswahl von zwei Optionen, Kontextaktionen</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-light-05-selection.jpg"><img loading="lazy" src="before/1280-light-05-selection.jpg" alt="Before: Auswahl von zwei Optionen, Kontextaktionen, 1280px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-05-selection.jpg"><img loading="lazy" src="after/1280-light-05-selection.jpg" alt="After: Auswahl von zwei Optionen, Kontextaktionen, 1280px light"></a></figure></div>
+<h3>Gegenüberstellung nach «Vergleichen»</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-light-06-compare.jpg"><img loading="lazy" src="before/1280-light-06-compare.jpg" alt="Before: Gegenüberstellung nach «Vergleichen», 1280px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-06-compare.jpg"><img loading="lazy" src="after/1280-light-06-compare.jpg" alt="After: Gegenüberstellung nach «Vergleichen», 1280px light"></a></figure></div>
+<h3>Systemlandkarte, Knoten ausgewählt</h3><div class="pair">
+<figure><figcaption>Before</figcaption><p>not captured (step failed on the base at this width)</p></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-07-diagram-selected.jpg"><img loading="lazy" src="after/1280-light-07-diagram-selected.jpg" alt="After: Systemlandkarte, Knoten ausgewählt, 1280px light"></a></figure></div>
+<h3>Umsetzungsplan: Board und Zeitachse</h3><div class="pair">
+<figure><figcaption>Before</figcaption><p>not captured (step failed on the base at this width)</p></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-08-plan.jpg"><img loading="lazy" src="after/1280-light-08-plan.jpg" alt="After: Umsetzungsplan: Board und Zeitachse, 1280px light"></a></figure></div>
+<h3>Überblick</h3><div class="pair">
+<figure><figcaption>Before</figcaption><p>not captured (step failed on the base at this width)</p></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-09-overview.jpg"><img loading="lazy" src="after/1280-light-09-overview.jpg" alt="After: Überblick, 1280px light"></a></figure></div>
+<h3>Budget-Rechner</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-light-10-budget.jpg"><img loading="lazy" src="before/1280-light-10-budget.jpg" alt="Before: Budget-Rechner, 1280px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-10-budget.jpg"><img loading="lazy" src="after/1280-light-10-budget.jpg" alt="After: Budget-Rechner, 1280px light"></a></figure></div>
+<h3>Budget nach menschlicher Änderung</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-light-11-budget-edited.jpg"><img loading="lazy" src="before/1280-light-11-budget-edited.jpg" alt="Before: Budget nach menschlicher Änderung, 1280px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-light-11-budget-edited.jpg"><img loading="lazy" src="after/1280-light-11-budget-edited.jpg" alt="After: Budget nach menschlicher Änderung, 1280px light"></a></figure></div>
+<h3>Forschung: Befunde und Quellen (after only)</h3><div class="pair"><figure><a href="after/1280-light-12-research.jpg"><img loading="lazy" src="after/1280-light-12-research.jpg" alt="Forschung: Befunde und Quellen (after only)"></a></figure></div>
+<h3>Isoliertes HTML-Artefakt (after only)</h3><div class="pair"><figure><a href="after/1280-light-13-simulator.jpg"><img loading="lazy" src="after/1280-light-13-simulator.jpg" alt="Isoliertes HTML-Artefakt (after only)"></a></figure></div>
+</section>
+<section id="s1280dark"><h2>1280 px · dark</h2>
+<h3>Leerer Zustand</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-dark-01-empty.jpg"><img loading="lazy" src="before/1280-dark-01-empty.jpg" alt="Before: Leerer Zustand, 1280px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-01-empty.jpg"><img loading="lazy" src="after/1280-dark-01-empty.jpg" alt="After: Leerer Zustand, 1280px dark"></a></figure></div>
+<h3>Erste Antwort, Arbeitsfläche entsteht</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-dark-03-arch-answer.jpg"><img loading="lazy" src="before/1280-dark-03-arch-answer.jpg" alt="Before: Erste Antwort, Arbeitsfläche entsteht, 1280px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-03-arch-answer.jpg"><img loading="lazy" src="after/1280-dark-03-arch-answer.jpg" alt="After: Erste Antwort, Arbeitsfläche entsteht, 1280px dark"></a></figure></div>
+<h3>Alternativen: Optionen und gewichtete Matrix</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-dark-04-alternativen.jpg"><img loading="lazy" src="before/1280-dark-04-alternativen.jpg" alt="Before: Alternativen: Optionen und gewichtete Matrix, 1280px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-04-alternativen.jpg"><img loading="lazy" src="after/1280-dark-04-alternativen.jpg" alt="After: Alternativen: Optionen und gewichtete Matrix, 1280px dark"></a></figure></div>
+<h3>Auswahl von zwei Optionen, Kontextaktionen</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-dark-05-selection.jpg"><img loading="lazy" src="before/1280-dark-05-selection.jpg" alt="Before: Auswahl von zwei Optionen, Kontextaktionen, 1280px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-05-selection.jpg"><img loading="lazy" src="after/1280-dark-05-selection.jpg" alt="After: Auswahl von zwei Optionen, Kontextaktionen, 1280px dark"></a></figure></div>
+<h3>Gegenüberstellung nach «Vergleichen»</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-dark-06-compare.jpg"><img loading="lazy" src="before/1280-dark-06-compare.jpg" alt="Before: Gegenüberstellung nach «Vergleichen», 1280px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-06-compare.jpg"><img loading="lazy" src="after/1280-dark-06-compare.jpg" alt="After: Gegenüberstellung nach «Vergleichen», 1280px dark"></a></figure></div>
+<h3>Systemlandkarte, Knoten ausgewählt</h3><div class="pair">
+<figure><figcaption>Before</figcaption><p>not captured (step failed on the base at this width)</p></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-07-diagram-selected.jpg"><img loading="lazy" src="after/1280-dark-07-diagram-selected.jpg" alt="After: Systemlandkarte, Knoten ausgewählt, 1280px dark"></a></figure></div>
+<h3>Umsetzungsplan: Board und Zeitachse</h3><div class="pair">
+<figure><figcaption>Before</figcaption><p>not captured (step failed on the base at this width)</p></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-08-plan.jpg"><img loading="lazy" src="after/1280-dark-08-plan.jpg" alt="After: Umsetzungsplan: Board und Zeitachse, 1280px dark"></a></figure></div>
+<h3>Überblick</h3><div class="pair">
+<figure><figcaption>Before</figcaption><p>not captured (step failed on the base at this width)</p></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-09-overview.jpg"><img loading="lazy" src="after/1280-dark-09-overview.jpg" alt="After: Überblick, 1280px dark"></a></figure></div>
+<h3>Budget-Rechner</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-dark-10-budget.jpg"><img loading="lazy" src="before/1280-dark-10-budget.jpg" alt="Before: Budget-Rechner, 1280px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-10-budget.jpg"><img loading="lazy" src="after/1280-dark-10-budget.jpg" alt="After: Budget-Rechner, 1280px dark"></a></figure></div>
+<h3>Budget nach menschlicher Änderung</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1280-dark-11-budget-edited.jpg"><img loading="lazy" src="before/1280-dark-11-budget-edited.jpg" alt="Before: Budget nach menschlicher Änderung, 1280px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1280-dark-11-budget-edited.jpg"><img loading="lazy" src="after/1280-dark-11-budget-edited.jpg" alt="After: Budget nach menschlicher Änderung, 1280px dark"></a></figure></div>
+<h3>Forschung: Befunde und Quellen (after only)</h3><div class="pair"><figure><a href="after/1280-dark-12-research.jpg"><img loading="lazy" src="after/1280-dark-12-research.jpg" alt="Forschung: Befunde und Quellen (after only)"></a></figure></div>
+<h3>Isoliertes HTML-Artefakt (after only)</h3><div class="pair"><figure><a href="after/1280-dark-13-simulator.jpg"><img loading="lazy" src="after/1280-dark-13-simulator.jpg" alt="Isoliertes HTML-Artefakt (after only)"></a></figure></div>
+</section>
+<section id="s1440light"><h2>1440 px · light</h2>
+<h3>Leerer Zustand</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-01-empty.jpg"><img loading="lazy" src="before/1440-light-01-empty.jpg" alt="Before: Leerer Zustand, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-01-empty.jpg"><img loading="lazy" src="after/1440-light-01-empty.jpg" alt="After: Leerer Zustand, 1440px light"></a></figure></div>
+<h3>Erste Antwort, Arbeitsfläche entsteht</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-03-arch-answer.jpg"><img loading="lazy" src="before/1440-light-03-arch-answer.jpg" alt="Before: Erste Antwort, Arbeitsfläche entsteht, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-03-arch-answer.jpg"><img loading="lazy" src="after/1440-light-03-arch-answer.jpg" alt="After: Erste Antwort, Arbeitsfläche entsteht, 1440px light"></a></figure></div>
+<h3>Alternativen: Optionen und gewichtete Matrix</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-04-alternativen.jpg"><img loading="lazy" src="before/1440-light-04-alternativen.jpg" alt="Before: Alternativen: Optionen und gewichtete Matrix, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-04-alternativen.jpg"><img loading="lazy" src="after/1440-light-04-alternativen.jpg" alt="After: Alternativen: Optionen und gewichtete Matrix, 1440px light"></a></figure></div>
+<h3>Auswahl von zwei Optionen, Kontextaktionen</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-05-selection.jpg"><img loading="lazy" src="before/1440-light-05-selection.jpg" alt="Before: Auswahl von zwei Optionen, Kontextaktionen, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-05-selection.jpg"><img loading="lazy" src="after/1440-light-05-selection.jpg" alt="After: Auswahl von zwei Optionen, Kontextaktionen, 1440px light"></a></figure></div>
+<h3>Gegenüberstellung nach «Vergleichen»</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-06-compare.jpg"><img loading="lazy" src="before/1440-light-06-compare.jpg" alt="Before: Gegenüberstellung nach «Vergleichen», 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-06-compare.jpg"><img loading="lazy" src="after/1440-light-06-compare.jpg" alt="After: Gegenüberstellung nach «Vergleichen», 1440px light"></a></figure></div>
+<h3>Systemlandkarte, Knoten ausgewählt</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-07-diagram-selected.jpg"><img loading="lazy" src="before/1440-light-07-diagram-selected.jpg" alt="Before: Systemlandkarte, Knoten ausgewählt, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-07-diagram-selected.jpg"><img loading="lazy" src="after/1440-light-07-diagram-selected.jpg" alt="After: Systemlandkarte, Knoten ausgewählt, 1440px light"></a></figure></div>
+<h3>Umsetzungsplan: Board und Zeitachse</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-08-plan.jpg"><img loading="lazy" src="before/1440-light-08-plan.jpg" alt="Before: Umsetzungsplan: Board und Zeitachse, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-08-plan.jpg"><img loading="lazy" src="after/1440-light-08-plan.jpg" alt="After: Umsetzungsplan: Board und Zeitachse, 1440px light"></a></figure></div>
+<h3>Überblick</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-09-overview.jpg"><img loading="lazy" src="before/1440-light-09-overview.jpg" alt="Before: Überblick, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-09-overview.jpg"><img loading="lazy" src="after/1440-light-09-overview.jpg" alt="After: Überblick, 1440px light"></a></figure></div>
+<h3>Budget-Rechner</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-10-budget.jpg"><img loading="lazy" src="before/1440-light-10-budget.jpg" alt="Before: Budget-Rechner, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-10-budget.jpg"><img loading="lazy" src="after/1440-light-10-budget.jpg" alt="After: Budget-Rechner, 1440px light"></a></figure></div>
+<h3>Budget nach menschlicher Änderung</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-light-11-budget-edited.jpg"><img loading="lazy" src="before/1440-light-11-budget-edited.jpg" alt="Before: Budget nach menschlicher Änderung, 1440px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-light-11-budget-edited.jpg"><img loading="lazy" src="after/1440-light-11-budget-edited.jpg" alt="After: Budget nach menschlicher Änderung, 1440px light"></a></figure></div>
+<h3>Forschung: Befunde und Quellen (after only)</h3><div class="pair"><figure><a href="after/1440-light-12-research.jpg"><img loading="lazy" src="after/1440-light-12-research.jpg" alt="Forschung: Befunde und Quellen (after only)"></a></figure></div>
+<h3>Isoliertes HTML-Artefakt (after only)</h3><div class="pair"><figure><a href="after/1440-light-13-simulator.jpg"><img loading="lazy" src="after/1440-light-13-simulator.jpg" alt="Isoliertes HTML-Artefakt (after only)"></a></figure></div>
+</section>
+<section id="s1440dark"><h2>1440 px · dark</h2>
+<h3>Leerer Zustand</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-01-empty.jpg"><img loading="lazy" src="before/1440-dark-01-empty.jpg" alt="Before: Leerer Zustand, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-01-empty.jpg"><img loading="lazy" src="after/1440-dark-01-empty.jpg" alt="After: Leerer Zustand, 1440px dark"></a></figure></div>
+<h3>Erste Antwort, Arbeitsfläche entsteht</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-03-arch-answer.jpg"><img loading="lazy" src="before/1440-dark-03-arch-answer.jpg" alt="Before: Erste Antwort, Arbeitsfläche entsteht, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-03-arch-answer.jpg"><img loading="lazy" src="after/1440-dark-03-arch-answer.jpg" alt="After: Erste Antwort, Arbeitsfläche entsteht, 1440px dark"></a></figure></div>
+<h3>Alternativen: Optionen und gewichtete Matrix</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-04-alternativen.jpg"><img loading="lazy" src="before/1440-dark-04-alternativen.jpg" alt="Before: Alternativen: Optionen und gewichtete Matrix, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-04-alternativen.jpg"><img loading="lazy" src="after/1440-dark-04-alternativen.jpg" alt="After: Alternativen: Optionen und gewichtete Matrix, 1440px dark"></a></figure></div>
+<h3>Auswahl von zwei Optionen, Kontextaktionen</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-05-selection.jpg"><img loading="lazy" src="before/1440-dark-05-selection.jpg" alt="Before: Auswahl von zwei Optionen, Kontextaktionen, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-05-selection.jpg"><img loading="lazy" src="after/1440-dark-05-selection.jpg" alt="After: Auswahl von zwei Optionen, Kontextaktionen, 1440px dark"></a></figure></div>
+<h3>Gegenüberstellung nach «Vergleichen»</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-06-compare.jpg"><img loading="lazy" src="before/1440-dark-06-compare.jpg" alt="Before: Gegenüberstellung nach «Vergleichen», 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-06-compare.jpg"><img loading="lazy" src="after/1440-dark-06-compare.jpg" alt="After: Gegenüberstellung nach «Vergleichen», 1440px dark"></a></figure></div>
+<h3>Systemlandkarte, Knoten ausgewählt</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-07-diagram-selected.jpg"><img loading="lazy" src="before/1440-dark-07-diagram-selected.jpg" alt="Before: Systemlandkarte, Knoten ausgewählt, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-07-diagram-selected.jpg"><img loading="lazy" src="after/1440-dark-07-diagram-selected.jpg" alt="After: Systemlandkarte, Knoten ausgewählt, 1440px dark"></a></figure></div>
+<h3>Umsetzungsplan: Board und Zeitachse</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-08-plan.jpg"><img loading="lazy" src="before/1440-dark-08-plan.jpg" alt="Before: Umsetzungsplan: Board und Zeitachse, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-08-plan.jpg"><img loading="lazy" src="after/1440-dark-08-plan.jpg" alt="After: Umsetzungsplan: Board und Zeitachse, 1440px dark"></a></figure></div>
+<h3>Überblick</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-09-overview.jpg"><img loading="lazy" src="before/1440-dark-09-overview.jpg" alt="Before: Überblick, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-09-overview.jpg"><img loading="lazy" src="after/1440-dark-09-overview.jpg" alt="After: Überblick, 1440px dark"></a></figure></div>
+<h3>Budget-Rechner</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-10-budget.jpg"><img loading="lazy" src="before/1440-dark-10-budget.jpg" alt="Before: Budget-Rechner, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-10-budget.jpg"><img loading="lazy" src="after/1440-dark-10-budget.jpg" alt="After: Budget-Rechner, 1440px dark"></a></figure></div>
+<h3>Budget nach menschlicher Änderung</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1440-dark-11-budget-edited.jpg"><img loading="lazy" src="before/1440-dark-11-budget-edited.jpg" alt="Before: Budget nach menschlicher Änderung, 1440px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1440-dark-11-budget-edited.jpg"><img loading="lazy" src="after/1440-dark-11-budget-edited.jpg" alt="After: Budget nach menschlicher Änderung, 1440px dark"></a></figure></div>
+<h3>Forschung: Befunde und Quellen (after only)</h3><div class="pair"><figure><a href="after/1440-dark-12-research.jpg"><img loading="lazy" src="after/1440-dark-12-research.jpg" alt="Forschung: Befunde und Quellen (after only)"></a></figure></div>
+<h3>Isoliertes HTML-Artefakt (after only)</h3><div class="pair"><figure><a href="after/1440-dark-13-simulator.jpg"><img loading="lazy" src="after/1440-dark-13-simulator.jpg" alt="Isoliertes HTML-Artefakt (after only)"></a></figure></div>
+</section>
+<section id="s1920light"><h2>1920 px · light</h2>
+<h3>Leerer Zustand</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-01-empty.jpg"><img loading="lazy" src="before/1920-light-01-empty.jpg" alt="Before: Leerer Zustand, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-01-empty.jpg"><img loading="lazy" src="after/1920-light-01-empty.jpg" alt="After: Leerer Zustand, 1920px light"></a></figure></div>
+<h3>Erste Antwort, Arbeitsfläche entsteht</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-03-arch-answer.jpg"><img loading="lazy" src="before/1920-light-03-arch-answer.jpg" alt="Before: Erste Antwort, Arbeitsfläche entsteht, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-03-arch-answer.jpg"><img loading="lazy" src="after/1920-light-03-arch-answer.jpg" alt="After: Erste Antwort, Arbeitsfläche entsteht, 1920px light"></a></figure></div>
+<h3>Alternativen: Optionen und gewichtete Matrix</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-04-alternativen.jpg"><img loading="lazy" src="before/1920-light-04-alternativen.jpg" alt="Before: Alternativen: Optionen und gewichtete Matrix, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-04-alternativen.jpg"><img loading="lazy" src="after/1920-light-04-alternativen.jpg" alt="After: Alternativen: Optionen und gewichtete Matrix, 1920px light"></a></figure></div>
+<h3>Auswahl von zwei Optionen, Kontextaktionen</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-05-selection.jpg"><img loading="lazy" src="before/1920-light-05-selection.jpg" alt="Before: Auswahl von zwei Optionen, Kontextaktionen, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-05-selection.jpg"><img loading="lazy" src="after/1920-light-05-selection.jpg" alt="After: Auswahl von zwei Optionen, Kontextaktionen, 1920px light"></a></figure></div>
+<h3>Gegenüberstellung nach «Vergleichen»</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-06-compare.jpg"><img loading="lazy" src="before/1920-light-06-compare.jpg" alt="Before: Gegenüberstellung nach «Vergleichen», 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-06-compare.jpg"><img loading="lazy" src="after/1920-light-06-compare.jpg" alt="After: Gegenüberstellung nach «Vergleichen», 1920px light"></a></figure></div>
+<h3>Systemlandkarte, Knoten ausgewählt</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-07-diagram-selected.jpg"><img loading="lazy" src="before/1920-light-07-diagram-selected.jpg" alt="Before: Systemlandkarte, Knoten ausgewählt, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-07-diagram-selected.jpg"><img loading="lazy" src="after/1920-light-07-diagram-selected.jpg" alt="After: Systemlandkarte, Knoten ausgewählt, 1920px light"></a></figure></div>
+<h3>Umsetzungsplan: Board und Zeitachse</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-08-plan.jpg"><img loading="lazy" src="before/1920-light-08-plan.jpg" alt="Before: Umsetzungsplan: Board und Zeitachse, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-08-plan.jpg"><img loading="lazy" src="after/1920-light-08-plan.jpg" alt="After: Umsetzungsplan: Board und Zeitachse, 1920px light"></a></figure></div>
+<h3>Überblick</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-09-overview.jpg"><img loading="lazy" src="before/1920-light-09-overview.jpg" alt="Before: Überblick, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-09-overview.jpg"><img loading="lazy" src="after/1920-light-09-overview.jpg" alt="After: Überblick, 1920px light"></a></figure></div>
+<h3>Budget-Rechner</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-10-budget.jpg"><img loading="lazy" src="before/1920-light-10-budget.jpg" alt="Before: Budget-Rechner, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-10-budget.jpg"><img loading="lazy" src="after/1920-light-10-budget.jpg" alt="After: Budget-Rechner, 1920px light"></a></figure></div>
+<h3>Budget nach menschlicher Änderung</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-light-11-budget-edited.jpg"><img loading="lazy" src="before/1920-light-11-budget-edited.jpg" alt="Before: Budget nach menschlicher Änderung, 1920px light"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-light-11-budget-edited.jpg"><img loading="lazy" src="after/1920-light-11-budget-edited.jpg" alt="After: Budget nach menschlicher Änderung, 1920px light"></a></figure></div>
+<h3>Forschung: Befunde und Quellen (after only)</h3><div class="pair"><figure><a href="after/1920-light-12-research.jpg"><img loading="lazy" src="after/1920-light-12-research.jpg" alt="Forschung: Befunde und Quellen (after only)"></a></figure></div>
+<h3>Isoliertes HTML-Artefakt (after only)</h3><div class="pair"><figure><a href="after/1920-light-13-simulator.jpg"><img loading="lazy" src="after/1920-light-13-simulator.jpg" alt="Isoliertes HTML-Artefakt (after only)"></a></figure></div>
+</section>
+<section id="s1920dark"><h2>1920 px · dark</h2>
+<h3>Leerer Zustand</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-01-empty.jpg"><img loading="lazy" src="before/1920-dark-01-empty.jpg" alt="Before: Leerer Zustand, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-01-empty.jpg"><img loading="lazy" src="after/1920-dark-01-empty.jpg" alt="After: Leerer Zustand, 1920px dark"></a></figure></div>
+<h3>Erste Antwort, Arbeitsfläche entsteht</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-03-arch-answer.jpg"><img loading="lazy" src="before/1920-dark-03-arch-answer.jpg" alt="Before: Erste Antwort, Arbeitsfläche entsteht, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-03-arch-answer.jpg"><img loading="lazy" src="after/1920-dark-03-arch-answer.jpg" alt="After: Erste Antwort, Arbeitsfläche entsteht, 1920px dark"></a></figure></div>
+<h3>Alternativen: Optionen und gewichtete Matrix</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-04-alternativen.jpg"><img loading="lazy" src="before/1920-dark-04-alternativen.jpg" alt="Before: Alternativen: Optionen und gewichtete Matrix, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-04-alternativen.jpg"><img loading="lazy" src="after/1920-dark-04-alternativen.jpg" alt="After: Alternativen: Optionen und gewichtete Matrix, 1920px dark"></a></figure></div>
+<h3>Auswahl von zwei Optionen, Kontextaktionen</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-05-selection.jpg"><img loading="lazy" src="before/1920-dark-05-selection.jpg" alt="Before: Auswahl von zwei Optionen, Kontextaktionen, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-05-selection.jpg"><img loading="lazy" src="after/1920-dark-05-selection.jpg" alt="After: Auswahl von zwei Optionen, Kontextaktionen, 1920px dark"></a></figure></div>
+<h3>Gegenüberstellung nach «Vergleichen»</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-06-compare.jpg"><img loading="lazy" src="before/1920-dark-06-compare.jpg" alt="Before: Gegenüberstellung nach «Vergleichen», 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-06-compare.jpg"><img loading="lazy" src="after/1920-dark-06-compare.jpg" alt="After: Gegenüberstellung nach «Vergleichen», 1920px dark"></a></figure></div>
+<h3>Systemlandkarte, Knoten ausgewählt</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-07-diagram-selected.jpg"><img loading="lazy" src="before/1920-dark-07-diagram-selected.jpg" alt="Before: Systemlandkarte, Knoten ausgewählt, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-07-diagram-selected.jpg"><img loading="lazy" src="after/1920-dark-07-diagram-selected.jpg" alt="After: Systemlandkarte, Knoten ausgewählt, 1920px dark"></a></figure></div>
+<h3>Umsetzungsplan: Board und Zeitachse</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-08-plan.jpg"><img loading="lazy" src="before/1920-dark-08-plan.jpg" alt="Before: Umsetzungsplan: Board und Zeitachse, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-08-plan.jpg"><img loading="lazy" src="after/1920-dark-08-plan.jpg" alt="After: Umsetzungsplan: Board und Zeitachse, 1920px dark"></a></figure></div>
+<h3>Überblick</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-09-overview.jpg"><img loading="lazy" src="before/1920-dark-09-overview.jpg" alt="Before: Überblick, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-09-overview.jpg"><img loading="lazy" src="after/1920-dark-09-overview.jpg" alt="After: Überblick, 1920px dark"></a></figure></div>
+<h3>Budget-Rechner</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-10-budget.jpg"><img loading="lazy" src="before/1920-dark-10-budget.jpg" alt="Before: Budget-Rechner, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-10-budget.jpg"><img loading="lazy" src="after/1920-dark-10-budget.jpg" alt="After: Budget-Rechner, 1920px dark"></a></figure></div>
+<h3>Budget nach menschlicher Änderung</h3><div class="pair">
+<figure><figcaption>Before</figcaption><a href="before/1920-dark-11-budget-edited.jpg"><img loading="lazy" src="before/1920-dark-11-budget-edited.jpg" alt="Before: Budget nach menschlicher Änderung, 1920px dark"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/1920-dark-11-budget-edited.jpg"><img loading="lazy" src="after/1920-dark-11-budget-edited.jpg" alt="After: Budget nach menschlicher Änderung, 1920px dark"></a></figure></div>
+<h3>Forschung: Befunde und Quellen (after only)</h3><div class="pair"><figure><a href="after/1920-dark-12-research.jpg"><img loading="lazy" src="after/1920-dark-12-research.jpg" alt="Forschung: Befunde und Quellen (after only)"></a></figure></div>
+<h3>Isoliertes HTML-Artefakt (after only)</h3><div class="pair"><figure><a href="after/1920-dark-13-simulator.jpg"><img loading="lazy" src="after/1920-dark-13-simulator.jpg" alt="Isoliertes HTML-Artefakt (after only)"></a></figure></div>
+</section>
+<section id="concepts"><h2>Three concepts (static prototypes, same scenario)</h2>
+<h3>1280 px · light — A precision · B canvas · C workbench</h3><div class="pair three">
+<figure><a href="concepts/1280-light-concept-a-precision.jpg"><img loading="lazy" src="concepts/1280-light-concept-a-precision.jpg" alt="Concept a-precision 1280px light"></a></figure>
+<figure><a href="concepts/1280-light-concept-b-canvas.jpg"><img loading="lazy" src="concepts/1280-light-concept-b-canvas.jpg" alt="Concept b-canvas 1280px light"></a></figure>
+<figure><a href="concepts/1280-light-concept-c-workbench.jpg"><img loading="lazy" src="concepts/1280-light-concept-c-workbench.jpg" alt="Concept c-workbench 1280px light"></a></figure>
+</div>
+<h3>1280 px · dark — A precision · B canvas · C workbench</h3><div class="pair three">
+<figure><a href="concepts/1280-dark-concept-a-precision.jpg"><img loading="lazy" src="concepts/1280-dark-concept-a-precision.jpg" alt="Concept a-precision 1280px dark"></a></figure>
+<figure><a href="concepts/1280-dark-concept-b-canvas.jpg"><img loading="lazy" src="concepts/1280-dark-concept-b-canvas.jpg" alt="Concept b-canvas 1280px dark"></a></figure>
+<figure><a href="concepts/1280-dark-concept-c-workbench.jpg"><img loading="lazy" src="concepts/1280-dark-concept-c-workbench.jpg" alt="Concept c-workbench 1280px dark"></a></figure>
+</div>
+<h3>1440 px · light — A precision · B canvas · C workbench</h3><div class="pair three">
+<figure><a href="concepts/1440-light-concept-a-precision.jpg"><img loading="lazy" src="concepts/1440-light-concept-a-precision.jpg" alt="Concept a-precision 1440px light"></a></figure>
+<figure><a href="concepts/1440-light-concept-b-canvas.jpg"><img loading="lazy" src="concepts/1440-light-concept-b-canvas.jpg" alt="Concept b-canvas 1440px light"></a></figure>
+<figure><a href="concepts/1440-light-concept-c-workbench.jpg"><img loading="lazy" src="concepts/1440-light-concept-c-workbench.jpg" alt="Concept c-workbench 1440px light"></a></figure>
+</div>
+<h3>1440 px · dark — A precision · B canvas · C workbench</h3><div class="pair three">
+<figure><a href="concepts/1440-dark-concept-a-precision.jpg"><img loading="lazy" src="concepts/1440-dark-concept-a-precision.jpg" alt="Concept a-precision 1440px dark"></a></figure>
+<figure><a href="concepts/1440-dark-concept-b-canvas.jpg"><img loading="lazy" src="concepts/1440-dark-concept-b-canvas.jpg" alt="Concept b-canvas 1440px dark"></a></figure>
+<figure><a href="concepts/1440-dark-concept-c-workbench.jpg"><img loading="lazy" src="concepts/1440-dark-concept-c-workbench.jpg" alt="Concept c-workbench 1440px dark"></a></figure>
+</div>
+<h3>1920 px · light — A precision · B canvas · C workbench</h3><div class="pair three">
+<figure><a href="concepts/1920-light-concept-a-precision.jpg"><img loading="lazy" src="concepts/1920-light-concept-a-precision.jpg" alt="Concept a-precision 1920px light"></a></figure>
+<figure><a href="concepts/1920-light-concept-b-canvas.jpg"><img loading="lazy" src="concepts/1920-light-concept-b-canvas.jpg" alt="Concept b-canvas 1920px light"></a></figure>
+<figure><a href="concepts/1920-light-concept-c-workbench.jpg"><img loading="lazy" src="concepts/1920-light-concept-c-workbench.jpg" alt="Concept c-workbench 1920px light"></a></figure>
+</div>
+<h3>1920 px · dark — A precision · B canvas · C workbench</h3><div class="pair three">
+<figure><a href="concepts/1920-dark-concept-a-precision.jpg"><img loading="lazy" src="concepts/1920-dark-concept-a-precision.jpg" alt="Concept a-precision 1920px dark"></a></figure>
+<figure><a href="concepts/1920-dark-concept-b-canvas.jpg"><img loading="lazy" src="concepts/1920-dark-concept-b-canvas.jpg" alt="Concept b-canvas 1920px dark"></a></figure>
+<figure><a href="concepts/1920-dark-concept-c-workbench.jpg"><img loading="lazy" src="concepts/1920-dark-concept-c-workbench.jpg" alt="Concept c-workbench 1920px dark"></a></figure>
+</div>
+</section><section id="first"><h2>First render (title bar, boxed tabs, status bar) vs final</h2>
+<div class="pair"><figure><figcaption>First render</figcaption><a href="first-render/1440-light-05-selection.jpg"><img loading="lazy" src="first-render/1440-light-05-selection.jpg" alt="first render 1440-light-05-selection"></a></figure><figure><figcaption>Final</figcaption><a href="after/1440-light-05-selection.jpg"><img loading="lazy" src="after/1440-light-05-selection.jpg" alt="final 1440-light-05-selection"></a></figure></div>
+<div class="pair"><figure><figcaption>First render</figcaption><a href="first-render/1440-light-07-diagram-selected.jpg"><img loading="lazy" src="first-render/1440-light-07-diagram-selected.jpg" alt="first render 1440-light-07-diagram-selected"></a></figure><figure><figcaption>Final</figcaption><a href="after/1440-light-07-diagram-selected.jpg"><img loading="lazy" src="after/1440-light-07-diagram-selected.jpg" alt="final 1440-light-07-diagram-selected"></a></figure></div>
+<div class="pair"><figure><figcaption>First render</figcaption><a href="first-render/1920-light-03-arch-answer.jpg"><img loading="lazy" src="first-render/1920-light-03-arch-answer.jpg" alt="first render 1920-light-03-arch-answer"></a></figure><figure><figcaption>Final</figcaption><a href="after/1920-light-03-arch-answer.jpg"><img loading="lazy" src="after/1920-light-03-arch-answer.jpg" alt="final 1920-light-03-arch-answer"></a></figure></div>
+</section></body></html>

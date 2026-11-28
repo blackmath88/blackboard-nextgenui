@@ -36,7 +36,7 @@ for (const [width, height] of sizes) {
       await page.waitForTimeout(700)
     }
     const send = async (text) => { await page.getByLabel('Nachricht').fill(text); await page.getByLabel('Nachricht').press('Enter'); await settle() }
-    const tab = async (name) => { await page.getByRole('tab', { name, exact: true }).first().click(); await page.waitForTimeout(450) }
+    const tab = async (name) => { await page.locator('.tab', { has: page.locator('.tab-label', { hasText: new RegExp(`^${name}$`) }) }).first().click(); await page.waitForTimeout(450) }
     const fresh = async () => { await page.goto(base); await page.evaluate(() => localStorage.clear()); await page.goto(base); await page.locator('.starter').first().waitFor() }
 
     for (const file of concepts) {
@@ -51,13 +51,17 @@ for (const [width, height] of sizes) {
           await page.waitForTimeout(1500); await shot('02-streaming')
           await settle(); await shot('03-arch-answer')
           await tab('Alternativen'); await shot('04-alternativen')
-          await page.locator('.record', { hasText: 'Ereignisprotokoll mit abgeleitetem Zustand' }).click()
-          await page.locator('.record', { hasText: 'Gemeinsames Dokument (CRDT)' }).click()
+          await page.locator('.pane.primary .record', { hasText: 'Ereignisprotokoll mit abgeleitetem Zustand' }).click()
+          await page.locator('.pane.primary .record', { hasText: 'Gemeinsames Dokument (CRDT)' }).click()
           await page.waitForTimeout(350); await shot('05-selection')
           await page.getByRole('button', { name: 'Vergleichen' }).first().click(); await settle(); await shot('06-compare')
           await tab('Systemlandkarte')
-          await page.locator('g.dnode', { hasText: 'Artefakt-Brücke' }).click(); await page.waitForTimeout(400); await shot('07-diagram-selected')
-          await page.keyboard.press('Escape')
+          await shot('07a-diagram')
+          const svgNode = page.locator('.pane.primary g.dnode', { hasText: 'Artefakt-Brücke' })
+          const listNode = page.locator('.pane.primary .do-node').filter({ has: page.locator('.do-label', { hasText: /^Artefakt-Brücke$/ }) })
+          await ((await svgNode.first().isVisible().catch(() => false)) ? svgNode : listNode).first().click()
+          await page.waitForTimeout(400); await shot('07-diagram-selected')
+          await page.keyboard.press('Escape'); await page.waitForTimeout(200)
           await send('Mach daraus einen Umsetzungsplan.'); await shot('08-plan')
           await tab('Überblick'); await shot('09-overview')
         })

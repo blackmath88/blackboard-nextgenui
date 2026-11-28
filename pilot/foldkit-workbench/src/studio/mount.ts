@@ -100,7 +100,25 @@ export const RevealActiveTab = Mount.define('RevealActiveTab', {
     Effect.sync(() => {
       if (!(element instanceof HTMLElement)) return () => {}
       let last: Element | null = null
+      // Roving focus: after ←/→/Home/End the active tab takes DOM focus; after Alt+←/→ focus follows the moved pane.
+      let intent: { follow: 'active' } | { follow: 'pane'; paneId: string } | null = null
+      const onKey = (event: KeyboardEvent) => {
+        const tab = (event.target as HTMLElement | null)?.closest?.('.tab') as HTMLElement | null
+        if (!tab) return
+        if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) intent = { follow: 'pane', paneId: tab.dataset['pane'] ?? '' }
+        else if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) intent = { follow: 'active' }
+      }
+      element.addEventListener('keydown', onKey, true)
+      const refocus = () => {
+        if (!intent) return
+        const target = intent.follow === 'active'
+          ? element.querySelector<HTMLElement>('.tab.on')
+          : Array.from(element.querySelectorAll<HTMLElement>('.tab')).find((t) => t.dataset['pane'] === (intent as { paneId: string }).paneId)
+        intent = null
+        if (target && document.activeElement !== target) target.focus()
+      }
       const reveal = () => {
+        refocus()
         const on = element.querySelector('.tab.on')
         if (!on || on === last) return
         last = on
@@ -115,14 +133,41 @@ export const RevealActiveTab = Mount.define('RevealActiveTab', {
         else element.removeAttribute('data-scrolled')
       }
       const observer = new MutationObserver(() => { reveal(); mark() })
-      observer.observe(element, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true })
+      observer.observe(element, { subtree: true, attributes: true, attributeFilter: ['class', 'data-pane'], childList: true })
       // Hidden (phone chat view) → shown: offsets were zero, reveal again.
       const resized = new ResizeObserver(() => { last = null; reveal(); mark() })
       resized.observe(element)
       element.addEventListener('scroll', mark, { passive: true })
       reveal()
       mark()
-      return () => { observer.disconnect(); resized.disconnect(); element.removeEventListener('scroll', mark) }
+      return () => { observer.disconnect(); resized.disconnect(); element.removeEventListener('scroll', mark); element.removeEventListener('keydown', onKey, true) }
+    }),
+    cleanup => Effect.sync(cleanup),
+  ).pipe(Effect.as(Message.Saved())),
+})
+
+/**
+ * Keep the rail toggle's aria-expanded truthful: whether the rail is visible depends on the window width (overlay
+ * below 1180 px, where railOpen=false opens it) and on the studio's class, so it is read from layout, not the model.
+ */
+export const TrackRailExpanded = Mount.define('TrackRailExpanded', {
+  messages: [Message.Saved],
+  execute: ({ element }) => Effect.acquireRelease(
+    Effect.sync(() => {
+      if (!(element instanceof HTMLElement)) return () => {}
+      const studio = element.closest('.studio')
+      const sync = () => {
+        const rail = studio?.querySelector<HTMLElement>('.rail')
+        const visible = !!rail && getComputedStyle(rail).visibility !== 'hidden'
+        element.setAttribute('aria-expanded', String(visible))
+      }
+      const query = matchMedia('(max-width: 1180px)')
+      const observer = new MutationObserver(sync)
+      if (studio) observer.observe(studio, { attributes: true, attributeFilter: ['class'] })
+      query.addEventListener('change', sync)
+      window.addEventListener('resize', sync, { passive: true })
+      sync()
+      return () => { observer.disconnect(); query.removeEventListener('change', sync); window.removeEventListener('resize', sync) }
     }),
     cleanup => Effect.sync(cleanup),
   ).pipe(Effect.as(Message.Saved())),

@@ -1,7 +1,8 @@
 # Blackboard desktop design language — "Precision canvas"
 
 Status: proposed in Desktop Design Studio 01 (branch `fable/desktop-design-studio-01b`). Implemented in
-`pilot/foldkit-workbench/src/studio/`. **Not yet verified in a browser** — see the session record.
+`pilot/foldkit-workbench/src/studio/`. Verified in rendered screenshots at 1280 / 1440 / 1920, light and dark
+(`evidence/compare.html`); 71 acceptance checks and axe pass.
 
 ## Position
 
@@ -20,27 +21,32 @@ Three rules decide most questions:
 
 ## Layout
 
+One 40 px band runs across the top of all three columns: rail head (mark + name), thread head (rail toggle,
+conversation title) and the Blackboard's tabs. There is **no global title bar and no status bar** — both were
+built, rendered and removed (see the session record): they repeated what was already on screen and pushed the
+application toward a code editor.
+
 | Region | Size | Notes |
 | --- | --- | --- |
-| Title bar | 40 px | Project / conversation breadcrumb, rail toggle, honest route status. |
-| Rail | 216 px, collapsible | Single-line items, 28 px rows. Gespräche, Angeheftet. |
-| Conversation | 440 px (400 at ≤1320, 460 at ≥1800) | Thread column. Text measure ≈ 60–66 characters. |
-| Blackboard | remaining width | Tab strip 36 px, pane header one dense row, body scrolls. |
-| Status bar | 24 px | Focused pane · Fassung · selection · saved state · key hints. |
+| Rail | 216 px, collapsible | 28 px rows. Gespräche, Angeheftet; route status and reset in the foot. |
+| Conversation | 480 px (420 at ≤1320, 500 at ≥1800) | Thread column, 66ch cap. |
+| Blackboard | remaining width | Tabs in the top band, artifact title block, body scrolls. |
 
-Reference widths: 1280 → 216 / 400 / 664 · 1440 → 216 / 440 / 784 · 1920 → 216 / 460 / 1244 (two panes).
-The human can still drag the separator; a dragged width wins over the defaults.
+Reference widths: 1280 → 216 / 420 / 644 · 1440 → 216 / 480 / 744 · 1920 → 216 / 500 / 1204 (two panes).
+The human can drag the separator; a dragged width wins over the defaults (explicit `boardSized` flag).
 
 ## Type
 
-One family: `"SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Adwaita Sans", system-ui, sans-serif`.
+One family: `"Inter", "Adwaita Sans", system-ui, -apple-system, sans-serif` (on Linux, `-apple-system` and
+`BlinkMacSystemFont` resolve to an Arial-like default *before* later names — keep named faces first).
 Mono for shortcuts, ids and code: `"SF Mono", ui-monospace, "JetBrains Mono", monospace`.
 
 | Role | Size / line | Weight |
 | --- | --- | --- |
-| Conversation body | 14.5 / 1.6 | 400 |
+| Conversation body | 15 / 1.6 | 400 |
 | Workspace body, UI | 13 / 1.45 | 400 |
-| Pane title | 15 / 1.3 | 600 |
+| Artifact title | 20 / 1.3 | 600 (15 in a companion pane) |
+| Artifact purpose | 14 / 1.5 | 400, secondary colour |
 | Section title | 12 / 1.3 | 600, secondary colour |
 | Meta, labels, status | 12 / 1.35 | 400–500 |
 | Figures (metrics, totals) | 20 / 1.1 | 600, tabular |
@@ -101,14 +107,16 @@ All text tokens meet 4.5:1 on their surfaces; placeholders, hints and keyboard h
 
 ## Blackboard
 
-- **Tabs**: editor-style, 36 px, active tab = `--bg` with a 2 px accent top rule; pin glyph; a dot for
-  "enthält Ihre Änderungen"; a quiet "daneben" mark on the companion pane.
-- **Pane header**: one row — title (15/600), meta ("Fassung 2 · 3 geändert · Ihre Änderungen") and icon
-  tools (previous version, pin, close). The purpose follows on its own line, in full (13, `--fg-2`); it is
-  information, so it is never truncated.
+- **Tabs**: plain text tabs in the top band — no boxes, no separators; active = `--fg` 600 with a 2 px
+  `--fg` bottom rule (not accent). Pin glyph, a dot for "enthält Ihre Änderungen", a quiet "daneben" mark.
+  Arrow keys / Home / End move between tabs; Alt+Arrow reorders.
+- **Artifact title block**: title 20/600 with icon tools on its line; the purpose beneath in full (14,
+  `--fg-2`); a meta line ("Fassung 2 · 3 geändert · Ihre Änderungen · Angeheftet") only when there is meta.
+  An artifact is a document surface, not a toolbar row.
 - **Companion pane**: when the Blackboard is ≥ 1180 px wide, a second representation is shown beside the
   focused one (the pinned pane if split is on, otherwise the neighbouring pane). Below that width only the
-  explicit split shows it. The focused pane keeps the larger share (`minmax(620px, 1.25fr)` / `minmax(480px, 1fr)`).
+  explicit split shows it. The focused pane stays on `--bg` with the 20 px title; the companion sits on `--bg-side` with a 15 px
+  title. Split is 1.25fr / 1fr, or even when the companion is a diagram.
 - **Selection bar**: a docked, in-flow bar at the foot of the Blackboard whenever something is selected
   (it never overlays content):
   "n ausgewählt · labels · actions · Fragen · Aufheben (Esc)". Actions happen where the selection is.
@@ -123,6 +131,12 @@ All text tokens meet 4.5:1 on their surfaces; placeholders, hints and keyboard h
   - *Board*: lanes as columns separated by hairlines, cards 4 px radius with 1 px line, no lane fill.
   - *Metrics*: figure 20/600 over a 12 px label, separated by hairlines, tone as a dot.
   - *Assumptions*: 2 px track sliders, value right-aligned tabular, "Ihr Wert" line when edited.
+
+## Colour has one meaning each
+
+Accent blue = selected or linked, nothing else. Emphasis inside a diagram is a heavier neutral stroke.
+Green appears only on a conclusion ("vorn", "Empfohlen") and on positive status dots. The leader of a
+comparison is carried by size and weight (total 20/600 against 15/600), not by a tinted column.
 
 ## Motion
 

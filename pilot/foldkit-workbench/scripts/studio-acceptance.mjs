@@ -2,9 +2,9 @@
 /**
  * Reproducible acceptance run for the Blackboard studio.
  *
- * Usage (dev server running):  node scripts/studio-acceptance.mjs [baseUrl] [outDir]
- *   baseUrl default http://127.0.0.1:4330/studio.html
- *   outDir  default ../../docs/build/evidence/<label>
+ * Usage: started by scripts/verify/runner.mjs inside the sandbox:
+ *   node scripts/studio-acceptance.mjs <ownedOrigin>/studio.html <outDir>
+ * Both arguments are required and vetted by scripts/verify/guard.mjs; there are no defaults.
  *
  * Uses a fresh browser context (empty, synthetic storage) — never a real
  * profile. Runs the three reference conversations, exercises every
@@ -15,11 +15,12 @@ import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
+import { guardedStart } from './verify/guard.mjs'
 
 const require = createRequire(import.meta.url)
-const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
-const label = process.env.LABEL ?? 'run'
-const out = resolve(process.argv[3] ?? join(import.meta.dirname, '../../../docs/build/evidence', label))
+// Refuses (exit 3) before any browser launch or navigation unless runner.mjs proved isolation
+// and ownership of the server behind this exact origin. See scripts/verify/.
+const { base, out, browser, blocked } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
 mkdirSync(join(out, 'shots'), { recursive: true })
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 
@@ -29,7 +30,6 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`)
 }
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: Number(process.env.DPR ?? 1),
@@ -67,7 +67,7 @@ const axe = async (name) => {
   report.axe[name] = result
 }
 const newConversation = async () => {
-  await page.getByRole('button', { name: 'Neues Gespräch' }).click()
+  await page.getByRole('button', { name: 'Neues Gespräch' }).first().click()
   await page.locator('.starter').first().waitFor()
 }
 
@@ -93,7 +93,7 @@ check('compare: reply names both options', /Ereignisprotokoll[\s\S]*CRDT/.test(a
 await shot('03-architecture-compare')
 await page.getByRole('tab', { name: 'Systemlandkarte' }).click()
 await page.locator('g.dnode', { hasText: 'Artefakt-Brücke' }).click()
-await page.getByRole('button', { name: 'Untersuchen' }).click()
+await page.getByRole('button', { name: 'Untersuchen' }).first().click()
 await settle()
 check('investigate diagram node', /Vertrauensgrenze/.test(await lastAssistant()))
 await shot('04-architecture-investigate')
@@ -108,18 +108,18 @@ await page.getByRole('slider', { name: 'Schutz menschlicher Änderungen' }).fill
 await page.waitForTimeout(250)
 check('weight edit re-ranks the matrix locally', /CRDT/.test(await page.locator('.n-matrix td.best').first().evaluate((td) => td.closest('table').querySelectorAll('thead th')[td.cellIndex].innerText)))
 await shot('04b-architecture-weights')
-await page.getByRole('button', { name: 'Auswirkungen besprechen' }).click()
+await page.getByRole('button', { name: 'Auswirkungen besprechen' }).first().click()
 await settle()
 check('weight change explained as a flipped recommendation', /kippt die Empfehlung/.test(await lastAssistant()))
 await page.getByLabel('Nachricht').fill('Mach daraus einen Umsetzungsplan.')
 await page.getByLabel('Nachricht').press('Enter')
 await settle()
-await page.getByRole('button', { name: 'Artefakt-Brücke härten nach In Arbeit' }).click()
+await page.getByRole('button', { name: 'Artefakt-Brücke härten nach In Arbeit' }).first().click()
 check('card move is local', (await page.locator('.msg.live').count()) === 0)
-await page.getByRole('button', { name: 'Plan neu bewerten' }).click()
+await page.getByRole('button', { name: 'Plan neu bewerten' }).first().click()
 await settle()
 check('reassess plan after move', /Artefakt-Brücke härten[\s\S]*In Arbeit/.test(await lastAssistant()))
-await page.getByRole('button', { name: 'Anheften' }).click()
+await page.getByRole('button', { name: 'Anheften' }).first().click()
 await shot('05-architecture-plan-pinned')
 await axe('architecture')
 
@@ -133,10 +133,10 @@ await page.waitForTimeout(250)
 const reserveAfter = await page.locator('.n-metric', { hasText: 'Reserve' }).first().innerText()
 check('assumption edit recalculates locally', reserveBefore !== reserveAfter && /[−-]40/.test(reserveAfter), `${reserveBefore.replace(/\s+/g, ' ')} → ${reserveAfter.replace(/\s+/g, ' ')}`)
 check('assumption edit makes no turn', (await page.locator('.msg').count()) === 2)
-const callouts = await page.locator('.pane .n-callout').allInnerTexts()
+const callouts = await page.locator('.pane.primary .n-callout').allInnerTexts()
 check('interpretive copy follows the state (overdrawn warning, no stale advice)', callouts.some((t) => /Überzeichnet/.test(t)) && !callouts.some((t) => /Lesart/.test(t)), callouts.map((t) => t.split('\n')[0]).join(' | '))
 await shot('06-budget-edited')
-await page.getByRole('button', { name: 'Auswirkungen besprechen' }).click()
+await page.getByRole('button', { name: 'Auswirkungen besprechen' }).first().click()
 await settle()
 check('implications cite the human value', /320.000/.test(await lastAssistant()))
 await shot('07-budget-implications')
@@ -145,26 +145,26 @@ await page.getByLabel('Nachricht').press('Enter')
 await settle()
 check('later turn still uses the edit', /nicht/.test(await lastAssistant()))
 await page.getByRole('tab', { name: 'Budget 2027' }).click()
-await page.getByRole('button', { name: 'Anheften' }).click()
+await page.getByRole('button', { name: 'Anheften' }).first().click()
 await shot('08-budget-followup')
 await page.locator('.msg.assistant').first().hover()
 await page.getByRole('button', { name: 'Tabelle aufs Blackboard' }).first().click()
 await page.waitForTimeout(400)
 await page.waitForTimeout(300)
-check('promote: reply table becomes a pane with a chart', /Aus dem Gespräch übernommen/.test(await page.locator('.pane .purpose').first().innerText()) && await page.locator('.pane .n-bars').isVisible())
+check('promote: reply table becomes a pane with a chart', /Aus dem Gespräch übernommen/.test(await page.locator('.pane.primary .purpose').first().innerText()) && await page.locator('.pane.primary .n-bars').isVisible())
 check('promote makes no turn', (await page.locator('.msg.live').count()) === 0)
 await page.getByRole('tab', { name: 'Überblick' }).click()
 await page.waitForTimeout(400)
 check('overview lists the human edit', /Entwicklung[\s\S]*210[\s\S]*320/.test(await page.locator('.pane.primary').innerText()))
 await shot('08b-budget-overview')
 await page.getByRole('tab', { name: 'Szenarien' }).click()
-await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).click()
+await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).first().click()
 await page.waitForTimeout(400)
 check('split shows pinned pane beside focus', (await page.locator('.panes .pane').count()) === 2)
 report.overflow.split = await page.evaluate(() => document.documentElement.scrollWidth)
 check('split fits the viewport', report.overflow.split <= 1440, String(report.overflow.split))
 await shot('08c-budget-split')
-await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).click()
+await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).first().click()
 await axe('budget')
 
 // ------------------------------------------------------------ 3 research + artifact
@@ -174,7 +174,7 @@ await settle()
 await shot('09-research-opening')
 await page.getByRole('tab', { name: 'Evidenz' }).click()
 await page.locator('.source', { hasText: 'Erfahrungsbericht' }).click()
-await page.getByRole('button', { name: 'Relevanz prüfen' }).click()
+await page.getByRole('button', { name: 'Relevanz prüfen' }).first().click()
 await settle()
 check('source relevance', /Einzelfall/.test(await lastAssistant()))
 await page.getByLabel('Nachricht').fill('Baue mir einen interaktiven Simulator für die Einarbeitungszeit.')
@@ -205,10 +205,10 @@ const rogue = await page.evaluate(async () => {
 report.security.rogue = rogue
 check('rogue frame cannot inject an event', /12 Wochen/.test(rogue.tray) && !/1 Wochen/.test(rogue.tray), rogue.tray)
 check('host cannot read artifact document (opaque origin)', rogue.hostRead !== 'READABLE', rogue.hostRead)
-await page.getByRole('button', { name: 'Interaktionsprotokoll' }).click()
+await page.getByRole('button', { name: 'Interaktionsprotokoll' }).first().click()
 await shot('10-research-artifact')
-await page.getByRole('button', { name: 'Interaktionsprotokoll' }).click()
-await page.getByRole('button', { name: 'Im Gespräch aufgreifen' }).click()
+await page.getByRole('button', { name: 'Interaktionsprotokoll' }).first().click()
+await page.getByRole('button', { name: 'Im Gespräch aufgreifen' }).first().click()
 await settle()
 check('artifact context reaches the reply', /ohne Buddy[\s\S]*12 Wochen/.test(await lastAssistant()))
 await page.getByRole('tab', { name: 'Befunde' }).click()
@@ -224,15 +224,15 @@ await axe('research')
 await newConversation()
 await page.locator('.starter', { hasText: 'Lernplan entwerfen' }).click()
 await settle()
-check('learning plan composed (calculator + timeline + board + resources)', (await page.locator('.pane .n-timeline').count()) === 1 && (await page.locator('.pane .n-board').count()) === 1 && (await page.locator('.pane .n-sources').count()) === 1)
+check('learning plan composed (calculator + timeline + board + resources)', (await page.locator('.pane.primary .n-timeline').count()) === 1 && (await page.locator('.pane.primary .n-board').count()) === 1 && (await page.locator('.pane.primary .n-sources').count()) === 1)
 await page.getByRole('slider', { name: 'Stunden pro Woche' }).fill('3')
 await page.waitForTimeout(250)
 check('learning hours recalculate locally', /18/.test(await page.locator('.n-metric', { hasText: 'Lernzeit gesamt' }).innerText()))
-await page.getByRole('button', { name: 'Auswirkungen besprechen' }).click()
+await page.getByRole('button', { name: 'Auswirkungen besprechen' }).first().click()
 await settle()
 check('learning implications use the edited hours', /18 Stunden/.test(await lastAssistant()) && /knapp/.test(await lastAssistant()))
-await page.getByRole('button', { name: 'Eigenes Projekt nach Läuft' }).click()
-await page.getByRole('button', { name: 'Plan neu bewerten' }).click()
+await page.getByRole('button', { name: 'Eigenes Projekt nach Läuft' }).first().click()
+await page.getByRole('button', { name: 'Plan neu bewerten' }).first().click()
 await settle()
 check('learning reassessment warns about the dependency', /Fehlerkanal verstehen/.test(await lastAssistant()))
 await shot('11b-learning')
@@ -252,7 +252,7 @@ check('keyboard selection reaches the context tray', /PostgreSQL/.test(await pag
 await page.getByRole('slider', { name: 'Gleichzeitige Nutzer' }).fill('5')
 await page.getByRole('slider', { name: 'Betriebsaufwand' }).fill('1')
 await page.waitForTimeout(200)
-await page.getByRole('button', { name: 'Auswirkungen besprechen' }).click()
+await page.getByRole('button', { name: 'Auswirkungen besprechen' }).first().click()
 await settle()
 check('replay pane weights flip the recommendation', /kippt die Empfehlung/.test(await lastAssistant()))
 await shot('11c-replay-decision')
@@ -308,7 +308,7 @@ await page.waitForTimeout(200)
 // The conversation may already hold a selection; a click then toggles it off.
 if (!(await page.locator('.board-tray').isVisible().catch(() => false))) { await pickable.click().catch(() => undefined); await page.waitForTimeout(200) }
 check('phone: selecting on the Blackboard shows a selection bar with actions', await page.locator('.board-tray').isVisible().catch(() => false))
-await page.locator('.board-tray').getByRole('button', { name: 'Aufheben' }).click().catch(() => undefined)
+await page.locator('.board-tray').getByRole('button', { name: 'Aufheben' }).first().click().catch(() => undefined)
 // Narrow Blackboard reflows instead of scrolling sideways.
 const sideways = () => page.evaluate(() => [...document.querySelectorAll('.board .pane-body *')]
   .filter((el) => el.offsetParent !== null && getComputedStyle(el).overflowX === 'auto' && el.scrollWidth > el.clientWidth + 1)
@@ -329,7 +329,7 @@ await page.waitForTimeout(300)
 check('phone: choosing an outline node shows its connections in place', /Von /.test(await page.locator('.do-node.selected').innerText()))
 await shot('14c-phone-diagram')
 await axe('phone-architecture')
-await page.locator('.board-tray').getByRole('button', { name: 'Aufheben' }).click().catch(() => undefined)
+await page.locator('.board-tray').getByRole('button', { name: 'Aufheben' }).first().click().catch(() => undefined)
 check('no horizontal overflow at 390 px', report.overflow.phoneChat <= 390 && report.overflow.phoneBoard <= 390, JSON.stringify(report.overflow))
 await page.setViewportSize({ width: 1024, height: 768 })
 report.overflow.tablet = await page.evaluate(() => document.documentElement.scrollWidth)
@@ -373,13 +373,13 @@ check('streamed text never shows raw markdown markers', !/\*\*|\[\[/.test(partia
 check('streamed references show labels, never raw ids', (await page.locator('.msg.live .ref.missing').count()) === 0 && !/arch\.|opt\./.test(partial))
 await page.keyboard.press('Escape')
 await page.waitForTimeout(200)
-check('Esc stops the answer, keeps the text, leaves the Blackboard untouched', (await page.locator('.msg.live').count()) === 0 && (await page.locator('.stopped').count()) === 1 && (await page.locator('.pane').count()) === 0)
+check('Esc stops the answer, keeps the text, leaves the Blackboard untouched', (await page.locator('.msg.live').count()) === 0 && (await page.locator('.stopped').count()) === 1 && (await page.locator('.pane.primary').count()) === 0)
 // retry: regenerates the last answer in place
-await page.getByRole('button', { name: 'Neu generieren' }).click()
+await page.getByRole('button', { name: 'Neu generieren' }).first().click()
 await settle()
 check('retry replaces the stopped answer (one question, one answer)', (await page.locator('.msg.user').count()) === 1 && (await page.locator('.msg.assistant').count()) === 1 && (await page.locator('.stopped').count()) === 0)
 // copy: plain text with labels instead of [[ids]]
-await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopieren' }).click()
+await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopieren' }).first().click()
 await page.waitForTimeout(150)
 const clip = await page.evaluate(() => navigator.clipboard.readText())
 check('copy puts readable text on the clipboard', clip.includes('Ereignisprotokoll') && !clip.includes('[['), clip.slice(0, 60))
@@ -426,11 +426,14 @@ await page.emulateMedia({ reducedMotion: 'no-preference' })
 await axe('interaction')
 
 check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+const violations = Object.entries(report.axe).filter(([, list]) => list.length)
+check('axe: no violations in any scanned state', violations.length === 0, violations.map(([state, list]) => `${state}: ${list.map((v) => `${v.id}×${v.nodes}`).join(', ')}`).join(' | '))
 report.finishedAt = new Date().toISOString()
 report.passed = report.checks.filter((c) => c.ok).length
 report.failed = report.checks.filter((c) => !c.ok).length
 await context.close()
 await browser.close()
+report.blockedRequests = blocked
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2))
 console.log(`\n${report.passed} passed, ${report.failed} failed → ${out}`)
 console.log('axe:', Object.fromEntries(Object.entries(report.axe).map(([k, v]) => [k, v.map((x) => `${x.id}:${x.impact}×${x.nodes}`).join(', ') || 'clean'])))
