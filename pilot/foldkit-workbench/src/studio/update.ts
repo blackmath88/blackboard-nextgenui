@@ -27,7 +27,7 @@ import {
   type ChatEntry, type ContextRef, type Conversation, type Interaction, type Model, type Pane,
   Persisted, StudioStorageKey, active, assumptionValues, emptyConversation, initialModel,
 } from './model.js'
-import { decodePatch, type Representation } from './spec.js'
+import { decodePatch, objectIndex, type Representation } from './spec.js'
 
 type Result = Return<Model, Message>
 
@@ -54,6 +54,43 @@ export const SendArtifactState = Command.define('SendArtifactState', {
   }),
 })
 
+export const CopyText = Command.define('CopyText', {
+  args: { messageId: Schema.String, text: Schema.String },
+  messages: [Message.ClearedCopied],
+  execute: ({ messageId, text }) => Effect.promise(async () => {
+    try { await globalThis.navigator?.clipboard?.writeText(text) } catch { /* clipboard may be unavailable */ }
+    await new Promise((resolve) => setTimeout(resolve, 1600))
+    return Message.ClearedCopied({ messageId })
+  }),
+})
+
+export const FocusComposer = Command.define('FocusComposer', {
+  args: {},
+  messages: [Message.Saved],
+  execute: () => Effect.sync(() => {
+    const field = globalThis.document?.querySelector<HTMLTextAreaElement>('.composer textarea')
+    if (field) {
+      field.focus()
+      field.setSelectionRange(field.value.length, field.value.length)
+    }
+    return Message.Saved()
+  }),
+})
+
+export const ScrollChatToEnd = Command.define('ScrollChatToEnd', {
+  args: {},
+  messages: [Message.Saved],
+  execute: () => Effect.sync(() => {
+    const list = globalThis.document?.querySelector<HTMLElement>('.messages')
+    list?.scrollTo({ top: list.scrollHeight, behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    return Message.Saved()
+  }),
+})
+
+/** Plain text for the clipboard: workspace references become their labels. */
+export const plainText = (c: Conversation, markdown: string): string =>
+  markdown.replace(/\[\[([^\]]+)\]\]/g, (_, id: string) => refFor(c, id)?.label ?? id)
+
 export const encodeStudio = (model: Model): string =>
   JSON.stringify({ version: 1, conversations: model.conversations, activeId: model.activeId, boardWidth: model.boardWidth })
 
@@ -77,7 +114,24 @@ export const restoreStudio = (raw: string | null, at: string): { model: Model; r
 
 const MaxInteractions = 120
 const MaxHistory = 5
-const StreamStep = 14
+/** Deterministic pacing: a short think, then a few words per tick, pausing at sentence and block ends. */
+const ThinkTicks = 14
+const pace = (seed: string, step: number) => {
+  let h = 2166136261
+  for (const ch of `${seed}:${step}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  return (h >>> 0) % 1000
+}
+export const nextStreamCut = (text: string, from: number, seed: string, step: number): { shown: number; hold: number } => {
+  const words = 1 + (pace(seed, step) % 4)
+  let i = from
+  for (let w = 0; w < words && i < text.length; w++) {
+    while (i < text.length && /\s/.test(text[i]!)) i++
+    while (i < text.length && !/\s/.test(text[i]!)) i++
+  }
+  const tail = text.slice(Math.max(0, i - 2), i + 2)
+  const hold = /\n\n/.test(text.slice(i, i + 2)) ? 7 : /[.!?:]$/.test(text.slice(0, i)) ? 3 + (pace(seed, step + 7) % 3) : /\n/.test(tail) ? 2 : 0
+  return { shown: Math.min(text.length, i), hold }
+}
 
 const updateActive = (model: Model, change: (c: Conversation) => Conversation): Model => ({
   ...model,
@@ -117,9 +171,10 @@ const userText = (action: ExplicitAction, selection: ReadonlyArray<ContextRef>, 
 }
 
 /** Start an assistant turn: compose the packet, run the director, review its patch. */
-const beginTurn = (model: Model, text: string, interaction: Interaction | null, at: string): Model => {
+const beginTurn = (model: Model, text: string, interaction: Interaction | null, at: string, context?: ReadonlyArray<ContextRef>): Model => {
   if (model.streaming) return model
-  const c = active(model)
+  const c0 = active(model)
+  const c = context ? { ...c0, selection: [...context] } : c0
   const selection = interaction?.type === 'edit-assumption' || interaction?.type === 'move-card' || interaction?.type === 'artifact-event'
     ? []
     : c.selection
@@ -127,6 +182,7 @@ const beginTurn = (model: Model, text: string, interaction: Interaction | null, 
   const userEntry: ChatEntry = {
     id: `m-${model.sequence}`, role: 'user', markdown: text, at,
     context: [...selection], packet: JSON.stringify(packet, null, 2), touched: [],
+    ...(interaction ? { interactionId: interaction.id } : {}),
   }
   const withUser: Conversation = { ...c, messages: [...c.messages, userEntry], selection: [], draft: '', updatedAt: at }
   const turn = respond(withUser, packet)
@@ -150,8 +206,9 @@ const beginTurn = (model: Model, text: string, interaction: Interaction | null, 
     ...updateActive(model, () => withUser),
     sequence: model.sequence + 2,
     narrowView: 'chat',
+    editing: null,
     streaming: {
-      conversationId: c.id, entry: assistant, shown: 0,
+      conversationId: c.id, entry: assistant, shown: 0, step: 0, hold: ThinkTicks,
       patch: patch ? { upsert: patch, focus } : null,
       scenario: turn.scenario ?? c.scenario,
       ...(turn.title ? { title: turn.title } : {}),
@@ -193,6 +250,7 @@ const finishStream = (model: Model, at: string): Model => {
   return {
     ...model,
     streaming: null,
+    boardUnseen: Boolean(patch) || model.boardUnseen === true,
     conversations: model.conversations.map((c) => {
       if (c.id !== s.conversationId) return c
       const next = patch ? applyPatch(c, patch.upsert, patch.focus, s.entry.id) : c
@@ -203,6 +261,29 @@ const finishStream = (model: Model, at: string): Model => {
         messages: [...next.messages, { ...s.entry, at }],
         updatedAt: at,
       }
+    }),
+  }
+}
+
+/** Keep what was shown; drop the workspace patch — a half answer must not reshape the Blackboard. */
+const stopStream = (model: Model, at: string): Model => {
+  const s = model.streaming
+  if (!s) return model
+  // References to objects that never reached the Blackboard become their plain labels.
+  const patch = s.patch as { upsert?: ReadonlyArray<Representation> } | null
+  const labels = new Map<string, string>()
+  for (const rep of patch?.upsert ?? []) for (const [id, entry] of objectIndex(rep.root)) labels.set(id, entry.label)
+  const conversation = model.conversations.find((x) => x.id === s.conversationId)
+  const kept = s.entry.markdown.slice(0, s.shown).trimEnd()
+    .replace(/\[\[[^\]]*$/, '')
+    .replace(/\[\[([^\]]+)\]\]/g, (whole, id: string) => (conversation && refFor(conversation, id) ? whole : labels.get(id) ?? id))
+  return {
+    ...model,
+    streaming: null,
+    conversations: model.conversations.map((x) => x.id !== s.conversationId ? x : {
+      ...x,
+      messages: [...x.messages, { ...s.entry, markdown: kept, touched: [], stopped: true, at }],
+      updatedAt: at,
     }),
   }
 }
@@ -225,7 +306,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
       return save({ ...model, conversations: [emptyConversation(id, at), ...model.conversations], activeId: id, sequence: model.sequence + 1, narrowView: 'chat' })
     },
     ToggledRail: () => ({ model: { ...model, railOpen: !model.railOpen } }),
-    SelectedNarrowView: ({ view }) => ({ model: { ...model, narrowView: view } }),
+    SelectedNarrowView: ({ view }) => ({ model: { ...model, narrowView: view, ...(view === 'board' ? { boardUnseen: false } : {}) } }),
     OpenedRecentPane: ({ conversationId, paneId }) => model.streaming ? { model } : save({
       ...model,
       activeId: conversationId,
@@ -244,7 +325,14 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     },
     SubmittedDraft: () => {
       const text = c.draft.trim()
-      return text ? save(beginTurn(model, text, null, at)) : { model }
+      if (!text) return { model }
+      const editing = model.editing ? c.messages.findIndex((m) => m.id === model.editing) : -1
+      if (editing >= 0 && !model.streaming) {
+        // Editing the last question replaces that turn. The Blackboard keeps its revisions and every human edit.
+        const trimmed = updateActive(model, (x) => ({ ...x, messages: x.messages.slice(0, editing) }))
+        return save(beginTurn(trimmed, text, null, at, c.messages[editing]!.context))
+      }
+      return save(beginTurn(model, text, null, at))
     },
     ClickedStarter: ({ prompt }) => save(beginTurn(model, prompt, null, at)),
     ClickedRef: ({ objectId }) => {
@@ -254,6 +342,7 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
       return save({
         ...updateActive(model, (x) => ({ ...x, focusPaneId: ref.paneId, selection: already ? x.selection : [...x.selection, ref] })),
         narrowView: 'board',
+        boardUnseen: false,
       })
     },
     InspectedPacket: ({ messageId }) => ({ model: { ...model, inspectPacket: messageId } }),
@@ -261,11 +350,59 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     TickedStream: () => {
       const s = model.streaming
       if (!s) return { model }
-      const shown = s.shown + StreamStep
-      return shown >= s.entry.markdown.length
-        ? save(finishStream(model, at))
-        : { model: { ...model, streaming: { ...s, shown } } }
+      const step = (s.step ?? 0) + 1
+      if ((s.hold ?? 0) > 0) return { model: { ...model, streaming: { ...s, step, hold: (s.hold ?? 0) - 1 } } }
+      if (s.shown >= s.entry.markdown.length) return save(finishStream(model, at))
+      const cut = nextStreamCut(s.entry.markdown, s.shown, s.entry.id, step)
+      return { model: { ...model, streaming: { ...s, step, shown: cut.shown, hold: cut.hold } } }
     },
+    StoppedStream: () => (model.streaming ? save(stopStream(model, at)) : { model }),
+    CopiedMessage: ({ messageId }) => {
+      const entry = c.messages.find((m) => m.id === messageId)
+      if (!entry) return { model }
+      return { model: { ...model, copied: messageId }, commands: [CopyText({ messageId, text: plainText(c, entry.markdown) })] }
+    },
+    ClearedCopied: ({ messageId }) => ({ model: model.copied === messageId ? { ...model, copied: null } : model }),
+    RetriedLast: () => {
+      if (model.streaming) return { model }
+      const lastUser = [...c.messages].reverse().find((m) => m.role === 'user')
+      if (!lastUser) return { model }
+      const index = c.messages.indexOf(lastUser)
+      const interaction = lastUser.interactionId ? c.interactions.find((i) => i.id === lastUser.interactionId) ?? null : null
+      const trimmed = updateActive(model, (x) => ({ ...x, messages: x.messages.slice(0, index) }))
+      return save(beginTurn(trimmed, lastUser.markdown, interaction, at, lastUser.context))
+    },
+    EditedLast: () => {
+      if (model.streaming) return { model }
+      const lastUser = [...c.messages].reverse().find((m) => m.role === 'user')
+      if (!lastUser) return { model }
+      return {
+        model: { ...updateActive(model, (x) => ({ ...x, draft: lastUser.markdown })), editing: lastUser.id, narrowView: 'chat' as const },
+        commands: [FocusComposer({})],
+      }
+    },
+    CancelledEdit: () => save({ ...updateActive(model, (x) => ({ ...x, draft: '' })), editing: null }),
+    PressedGlobalKey: ({ key, inField, meta }) => {
+      if (key === 'Escape') {
+        if (model.streaming) return save(stopStream(model, at))
+        if (model.inspectPacket) return { model: { ...model, inspectPacket: null } }
+        if (model.editing) return save({ ...updateActive(model, (x) => ({ ...x, draft: '' })), editing: null })
+        if (c.selection.length) return save(updateActive(model, (x) => ({ ...x, selection: [] })))
+        return { model }
+      }
+      if (!inField && !meta && key === '/') return { model, commands: [FocusComposer({})] }
+      if (inField && key === 'ArrowUp' && !c.draft && !model.streaming) {
+        const lastUser = [...c.messages].reverse().find((m) => m.role === 'user')
+        return lastUser
+          ? { model: { ...updateActive(model, (x) => ({ ...x, draft: lastUser.markdown })), editing: lastUser.id }, commands: [FocusComposer({})] }
+          : { model }
+      }
+      return { model }
+    },
+    FocusedComposer: () => ({ model, commands: [FocusComposer({})] }),
+    AskedAboutSelection: () => ({ model: { ...model, narrowView: 'chat' as const }, commands: [FocusComposer({})] }),
+    JumpedToLatest: () => ({ model, commands: [ScrollChatToEnd({})] }),
+    HoveredObject: ({ objectId }) => (model.hover ?? null) === objectId ? { model } : { model: { ...model, hover: objectId } },
 
     // ------------------------------------------------------------ workspace → conversation
     ToggledObject: ({ paneId, objectId }) => {
@@ -326,14 +463,16 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     StartedCardDrag: ({ cardId }) => ({ model: { ...model, dragCard: cardId } }),
     DroppedCard: ({ paneId, lane }) => {
       const cardId = model.dragCard
-      if (!cardId) return { model }
-      return moveCard({ ...model, dragCard: null }, c, paneId, cardId, lane, at, save)
+      if (!cardId) return { model: { ...model, dragOver: null } }
+      return moveCard({ ...model, dragCard: null, dragOver: null }, c, paneId, cardId, lane, at, save)
     },
+    DraggedOverLane: ({ lane }) => (model.dragOver ?? null) === lane ? { model } : { model: { ...model, dragOver: lane } },
+    EndedDrag: () => ({ model: { ...model, dragCard: null, dragPane: null, dragOver: null } }),
     MovedCard: ({ paneId, cardId, lane }) => moveCard(model, c, paneId, cardId, lane, at, save),
     DiscardedArtifactEvent: () => save(updateActive(model, (x) => ({ ...x, pendingArtifact: null }))),
 
     // ------------------------------------------------------------ panes
-    FocusedPane: ({ paneId }) => save(updateActive(model, (x) => ({ ...x, focusPaneId: paneId }))),
+    FocusedPane: ({ paneId }) => save({ ...updateActive(model, (x) => ({ ...x, focusPaneId: paneId })), narrowView: 'board', boardUnseen: false }),
     ToggledPin: ({ paneId }) => {
       const pane = c.panes.find((p) => p.rep.id === paneId)
       if (!pane) return { model }

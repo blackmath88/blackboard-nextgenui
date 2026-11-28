@@ -70,7 +70,7 @@ const opening = (scenario: Scenario): Turn => {
         markdown: [
           'Der Kern ist eine Frage der **Autorität**: Wer darf den gemeinsamen Zustand verändern, und wie bleibt nachvollziehbar, was Mensch und Modell beigetragen haben?',
           '',
-          'Ich sehe drei tragfähige Wege. Auf der Arbeitsfläche liegen jetzt eine [[arch.diagram]]-Landkarte und die Alternativen mit gewichteter Bewertung:',
+          'Ich sehe drei tragfähige Wege. Auf der Arbeitsfläche liegen jetzt eine [[arch.diagram]] und die Alternativen mit gewichteter Bewertung:',
           '',
           '1. [[opt.events]] — jede Interaktion wird ein typisiertes Ereignis; Ansichten und Modellkontext werden daraus abgeleitet.',
           '2. [[opt.shared]] — ein zusammenführbares Dokument, stark bei mehreren Personen.',

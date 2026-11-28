@@ -36,6 +36,7 @@ const context = await browser.newContext({
   ...(process.env.VIDEO === '1' ? { recordVideo: { dir: join(out, 'video'), size: { width: 1440, height: 900 } } } : {}),
   colorScheme: 'light',
   locale: 'de-CH',
+  permissions: ['clipboard-read', 'clipboard-write'],
 })
 const page = await context.newPage()
 const errors = []
@@ -180,8 +181,8 @@ await page.getByLabel('Nachricht').fill('Baue mir einen interaktiven Simulator f
 await page.getByLabel('Nachricht').press('Enter')
 await settle()
 const frame = page.frameLocator('iframe[data-artifact-id="art.onboarding"]')
-await frame.locator('#probe').filter({ hasText: 'Netzwerk' }).waitFor({ timeout: 5000 })
-const probe = await frame.locator('#probe').innerText()
+await frame.locator('#probe').filter({ hasText: /Isol/ }).waitFor({ timeout: 5000 })
+const probe = await frame.locator('#probe').getAttribute('data-detail') ?? await frame.locator('#probe').innerText()
 report.security.artifactSelfCheck = probe
 check('artifact: storage, host DOM and network blocked', /Speicher: gesperrt/.test(probe) && /Host-DOM: gesperrt/.test(probe) && /Netzwerk: gesperrt/.test(probe), probe)
 await frame.locator('#buddy').uncheck()
@@ -298,6 +299,13 @@ await page.getByRole('tab', { name: /^Blackboard/ }).click()
 await page.waitForTimeout(300)
 report.overflow.phoneBoard = await page.evaluate(() => document.documentElement.scrollWidth)
 await shot('14-phone-board')
+const pickable = page.locator('.board .pane').locator('.card-main, .record, g.dnode, .n-metric').first()
+await pickable.click().catch(() => undefined)
+await page.waitForTimeout(200)
+// The conversation may already hold a selection; a click then toggles it off.
+if (!(await page.locator('.board-tray').isVisible().catch(() => false))) { await pickable.click().catch(() => undefined); await page.waitForTimeout(200) }
+check('phone: selecting on the Blackboard shows a selection bar with actions', await page.locator('.board-tray').isVisible().catch(() => false))
+await page.locator('.board-tray').getByRole('button', { name: 'Aufheben' }).click().catch(() => undefined)
 check('no horizontal overflow at 390 px', report.overflow.phoneChat <= 390 && report.overflow.phoneBoard <= 390, JSON.stringify(report.overflow))
 await page.setViewportSize({ width: 1024, height: 768 })
 report.overflow.tablet = await page.evaluate(() => document.documentElement.scrollWidth)
@@ -317,6 +325,82 @@ await page.locator('.rail-item.conv', { hasText: 'Remote' }).click()
 await page.getByRole('tab', { name: 'Simulator' }).click()
 await page.waitForTimeout(800)
 await shot('17-dark-research-artifact')
+// ------------------------------------------------------------ 3d chat interaction quality
+await page.emulateMedia({ colorScheme: 'light' })
+await newConversation()
+// keyboard: "/" focuses the composer from anywhere
+await page.locator('body').click({ position: { x: 600, y: 300 } })
+await page.keyboard.press('/')
+check('"/" focuses the composer', await page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Nachricht'))
+await page.keyboard.type('Erste Zeile')
+await page.keyboard.press('Shift+Enter')
+await page.keyboard.type('zweite Zeile')
+check('Shift+Enter adds a line without sending', (await page.getByLabel('Nachricht').inputValue()) === 'Erste Zeile\nzweite Zeile' && (await page.locator('.msg').count()) === 0)
+const grown = await page.getByLabel('Nachricht').evaluate((el) => el.getBoundingClientRect().height)
+check('composer grows with multiline text', grown > 44, `${Math.round(grown)} px`)
+await page.getByLabel('Nachricht').fill('')
+// streaming: thinking state, then words; Esc stops and leaves the Blackboard unchanged
+await page.locator('.starter', { hasText: 'Architektur erkunden' }).click()
+await page.waitForTimeout(150)
+check('streaming starts with a thinking state', await page.locator('.msg.live .thinking').isVisible())
+await page.waitForTimeout(900)
+const partial = await page.locator('.msg.live').innerText()
+check('streamed text never shows raw markdown markers', !/\*\*|\[\[/.test(partial), partial.slice(0, 80))
+check('streamed references show labels, never raw ids', (await page.locator('.msg.live .ref.missing').count()) === 0 && !/arch\.|opt\./.test(partial))
+await page.keyboard.press('Escape')
+await page.waitForTimeout(200)
+check('Esc stops the answer, keeps the text, leaves the Blackboard untouched', (await page.locator('.msg.live').count()) === 0 && (await page.locator('.stopped').count()) === 1 && (await page.locator('.pane').count()) === 0)
+// retry: regenerates the last answer in place
+await page.getByRole('button', { name: 'Neu generieren' }).click()
+await settle()
+check('retry replaces the stopped answer (one question, one answer)', (await page.locator('.msg.user').count()) === 1 && (await page.locator('.msg.assistant').count()) === 1 && (await page.locator('.stopped').count()) === 0)
+// copy: plain text with labels instead of [[ids]]
+await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopieren' }).click()
+await page.waitForTimeout(150)
+const clip = await page.evaluate(() => navigator.clipboard.readText())
+check('copy puts readable text on the clipboard', clip.includes('Ereignisprotokoll') && !clip.includes('[['), clip.slice(0, 60))
+check('copy confirms in place', (await page.locator('.msg.assistant').last().getByRole('button', { name: 'Kopiert' }).count()) === 1)
+// correspondence: hovering a reference lights the object on the Blackboard
+await page.locator('.msg.assistant .ref', { hasText: 'Ereignisprotokoll' }).first().hover()
+await page.waitForTimeout(150)
+check('hovering a chat reference marks the Blackboard object', (await page.locator('.board .linked').count()) >= 1)
+await page.locator('.board .record').first().hover()
+await page.waitForTimeout(150)
+check('hovering a Blackboard object marks its chat reference', (await page.locator('.msg .ref.linked').count()) >= 1)
+// edit: ArrowUp in the empty composer edits the last question
+await page.getByLabel('Nachricht').focus()
+await page.keyboard.press('ArrowUp')
+await page.waitForTimeout(150)
+check('ArrowUp edits the last question', await page.locator('.editing-bar').isVisible() && /Synchronisation/.test(await page.getByLabel('Nachricht').inputValue()))
+await page.keyboard.press('Escape')
+await page.waitForTimeout(100)
+check('Esc cancels editing', (await page.locator('.editing-bar').count()) === 0)
+// scroll: reading earlier text is not interrupted by a streaming answer
+await page.getByLabel('Nachricht').fill('Mach daraus einen Umsetzungsplan.')
+await page.getByLabel('Nachricht').press('Enter')
+await page.waitForTimeout(700)
+await page.locator('.messages').evaluate((el) => { el.scrollTop = 0; el.dispatchEvent(new Event('scroll')) })
+await page.waitForTimeout(900)
+const held = await page.locator('.messages').evaluate((el) => el.scrollTop)
+check('scrolling up during a stream holds the reading position', held < 40, `scrollTop ${held}`)
+check('a jump-to-latest control appears while away', await page.locator('.jump').evaluate((el) => getComputedStyle(el).opacity === '1'))
+await settle()
+await page.locator('.jump').click()
+await page.waitForTimeout(800)
+const atEnd = await page.locator('.messages').evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop < 4)
+check('jump returns to the end', atEnd)
+// reduced motion: animations collapse, streaming dot does not pulse
+await page.emulateMedia({ reducedMotion: 'reduce' })
+await page.getByRole('tab', { name: 'Systemlandkarte' }).click()
+const motion = await page.evaluate(() => {
+  const body = document.querySelector('.pane-body')
+  const tab = document.querySelector('.tab')
+  return { body: body ? getComputedStyle(body).animationDuration : 'none', tab: tab ? getComputedStyle(tab, '::after').transitionDuration : 'none' }
+})
+check('reduced motion collapses animations and transitions', parseFloat(motion.body) <= 0.001 && parseFloat(motion.tab) <= 0.001, JSON.stringify(motion))
+await page.emulateMedia({ reducedMotion: 'no-preference' })
+await axe('interaction')
+
 check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
 report.finishedAt = new Date().toISOString()
 report.passed = report.checks.filter((c) => c.ok).length

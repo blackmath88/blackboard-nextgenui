@@ -78,9 +78,9 @@ export const artifactDocument = (html: string, dark: boolean): string => `<!doct
 <meta http-equiv="Content-Security-Policy" content="${ArtifactCsp}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--fg:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0a63d6;--bg:#fff;--soft:#f5f5f7;--good:#1f8a4c}
-[data-theme=dark]{--fg:#f2f2f7;--muted:#a1a1a6;--line:#38383a;--accent:#4c9aff;--bg:#1c1c1e;--soft:#2c2c2e;--good:#4cc27a}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+:root{color-scheme:light dark;--fg:#1b1b1d;--fg2:#46464b;--muted:#5f5f66;--line:#ebebe8;--line2:#dcdcd8;--accent:#0b63ce;--bg:#fff;--soft:#f2f2f0;--good:#1d7f47}
+[data-theme=dark]{--fg:#ededee;--fg2:#c7c7cb;--muted:#a8a8af;--line:#2c2c2f;--line2:#3a3a3e;--accent:#78b0ff;--bg:#262628;--soft:#2e2e31;--good:#5bc786}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 </style>
 <script>
 (() => {
@@ -110,28 +110,39 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-sy
 /** A miniature simulator the research conversation can generate. Synthetic model. */
 const simulatorHtml = `
 <style>
-.wrap{padding:14px 16px 16px}
-.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-label{display:flex;gap:6px;align-items:center;color:var(--muted)}
-input[type=range]{width:140px;accent-color:var(--accent)}
-.big{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)}
-canvas{width:100%;height:150px;display:block;border-top:1px solid var(--line);margin-top:6px}
-button{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:7px;padding:5px 10px;cursor:pointer}
-button:hover{border-color:var(--accent)}
-#probe{color:var(--muted);font-size:11px;margin-top:8px}
+.wrap{padding:16px 18px 14px}
+.controls{display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.toggle{display:inline-flex;gap:8px;align-items:center;color:var(--fg2);cursor:pointer;user-select:none}
+.toggle input{appearance:none;-webkit-appearance:none;margin:0;width:30px;height:18px;border-radius:9px;background:var(--line2);position:relative;cursor:pointer;transition:background .2s}
+.toggle input::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.22,.8,.24,1)}
+.toggle input:checked{background:var(--accent)}
+.toggle input:checked::after{transform:translateX(12px)}
+.toggle input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.team{display:inline-flex;gap:10px;align-items:center;color:var(--fg2)}
+.team output{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;min-width:1.5em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:20px;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--fg2) var(--p),var(--line2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.22)}
+.result{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.big{font-size:30px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;line-height:1.1}
+.big small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:4px}
+.muted{color:var(--muted);font-size:13px}
+canvas{width:100%;height:170px;display:block;margin-top:14px}
+button{font:inherit;font-size:13px;font-weight:500;border:0;background:var(--fg);color:var(--bg);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:hover{opacity:.86}
+#probe{color:var(--muted);font-size:11.5px;margin-top:6px}
 </style>
 <div class="wrap">
-  <div class="row">
-    <label><input type="checkbox" id="buddy" checked> Buddy</label>
-    <label><input type="checkbox" id="docs" checked> Dokumentation</label>
-    <label>Teamgrösse <input type="range" id="team" min="3" max="20" value="8"><span id="teamv">8</span></label>
+  <div class="controls">
+    <label class="toggle"><input type="checkbox" id="buddy" checked> Buddy</label>
+    <label class="toggle"><input type="checkbox" id="docs" checked> Dokumentation</label>
+    <label class="team">Teamgrösse <input type="range" id="team" min="3" max="20" value="8"><output id="teamv">8</output></label>
   </div>
-  <div class="row" style="justify-content:space-between">
-    <div><div class="big" id="weeks">8</div><div class="muted">Wochen bis zur vollen Produktivität · <span id="delta"></span></div></div>
+  <div class="result">
+    <div><div class="big"><span id="weeks">8</span><small>Wochen</small></div><div class="muted">bis zur vollen Produktivität · <span id="delta"></span></div></div>
     <button id="choose">Szenario übernehmen</button>
   </div>
-  <canvas id="curve" width="560" height="150" aria-label="Produktivitätskurve: gewähltes Szenario gegenüber ohne Struktur"></canvas>
+  <canvas id="curve" aria-label="Produktivitätskurve: gewähltes Szenario gegenüber ohne Struktur"></canvas>
   <div id="probe"></div>
 </div>
 <script>
@@ -144,26 +155,33 @@ const weeksFor = () => {
   return Math.round(w * 10) / 10;
 };
 const draw = () => {
-  const c = $('curve'), g = c.getContext('2d'), w = weeksFor();
+  const c = $('curve'), w = weeksFor(), dpr = devicePixelRatio || 1;
+  const cw = c.clientWidth || 560, ch = 170;
+  c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const css = getComputedStyle(document.documentElement);
   const muted = css.getPropertyValue('--muted'), line = css.getPropertyValue('--line'), accent = css.getPropertyValue('--accent'), fg = css.getPropertyValue('--fg');
-  const X = (t) => 44 + t / 16 * 496, Y = (p) => 122 - p * 104;
-  g.clearRect(0, 0, c.width, c.height);
-  g.font = '11px -apple-system, sans-serif'; g.lineWidth = 1;
-  for (let i = 0; i <= 16; i += 4) { g.strokeStyle = line; g.beginPath(); g.moveTo(X(i), 14); g.lineTo(X(i), 122); g.stroke(); g.fillStyle = muted; g.fillText(i + ' W', X(i) - 8, 140); }
-  g.fillStyle = muted; g.fillText('100 %', 4, Y(1) + 4); g.fillText('0 %', 16, Y(0) + 4);
+  const left = 40, right = cw - 14, X = (t) => left + t / 16 * (right - left), Y = (p) => 140 - p * 112;
+  g.clearRect(0, 0, cw, ch);
+  g.font = '11.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif'; g.lineWidth = 1; g.textAlign = 'center';
+  for (let i = 0; i <= 16; i += 4) { g.strokeStyle = line; g.beginPath(); g.moveTo(X(i), 24); g.lineTo(X(i), 140); g.stroke(); g.fillStyle = muted; g.fillText(i + ' W', X(i), 160); }
+  g.textAlign = 'right'; g.fillStyle = muted; g.fillText('100 %', left - 8, Y(1) + 4); g.fillText('0 %', left - 8, Y(0) + 4); g.textAlign = 'left';
   const curve = (weeks, color, dash) => { g.setLineDash(dash); g.strokeStyle = color; g.lineWidth = dash.length ? 1.5 : 2.5; g.beginPath(); for (let t = 0; t <= 16; t += 0.25) { const p = 1 - Math.exp(-3 * t / weeks); t ? g.lineTo(X(t), Y(p)) : g.moveTo(X(t), Y(p)); } g.stroke(); g.setLineDash([]); };
   curve(14, muted, [4, 4]);
   curve(w, accent, []);
   const p = 1 - Math.exp(-3);
   g.fillStyle = accent; g.beginPath(); g.arc(X(w), Y(p), 4.5, 0, Math.PI * 2); g.fill();
-  g.fillStyle = fg; g.fillText(String(w).replace('.', ',') + ' W', X(w) + 8, Y(p) + 16);
-  g.fillStyle = muted; g.beginPath(); g.arc(X(14), Y(p), 3.5, 0, Math.PI * 2); g.fill(); g.fillText('ohne Struktur: 14 W', X(14) - 50, Y(p) - 10);
-  g.strokeStyle = accent; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(X(w), Y(p) + 6); g.lineTo(X(w), 122); g.stroke(); g.globalAlpha = 1;
+  g.font = '600 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+  g.fillStyle = fg; g.textAlign = 'right'; g.fillText('Ihr Szenario · ' + String(w).replace('.', ',') + ' W', X(w) - 10, Y(p) - 12);
+  g.font = '11.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+  g.fillStyle = muted; g.beginPath(); g.arc(X(14), Y(p), 3.5, 0, Math.PI * 2); g.fill(); g.textAlign = 'right'; g.fillText('ohne Struktur · 14 W', X(14) - 8, Y(p) + 20); g.textAlign = 'left';
+  g.strokeStyle = accent; g.globalAlpha = 0.3; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(w), Y(p) + 6); g.lineTo(X(w), 140); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
   $('weeks').textContent = String(w).replace('.', ',');
   $('delta').textContent = w < 14 ? (14 - w).toFixed(0) + ' Wochen schneller als ohne Struktur' : 'so langsam wie ohne Struktur';
   $('teamv').textContent = $('team').value;
+  $('team').style.setProperty('--p', ((+$('team').value - 3) / 17 * 100) + '%');
 };
+addEventListener('resize', () => draw());
 ['buddy', 'docs', 'team'].forEach((id) => $(id).addEventListener('input', draw));
 blackboard.onState((state) => {
   if (typeof state.buddy === 'boolean') $('buddy').checked = state.buddy;
@@ -178,18 +196,18 @@ const probes = [];
 try { localStorage.length; probes.push('Speicher: offen'); } catch { probes.push('Speicher: gesperrt'); }
 try { parent.document.title; probes.push('Host-DOM: offen'); } catch { probes.push('Host-DOM: gesperrt'); }
 fetch('https://example.org/').then(() => { probes.push('Netzwerk: offen'); show(); }, () => { probes.push('Netzwerk: gesperrt'); show(); });
-const show = () => { $('probe').textContent = 'Sandbox · ' + probes.join(' · '); blackboard.emit('sandbox.probe', { storage: probes.join(',').includes('Speicher: gesperrt'), dom: probes.join(',').includes('Host-DOM: gesperrt'), network: probes.join(',').includes('Netzwerk: gesperrt') }); };
+const show = () => { const sealed = probes.every((x) => x.endsWith('gesperrt')); $('probe').textContent = sealed ? 'Isoliert geprüft: kein Zugriff auf Speicher, Seite oder Netzwerk' : 'Isolation unvollständig: ' + probes.join(' · '); $('probe').dataset.detail = probes.join(' · '); blackboard.emit('sandbox.probe', { storage: probes.join(',').includes('Speicher: gesperrt'), dom: probes.join(',').includes('Host-DOM: gesperrt'), network: probes.join(',').includes('Netzwerk: gesperrt') }); };
 </script>`
 
 export const onboardingSimulator: Representation = {
   id: 'research.simulator',
   title: 'Simulator',
-  purpose: 'Interaktives HTML-Artefakt · isoliert · synthetisches Modell',
+  purpose: 'Wie Buddy, Dokumentation und Teamgrösse die Einarbeitung verkürzen — vereinfachtes Modell',
   root: {
     type: 'section',
     children: [
       { type: 'artifact', id: 'art.onboarding', title: 'Einarbeitungs-Simulator', html: simulatorHtml, allowedEvents: ['scenario.chosen', 'sandbox.probe'], height: 300 },
-      { type: 'callout', tone: 'neutral', markdown: 'Das Artefakt läuft ohne Zugriff auf Speicher, Netzwerk oder diese Seite. Nur die Ereignisse *scenario.chosen* und *sandbox.probe* werden angenommen und geprüft.' },
+      { type: 'text', markdown: 'Spielen Sie Varianten durch. Erst **Szenario übernehmen** schickt Ihre Wahl ins Gespräch — vorher bleibt alles hier.' },
     ],
   },
 }

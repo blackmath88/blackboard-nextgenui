@@ -19,7 +19,7 @@ const fromEvents = <E extends Event>(target: EventTarget, names: ReadonlyArray<s
 
 async function* ticks(): AsyncGenerator<Message> {
   while (true) {
-    await new Promise((resolve) => setTimeout(resolve, 22))
+    await new Promise((resolve) => setTimeout(resolve, 28))
     yield Message.TickedStream()
   }
 }
@@ -56,6 +56,24 @@ export const studioSubscriptions = Subscription.make<Model, Message>()((entry) =
           event.type === 'pointermove'
             ? Message.MovedResize({ width: window.innerWidth - event.clientX })
             : Message.EndedResize()),
+  }),
+  keys: entry({ on: Schema.Boolean }, {
+    modelToDependencies: () => ({ on: true }),
+    dependenciesToStream: () => fromEvents<KeyboardEvent>(document, ['keydown'], (event) => {
+      const target = event.target as HTMLElement | null
+      const inField = !!target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.isContentEditable)
+      const composer = !!target?.closest?.('.composer')
+      if (event.key === 'Escape') return Message.PressedGlobalKey({ key: 'Escape', inField, meta: false })
+      if (event.key === '/' && !inField && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault()
+        return Message.PressedGlobalKey({ key: '/', inField, meta: false })
+      }
+      if (event.key === 'ArrowUp' && composer && inField && (target as HTMLTextAreaElement).value === '') {
+        event.preventDefault()
+        return Message.PressedGlobalKey({ key: 'ArrowUp', inField, meta: false })
+      }
+      return null
+    }),
   }),
   bridge: entry({ on: Schema.Boolean }, {
     modelToDependencies: () => ({ on: true }),

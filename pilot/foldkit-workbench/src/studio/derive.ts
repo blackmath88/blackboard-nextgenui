@@ -12,7 +12,8 @@
 import { labelOf } from './context.js'
 import { blocks } from './markdown.js'
 import type { ChatEntry, Conversation } from './model.js'
-import type { Node, Representation } from './spec.js'
+import { assumptionValues } from './model.js'
+import { evaluate, type Node, type Representation } from './spec.js'
 
 const plain = (text: string) => text.replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/\*\*|`|\*/g, '').trim()
 
@@ -78,40 +79,98 @@ const collect = (node: Node): Node[] => (node.type === 'section' || node.type ==
 
 export const OverviewId = 'overview'
 
+const lanesDone = /done|erledigt|fertig|abgeschlossen/i
+
 export const overviewOf = (c: Conversation): Representation | undefined => {
   if (c.panes.length === 0) return undefined
   const nodes = c.panes.flatMap((p) => collect(p.rep.root))
-  const decisions = nodes.flatMap((n) => (n.type === 'records' && n.variant === 'decision' ? n.items : []))
-  const questions = nodes.flatMap((n) => (n.type === 'records' && n.variant === 'question' ? n.items : []))
+  const unique = <T extends { id: string }>(list: T[]) => [...new Map(list.map((x) => [x.id, x])).values()]
+  const decisions = unique(nodes.flatMap((n) => (n.type === 'records' && n.variant === 'decision' ? n.items : [])))
+  const questions = unique(nodes.flatMap((n) => (n.type === 'records' && n.variant === 'question' ? n.items : [])))
+  const risks = unique(nodes.flatMap((n) => (n.type === 'records' && n.variant === 'risk' ? n.items : [])))
   const edits = Object.entries(c.assumptions)
   const moves = Object.entries(c.cards)
-  const explicit = c.interactions.filter((i) => i.explicit).length
-  const children: Node[] = [
-    {
-      type: 'grid', columns: 4, children: [
-        { type: 'metric', id: 'ov.turns', label: 'Antworten', value: c.messages.filter((m) => m.role === 'assistant').length },
-        { type: 'metric', id: 'ov.panes', label: 'Darstellungen', value: c.panes.length, note: `${c.panes.filter((p) => p.pinned).length} angeheftet` },
-        { type: 'metric', id: 'ov.edits', label: 'Ihre Änderungen', value: edits.length + moves.length, ...(edits.length + moves.length ? { tone: 'accent' as const } : {}) },
-        { type: 'metric', id: 'ov.actions', label: 'Aus der Fläche gefragt', value: explicit },
-      ],
-    },
-  ]
-  if (edits.length || moves.length) {
-    children.push({
-      type: 'table', id: 'ov.human',
-      columns: [{ key: 'what', label: 'Ihre Änderung' }, { key: 'from', label: 'Vorschlag', align: 'end' }, { key: 'to', label: 'Jetzt', align: 'end' }],
-      rows: [
-        ...edits.map(([id, e]) => ({ id: `ov.e.${id}`, cells: { what: labelOf(c, id)?.label ?? id, from: e.proposed.toLocaleString('de-CH'), to: e.value.toLocaleString('de-CH') }, tone: 'accent' as const })),
-        ...moves.map(([id, lane]) => ({ id: `ov.m.${id}`, cells: { what: labelOf(c, id)?.label ?? id, from: 'verschoben', to: ({ open: 'Offen', doing: 'In Arbeit', done: 'Erledigt' } as Record<string, string>)[lane] ?? lane }, tone: 'accent' as const })),
-      ],
-    })
+  const answers = c.messages.filter((m) => m.role === 'assistant')
+  const lastQuestion = [...c.messages].reverse().find((m) => m.role === 'user')
+
+  // Where we stand: one sentence, not a dashboard.
+  const count = (n: number, one: string, many: string) => `${n === 0 ? 'keine' : n} ${n === 1 ? one : many}`
+  const stand = [
+    `${count(answers.length, 'Antwort', 'Antworten')}, ${count(c.panes.length, 'Darstellung', 'Darstellungen')}`,
+    edits.length + moves.length ? `${count(edits.length + moves.length, 'eigene Änderung', 'eigene Änderungen')}` : '',
+    c.panes.some((p) => p.pinned) ? `${count(c.panes.filter((p) => p.pinned).length, 'angeheftete Fassung', 'angeheftete Fassungen')}` : '',
+  ].filter(Boolean).join(' · ')
+  void stand
+  const children: Node[] = lastQuestion ? [{ type: 'text', markdown: `Zuletzt gefragt: *${plain(lastQuestion.markdown).slice(0, 140)}*` }] : []
+
+  // Next steps, derived from what is unresolved — each one points at a real object.
+  const steps: string[] = []
+  // Warnings the Blackboard is showing right now (e.g. an overdrawn budget) come first.
+  const values = assumptionValues(c)
+  for (const pane of c.panes) {
+    for (const n of collect(pane.rep.root)) {
+      if (n.type !== 'callout' || (n.tone !== 'critical' && n.tone !== 'caution')) continue
+      if (n.showIf) {
+        const v = n.showIf.ref in values ? values[n.showIf.ref]! : evaluate({ ref: n.showIf.ref }, values, pane.rep.derived ?? {})
+        if (!Number.isFinite(v) || (n.showIf.min !== undefined && v < n.showIf.min) || (n.showIf.max !== undefined && v >= n.showIf.max)) continue
+      }
+      steps.push(`**${n.title ?? 'Achtung'}** in *${pane.rep.title}* — ${plain(n.markdown).split(/(?<=\.)\s/)[0]}`)
+    }
   }
+  const undiscussedEdits = (() => {
+    let last = -1
+    c.interactions.forEach((i, index) => { if (i.type === 'edit-assumption' && i.explicit) last = index })
+    return [...new Set(c.interactions.filter((i, index) => index > last && i.type === 'edit-assumption' && !i.explicit).flatMap((i) => i.objectIds))]
+  })()
+  if (undiscussedEdits.length) steps.push(`Auswirkungen Ihrer Änderung an ${undiscussedEdits.slice(0, 3).map((id) => `[[${id}]]`).join(', ')} besprechen`)
+  if (c.pendingArtifact) steps.push('Das im Simulator gewählte Szenario im Gespräch aufgreifen')
+  for (const q of questions.slice(0, 2)) steps.push(`Klären: [[${q.id}]]`)
+  for (const r of risks.filter((r) => r.tone === 'caution' || r.tone === 'critical').slice(0, 2)) steps.push(`Risiko absichern: [[${r.id}]]`)
+  const openCards = nodes.flatMap((n) => {
+    if (n.type !== 'board') return []
+    const doneLanes = new Set(n.lanes.filter((l) => lanesDone.test(l.id) || lanesDone.test(l.label)).map((l) => l.id))
+    return n.cards.filter((card) => !doneLanes.has(c.cards[card.id] ?? card.lane))
+  })
+  for (const card of openCards.slice(0, 3)) steps.push(`Weiter mit [[${card.id}]]`)
+  if (steps.length) children.push({ type: 'section', title: 'Nächste Schritte', children: [{ type: 'text', markdown: steps.slice(0, 6).map((step, i) => `${i + 1}. ${step}`).join('\n') }] })
+
   if (decisions.length) children.push({ type: 'section', title: 'Entscheidungen', children: [{ type: 'records', id: 'ov.decisions', variant: 'decision', items: decisions.map((d) => ({ ...d })) }] })
   if (questions.length) children.push({ type: 'section', title: 'Offene Fragen', children: [{ type: 'records', id: 'ov.questions', variant: 'question', items: questions.map((q) => ({ ...q })) }] })
-  const pinned = c.panes.filter((p) => p.pinned)
-  if (pinned.length) children.push({ type: 'callout', tone: 'neutral', title: 'Angeheftet', markdown: pinned.map((p) => `**${p.rep.title}** · Rev. ${p.revision}`).join(' · ') })
-  if (!decisions.length && !questions.length && !edits.length && !moves.length) {
-    children.push({ type: 'callout', tone: 'neutral', markdown: 'Noch keine Entscheidungen, offenen Fragen oder eigenen Änderungen. Sobald welche entstehen, sammeln sie sich hier.' })
+
+  if (edits.length || moves.length) {
+    children.push({
+      type: 'section', title: 'Ihre Änderungen', note: 'Gehören Ihnen und bleiben erhalten, auch wenn eine Darstellung neu entsteht.',
+      children: [{
+        type: 'table', id: 'ov.human',
+        columns: [{ key: 'what', label: 'Element' }, { key: 'from', label: 'Vorschlag', align: 'end' }, { key: 'to', label: 'Jetzt', align: 'end' }],
+        rows: [
+          ...edits.map(([id, e]) => {
+            const unit = nodes.flatMap((n) => (n.type === 'assumptions' ? n.items : [])).find((item) => item.id === id)?.unit
+            const show = (v: number) => `${v.toLocaleString('de-CH')}${unit ? (unit === '%' ? ' %' : ` ${unit}`) : ''}`
+            return { id: `ov.e.${id}`, cells: { what: labelOf(c, id)?.label ?? id, from: show(e.proposed), to: show(e.value) }, tone: 'accent' as const }
+          }),
+          ...moves.map(([id, lane]) => ({ id: `ov.m.${id}`, cells: { what: labelOf(c, id)?.label ?? id, from: 'verschoben', to: ({ open: 'Offen', doing: 'In Arbeit', done: 'Erledigt' } as Record<string, string>)[lane] ?? lane }, tone: 'accent' as const })),
+        ],
+      }],
+    })
   }
-  return { id: OverviewId, title: 'Überblick', purpose: 'Was wir entschieden, geändert und offen gelassen haben — vom Host abgeleitet, ohne Modellaufruf', root: { type: 'section', children } }
+
+  // How the workspace grew, turn by turn.
+  const history = answers.filter((m) => m.touched.length).slice(-6).map((m) => {
+    const index = c.messages.indexOf(m)
+    const asked = [...c.messages.slice(0, index)].reverse().find((x) => x.role === 'user')
+    const question = asked ? plain(asked.markdown) : ''
+    const titles = m.touched.map((id) => c.panes.find((p) => p.rep.id === id)?.rep.title ?? id)
+    return `- ${question.length > 70 ? `${question.slice(0, 68).trimEnd()} …` : question} → **${titles.join(', ')}**`
+  })
+  if (history.length) children.push({ type: 'section', title: 'Verlauf', children: [{ type: 'text', markdown: history.join('\n') }] })
+  children.push({
+    type: 'section', title: 'Auf dem Blackboard',
+    children: [{ type: 'text', markdown: c.panes.map((p) => `- **${p.rep.title}**${p.pinned ? ' (angeheftet)' : ''}${p.rep.purpose ? ` — ${p.rep.purpose}` : ''}`).join('\n') }],
+  })
+  if (!decisions.length && !questions.length && !steps.length) {
+    children.splice(lastQuestion ? 1 : 0, 0, { type: 'callout', tone: 'neutral', markdown: 'Noch keine Entscheidungen oder offenen Fragen. Sobald das Gespräch welche hervorbringt, sammeln sie sich hier — zusammen mit Ihren Änderungen und den nächsten Schritten.' })
+  }
+
+  return { id: OverviewId, title: 'Überblick', purpose: 'Entscheidungen, offene Fragen, Ihre Änderungen und was als Nächstes ansteht', root: { type: 'section', children } }
 }

@@ -12,7 +12,8 @@ export type Inline =
 export type Block =
   | { kind: 'heading'; level: number; text: string }
   | { kind: 'paragraph' | 'quote'; text: string }
-  | { kind: 'code'; text: string }
+  | { kind: 'code'; text: string; lang?: string }
+  | { kind: 'rule' }
   | { kind: 'list'; ordered: boolean; items: string[] }
   | { kind: 'table'; head: string[]; align: ('start' | 'end')[]; rows: string[][] }
 
@@ -25,12 +26,14 @@ export const blocks = (source: string): Block[] => {
     const line = lines[i]!
     const prev = out.at(-1)
     if (/^\s*```/.test(line)) {
+      const lang = /^\s*```\s*([\w+-]{1,20})/.exec(line)?.[1]
       const body: string[] = []
       i++
       while (i < lines.length && !/^\s*```/.test(lines[i]!)) body.push(lines[i++]!)
-      out.push({ kind: 'code', text: body.join('\n') })
+      out.push({ kind: 'code', text: body.join('\n'), ...(lang ? { lang } : {}) })
       continue
     }
+    if (/^\s*(---|\*\*\*|___)\s*$/.test(line)) { out.push({ kind: 'rule' }); continue }
     if (/^\s*\|/.test(line) && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] ?? '')) {
       const head = cells(line)
       const align = cells(lines[i + 1]!).map((c) => (c.endsWith(':') ? 'end' as const : 'start' as const))
@@ -83,4 +86,16 @@ export const inlines = (text: string): Inline[] => {
 }
 
 /** Cut streamed text so that a half-typed reference or marker never shows. */
-export const streamSafe = (text: string): string => text.replace(/\[\[[^\]]*$/, '').replace(/\*\*[^*]*$/, (m) => m.slice(2))
+export const streamSafe = (text: string): string => {
+  let safe = text.replace(/\[\[[^\]]*$/, '')
+  // An opening ** without its partner yet: hide the marker, keep the words.
+  if ((safe.match(/\*\*/g) ?? []).length % 2 === 1) {
+    const at = safe.lastIndexOf('**')
+    safe = safe.slice(0, at) + safe.slice(at + 2)
+  }
+  // An unterminated code fence renders as a code block that is still filling.
+  if ((safe.match(/^\s*```/gm) ?? []).length % 2 === 1) safe += '\n```'
+  // A table header without its separator row yet is held back.
+  safe = safe.replace(/\n\|[^\n]*$/, (m) => (/\|\s*:?-{2,}/.test(m) ? m : ''))
+  return safe
+}

@@ -15,7 +15,7 @@ const run = (model: Model, ...messages: Message[]) => messages.reduce((m, msg) =
 /** Drain the simulated stream so the assistant turn lands. */
 const settle = (model: Model) => {
   let m = model
-  for (let i = 0; i < 400 && m.streaming; i++) m = update(m, Message.TickedStream()).model
+  for (let i = 0; i < 4000 && m.streaming; i++) m = update(m, Message.TickedStream()).model
   return m
 }
 const start = (prompt: string) => settle(run(initialModel('2026-11-28T08:00:00.000Z'), Message.ClickedStarter({ prompt })))
@@ -312,5 +312,86 @@ describe('arranging and drafts', () => {
     expect(reorder(active(m).panes, 'nope', 'arch.map').length).toBe(2)
     m = run(m, Message.ChangedDraft({ value: 'halb geschrieben' }))
     expect(active(restoreStudio(encodeStudio(m), 'x').model).draft).toBe('halb geschrieben')
+  })
+})
+
+describe('premium chat behaviour', () => {
+  const ticks = (model: Model, n: number) => { let m = model; for (let i = 0; i < n; i++) m = update(m, Message.TickedStream()).model; return m }
+  const begin = () => run(initialModel('2026-11-28T08:00:00.000Z'), Message.ClickedStarter({ prompt: starters[0]!.prompt }))
+
+  it('streams deterministically: a short think, then whole words', () => {
+    const a = ticks(begin(), 30), b = ticks(begin(), 30)
+    expect(a.streaming?.shown).toBe(b.streaming?.shown)
+    expect(ticks(begin(), 10).streaming?.shown).toBe(0)
+    const shown = a.streaming!.shown
+    const text = a.streaming!.entry.markdown
+    expect(shown).toBeGreaterThan(0)
+    expect(/\s/.test(text[shown] ?? ' ')).toBe(true)
+  })
+
+  it('stopping keeps the visible text and leaves the Blackboard untouched', () => {
+    const m = run(ticks(begin(), 30), Message.StoppedStream())
+    const c = active(m)
+    expect(m.streaming).toBeNull()
+    expect(c.panes).toEqual([])
+    expect(c.messages.at(-1)?.stopped).toBe(true)
+    expect(c.messages.at(-1)!.markdown.length).toBeGreaterThan(0)
+  })
+
+  it('escape stops a running answer', () => {
+    const m = run(ticks(begin(), 30), Message.PressedGlobalKey({ key: 'Escape', inField: false, meta: false }))
+    expect(m.streaming).toBeNull()
+    expect(active(m).messages.at(-1)?.stopped).toBe(true)
+  })
+
+  it('retry replaces the last answer and keeps human edits', () => {
+    let m = start(starters[1]!.prompt)
+    m = run(m, Message.ChangedAssumption({ paneId: 'budget.plan', id: 'b.dev', value: 300_000 }))
+    const before = active(m).messages.length
+    m = settle(run(m, Message.RetriedLast()))
+    expect(active(m).messages.length).toBe(before)
+    expect(active(m).assumptions['b.dev']?.value).toBe(300_000)
+  })
+
+  it('editing the last question replaces that turn', () => {
+    let m = start(starters[0]!.prompt)
+    m = run(m, Message.EditedLast())
+    expect(m.editing).toBe(active(m).messages.find((x) => x.role === 'user')!.id)
+    m = settle(run(m, Message.ChangedDraft({ value: 'Sollen wir für den Sitzungsspeicher PostgreSQL oder SQLite verwenden?' }), Message.SubmittedDraft()))
+    const c = active(m)
+    expect(c.messages.filter((x) => x.role === 'user').map((x) => x.markdown)).toEqual(['Sollen wir für den Sitzungsspeicher PostgreSQL oder SQLite verwenden?'])
+    expect(m.editing).toBeNull()
+  })
+
+  it('never shows half a bold marker while streaming, and keeps finished ones', async () => {
+    const { streamSafe, inlines } = await import('./markdown.js')
+    expect(streamSafe('Der Kern ist **Autor')).toBe('Der Kern ist Autor')
+    expect(inlines(streamSafe('der **Autorität**: Wer')).some((p) => p.kind === 'strong')).toBe(true)
+    expect(streamSafe('A [[opt.ev')).toBe('A ')
+  })
+
+  it('the overview names next steps that point at real objects', async () => {
+    const { overviewOf } = await import('./derive.js')
+    let m = start(starters[0]!.prompt)
+    m = settle(run(m, Message.ChangedDraft({ value: 'Mach daraus einen Umsetzungsplan.' }), Message.SubmittedDraft()))
+    const rep = overviewOf(active(m))!
+    const json = JSON.stringify(rep)
+    expect(json).toContain('Nächste Schritte')
+    const refs = [...json.matchAll(/\[\[([^\]]+)\]\]/g)].map((x) => x[1]!)
+    expect(refs.length).toBeGreaterThan(0)
+    for (const id of refs) expect(active(m).panes.some((p) => JSON.stringify(p.rep).includes(`"id":"${id}"`)), id).toBe(true)
+  })
+
+  it('a stopped answer never keeps references to objects that never arrived', () => {
+    const m = run(ticks(begin(), 60), Message.StoppedStream())
+    const text = active(m).messages.at(-1)!.markdown
+    for (const [, id] of text.matchAll(/\[\[([^\]]+)\]\]/g)) expect(active(m).panes.some((p) => JSON.stringify(p.rep).includes(`"id":"${id}"`)), id).toBe(true)
+  })
+
+  it('the overview raises a warning the Blackboard is showing', async () => {
+    const { overviewOf } = await import('./derive.js')
+    let m = start(starters[1]!.prompt)
+    m = run(m, Message.ChangedAssumption({ paneId: 'budget.plan', id: 'b.dev', value: 320_000 }))
+    expect(JSON.stringify(overviewOf(active(m)))).toContain('Überzeichnet')
   })
 })

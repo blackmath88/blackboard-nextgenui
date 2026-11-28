@@ -25,6 +25,8 @@ npm ci
 npm run check                        # typecheck, unit/behaviour tests, build
 npm run dev -- --port 4330           # then open http://127.0.0.1:4330/studio.html
 node scripts/studio-acceptance.mjs   # browser acceptance (needs the dev server and Google Chrome; writes docs/build/evidence/run)
+LABEL=x node scripts/studio-gallery.mjs   # screenshots of 15 states at 390/1024/1440/1920 + dark → docs/build/screenshots/x
+LABEL=x node scripts/studio-motion.mjs    # motion scenes as screencast frames + flipbook → docs/build/evidence/x-motion
 ```
 
 Start from one of the four starters (Architektur, Budget, Forschung, Lernplan), or ask about PostgreSQL vs SQLite to see a replayed model-format reply. Select objects on the Blackboard; the tray above the composer offers the matching action. State is kept in `localStorage` under `blackboard.studio.v1`; **Labor zurücksetzen** in the rail clears it.

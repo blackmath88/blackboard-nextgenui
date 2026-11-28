@@ -24,6 +24,17 @@ export const Message = defineMessageUnion({
   InspectedPacket: { messageId: Schema.String },
   ClosedPacket: {},
   TickedStream: {},
+  StoppedStream: {},
+  CopiedMessage: { messageId: Schema.String },
+  ClearedCopied: { messageId: Schema.String },
+  RetriedLast: {},
+  EditedLast: {},
+  CancelledEdit: {},
+  PressedGlobalKey: { key: Schema.String, inField: Schema.Boolean, meta: Schema.Boolean },
+  FocusedComposer: {},
+  AskedAboutSelection: {},
+  JumpedToLatest: {},
+  HoveredObject: { objectId: Schema.NullOr(Schema.String) },
 
   // workspace → conversation
   ToggledObject: { paneId: Schema.String, objectId: Schema.String },
@@ -35,6 +46,8 @@ export const Message = defineMessageUnion({
   ResetAssumption: { id: Schema.String },
   StartedCardDrag: { cardId: Schema.String },
   DroppedCard: { paneId: Schema.String, lane: Schema.String },
+  DraggedOverLane: { lane: Schema.NullOr(Schema.String) },
+  EndedDrag: {},
   MovedCard: { paneId: Schema.String, cardId: Schema.String, lane: Schema.String },
   DiscardedArtifactEvent: {},
 

@@ -52,6 +52,10 @@ export const ChatEntry = Schema.Struct({
   refused: Schema.optional(Schema.String),
   /** Replayed model-format reply rather than the scripted director. */
   origin: Schema.optional(Schema.Literals(['director', 'replay'])),
+  /** The explicit workspace interaction that started this user turn, for retry. */
+  interactionId: Schema.optional(Schema.String),
+  /** The human stopped the response while it streamed; its patch was not applied. */
+  stopped: Schema.optional(Schema.Boolean),
 })
 export type ChatEntry = typeof ChatEntry.Type
 
@@ -102,6 +106,9 @@ export const Streaming = Schema.Struct({
   patch: Schema.NullOr(Schema.Unknown),
   scenario: Scenario,
   title: Schema.optional(Schema.String),
+  /** Deterministic pacing: tick counter and ticks left to wait (thinking, sentence ends). */
+  step: Schema.optional(Schema.Number),
+  hold: Schema.optional(Schema.Number),
 })
 export type Streaming = typeof Streaming.Type
 
@@ -136,6 +143,16 @@ export const Model = Schema.Struct({
   artifactHeights: Schema.Record(Schema.String, Schema.Number),
   /** Artifact bridge decisions, newest first. Not persisted. */
   bridgeLog: Schema.Array(BridgeEntry),
+  /** Object under the pointer in chat or Blackboard, mirrored on the other side. Not persisted. */
+  hover: Schema.optional(Schema.NullOr(Schema.String)),
+  /** Message whose text was just copied. Not persisted. */
+  copied: Schema.optional(Schema.NullOr(Schema.String)),
+  /** User message being edited in the composer. Not persisted. */
+  editing: Schema.optional(Schema.NullOr(Schema.String)),
+  /** The Blackboard changed while the phone showed the chat. Not persisted. */
+  boardUnseen: Schema.optional(Schema.Boolean),
+  /** Lane a card is being dragged over. Not persisted. */
+  dragOver: Schema.optional(Schema.NullOr(Schema.String)),
 })
 export type Model = typeof Model.Type
 
