@@ -1,0 +1,1068 @@
+{
+  "version": 1,
+  "note": "Synthetic. Generated from src/studio/eval/journeys.ts — do not edit by hand.",
+  "journeys": [
+    {
+      "id": "research",
+      "title": "Forschungsfrage → Synthese → Belege erkunden",
+      "proves": "Findings are tied to the sources that carry them, and a selected finding steers the next answer.",
+      "numbers": [
+        212,
+        2024,
+        148,
+        2023,
+        64,
+        2025,
+        97,
+        2025,
+        31,
+        2022,
+        3.1,
+        81,
+        2.4,
+        1.8,
+        5,
+        3
+      ],
+      "steps": [
+        {
+          "id": "research.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Was verkürzt die Einarbeitung neuer Teammitglieder wirklich? Verdichte das Dossier zu Befunden und zeig mir, worauf jeder Befund sich stützt.\n\nDossier (frei erfunden, nur diese fünf Studien verwenden):\n- S1: «Begleitete Einarbeitung in Produktteams», Institut Nordlicht (fiktiv), 2024, n = 212. Mit fester Ansprechperson erreichen neue Mitarbeitende die volle Produktivität 3,1 Wochen früher.\n- S2: «Dokumentation im ersten Quartal», Arbeitskreis Tessin (fiktiv), 2023, n = 148. Schriftliche Dokumentation wird erst ab der dritten Woche genutzt; davor fragen 81 % lieber eine Person.\n- S3: «Patenschaften in kleinen Teams», Werkstatt Aare (fiktiv), 2025, n = 64. Teams mit Patenschaft brauchen 2,4 Wochen weniger bis zur ersten eigenständigen Lieferung.\n- S4: «Start aus der Ferne», Institut Nordlicht (fiktiv), 2025, n = 97. Wer vollständig remote beginnt, braucht im Mittel 1,8 Wochen länger.\n- S5: «Remote-Onboarding, Fallstudie», Kollektiv Limmat (fiktiv), 2022, n = 31. Kein messbarer Unterschied zwischen Remote- und Präsenzstart.",
+          "expect": {
+            "patch": "required",
+            "kindsAnyOf": [
+              [
+                "records:finding",
+                "sources"
+              ],
+              [
+                "records:finding",
+                "table"
+              ]
+            ]
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "buddy-effect",
+                "allOf": [
+                  [
+                    "Ansprechperson",
+                    "Patenschaft",
+                    "Pate"
+                  ],
+                  [
+                    "3,1",
+                    "2,4"
+                  ]
+                ]
+              },
+              {
+                "id": "docs-later",
+                "allOf": [
+                  [
+                    "Dokumentation"
+                  ],
+                  [
+                    "dritten Woche",
+                    "Woche 3",
+                    "3. Woche",
+                    "81"
+                  ]
+                ]
+              },
+              {
+                "id": "remote-contested",
+                "allOf": [
+                  [
+                    "remote",
+                    "Ferne"
+                  ],
+                  [
+                    "widerspr",
+                    "uneinheitlich",
+                    "kein messbarer",
+                    "unklar",
+                    "nicht eindeutig"
+                  ]
+                ]
+              },
+              {
+                "id": "all-sources-present",
+                "allOf": [
+                  [
+                    "Begleitete Einarbeitung in Produktteams",
+                    "S1"
+                  ],
+                  [
+                    "Dokumentation im ersten Quartal",
+                    "S2"
+                  ],
+                  [
+                    "Patenschaften in kleinen Teams",
+                    "S3"
+                  ],
+                  [
+                    "Start aus der Ferne",
+                    "S4"
+                  ],
+                  [
+                    "Remote-Onboarding, Fallstudie",
+                    "S5"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "Homeoffice senkt die Produktivität dauerhaft"
+            ]
+          }
+        },
+        {
+          "id": "research.2",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Ansprechperson|Patenschaft|Pate"
+            ],
+            "action": "ask-why"
+          },
+          "prompt": "Warum hältst du diesen Befund für gut belegt?",
+          "expect": {
+            "patch": "optional"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "cites-both-studies",
+                "allOf": [
+                  [
+                    "S1",
+                    "Begleitete Einarbeitung",
+                    "Nordlicht"
+                  ],
+                  [
+                    "S3",
+                    "Patenschaften in kleinen Teams",
+                    "Aare"
+                  ]
+                ]
+              },
+              {
+                "id": "uses-sample-sizes",
+                "allOf": [
+                  [
+                    "212"
+                  ],
+                  [
+                    "64"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "research.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Welcher Befund ist am schwächsten belegt, und was würde ihn klären?",
+          "expect": {
+            "patch": "optional"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "names-remote-finding",
+                "allOf": [
+                  [
+                    "remote",
+                    "Ferne"
+                  ]
+                ]
+              },
+              {
+                "id": "gives-the-reason",
+                "allOf": [
+                  [
+                    "31",
+                    "Fallstudie",
+                    "kleine Stichprobe",
+                    "widerspr"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "Ansprechperson ist am schwächsten belegt"
+            ]
+          }
+        },
+        {
+          "id": "research.4",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Kurze Zwischenfrage: Was bedeutet «n» in diesen Angaben?",
+          "expect": {
+            "patch": "none"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "explains-n",
+                "allOf": [
+                  [
+                    "Stichprobe",
+                    "Anzahl",
+                    "Teilnehm",
+                    "Befragte"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Technologievergleich → Matrix → geänderte Prioritäten → neue Empfehlung",
+      "proves": "A human-owned weight changes the recommendation, and the reply follows the human value, not its own proposal.",
+      "numbers": [
+        3,
+        1,
+        2,
+        2,
+        5,
+        2,
+        2,
+        5,
+        3,
+        5,
+        5,
+        2,
+        2,
+        4,
+        3,
+        3,
+        31,
+        28,
+        22,
+        48,
+        39,
+        38,
+        5,
+        0,
+        5
+      ],
+      "steps": [
+        {
+          "id": "comparison.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Wir brauchen eine Warteschlange für Hintergrundaufträge. Vergleiche die drei Kandidaten und gib eine Empfehlung. Ich möchte die Gewichte selbst verändern können.\n\nVorgaben (frei erfunden; Punkte 0–5, höher ist besser):\nKriterien und Gewichte: Betriebsaufwand ×3, Kosten ×1, Durchsatz ×2, Erfahrung im Team ×2.\n- Lumen (Warteschlange in der bestehenden Datenbank): Betriebsaufwand 5, Kosten 2, Durchsatz 2, Erfahrung im Team 5.\n- Tessera (Eigenständiger Nachrichtendienst): Betriebsaufwand 3, Kosten 5, Durchsatz 5, Erfahrung im Team 2.\n- Kontor (Verwalteter Dienst beim Anbieter): Betriebsaufwand 2, Kosten 4, Durchsatz 3, Erfahrung im Team 3.",
+          "expect": {
+            "patch": "required",
+            "kindsAnyOf": [
+              [
+                "matrix",
+                "assumptions"
+              ]
+            ]
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "recommends-leader",
+                "allOf": [
+                  [
+                    "Lumen"
+                  ]
+                ]
+              },
+              {
+                "id": "leader-total",
+                "allOf": [
+                  [
+                    "31"
+                  ]
+                ]
+              },
+              {
+                "id": "names-all-options",
+                "allOf": [
+                  [
+                    "Lumen"
+                  ],
+                  [
+                    "Tessera"
+                  ],
+                  [
+                    "Kontor"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "Kontor liegt vorn"
+            ]
+          }
+        },
+        {
+          "id": "comparison.2",
+          "interaction": {
+            "type": "edit",
+            "label": "Kosten",
+            "value": 5
+          },
+          "prompt": "Ich habe das Gewicht geändert. Was bedeutet das für die Empfehlung?",
+          "expect": {
+            "patch": "optional",
+            "evolvesStep": "comparison.1"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "new-leader",
+                "allOf": [
+                  [
+                    "Tessera"
+                  ]
+                ]
+              },
+              {
+                "id": "new-leader-total",
+                "allOf": [
+                  [
+                    "48"
+                  ]
+                ]
+              },
+              {
+                "id": "acknowledges-human-weight",
+                "allOf": [
+                  [
+                    "Kosten"
+                  ],
+                  [
+                    "5"
+                  ]
+                ]
+              },
+              {
+                "id": "says-it-changed",
+                "allOf": [
+                  [
+                    "kippt",
+                    "ändert",
+                    "wechselt",
+                    "jetzt vorn",
+                    "neu vorn",
+                    "überholt",
+                    "statt"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "Lumen bleibt vorn",
+              "Lumen führt weiterhin"
+            ]
+          }
+        },
+        {
+          "id": "comparison.3",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Lumen",
+              "Tessera"
+            ],
+            "action": "compare"
+          },
+          "prompt": "Vergleiche „Lumen“ und „Tessera“.",
+          "expect": {
+            "patch": "optional"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "both-named",
+                "allOf": [
+                  [
+                    "Lumen"
+                  ],
+                  [
+                    "Tessera"
+                  ]
+                ]
+              },
+              {
+                "id": "uses-current-totals",
+                "allOf": [
+                  [
+                    "48"
+                  ],
+                  [
+                    "39"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "comparison.4",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Was heisst eigentlich «mindestens einmal zugestellt»? Ein Satz genügt.",
+          "expect": {
+            "patch": "none"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "explains-duplicates",
+                "allOf": [
+                  [
+                    "mehrfach",
+                    "doppelt",
+                    "Duplikat",
+                    "mehr als einmal",
+                    "wiederholt"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "title": "Projektgespräch → Plan → Abhängigkeiten → überarbeitete Zeitleiste",
+      "proves": "The plan is a working object: a moved card and a changed duration lead to a correct revised timeline.",
+      "numbers": [
+        1,
+        2,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1,
+        3,
+        6,
+        4,
+        5,
+        8,
+        5,
+        1,
+        3,
+        8,
+        4,
+        5,
+        10,
+        5,
+        8,
+        10,
+        2,
+        7,
+        3,
+        0
+      ],
+      "steps": [
+        {
+          "id": "project.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Mach aus diesen Aufgaben einen Plan, den ich bearbeiten kann, und sag mir, wann wir frühestens fertig sind.\n\nAufgaben (frei erfunden; Dauer in Wochen, „nach“ = Abhängigkeit):\n- Anforderungen klären: 1 Woche.\n- Datenmodell festlegen: 2 Wochen, nach Anforderungen klären.\n- Import bauen: 3 Wochen, nach Datenmodell festlegen.\n- Oberfläche bauen: 3 Wochen, nach Anforderungen klären.\n- Rechte und Rollen: 2 Wochen, nach Datenmodell festlegen.\n- Pilotbetrieb: 2 Wochen, nach Import bauen und Oberfläche bauen und Rechte und Rollen.\n- Schulung: 1 Woche, nach Oberfläche bauen.\nDrei Personen arbeiten parallel; Aufgaben ohne gemeinsame Abhängigkeit können gleichzeitig laufen.",
+          "expect": {
+            "patch": "required",
+            "kindsAnyOf": [
+              [
+                "board",
+                "timeline"
+              ],
+              [
+                "timeline",
+                "table"
+              ],
+              [
+                "board",
+                "diagram"
+              ]
+            ]
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "earliest-end",
+                "allOf": [
+                  [
+                    "8 Wochen",
+                    "Woche 8",
+                    "W8"
+                  ]
+                ]
+              },
+              {
+                "id": "critical-chain",
+                "allOf": [
+                  [
+                    "Anforderungen klären"
+                  ],
+                  [
+                    "Datenmodell festlegen"
+                  ],
+                  [
+                    "Import bauen"
+                  ],
+                  [
+                    "Pilotbetrieb"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "14 Wochen"
+            ]
+          }
+        },
+        {
+          "id": "project.2",
+          "interaction": {
+            "type": "move",
+            "label": "Anforderungen klären",
+            "lane": "Erledigt|Fertig|Abgeschlossen|Done"
+          },
+          "prompt": "Ich habe eine Aufgabe verschoben. Bewerte den Plan neu.",
+          "expect": {
+            "patch": "optional",
+            "evolvesStep": "project.1"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "acknowledges-move",
+                "allOf": [
+                  [
+                    "Anforderungen"
+                  ],
+                  [
+                    "erledigt",
+                    "fertig",
+                    "abgeschlossen"
+                  ]
+                ]
+              },
+              {
+                "id": "remaining-time",
+                "allOf": [
+                  [
+                    "7 Wochen",
+                    "Woche 8",
+                    "W8"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "project.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "„Import bauen“ dauert 2 Wochen länger als geplant. Wie verschiebt sich das Ende, und was ist jetzt die kritische Kette?",
+          "expect": {
+            "patch": "required",
+            "kindsAnyOf": [
+              [
+                "timeline"
+              ]
+            ],
+            "evolvesStep": "project.1"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "new-end",
+                "allOf": [
+                  [
+                    "10 Wochen",
+                    "Woche 10",
+                    "W10"
+                  ]
+                ]
+              },
+              {
+                "id": "shift",
+                "allOf": [
+                  [
+                    "2 Wochen",
+                    "um 2"
+                  ]
+                ]
+              },
+              {
+                "id": "critical-chain",
+                "allOf": [
+                  [
+                    "Anforderungen klären"
+                  ],
+                  [
+                    "Datenmodell festlegen"
+                  ],
+                  [
+                    "Import bauen"
+                  ],
+                  [
+                    "Pilotbetrieb"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "bleibt bei 8 Wochen"
+            ]
+          }
+        },
+        {
+          "id": "project.4",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Datenmodell"
+            ],
+            "action": "investigate"
+          },
+          "prompt": "Was hängt alles an dieser Aufgabe?",
+          "expect": {
+            "patch": "optional"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "all-dependents",
+                "allOf": [
+                  [
+                    "Import bauen"
+                  ],
+                  [
+                    "Rechte und Rollen"
+                  ],
+                  [
+                    "Pilotbetrieb"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "Schulung hängt am Datenmodell"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architekturgespräch → Systemdiagramm → Knoten wählen → vertiefte Erklärung",
+      "proves": "A selected node carries its identity into the next turn, and the diagram evolves without losing its nodes.",
+      "numbers": [
+        10,
+        9,
+        2,
+        3,
+        1
+      ],
+      "steps": [
+        {
+          "id": "architecture.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Zeig mir dieses System als Landkarte und erkläre in drei Sätzen, wie ein Auftrag durchläuft.\n\nSystem (frei erfunden):\nKomponenten: Browser-App (Oberfläche), API-Gateway (Zugang), Auftragsdienst (Dienste), Katalogdienst (Dienste), Ereignisbus (Vermittlung), Abrechnung (Nachgelagert), Benachrichtigung (Nachgelagert), Auftragsdatenbank (Daten), Suchindex (Daten), Zahlungsanbieter (Extern).\nVerbindungen (von → nach): Browser-App → API-Gateway; API-Gateway → Auftragsdienst; API-Gateway → Katalogdienst; Auftragsdienst → Ereignisbus; Auftragsdienst → Auftragsdatenbank; Katalogdienst → Suchindex; Ereignisbus → Abrechnung; Ereignisbus → Benachrichtigung; Abrechnung → Zahlungsanbieter.",
+          "expect": {
+            "patch": "required",
+            "kindsAnyOf": [
+              [
+                "diagram"
+              ]
+            ]
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "order-path",
+                "allOf": [
+                  [
+                    "Browser-App"
+                  ],
+                  [
+                    "API-Gateway"
+                  ],
+                  [
+                    "Auftragsdienst"
+                  ],
+                  [
+                    "Ereignisbus"
+                  ]
+                ]
+              },
+              {
+                "id": "all-components",
+                "allOf": [
+                  [
+                    "Browser-App"
+                  ],
+                  [
+                    "API-Gateway"
+                  ],
+                  [
+                    "Auftragsdienst"
+                  ],
+                  [
+                    "Katalogdienst"
+                  ],
+                  [
+                    "Ereignisbus"
+                  ],
+                  [
+                    "Abrechnung"
+                  ],
+                  [
+                    "Benachrichtigung"
+                  ],
+                  [
+                    "Auftragsdatenbank"
+                  ],
+                  [
+                    "Suchindex"
+                  ],
+                  [
+                    "Zahlungsanbieter"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "Katalogdienst → Ereignisbus",
+              "Katalogdienst sendet an den Ereignisbus"
+            ]
+          }
+        },
+        {
+          "id": "architecture.2",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Ereignisbus"
+            ],
+            "action": "investigate"
+          },
+          "prompt": "Untersuche diese Komponente genauer.",
+          "expect": {
+            "patch": "optional"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "incoming",
+                "allOf": [
+                  [
+                    "Auftragsdienst"
+                  ]
+                ]
+              },
+              {
+                "id": "outgoing",
+                "allOf": [
+                  [
+                    "Abrechnung"
+                  ],
+                  [
+                    "Benachrichtigung"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "Katalogdienst sendet an den Ereignisbus",
+              "Katalogdienst → Ereignisbus"
+            ]
+          }
+        },
+        {
+          "id": "architecture.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Was fällt alles aus, wenn der Ereignisbus stillsteht — und was läuft weiter?",
+          "expect": {
+            "patch": "optional"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "affected",
+                "allOf": [
+                  [
+                    "Abrechnung"
+                  ],
+                  [
+                    "Benachrichtigung"
+                  ],
+                  [
+                    "Zahlungsanbieter"
+                  ]
+                ]
+              },
+              {
+                "id": "unaffected",
+                "allOf": [
+                  [
+                    "Katalogdienst",
+                    "Suchindex",
+                    "Suche"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "architecture.4",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Füge zwischen API-Gateway und Katalogdienst einen Zwischenspeicher ein und zeig die Landkarte neu.",
+          "expect": {
+            "patch": "required",
+            "kindsAnyOf": [
+              [
+                "diagram"
+              ]
+            ],
+            "evolvesStep": "architecture.1"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "cache-added",
+                "allOf": [
+                  [
+                    "Zwischenspeicher",
+                    "Cache"
+                  ]
+                ]
+              },
+              {
+                "id": "keeps-components",
+                "allOf": [
+                  [
+                    "Browser-App"
+                  ],
+                  [
+                    "API-Gateway"
+                  ],
+                  [
+                    "Auftragsdienst"
+                  ],
+                  [
+                    "Katalogdienst"
+                  ],
+                  [
+                    "Ereignisbus"
+                  ],
+                  [
+                    "Abrechnung"
+                  ],
+                  [
+                    "Benachrichtigung"
+                  ],
+                  [
+                    "Auftragsdatenbank"
+                  ],
+                  [
+                    "Suchindex"
+                  ],
+                  [
+                    "Zahlungsanbieter"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Offene Frage → eine Oberfläche, die die Anwendung nicht vorgesehen hat",
+      "proves": "The model arranges the catalogue into a working tool of its own design, with parts that are wired to each other.",
+      "numbers": [
+        10,
+        20,
+        25,
+        25,
+        10,
+        90,
+        35,
+        100,
+        10,
+        7,
+        2,
+        5
+      ],
+      "steps": [
+        {
+          "id": "open.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Ich moderiere morgen eine Retrospektive. Bau mir etwas, womit ich den Ablauf vorbereiten und die Zeit pro Abschnitt austarieren kann — ich will sofort sehen, ob ich im Zeitfenster bleibe.\n\nRahmen (frei erfunden):\nRetrospektive für 7 Personen, Zeitfenster 90 Minuten.\nVorschlag für die Abschnitte: Ankommen 10 Min., Daten sammeln 20 Min., Einsichten 25 Min., Massnahmen 25 Min., Abschluss 10 Min..\nZwei Risiken: Eine Person dominiert das Gespräch. Massnahmen bleiben ohne Verantwortliche.",
+          "expect": {
+            "patch": "required",
+            "novel": true
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "all-parts",
+                "allOf": [
+                  [
+                    "Ankommen"
+                  ],
+                  [
+                    "Daten sammeln"
+                  ],
+                  [
+                    "Einsichten"
+                  ],
+                  [
+                    "Massnahmen"
+                  ],
+                  [
+                    "Abschluss"
+                  ]
+                ]
+              },
+              {
+                "id": "window",
+                "allOf": [
+                  [
+                    "90"
+                  ]
+                ]
+              },
+              {
+                "id": "risks-kept",
+                "allOf": [
+                  [
+                    "dominiert",
+                    "Redeanteil",
+                    "Vielredner"
+                  ],
+                  [
+                    "Verantwortlich"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "open.2",
+          "interaction": {
+            "type": "edit",
+            "label": "Einsichten",
+            "value": 35
+          },
+          "prompt": "Ich habe einen Abschnitt verlängert. Wo würdest du kürzen?",
+          "expect": {
+            "patch": "optional",
+            "evolvesStep": "open.1"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "new-total",
+                "allOf": [
+                  [
+                    "100"
+                  ]
+                ]
+              },
+              {
+                "id": "overrun",
+                "allOf": [
+                  [
+                    "10 Minuten",
+                    "10 Min",
+                    "um 10"
+                  ]
+                ]
+              },
+              {
+                "id": "acknowledges-edit",
+                "allOf": [
+                  [
+                    "Einsichten"
+                  ],
+                  [
+                    "35"
+                  ]
+                ]
+              }
+            ],
+            "mustNot": [
+              "bleibt bei 90 Minuten"
+            ]
+          }
+        },
+        {
+          "id": "open.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "prompt": "Zeig mir denselben Ablauf zusätzlich als Zeitstrahl mit Uhrzeiten, Start um 14:00 Uhr. Meine Änderung soll bleiben.",
+          "expect": {
+            "patch": "required",
+            "evolvesStep": "open.1"
+          },
+          "reference": {
+            "facts": [
+              {
+                "id": "start-time",
+                "allOf": [
+                  [
+                    "14:00",
+                    "14.00",
+                    "14 Uhr"
+                  ]
+                ]
+              },
+              {
+                "id": "keeps-edit",
+                "allOf": [
+                  [
+                    "35"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

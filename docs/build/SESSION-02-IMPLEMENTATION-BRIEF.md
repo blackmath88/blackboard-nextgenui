@@ -1,12 +1,25 @@
 # Session 02 implementation brief — proposed, not started
 
-This is a proposed implementation brief, not authorisation to run inference. The dedicated `GENERATIVE-EXPERIENCE-SESSION-02-HANDOFF.md` and original Session 02 section remain authoritative historical handoffs, unchanged. Session 01.5 closure `3786f7b` is accepted as implementation closure, not merge-ready. Integration is being verified separately on `codex/studio-integration-01`, based on PR #18 head `f14c803` with the later `1a7a23e` mobile round reconciled; see [integration evidence and verdict](SESSION-015-INTEGRATION.md). Do not use the earlier closure's verification as evidence for the combined candidate.
+This is a proposed implementation brief, not authorisation to run inference. The dedicated `GENERATIVE-EXPERIENCE-SESSION-02-HANDOFF.md` and original Session 02 section remain authoritative historical handoffs, unchanged. Session 01.5 closure `3786f7b` is accepted as implementation closure, not merge-ready. Integration is being verified separately on `codex/studio-integration-01`, based on PR #18 head `f14c803` with the later `1a7a23e` mobile round and `e0c85c8` offline preparation reconciled; see [integration evidence and verdict](SESSION-015-INTEGRATION.md). Do not use the earlier closure's verification as evidence for the combined candidate.
 
 ## Outcome to prove
 
 A person asks a question; Blackboard chooses a useful representation; the person interacts with stable objects; the next explicit conversational action carries those interactions into the reply and evolves the same workspace. A convincing result requires this complete loop, not merely attractive streaming text or a collection of panels. Text-only answers remain valid when a visual adds no value.
 
 Use the existing Effect/Foldkit update architecture, catalogue schema, typed interaction log, stable IDs, separate human-owned values, revision history, pins and artifact sandbox. UI copy remains German. No new architecture, Knowledge Lab integration, real data, expanded scenario library or separate artifact origin in this slice.
+
+## New upstream preparation, preserved with limits
+
+PR #18 `e0c85c8` adds an offline evaluator, semantic helper, composition measures and a committed **five-journey, 19-step** synthetic set. These are preserved without wiring them into the studio or adding a provider. Its preparation/base recommendation is historical relative to this integration. The 19-step experiment is complementary to the existing 21-turn handoff; choosing a final live rubric/set remains an explicit decision before any calls.
+
+Independent source review identified gaps that must not be mistaken for completed acceptance criteria:
+
+- `eval/semantic.ts` combines old and replacement IDs, so references to removed objects can pass; source IDs are not restricted to actual sources. Validate against the effective post-patch workspace, with pane qualification and source types, before runtime adoption.
+- The headless runner manually mirrors interactions; clamping, reverting to proposed values and interaction-log provenance differ from the studio. Reuse the tested interaction semantics or prove equivalence with traces before treating evaluator outcomes as UI-loop evidence.
+- Continuity scoring excludes missing/refused evolution outputs from its denominator. Include those failures and retain human composition/utility review; structural novelty is a diagnostic, not a requirement to add unnecessary components.
+- Proposal prices, unchecked usage and unreserved failed-call spend do not prove a hard budget. Timeout/cancellation are missing. Keep the transport synthetic until authorised controls have independent negative tests; no claims about provider availability or prices are verified here.
+
+The offline stub tests exercise this package only. They do not prove live model quality or waive the implementation slice below.
 
 ## First implementation slice: entirely offline
 
@@ -44,7 +57,7 @@ Close or explicitly carry the Session 01.5 verification findings first; record t
 
 ## Independent design and research missions
 
-Desktop Design Studio and Generative UI Research Lab are planned independent Fable missions. This brief neither launches them nor narrows their exploration to the present renderer. Their briefs, execution budgets and results are not present here. No research proposal is an accepted architectural decision.
+Desktop Design Studio and Generative UI Research Lab are planned independent Fable missions. This brief neither launches them nor narrows their exploration to the present renderer. The imported upstream preparation contains proposed collaboration contracts and reports a Design Studio branch; its execution budgets and results are not independently verified here. No research proposal is an accepted architectural decision.
 
 Review later exhibits against questions, not a preset implementation: Does the representation fit this conversation? Can a person manipulate meaningful persistent objects and see the next reply acknowledge their action? Are revision continuity, human ownership and recovery understandable? Does the workspace remain coherent as the question changes, including when no new visual is useful? Can the result work with keyboard, touch, dark mode and reduced motion?
 

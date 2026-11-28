@@ -47,6 +47,10 @@ def export(ref, paths):
             target.chmod(0o700 if item.mode & 0o111 else 0o600)
 
 export(head, ['pilot/foldkit-workbench', 'pilot/app'])
+# Synthetic, committed test fixture required by the offline Session02 evaluator.
+eval_set = 'docs/build/evidence/session-02/eval-set.json'
+if subprocess.run(['git', '-C', str(repo), 'cat-file', '-e', head + ':' + eval_set], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+    export(head, [eval_set])
 if baseline:
     # The documented comparison only accepts identical legacy trees; otherwise review scope first.
     candidate_tree = git('rev-parse', head + ':pilot/app').strip()
