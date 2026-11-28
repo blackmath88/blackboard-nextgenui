@@ -5,7 +5,7 @@
 import { Runtime } from 'foldkit'
 import { Model } from './model.js'
 import { StudioStorageKey } from './model.js'
-import { makeStudioUpdate, restoreStudio } from './update.js'
+import { LoadMath, makeStudioUpdate, restoreStudio } from './update.js'
 import { studioSubscriptions } from './subscriptions.js'
 import { studioView } from './view.js'
 
@@ -26,7 +26,7 @@ const restoreNote = restored
 
 Runtime.run(Runtime.makeApplication({
   Model,
-  init: () => ({ model }),
+  init: () => ({ model, commands: [LoadMath({})] }),
   update: makeStudioUpdate({ now }),
   view: (current, h) => studioView(current, h, { restoreNote, bootedAt }),
   subscriptions: studioSubscriptions,

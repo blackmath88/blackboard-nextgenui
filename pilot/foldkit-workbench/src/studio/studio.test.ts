@@ -15,7 +15,7 @@ const run = (model: Model, ...messages: Message[]) => messages.reduce((m, msg) =
 /** Drain the simulated stream so the assistant turn lands. */
 const settle = (model: Model) => {
   let m = model
-  for (let i = 0; i < 4000 && m.streaming; i++) m = update(m, Message.TickedStream()).model
+  for (let i = 0; i < 4000 && m.streaming; i++) m = update(m, Message.TickedStream({})).model
   return m
 }
 const start = (prompt: string) => settle(run(initialModel('2026-11-28T08:00:00.000Z'), Message.ClickedStarter({ prompt })))
@@ -337,7 +337,7 @@ describe('arranging and drafts', () => {
 })
 
 describe('premium chat behaviour', () => {
-  const ticks = (model: Model, n: number) => { let m = model; for (let i = 0; i < n; i++) m = update(m, Message.TickedStream()).model; return m }
+  const ticks = (model: Model, n: number) => { let m = model; for (let i = 0; i < n; i++) m = update(m, Message.TickedStream({})).model; return m }
   const begin = () => run(initialModel('2026-11-28T08:00:00.000Z'), Message.ClickedStarter({ prompt: starters[0]!.prompt }))
 
   it('streams deterministically: a short think, then whole words', () => {

@@ -1,0 +1,58 @@
+{
+  "resolverRules": "MAP * ~NOTFOUND , EXCLUDE 127.0.0.1:4395",
+  "phases": [
+    {
+      "phase": "launch",
+      "at": 368
+    },
+    {
+      "phase": "owned-load",
+      "at": 1692
+    },
+    {
+      "phase": "api-navigation",
+      "at": 1758
+    },
+    {
+      "phase": "idle",
+      "at": 2262
+    },
+    {
+      "phase": "teardown",
+      "at": 3764
+    }
+  ],
+  "perPhase": {
+    "owned-load": {
+      "http": 0,
+      "ws": 0
+    },
+    "api-navigation": {
+      "http": 0,
+      "ws": 0
+    },
+    "idle": {
+      "http": 0,
+      "ws": 0
+    },
+    "teardown": {
+      "http": 0,
+      "ws": 0
+    }
+  },
+  "ownedLoad": "failed: frame.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:4395/studio.html",
+  "apiNavigation": "refused-by-guard",
+  "pageNavigation": null,
+  "results": {},
+  "blocked": [
+    "goto http://127.0.0.1:4396/api-nav"
+  ],
+  "connections": {
+    "4396": [],
+    "4397": []
+  },
+  "netLog": {
+    "sources": 0,
+    "bySource": {}
+  }
+}

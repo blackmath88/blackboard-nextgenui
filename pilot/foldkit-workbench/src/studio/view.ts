@@ -16,10 +16,10 @@ import { Option } from 'effect'
 import { artifactDocument } from './artifact.js'
 import { labelOf } from './context.js'
 import { starters } from './director.js'
-import { blocks, inlines, streamSafe } from './markdown.js'
+import { blocks, inlines, streamSafe, mathMarkup, type Inline, type Block } from './markdown.js'
 import { Message, type ExplicitAction } from './message.js'
 import { type ChatEntry, type Model, type Pane, active, assumptionValues } from './model.js'
-import { AutoGrow, FollowStudioChat, RevealActiveTab } from './mount.js'
+import { AutoGrow, FollowStudioChat, RevealActiveTab, OrientSplit } from './mount.js'
 import { evaluate, objectIndex, type Expr, type Node, type Representation, type Tone } from './spec.js'
 import { undiscussed } from './update.js'
 import { OverviewId, overviewOf, promotable } from './derive.js'
@@ -73,7 +73,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   // Until the human resizes it, the Blackboard takes the larger share on wide screens.
   const boardWidth = model.boardWidth === 560 ? 'max(560px, 40vw)' : `${model.boardWidth}px`
 
-  const hoverOn = (id: string) => [h.OnMouseEnter(Message.HoveredObject({ objectId: id })), h.OnMouseLeave(Message.HoveredObject({ objectId: null }))]
+  const hoverOn = (id: string) => [h.DataAttribute('oid', id), h.OnMouseEnter(Message.HoveredObject({ objectId: id })), h.OnMouseLeave(Message.HoveredObject({ objectId: null }))]
 
   // Labels of representations still arriving with the streaming answer: never paint a raw id.
   const pendingLabels = new Map<string, { kind: string; label: string }>()
@@ -83,13 +83,17 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   const typo = (text: string) => text.replace(/(\d)'(\d{3})/g, '$1’$2')
 
   // ------------------------------------------------------------ inline text
-  const inlineNodes = (text: string): Array<Html | string> =>
-    inlines(text).map((part) => {
+  const inlineNodes = (input: string | ReadonlyArray<Inline>): Array<Html | string> =>
+    (typeof input === 'string' ? inlines(input) : input).map((part): Html | string => {
       switch (part.kind) {
         case 'text': return typo(part.text)
-        case 'strong': return h.strong([], [typo(part.text)])
-        case 'em': return h.em([], [part.text])
+        case 'strong': return h.strong([], inlineNodes(part.children))
+        case 'em': return h.em([], inlineNodes(part.children))
+        case 'del': return h.del([], inlineNodes(part.children))
         case 'code': return h.code([], [part.text])
+        case 'break': return h.br([])
+        case 'math': return model.mathReady ? h.span([h.Class('math'), h.InnerHTML(mathMarkup(part.tex, false))], []) : h.code([h.Class('math-src')], [part.tex])
+        case 'link': return h.a([h.Href(part.href), h.Target('_blank'), h.Rel('noopener noreferrer nofollow')], inlineNodes(part.children))
         case 'ref': {
           const label = labelOf(c, part.id)
           if (!label) {
@@ -100,7 +104,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
           }
           return h.span([
             h.Role('button'), h.Tabindex(0),
-            h.Class(`ref${selected.has(part.id) ? ' on' : ''}${hover === part.id ? ' linked' : ''}`),
+            h.DataAttribute('ref', part.id), h.Class(`ref${selected.has(part.id) ? ' on' : ''}${hover === part.id ? ' linked' : ''}`),
             h.Title(`${label.kind} · auf dem Blackboard zeigen`),
             h.OnClick(Message.ClickedRef({ objectId: part.id })),
             ...hoverOn(part.id),
@@ -110,24 +114,38 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
       }
     })
 
-  const prose = (markdown: string, cls = 'prose'): Html =>
-    h.div([h.Class(cls)], blocks(markdown).map((b) => {
-      switch (b.kind) {
-        case 'heading': return b.level <= 2 ? h.h3([h.Class('md-h')], inlineNodes(b.text)) : h.h4([h.Class('md-h')], inlineNodes(b.text))
-        case 'paragraph': return h.p([], inlineNodes(b.text))
-        case 'quote': return h.blockquote([], [h.p([], inlineNodes(b.text))])
-        case 'rule': return h.hr([])
-        case 'code': return h.div([h.Class('md-code')], [
-          ...(b.lang ? [h.div([h.Class('md-code-head')], [b.lang])] : []),
-          h.pre([], [h.code([], [b.text])]),
-        ])
-        case 'list': return (b.ordered ? h.ol : h.ul)([], b.items.map((i) => h.li([], inlineNodes(i))))
-        case 'table': return h.div([h.Class('md-table')], [h.table([], [
-          h.thead([], [h.tr([], b.head.map((cell, i) => h.th([h.Class(b.align[i] === 'end' ? 'num' : '')], inlineNodes(cell))))]),
-          h.tbody([], b.rows.map((row) => h.tr([], row.map((cell, i) => h.td([h.Class(b.align[i] === 'end' ? 'num' : '')], inlineNodes(cell)))))),
-        ])])
+  const alignClass = (a: 'start' | 'end' | 'center' | undefined) => (a === 'end' ? 'num' : a === 'center' ? 'mid' : '')
+  /** `base` is the heading level a top-level Markdown heading maps to (keeps the page outline in order). */
+  const blockNodes = (list: ReadonlyArray<Block>, base: number): Html[] => list.map((b): Html => {
+    switch (b.kind) {
+      case 'heading': {
+        // Replies usually open at "##": "#" and "##" both map to the first rank.
+        const rank = Math.max(1, Math.min(3, b.level - 1))
+        const level = base + rank - 1
+        const tag = level <= 2 ? h.h2 : level === 3 ? h.h3 : level === 4 ? h.h4 : h.h5
+        return tag([h.Class(`md-h md-h${rank}`)], inlineNodes(b.inline))
       }
-    }))
+      case 'paragraph': return h.p([], inlineNodes(b.inline))
+      case 'quote': return h.blockquote([], blockNodes(b.blocks, base))
+      case 'rule': return h.hr([])
+      case 'math': return model.mathReady ? h.div([h.Class('math-block'), h.InnerHTML(mathMarkup(b.tex, true))], []) : h.div([h.Class('math-block')], [h.code([h.Class('math-src')], [b.tex])])
+      case 'code': return h.div([h.Class('md-code')], [
+        ...(b.lang ? [h.span([h.Class('md-code-head')], [b.lang])] : []),
+        h.pre([h.Tabindex(0), ...(b.lang ? [h.AriaLabel(`Code, ${b.lang}`)] : [h.AriaLabel('Code')])], [h.code([], [b.text])]),
+      ])
+      case 'list': return (b.ordered ? h.ol : h.ul)([...(b.items.some((i) => i.checked !== undefined) ? [h.Class('tasks')] : []), ...(b.ordered && b.start !== undefined ? [h.Attribute('start', String(b.start))] : [])], b.items.map((item) => h.li([], [
+        ...(item.checked !== undefined ? [h.span([h.Class(`task${item.checked ? ' done' : ''}`), h.Role('img'), h.AriaLabel(item.checked ? 'erledigt' : 'offen')], [item.checked ? '✓' : ''])] : []),
+        ...inlineNodes(item.inline),
+        ...blockNodes(item.blocks, base),
+      ])))
+      case 'table': return h.div([h.Class('md-table'), h.Tabindex(0), h.Role('group'), h.AriaLabel('Tabelle')], [h.table([], [
+        h.thead([], [h.tr([], b.headInline.map((cell, i) => h.th([h.Class(alignClass(b.align[i]))], inlineNodes(cell))))]),
+        h.tbody([], b.rowsInline.map((row) => h.tr([], row.map((cell, i) => h.td([h.Class(alignClass(b.align[i]))], inlineNodes(cell)))))),
+      ])])
+    }
+  })
+
+  const prose = (markdown: string, cls = 'prose', base = 2): Html => h.div([h.Class(cls)], blockNodes(blocks(markdown), base))
 
   // ------------------------------------------------------------ rail
   const pinnedPanes = model.conversations.flatMap((conv) => conv.panes.filter((p) => p.pinned).map((p) => ({ conv, p }))).slice(0, 6)
@@ -171,7 +189,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   const message = (entry: ChatEntry, live = false): Html => {
     if (entry.role === 'user') {
       const last = entry.id === lastUserId
-      return h.li([h.Class(`msg user${model.editing === entry.id ? ' editing' : ''}`), h.Key(entry.id)], [
+      return h.li([h.Class(`msg user${model.editing === entry.id ? ' editing' : ''}`), h.Key(entry.id), h.DataAttribute('message-id', entry.id)], [
         ...(entry.context.length ? [h.div([h.Class('msg-context')], entry.context.map((ref) =>
           h.button([h.Type('button'), h.Class(`ctx${hover === ref.objectId ? ' linked' : ''}`), h.Title(ref.kind), h.OnClick(Message.ClickedRef({ objectId: ref.objectId })), ...hoverOn(ref.objectId)], [ref.label])))] : []),
         h.div([h.Class('bubble')], [prose(entry.markdown)]),
@@ -660,7 +678,10 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
       ]),
     ]),
     focus
-      ? (secondary ? h.div([h.Class('panes')], [paneView(focus, 'primary'), paneView(secondary, 'secondary')]) : paneView(focus, 'primary'))
+      ? (secondary ? h.div([h.Class('panes'), h.Style({ '--split-first': `${model.splitRatio}fr`, '--split-second': `${1 - model.splitRatio}fr` })], [paneView(focus, 'primary'),
+        h.div([h.Class('split-resizer'), h.Role('separator'), h.AriaOrientation('vertical'), h.OnMount(OrientSplit()), h.Tabindex(0), h.AriaLabel('Aufteilung der beiden Darstellungen'), h.AriaValuemin(30), h.AriaValuemax(70), h.AriaValuenow(Math.round(model.splitRatio * 100)),
+          h.OnPointerDown(() => Option.some(Message.StartedSplitResize())),
+          h.OnKeyDownPreventDefault(key => ['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(key) ? Option.some(Message.NudgedSplit({ delta: key === 'ArrowLeft' || key === 'ArrowUp' ? -0.05 : 0.05 })) : Option.none())], []), paneView(secondary, 'secondary')]) : paneView(focus, 'primary'))
       : h.div([h.Class('board-empty')], [
           ...(streaming && pendingPatch ? [
             h.div([h.Class('progress'), h.AriaHidden(true)], [h.span([], [])]),
@@ -671,12 +692,16 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
             h.p([h.Class('board-empty-sub')], ['Sobald das Gespräch Struktur bekommt, erscheint sie hier — und bleibt, während Sie weiterdenken.']),
           ]),
         ]),
-    ...(c.selection.length ? [h.div([h.Class('board-tray narrow-only'), h.Role('group'), h.AriaLabel('Auswahl auf dem Blackboard')], [
-      h.span([h.Class('board-tray-count')], [`${c.selection.length} ausgewählt`]),
-      h.button([h.Type('button'), h.Class('quiet'), h.OnClick(Message.ClearedSelection())], ['Aufheben']),
-      h.span([h.Class('spacer')], []),
-      ...actions.map(([action, label]) => actButton(action, label)),
-      h.button([h.Type('button'), h.Class('act ghost-act'), h.OnClick(Message.AskedAboutSelection())], ['Fragen']),
+    ...(c.selection.length || edits.length || moves.length || c.pendingArtifact ? [h.div([h.Class('board-tray narrow-only'), h.Role('group'), h.AriaLabel('Aktionen auf dem Blackboard')], [
+      ...(c.selection.length ? [
+        h.span([h.Class('board-tray-count')], [`${c.selection.length} ausgewählt`]),
+        h.button([h.Type('button'), h.Class('quiet'), h.OnClick(Message.ClearedSelection())], ['Aufheben']),
+        ...actions.map(([action, label]) => actButton(action, label)),
+        h.button([h.Type('button'), h.Class('act ghost-act'), h.OnClick(Message.AskedAboutSelection())], ['Fragen']),
+      ] : []),
+      ...(edits.length ? [actButton('edit-assumption', 'Auswirkungen besprechen')] : []),
+      ...(moves.length ? [actButton('move-card', 'Plan neu bewerten')] : []),
+      ...(c.pendingArtifact ? [actButton('artifact-event', 'Im Gespräch aufgreifen')] : []),
     ])] : []),
     ...(model.showLog ? [h.div([h.Class('log'), h.Role('region'), h.AriaLabel('Interaktionsprotokoll')], [
       h.div([h.Class('log-head')], [h.h3([], ['Interaktionsprotokoll']), h.span([h.Class('faint')], ['typisiert, neueste zuerst'])]),

@@ -10,9 +10,8 @@
  */
 
 import { labelOf } from './context.js'
-import { blocks } from './markdown.js'
-import type { ChatEntry, Conversation } from './model.js'
-import { assumptionValues } from './model.js'
+import { blocks, type Block } from './markdown.js'
+import { assumptionValues, type ChatEntry, type Conversation, type Pane } from './model.js'
 import { evaluate, type Node, type Representation } from './spec.js'
 
 const plain = (text: string) => text.replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/\*\*|`|\*/g, '').trim()
@@ -23,6 +22,22 @@ export const numeric = (text: string): number | undefined => {
   if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return undefined
   return Number(cleaned)
 }
+
+/** An item's own text on one line: soft-wrapped continuation lines belong to it (nested blocks are held separately). */
+const oneLine = (text: string) => plain(text.replace(/\s*\n\s*/g, ' '))
+
+/** Plain text of nested blocks under a list item, so promotion does not drop them. */
+const nestedText = (list: ReadonlyArray<Block>): string => list.map((b): string => {
+  switch (b.kind) {
+    case 'list': return b.items.map((item) => [`${item.checked === true ? '✓ ' : item.checked === false ? '☐ ' : ''}${oneLine(item.text)}`, nestedText(item.blocks)].filter(Boolean).join(' (') + (item.blocks.length ? ')' : '')).join(' · ')
+    case 'paragraph': case 'heading': return oneLine(b.text)
+    case 'quote': return nestedText(b.blocks)
+    case 'code': return b.text
+    case 'math': return b.tex
+    case 'table': return b.rows.map((row) => row.map(plain).join(' | ')).join(' · ')
+    case 'rule': return ''
+  }
+}).filter(Boolean).join(' — ')
 
 export const promotable = (entry: ChatEntry): number[] =>
   blocks(entry.markdown).flatMap((b, i) => (b.kind === 'table' || (b.kind === 'list' && b.items.length >= 3) ? [i] : []))
@@ -60,14 +75,20 @@ export const promoteBlock = (entry: ChatEntry, index: number, at: string): Repre
   if (block.kind === 'list') {
     return {
       id: base,
-      title: heading && heading.kind === 'heading' ? plain(heading.text).slice(0, 60) : `${plain(block.items[0] ?? 'Punkte').split(/\s+—\s+|:\s+/)[0]!.slice(0, 28)} …`,
+      title: heading && heading.kind === 'heading' ? plain(heading.text).slice(0, 60) : `${plain(block.items[0]?.text ?? 'Punkte').split(/\s+—\s+|:\s+/)[0]!.slice(0, 28)} …`,
       purpose: 'Aus dem Gespräch übernommen — einzeln auswählbar',
       root: {
         type: 'records', id: `${base}.list`, variant: 'finding',
         items: block.items.slice(0, 20).map((item, i) => {
-          const text = plain(item)
+          // The first line becomes title/detail; nested content and task state travel with the item.
+          const text = oneLine(item.text)
           const [title, ...rest] = text.split(/\s+—\s+|:\s+/)
-          return { id: `${base}.i${i}`, title: (title ?? text).slice(0, 160), ...(rest.length ? { detail: rest.join(' — ').slice(0, 600) } : {}) }
+          const detail = [rest.join(' — '), nestedText(item.blocks)].filter(Boolean).join(' — ')
+          return {
+            id: `${base}.i${i}`, title: (title ?? text).slice(0, 160),
+            ...(detail ? { detail: detail.slice(0, 600) } : {}),
+            ...(item.checked !== undefined ? { meta: item.checked ? 'Erledigt' : 'Offen', ...(item.checked ? { tone: 'positive' as const } : {}) } : {}),
+          }
         }),
       },
     }
@@ -76,6 +97,35 @@ export const promoteBlock = (entry: ChatEntry, index: number, at: string): Repre
 }
 
 const collect = (node: Node): Node[] => (node.type === 'section' || node.type === 'grid' ? [node, ...node.children.flatMap(collect)] : [node])
+
+/** Every object with a stable id in a representation, serialised for comparison. */
+const snapshot = (value: unknown, into: Map<string, string> = new Map()): Map<string, string> => {
+  if (Array.isArray(value)) value.forEach((v) => snapshot(v, into))
+  else if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    if (typeof record['id'] === 'string') into.set(record['id'], JSON.stringify(record))
+    Object.values(record).forEach((v) => snapshot(v, into))
+  }
+  return into
+}
+
+/**
+ * What the pane's current revision added or changed against the one it
+ * replaced, by stable object id. Empty for a first revision. Presentation only:
+ * it tells the reader where to look after a reply evolved a representation.
+ */
+export const revisionChanges = (pane: Pane): Map<string, 'new' | 'changed'> => {
+  const out = new Map<string, 'new' | 'changed'>()
+  const previous = pane.history[0]
+  if (!previous) return out
+  const before = snapshot(previous.root)
+  for (const [id, data] of snapshot(pane.rep.root)) {
+    const old = before.get(id)
+    if (old === undefined) out.set(id, 'new')
+    else if (old !== data) out.set(id, 'changed')
+  }
+  return out
+}
 
 export const OverviewId = 'overview'
 

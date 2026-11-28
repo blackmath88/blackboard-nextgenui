@@ -1,0 +1,71 @@
+{
+  "startedAt": "2026-11-28T17:57:10.275Z",
+  "stages": [
+    "guard",
+    "check"
+  ],
+  "harnesses": [
+    "acceptance",
+    "ux",
+    "shots"
+  ],
+  "ports": {
+    "dev": 4330,
+    "prod": 4331
+  },
+  "results": [
+    {
+      "stage": "guard",
+      "name": "guard-test",
+      "ms": 4061,
+      "log": "guard/guard-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "typecheck",
+      "ms": 11697,
+      "log": "check/typecheck.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "unit",
+      "ms": 7840,
+      "log": "check/unit.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "build",
+      "ms": 1036,
+      "log": "check/build.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    }
+  ],
+  "isolation": {
+    "netns": "net:[4026532871]",
+    "userns": "user:[4026532928]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "finishedAt": "2026-11-28T17:57:34.939Z",
+  "ok": true
+}

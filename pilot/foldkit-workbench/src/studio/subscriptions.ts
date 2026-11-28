@@ -20,7 +20,7 @@ const fromEvents = <E extends Event>(target: EventTarget, names: ReadonlyArray<s
 async function* ticks(): AsyncGenerator<Message> {
   while (true) {
     await new Promise((resolve) => setTimeout(resolve, 28))
-    yield Message.TickedStream()
+    yield Message.TickedStream({ reduced: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false })
   }
 }
 
@@ -56,6 +56,17 @@ export const studioSubscriptions = Subscription.make<Model, Message>()((entry) =
           event.type === 'pointermove'
             ? Message.MovedResize({ width: window.innerWidth - event.clientX })
             : Message.EndedResize()),
+  }),
+  splitResize: entry({ resizing: Schema.Boolean }, {
+    modelToDependencies: model => ({ resizing: model.resizingSplit }),
+    dependenciesToStream: ({ resizing }) => !resizing ? Stream.empty : fromEvents<PointerEvent>(window, ['pointermove', 'pointerup', 'pointercancel'], event => {
+      if (event.type !== 'pointermove') return Message.EndedResize()
+      const panes = document.querySelector<HTMLElement>('.panes')
+      if (!panes) return null
+      const box = panes.getBoundingClientRect()
+      const vertical = getComputedStyle(panes).gridTemplateColumns.split(' ').length === 1
+      return Message.MovedSplit({ ratio: vertical ? (event.clientY - box.top) / box.height : (event.clientX - box.left) / box.width })
+    }),
   }),
   keys: entry({ on: Schema.Boolean }, {
     modelToDependencies: () => ({ on: true }),

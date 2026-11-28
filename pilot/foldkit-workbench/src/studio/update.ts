@@ -1,3 +1,4 @@
+import { streamSafe, nextShown, loadMath } from './markdown.js'
 /**
  * The studio's single pure update.
  *
@@ -56,10 +57,21 @@ export const SendArtifactState = Command.define('SendArtifactState', {
 
 export const CopyText = Command.define('CopyText', {
   args: { messageId: Schema.String, text: Schema.String },
-  messages: [Message.ClearedCopied],
+  messages: [Message.FinishedCopy],
   execute: ({ messageId, text }) => Effect.promise(async () => {
-    try { await globalThis.navigator?.clipboard?.writeText(text) } catch { /* clipboard may be unavailable */ }
-    await new Promise((resolve) => setTimeout(resolve, 1600))
+    try {
+      if (!globalThis.navigator?.clipboard?.writeText) throw new Error('Clipboard unavailable')
+      await globalThis.navigator.clipboard.writeText(text)
+      return Message.FinishedCopy({ messageId })
+    } catch { return Message.FinishedCopy({ messageId: null }) }
+  }),
+})
+
+export const ClearCopiedLater = Command.define('ClearCopiedLater', {
+  args: { messageId: Schema.String },
+  messages: [Message.ClearedCopied],
+  execute: ({ messageId }) => Effect.promise(async () => {
+    await new Promise(resolve => setTimeout(resolve, 1600))
     return Message.ClearedCopied({ messageId })
   }),
 })
@@ -82,7 +94,7 @@ export const ScrollChatToEnd = Command.define('ScrollChatToEnd', {
   messages: [Message.Saved],
   execute: () => Effect.sync(() => {
     const list = globalThis.document?.querySelector<HTMLElement>('.messages')
-    list?.scrollTo({ top: list.scrollHeight, behavior: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    list?.scrollTo({ top: list.scrollHeight, behavior: 'instant' })
     return Message.Saved()
   }),
 })
@@ -90,6 +102,12 @@ export const ScrollChatToEnd = Command.define('ScrollChatToEnd', {
 /** Plain text for the clipboard: workspace references become their labels. */
 export const plainText = (c: Conversation, markdown: string): string =>
   markdown.replace(/\[\[([^\]]+)\]\]/g, (_, id: string) => refFor(c, id)?.label ?? id)
+
+export const LoadMath = Command.define('LoadMath', {
+  args: {},
+  messages: [Message.LoadedMath],
+  execute: () => Effect.promise(() => loadMath()).pipe(Effect.map((ready) => Message.LoadedMath({ ready }))),
+})
 
 export const encodeStudio = (model: Model): string =>
   JSON.stringify({ version: 1, conversations: model.conversations, activeId: model.activeId, boardWidth: model.boardWidth })
@@ -274,7 +292,7 @@ const stopStream = (model: Model, at: string): Model => {
   const labels = new Map<string, string>()
   for (const rep of patch?.upsert ?? []) for (const [id, entry] of objectIndex(rep.root)) labels.set(id, entry.label)
   const conversation = model.conversations.find((x) => x.id === s.conversationId)
-  const kept = s.entry.markdown.slice(0, s.shown).trimEnd()
+  const kept = streamSafe(s.entry.markdown.slice(0, s.shown)).trimEnd()
     .replace(/\[\[[^\]]*$/, '')
     .replace(/\[\[([^\]]+)\]\]/g, (whole, id: string) => (conversation && refFor(conversation, id) ? whole : labels.get(id) ?? id))
   return {
@@ -296,14 +314,14 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
   return Message.match(message, {
     // ------------------------------------------------------------ navigation
     SelectedConversation: ({ id }) => model.conversations.some((x) => x.id === id) && !model.streaming
-      ? save({ ...model, activeId: id, inspectPacket: null, ...(model.split ? { split: false, boardWidth: model.widthBeforeSplit ?? model.boardWidth, widthBeforeSplit: null } : {}) })
+      ? save({ ...model, activeId: id, inspectPacket: null, railOpen: true, ...(model.split ? { split: false, boardWidth: model.widthBeforeSplit ?? model.boardWidth, widthBeforeSplit: null } : {}) })
       : { model },
     StartedConversation: () => {
       if (model.streaming) return { model }
       const empty = model.conversations.find((x) => x.messages.length === 0)
-      if (empty) return save({ ...model, activeId: empty.id, narrowView: 'chat' })
+      if (empty) return save({ ...model, activeId: empty.id, narrowView: 'chat', railOpen: true })
       const id = `c-${model.sequence}`
-      return save({ ...model, conversations: [emptyConversation(id, at), ...model.conversations], activeId: id, sequence: model.sequence + 1, narrowView: 'chat' })
+      return save({ ...model, conversations: [emptyConversation(id, at), ...model.conversations], activeId: id, sequence: model.sequence + 1, narrowView: 'chat', railOpen: true })
     },
     ToggledRail: () => ({ model: { ...model, railOpen: !model.railOpen } }),
     SelectedNarrowView: ({ view }) => ({ model: { ...model, narrowView: view, ...(view === 'board' ? { boardUnseen: false } : {}) } }),
@@ -347,21 +365,26 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     },
     InspectedPacket: ({ messageId }) => ({ model: { ...model, inspectPacket: messageId } }),
     ClosedPacket: () => ({ model: { ...model, inspectPacket: null } }),
-    TickedStream: () => {
+    LoadedMath: ({ ready }) => ({ model: { ...model, mathReady: ready } }),
+    TickedStream: ({ reduced }) => {
       const s = model.streaming
       if (!s) return { model }
       const step = (s.step ?? 0) + 1
       if ((s.hold ?? 0) > 0) return { model: { ...model, streaming: { ...s, step, hold: (s.hold ?? 0) - 1 } } }
       if (s.shown >= s.entry.markdown.length) return save(finishStream(model, at))
-      const cut = nextStreamCut(s.entry.markdown, s.shown, s.entry.id, step)
+      const cadence = nextStreamCut(s.entry.markdown, s.shown, s.entry.id, step)
+      const cut = { shown: nextShown(s.entry.markdown, s.shown, reduced, Math.max(1, cadence.shown - s.shown)), hold: reduced ? 0 : cadence.hold }
       return { model: { ...model, streaming: { ...s, step, shown: cut.shown, hold: cut.hold } } }
     },
     StoppedStream: () => (model.streaming ? save(stopStream(model, at)) : { model }),
     CopiedMessage: ({ messageId }) => {
       const entry = c.messages.find((m) => m.id === messageId)
       if (!entry) return { model }
-      return { model: { ...model, copied: messageId }, commands: [CopyText({ messageId, text: plainText(c, entry.markdown) })] }
+      return { model, commands: [CopyText({ messageId, text: plainText(c, entry.markdown) })] }
     },
+    FinishedCopy: ({ messageId }) => messageId
+      ? { model: { ...model, copied: messageId }, commands: [ClearCopiedLater({ messageId })] }
+      : { model: { ...model, copied: null, notice: 'Kopieren wurde vom Browser nicht erlaubt.' } },
     ClearedCopied: ({ messageId }) => ({ model: model.copied === messageId ? { ...model, copied: null } : model }),
     RetriedLast: () => {
       if (model.streaming) return { model }
@@ -530,7 +553,11 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     // ------------------------------------------------------------ layout
     StartedResize: () => ({ model: { ...model, resizing: true } }),
     MovedResize: ({ width }) => ({ model: { ...model, boardWidth: clampWidth(width) } }),
-    EndedResize: () => save({ ...model, resizing: false }),
+    EndedResize: () => save({ ...model, resizing: false, resizingSplit: false }),
+    ResetBoardWidth: () => save({ ...model, boardWidth: 560 }),
+    StartedSplitResize: () => ({ model: { ...model, resizingSplit: true } }),
+    MovedSplit: ({ ratio }) => ({ model: { ...model, splitRatio: Number.isFinite(ratio) ? Math.max(0.3, Math.min(0.7, ratio)) : 0.5 } }),
+    NudgedSplit: ({ delta }) => ({ model: { ...model, splitRatio: Math.max(0.3, Math.min(0.7, model.splitRatio + delta)) } }),
     NudgedBoard: ({ delta }) => save({ ...model, boardWidth: clampWidth(model.boardWidth + delta) }),
 
     // ------------------------------------------------------------ artifact bridge

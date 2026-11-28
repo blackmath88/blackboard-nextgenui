@@ -1,0 +1,590 @@
+{
+  "base": "http://127.0.0.1:4331/studio.html",
+  "startedAt": "2026-11-28T18:14:40.622Z",
+  "checks": [
+    {
+      "name": "composer: Shift+Enter adds lines and the field grows",
+      "ok": true,
+      "detail": "33 px → 78 px"
+    },
+    {
+      "name": "composer: Shift+Enter does not send",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "composer: Enter during IME composition does not send",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "composer: multi-line draft survives reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "composer: height is capped and scrolls inside",
+      "ok": true,
+      "detail": "208 px"
+    },
+    {
+      "name": "markdown: raw HTML and javascript: links are inert text",
+      "ok": true,
+      "detail": "{\"flag\":null,\"elements\":0,\"jsLinks\":0}"
+    },
+    {
+      "name": "streaming: text only ever grows",
+      "ok": true,
+      "detail": "53 steps over 1949 ms"
+    },
+    {
+      "name": "streaming: no state ends inside a word",
+      "ok": true,
+      "detail": "0 mid-word states"
+    },
+    {
+      "name": "streaming: steady cadence (median step ≤ 2 frames, no stall > 250 ms)",
+      "ok": true,
+      "detail": "{\"median\":33,\"max\":200}"
+    },
+    {
+      "name": "markdown: headings, table, code, math, nested list and quote render as elements",
+      "ok": true,
+      "detail": "{\"h2\":1,\"h3\":3,\"table\":1,\"rightAligned\":3,\"code\":1,\"lang\":\"ts\",\"math\":7,\"display\":1,\"nested\":2,\"quote\":1,\"dollars\":0}"
+    },
+    {
+      "name": "typography: reading column 520–720 px (≈ 65–85 characters) at 15–16 px",
+      "ok": true,
+      "detail": "{\"column\":554,\"fontSize\":\"15.5px\",\"lineHeight\":\"25.575px\",\"family\":\"-apple-system\"}"
+    },
+    {
+      "name": "actions: reply copies as plain Markdown",
+      "ok": true,
+      "detail": "1105 chars"
+    },
+    {
+      "name": "actions: older messages keep their actions out of the way until hover or focus",
+      "ok": true,
+      "detail": "opacity 0"
+    },
+    {
+      "name": "streaming: the reply can be completed at once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "long conversation: transcript follows to the newest message",
+      "ok": true,
+      "detail": "{\"scrollHeight\":3466,\"clientHeight\":763,\"messages\":16,\"atEnd\":true}"
+    },
+    {
+      "name": "scroll anchoring: reading older messages is not interrupted by the streaming reply",
+      "ok": true,
+      "detail": "scrollTop 200,200,200,200,200,200 → 200"
+    },
+    {
+      "name": "scroll anchoring: a \"Neueste Nachricht\" control appears while away",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scroll anchoring: composer growth leaves an older reading position alone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scroll anchoring: the control returns to the newest message and hides",
+      "ok": true,
+      "detail": "{\"gap\":0,\"away\":false}"
+    },
+    {
+      "name": "scroll anchoring: composer growth and window resize keep following at the end",
+      "ok": true,
+      "detail": "gap 0 px after growth, 0 px after resize"
+    },
+    {
+      "name": "scroll anchoring: sending a message returns to the end",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow at 1440 px with rich content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-highlight: hovering a reference lights its object on the board",
+      "ok": true,
+      "detail": "opt.events → {\"board\":2,\"chat\":1}"
+    },
+    {
+      "name": "cross-highlight: hovering an object lights its reference in the chat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cross-highlight: clears when the pointer leaves",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "references: neutral in the reading flow (same colour as the text)",
+      "ok": true,
+      "detail": "{\"color\":\"rgb(242, 242, 247)\",\"body\":\"rgb(242, 242, 247)\"}"
+    },
+    {
+      "name": "references: a click selects the object and keeps it in view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "revision: an evolved pane names its revision and what changed",
+      "ok": true,
+      "detail": "{\"found\":true,\"rev\":\"Rev. 2\",\"delta\":\"4 geändert\",\"marked\":6,\"bodyAnimation\":\"revise\"}"
+    },
+    {
+      "name": "split: the divider is keyboard-operable",
+      "ok": true,
+      "detail": "371 → 445 px"
+    },
+    {
+      "name": "split: the divider can be dragged",
+      "ok": true,
+      "detail": "445 → 282 px"
+    },
+    {
+      "name": "split: fits the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overview: next steps, decisions, own changes and panes — no counter tiles",
+      "ok": true,
+      "detail": "Nächste Schritte · Entscheidungen · Von Ihnen geändert · Auf der Fläche"
+    },
+    {
+      "name": "reduced motion: the reply arrives in whole blocks, not word by word",
+      "ok": true,
+      "detail": "10 steps (normal: 53)"
+    },
+    {
+      "name": "reduced motion: no running animations",
+      "ok": true,
+      "detail": "live none, pane none"
+    },
+    {
+      "name": "phone dark: no horizontal overflow with table, code and math",
+      "ok": true,
+      "detail": "0 px"
+    },
+    {
+      "name": "phone dark: actions visible without hover, 16 px input",
+      "ok": true,
+      "detail": "{\"table\":0,\"actions\":\"1\",\"input\":\"16px\"}"
+    },
+    {
+      "name": "phone loop: Entwicklung 320000 recalculates the reserve immediately",
+      "ok": true,
+      "detail": "Reserve 70k CHF → Reserve −40k CHF"
+    },
+    {
+      "name": "phone loop: the edit makes no turn",
+      "ok": true,
+      "detail": "4 → 4"
+    },
+    {
+      "name": "phone loop: back in the chat, \"Auswirkungen besprechen\" is offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: the interaction adds exactly two messages (user + reply)",
+      "ok": true,
+      "detail": "user,assistant"
+    },
+    {
+      "name": "phone loop: the reply names the changed value",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone loop: the newest user packet carries values[b.dev] = 320000",
+      "ok": true,
+      "detail": "{\"dev\":320000,\"interaction\":\"edit-assumption\"}"
+    },
+    {
+      "name": "phone loop: back on the Blackboard, the slider still shows 320000",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: navigation closes after starting a conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone: tapping outside closes the navigation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "artifact on a phone: canvas drawn at device resolution, dark theme matches the host panel, no inner overflow",
+      "ok": true,
+      "detail": "{\"ratio\":1,\"dpr\":1,\"theme\":\"dark\",\"bg\":\"rgb(36, 36, 38)\",\"overflow\":0,\"hostPanel\":\"rgb(36, 36, 38)\"}"
+    },
+    {
+      "name": "artifact on a phone: sandbox still sealed",
+      "ok": true,
+      "detail": "Sandbox · Speicher: gesperrt · Host-DOM: gesperrt · Netzwerk: gesperrt"
+    },
+    {
+      "name": "phone board: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone light: no horizontal overflow with table, code and math",
+      "ok": true,
+      "detail": "0 px"
+    },
+    {
+      "name": "phone light: actions visible without hover, 16 px input",
+      "ok": true,
+      "detail": "{\"table\":0,\"actions\":\"1\",\"input\":\"16px\"}"
+    },
+    {
+      "name": "tablet light: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet light: with navigation shown, the board's rectangle fits the viewport",
+      "ok": true,
+      "detail": "{\"viewport\":1024,\"rail\":{\"left\":0,\"right\":232,\"width\":232},\"chat\":{\"left\":232,\"right\":572,\"width\":340},\"board\":{\"left\":572,\"right\":1024,\"width\":452},\"railVisibility\":\"visible\"}"
+    },
+    {
+      "name": "tablet light: navigation is visible beside the chat",
+      "ok": true,
+      "detail": "{\"left\":0,\"right\":232,\"width\":232}"
+    },
+    {
+      "name": "tablet dark: no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet dark: with navigation shown, the board's rectangle fits the viewport",
+      "ok": true,
+      "detail": "{\"viewport\":1024,\"rail\":{\"left\":0,\"right\":232,\"width\":232},\"chat\":{\"left\":232,\"right\":572,\"width\":340},\"board\":{\"left\":572,\"right\":1024,\"width\":452},\"railVisibility\":\"visible\"}"
+    },
+    {
+      "name": "tablet dark: navigation is visible beside the chat",
+      "ok": true,
+      "detail": "{\"left\":0,\"right\":232,\"width\":232}"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "axe: no violations in any scanned state",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "axe": {
+    "rich-light-1440": [],
+    "architecture-dark-1440": [],
+    "split-dark-1440": [],
+    "overview-dark-1440": [],
+    "phone-chat-dark-390": [],
+    "phone-board-dark-390": [],
+    "phone-chat-light-390": [],
+    "tablet-light-1024": [],
+    "tablet-nav-open-light-1024": [],
+    "tablet-dark-1024": [],
+    "tablet-nav-open-dark-1024": []
+  },
+  "motion": {
+    "streaming": {
+      "frames": 118,
+      "steps": 53,
+      "durationMs": 1949,
+      "finalChars": 981,
+      "charsPerStep": {
+        "median": 13,
+        "max": 86
+      },
+      "msPerStep": {
+        "median": 33,
+        "max": 200
+      },
+      "midWordStates": 0,
+      "samples": [
+        [
+          44,
+          0
+        ],
+        [
+          76,
+          7
+        ],
+        [
+          93,
+          23
+        ],
+        [
+          176,
+          37
+        ],
+        [
+          193,
+          50
+        ],
+        [
+          226,
+          63
+        ],
+        [
+          253,
+          82
+        ],
+        [
+          276,
+          99
+        ],
+        [
+          310,
+          116
+        ],
+        [
+          326,
+          121
+        ],
+        [
+          526,
+          171
+        ],
+        [
+          576,
+          181
+        ],
+        [
+          593,
+          199
+        ],
+        [
+          693,
+          225
+        ],
+        [
+          726,
+          290
+        ],
+        [
+          743,
+          332
+        ],
+        [
+          776,
+          366
+        ],
+        [
+          810,
+          379
+        ],
+        [
+          893,
+          401
+        ],
+        [
+          910,
+          413
+        ],
+        [
+          943,
+          427
+        ],
+        [
+          960,
+          445
+        ],
+        [
+          993,
+          454
+        ],
+        [
+          1047,
+          458
+        ],
+        [
+          1078,
+          514
+        ],
+        [
+          1093,
+          575
+        ],
+        [
+          1126,
+          661
+        ],
+        [
+          1143,
+          663
+        ],
+        [
+          1226,
+          675
+        ],
+        [
+          1293,
+          681
+        ],
+        [
+          1326,
+          692
+        ],
+        [
+          1343,
+          703
+        ],
+        [
+          1376,
+          719
+        ],
+        [
+          1393,
+          734
+        ],
+        [
+          1426,
+          746
+        ],
+        [
+          1460,
+          750
+        ],
+        [
+          1495,
+          767
+        ],
+        [
+          1545,
+          780
+        ],
+        [
+          1559,
+          791
+        ],
+        [
+          1614,
+          805
+        ],
+        [
+          1645,
+          817
+        ],
+        [
+          1660,
+          823
+        ],
+        [
+          1696,
+          831
+        ],
+        [
+          1712,
+          849
+        ],
+        [
+          1743,
+          870
+        ],
+        [
+          1760,
+          880
+        ],
+        [
+          1793,
+          892
+        ],
+        [
+          1860,
+          904
+        ],
+        [
+          1893,
+          916
+        ],
+        [
+          1910,
+          928
+        ],
+        [
+          1926,
+          939
+        ],
+        [
+          1959,
+          951
+        ],
+        [
+          1976,
+          964
+        ]
+      ]
+    },
+    "reduced": {
+      "steps": 10,
+      "lengths": [
+        23,
+        121,
+        171,
+        199,
+        366,
+        379,
+        454,
+        663,
+        675,
+        892
+      ],
+      "liveAnimation": "none",
+      "paneAnimation": "none"
+    }
+  },
+  "measures": {
+    "reading": {
+      "column": 554,
+      "fontSize": "15.5px",
+      "lineHeight": "25.575px",
+      "family": "-apple-system"
+    },
+    "revision": {
+      "delta": "",
+      "marked": 0,
+      "rev": "Rev. 2"
+    },
+    "revisionPlan": {
+      "found": true,
+      "rev": "Rev. 2",
+      "delta": "4 geändert",
+      "marked": 6,
+      "bodyAnimation": "revise"
+    },
+    "overview": {
+      "sections": [
+        "Nächste Schritte",
+        "Entscheidungen",
+        "Von Ihnen geändert",
+        "Auf der Fläche"
+      ],
+      "nextSteps": "Nächste Schritte\n2 Entscheidungen sind erst vorgeschlagen — auswählen und Warum? fragen, bevor sie gilt.\n4 von 5 Aufgaben sind noch nicht abgeschlossen — Karten verschieben, dann Plan neu bewerten."
+    }
+  },
+  "finishedAt": "2026-11-28T18:15:44.849Z",
+  "passed": 58,
+  "failed": 0,
+  "blockedRequests": []
+}

@@ -139,6 +139,9 @@ export const Model = Schema.Struct({
   /** Board width before split view widened it, restored when split closes. */
   widthBeforeSplit: Schema.NullOr(Schema.Number),
   restoreDismissed: Schema.Boolean,
+  mathReady: Schema.Boolean,
+  splitRatio: Schema.Number,
+  resizingSplit: Schema.Boolean,
   /** Heights artifacts reported for themselves, bounded by the host. Not persisted. */
   artifactHeights: Schema.Record(Schema.String, Schema.Number),
   /** Artifact bridge decisions, newest first. Not persisted. */
@@ -200,6 +203,9 @@ export const initialModel = (at: string): Model => ({
   split: false,
   widthBeforeSplit: null,
   restoreDismissed: false,
+  mathReady: false,
+  splitRatio: 0.5,
+  resizingSplit: false,
   artifactHeights: {},
   bridgeLog: [],
 })

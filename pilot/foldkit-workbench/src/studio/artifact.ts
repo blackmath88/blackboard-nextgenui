@@ -142,7 +142,7 @@ button:hover{opacity:.86}
     <div><div class="big"><span id="weeks">8</span><small>Wochen</small></div><div class="muted">bis zur vollen Produktivität · <span id="delta"></span></div></div>
     <button id="choose">Szenario übernehmen</button>
   </div>
-  <canvas id="curve" aria-label="Produktivitätskurve: gewähltes Szenario gegenüber ohne Struktur"></canvas>
+  <canvas id="curve" role="img" aria-label="Produktivitätskurve: gewähltes Szenario gegenüber ohne Struktur"></canvas>
   <div id="probe"></div>
 </div>
 <script>
@@ -207,7 +207,7 @@ export const onboardingSimulator: Representation = {
     type: 'section',
     children: [
       { type: 'artifact', id: 'art.onboarding', title: 'Einarbeitungs-Simulator', html: simulatorHtml, allowedEvents: ['scenario.chosen', 'sandbox.probe'], height: 300 },
-      { type: 'text', markdown: 'Spielen Sie Varianten durch. Erst **Szenario übernehmen** schickt Ihre Wahl ins Gespräch — vorher bleibt alles hier.' },
+      { type: 'text', markdown: 'Spielen Sie Varianten durch. **Szenario übernehmen** merkt Ihre Wahl vor. Mit **Im Gespräch aufgreifen** besprechen Sie sie anschliessend.' },
     ],
   },
 }

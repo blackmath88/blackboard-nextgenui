@@ -1,0 +1,47 @@
+{
+  "startedAt": "2026-11-28T18:07:27.523Z",
+  "stages": [
+    "guard",
+    "check",
+    "dev",
+    "prod"
+  ],
+  "harnesses": [
+    "acceptance",
+    "ux",
+    "shots"
+  ],
+  "ports": {
+    "dev": 4330,
+    "prod": 4331
+  },
+  "results": [
+    {
+      "stage": "guard",
+      "name": "guard-test",
+      "ms": 3774,
+      "log": "guard/guard-test.log",
+      "ok": false,
+      "exit": 1,
+      "signal": null
+    }
+  ],
+  "isolation": {
+    "netns": "net:[4026532871]",
+    "userns": "user:[4026532928]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "abort": "guard stage failed (guard-test) — no check, server or browser stage was started",
+  "finishedAt": "2026-11-28T18:07:31.302Z",
+  "ok": false
+}

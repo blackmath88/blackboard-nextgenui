@@ -19,31 +19,42 @@ export const FollowStudioChat = Mount.define('FollowChat', {
       let following = true
       let saved = 0
       let userCount = element.querySelectorAll(':scope > .msg.user').length
-      const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+      const latestUser = () => [...element.querySelectorAll<HTMLElement>(':scope > .msg.user')].at(-1)?.dataset['messageId']
+      let lastUserId = latestUser()
       const mark = () => {
         if (following) element.removeAttribute('data-away')
         else element.setAttribute('data-away', '')
       }
+      let geometry = { height: element.scrollHeight, box: element.clientHeight, width: element.clientWidth }
+      const changedGeometry = () => {
+        const next = { height: element.scrollHeight, box: element.clientHeight, width: element.clientWidth }
+        const changed = next.height !== geometry.height || next.box !== geometry.box || next.width !== geometry.width
+        geometry = next
+        return changed
+      }
       const track = () => {
         if (element.clientHeight === 0) return
+        if (changedGeometry() && following) { toEnd(false); mark(); return }
         following = element.scrollHeight - element.clientHeight - element.scrollTop < 64
         saved = element.scrollTop
         mark()
       }
       // Programmatic scrolls are instant: a smooth scroll emits intermediate positions that would read as the reader leaving the end.
       const toEnd = (_smooth: boolean) => {
-        void reduced
         element.scrollTop = element.scrollHeight
       }
       const changed = () => {
         const users = element.querySelectorAll(':scope > .msg.user').length
-        if (users > userCount) {
+        const userId = latestUser()
+        if (users > userCount || (userId && userId !== lastUserId)) {
           following = true
           toEnd(true)
         } else if (following) {
           toEnd(false)
         }
         userCount = users
+        lastUserId = userId
+        changedGeometry()
         mark()
       }
       const observer = new MutationObserver(changed)
@@ -55,6 +66,8 @@ export const FollowStudioChat = Mount.define('FollowChat', {
           if (following) toEnd(false)
           else element.scrollTop = saved
         }
+        if (following && height > 0) toEnd(false)
+        changedGeometry()
         lastHeight = height
       })
       resized.observe(element)
@@ -126,4 +139,18 @@ export const RevealActiveTab = Mount.define('RevealActiveTab', {
     }),
     cleanup => Effect.sync(cleanup),
   ).pipe(Effect.as(Message.Saved())),
+})
+
+/** The same split can become a vertical stack at the board container breakpoint. */
+export const OrientSplit = Mount.define('OrientSplit', {
+  messages: [Message.Saved],
+  execute: ({ element }) => Effect.acquireRelease(Effect.sync(() => {
+    if (!(element instanceof HTMLElement) || !element.parentElement) return () => {}
+    const parent = element.parentElement
+    const orient = () => element.setAttribute('aria-orientation', getComputedStyle(parent).gridTemplateColumns.trim().split(/\s+/).length === 1 ? 'horizontal' : 'vertical')
+    const observer = new ResizeObserver(orient)
+    observer.observe(parent)
+    orient()
+    return () => observer.disconnect()
+  }), cleanup => Effect.sync(cleanup)).pipe(Effect.as(Message.Saved())),
 })

@@ -11,18 +11,16 @@
  * fixtures only — no model route.
  */
 import { chromium } from 'playwright-core'
+import { guardedStart } from './verify/guard.mjs'
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
-const label = process.env.LABEL ?? 'gallery'
-const out = resolve(import.meta.dirname, '../../../docs/build/screenshots', label)
-const motionDir = resolve(import.meta.dirname, '../../../docs/build/evidence', `${label}-motion`)
+const { base, out, browser, blocked } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
+const motionDir = join(out, 'motion')
 mkdirSync(out, { recursive: true })
 const widths = (process.env.WIDTHS ?? '390,1024,1440,1920').split(',').map(Number)
 const heights = { 390: 844, 1024: 768, 1440: 900, 1920: 1080 }
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
 const errors = []
 
 const run = async (width, scheme) => {

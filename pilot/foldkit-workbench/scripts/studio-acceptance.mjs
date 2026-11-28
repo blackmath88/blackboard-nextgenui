@@ -12,14 +12,13 @@
  * and writes screenshots, a video, the interaction trace and a JSON report.
  */
 import { chromium } from 'playwright-core'
+import { guardedStart } from './verify/guard.mjs'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
-const label = process.env.LABEL ?? 'run'
-const out = resolve(process.argv[3] ?? join(import.meta.dirname, '../../../docs/build/evidence', label))
+const { base, out, browser, blocked } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
 mkdirSync(join(out, 'shots'), { recursive: true })
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
 
@@ -29,7 +28,6 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`)
 }
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: Number(process.env.DPR ?? 1),
@@ -426,6 +424,8 @@ await page.emulateMedia({ reducedMotion: 'no-preference' })
 await axe('interaction')
 
 check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+check('axe: no violations in any scanned state', Object.values(report.axe).every(v => v.length === 0))
+report.blockedRequests = blocked
 report.finishedAt = new Date().toISOString()
 report.passed = report.checks.filter((c) => c.ok).length
 report.failed = report.checks.filter((c) => !c.ok).length

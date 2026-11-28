@@ -12,16 +12,13 @@
  * Output: docs/build/evidence/<label>-motion/<scene>/frame-NNNN.jpg + index.html
  */
 import { chromium } from 'playwright-core'
+import { guardedStart } from './verify/guard.mjs'
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const base = process.argv[2] ?? 'http://127.0.0.1:4330/studio.html'
-const label = process.env.LABEL ?? 'motion'
-const out = resolve(import.meta.dirname, '../../../docs/build/evidence', `${label}-motion`)
-rmSync(out, { recursive: true, force: true })
+const { base, out, browser, blocked } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
 mkdirSync(out, { recursive: true })
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
 const scenes = []
 
 const record = async (name, title, size, scheme, script) => {

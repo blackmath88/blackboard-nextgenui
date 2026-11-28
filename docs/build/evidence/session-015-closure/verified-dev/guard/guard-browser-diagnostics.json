@@ -1,0 +1,133 @@
+{
+  "resolverRules": "MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
+  "policyReceipt": {
+    "path": "/etc/chromium/policies/managed/verification.json",
+    "present": true,
+    "source": "{\n  \"NetworkPredictionOptions\": 2\n}\n",
+    "note": "mounted file content; effective policy not read"
+  },
+  "phases": [
+    {
+      "phase": "launch",
+      "at": 367
+    },
+    {
+      "phase": "owned-load",
+      "at": 1614
+    },
+    {
+      "phase": "probe",
+      "at": 1812
+    },
+    {
+      "phase": "api-navigation",
+      "at": 1821
+    },
+    {
+      "phase": "page-navigation",
+      "at": 2323
+    },
+    {
+      "phase": "idle",
+      "at": 3898
+    },
+    {
+      "phase": "teardown",
+      "at": 5398
+    }
+  ],
+  "perPhase": {
+    "owned-load": {
+      "http": 0,
+      "ws": 0
+    },
+    "probe": {
+      "http": 0,
+      "ws": 0
+    },
+    "api-navigation": {
+      "http": 0,
+      "ws": 0
+    },
+    "page-navigation": {
+      "http": 0,
+      "ws": 0
+    },
+    "idle": {
+      "http": 0,
+      "ws": 0
+    },
+    "teardown": {
+      "http": 0,
+      "ws": 0
+    }
+  },
+  "ownedLoad": "ok",
+  "apiNavigation": "refused-by-guard",
+  "pageNavigation": "chrome-error://chromewebdata/",
+  "results": {
+    "fetch-loopback": "blocked",
+    "ws-loopback": "closed",
+    "ws-external": "closed",
+    "ws-wrong-port-owned-host": "closed",
+    "fetch-external": "blocked",
+    "img-loopback": "blocked"
+  },
+  "blocked": [
+    "http://127.0.0.1:4396/x",
+    "ws://127.0.0.1:4397/",
+    "ws://example.com/",
+    "ws://127.0.0.1:4396/",
+    "http://example.com/",
+    "http://127.0.0.1:4396/i.png",
+    "goto http://127.0.0.1:4396/api-nav",
+    "http://127.0.0.1:4396/x",
+    "ws://127.0.0.1:4397/",
+    "ws://example.com/",
+    "ws://127.0.0.1:4396/",
+    "http://example.com/",
+    "http://127.0.0.1:4396/i.png",
+    "http://127.0.0.1:4396/page-nav"
+  ],
+  "connections": {
+    "4396": [],
+    "4397": []
+  },
+  "netLog": {
+    "sources": 4,
+    "bySource": {
+      "31": {
+        "sourceType": "URL_REQUEST",
+        "events": [
+          "CORS_REQUEST {\"cors_preflight_policy\":\"consider_preflight\",\"is_revalidating\":false,\"request_headers\":{\"headers\":[\"sec-ch-ua-platform: \\\"Linux\\\"\",\"User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0",
+          "CHECK_CORS_PREFLIGHT_REQUIRED {\"preflight_required\":false}",
+          "CORS_REQUEST"
+        ]
+      },
+      "33": {
+        "sourceType": "URL_REQUEST",
+        "events": [
+          "CORS_REQUEST {\"cors_preflight_policy\":\"consider_preflight\",\"is_revalidating\":false,\"request_headers\":{\"headers\":[\"sec-ch-ua-platform: \\\"Linux\\\"\",\"User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0",
+          "CHECK_CORS_PREFLIGHT_REQUIRED {\"preflight_required\":false}",
+          "CORS_REQUEST"
+        ]
+      },
+      "39": {
+        "sourceType": "URL_REQUEST",
+        "events": [
+          "CORS_REQUEST {\"cors_preflight_policy\":\"consider_preflight\",\"is_revalidating\":false,\"request_headers\":{\"headers\":[\"sec-ch-ua-platform: \\\"Linux\\\"\",\"User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0",
+          "CHECK_CORS_PREFLIGHT_REQUIRED {\"preflight_required\":false}",
+          "CORS_REQUEST"
+        ]
+      },
+      "41": {
+        "sourceType": "URL_REQUEST",
+        "events": [
+          "CORS_REQUEST {\"cors_preflight_policy\":\"consider_preflight\",\"is_revalidating\":false,\"request_headers\":{\"headers\":[\"sec-ch-ua-platform: \\\"Linux\\\"\",\"User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0",
+          "CHECK_CORS_PREFLIGHT_REQUIRED {\"preflight_required\":false}",
+          "CORS_REQUEST"
+        ]
+      }
+    }
+  }
+}
