@@ -1260,7 +1260,8 @@ button.produced-row:hover { background: var(--hover); }
 .spc-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .spc-row-label { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding-top: 10px; }
 .spc-cell { margin: 0; min-width: 0; }
-.spc-cell .sp-art { max-height: min(46vh, 520px); width: auto; max-width: 100%; }
+/* Sized by the column, never beyond it; capped so one row of artboards fits the viewport height. */
+.spc-cell .sp-art { width: 100%; height: auto; max-width: min(100%, calc(46vh * 0.8), 416px); }
 .spc-ratio { padding-top: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .spc-missing { font-size: 12px; color: var(--muted); padding: 12px 0; }
 .spc-diff { margin: 0; padding: 12px 0 0; list-style: none; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: 13px; color: var(--fg-2); max-width: 860px; }
