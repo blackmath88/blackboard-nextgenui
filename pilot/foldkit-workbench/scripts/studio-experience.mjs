@@ -124,20 +124,24 @@ const timedOpening = async (s) => {
 /** Local input → DOM → two animation frames, for swatch clicks and slider input. No model involved. */
 const inputToPaint = (page) => page.evaluate(async () => {
   const svg = () => document.querySelector('#bb-panel svg.sp-art[data-variant="sp.paper"]')
+  // Bounded: resolves false after 2 s so a missed change is reported, never hangs the harness.
   const waitFor = (attr, before) => new Promise((resolve) => {
-    if (svg()?.getAttribute(attr) !== before) return resolve()
-    const mo = new MutationObserver(() => { if (svg()?.getAttribute(attr) !== before) { mo.disconnect(); resolve() } })
+    if (svg()?.getAttribute(attr) !== before) return resolve(true)
+    const mo = new MutationObserver(() => { if (svg()?.getAttribute(attr) !== before) { mo.disconnect(); clearTimeout(t); resolve(true) } })
+    const t = setTimeout(() => { mo.disconnect(); resolve(false) }, 2000)
     mo.observe(document.getElementById('bb-panel'), { subtree: true, attributes: true, childList: true })
   })
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
   const colour = [], scale = []
-  const names = ['Signalgelb', 'Tannengrün', 'Signalrot', 'Ultramarin']
+  let missed = 0
   for (let i = 0; i < 24; i++) {
-    const label = document.querySelector(`#bb-panel label.sp-choice[title="${names[i % names.length]}"]`)
+    // Always choose a swatch other than the current one, so every sample is a real change.
+    const labels = [...document.querySelectorAll('#bb-panel .sp-param label.sp-choice')].filter((l) => l.querySelector('input[name$="/sp.accent"]'))
+    const label = labels.find((l, j) => !l.classList.contains('on') && j % 2 === i % 2) ?? labels.find((l) => !l.classList.contains('on'))
     const before = svg().getAttribute('data-accent')
     const t0 = performance.now()
     label.click()
-    await waitFor('data-accent', before)
+    if (!(await waitFor('data-accent', before))) { missed++; continue }
     const dom = performance.now() - t0
     await frames()
     colour.push({ dom, paint: performance.now() - t0 })
@@ -148,12 +152,12 @@ const inputToPaint = (page) => page.evaluate(async () => {
     const t0 = performance.now()
     range.value = String(i % 2 ? 1.3 : 1.7)
     range.dispatchEvent(new Event('input', { bubbles: true }))
-    await waitFor('data-headline-size', before)
+    if (!(await waitFor('data-headline-size', before))) { missed++; continue }
     const dom = performance.now() - t0
     await frames()
     scale.push({ dom, paint: performance.now() - t0 })
   }
-  return { colour, scale }
+  return { colour, scale, missed }
 })
 
 // ===================================================================== desktop 1440 — the whole conversation
@@ -192,7 +196,7 @@ const inputToPaint = (page) => page.evaluate(async () => {
   check('arrow keys move the colour choice and keep focus in the group', (await s.accentOf(pane)) === '#F2B400' && focusName.endsWith('/sp.accent'), focusName)
   check('the inline preview follows keyboard edits too', (await s.accentOf(inline)) === '#F2B400')
   await page.keyboard.press('ArrowLeft')
-  await page.waitForTimeout(80)
+  await s.until(pane, 'data-accent', '#2438C9')
   const sizeBefore = await page.locator(`${pane} svg.sp-art`).first().getAttribute('data-headline-size')
   await page.locator(`${pane} .sp-param input[type=range]`).focus()
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
@@ -214,6 +218,7 @@ const inputToPaint = (page) => page.evaluate(async () => {
     colour: { n: latency.colour.length, medianDomMs: round(median(latency.colour.map((x) => x.dom))), medianPaintMs: round(median(latency.colour.map((x) => x.paint))), p95PaintMs: round(p95(latency.colour.map((x) => x.paint))) },
     scale: { n: latency.scale.length, medianDomMs: round(median(latency.scale.map((x) => x.dom))), medianPaintMs: round(median(latency.scale.map((x) => x.paint))), p95PaintMs: round(p95(latency.scale.map((x) => x.paint))) },
   }
+  check('every sampled local edit reached the artboard', latency.missed === 0 && latency.colour.length === 24 && latency.scale.length === 24, `missed ${latency.missed}`)
   check('local edits paint within two frames budget (p95 < 100 ms)', report.metrics.inputToPaint1440.colour.p95PaintMs < 100 && report.metrics.inputToPaint1440.scale.p95PaintMs < 100, JSON.stringify(report.metrics.inputToPaint1440))
   // settle on a known human state for the rest of the story: Ultramarin, Raster, own scale
   await page.locator(`${pane} label.sp-choice[title="Ultramarin"]`).click()
