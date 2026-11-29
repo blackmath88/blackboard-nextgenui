@@ -1,3 +1,28 @@
+# Experience 01 — persistent generative design conversation, 2026-11-29
+
+Branch `fable/persistent-experience-01`, draft PR (see below); base `codex/studio-integration-02@2b61100` (PR #20, studio source `2d146c2`). Separate clones: Mac `~/Developer/blackboard-exp01`, linuc `~/Projects/mcp/.lab/blackboard-experience-01`. PR #20's worktree (uncommitted follow-up harness edits) and `blackboard.service` were not touched. No merge, inference, UniBas or deployment.
+
+**Found while choosing the base:** PR #20's final `2d146c2` run did finish (10:33 CET, receipt `/tmp/bb-export-evidence.01rohy74` on linuc). Everything passed except one prod UX check, "scroll anchoring: the control returns to the newest message and hides". The PR still says pending.
+
+**Built:**
+- A `specimen` catalogue leaf: original typographic artboards with human-owned colour, scale and composition parameters.
+- Inline and Blackboard presentations of the same pane.
+- A packet-only replayed design conversation through the real parse, validate, stream and commit path.
+- Revision `basis` with stale refusal at decode and at commit.
+- Correct pinned successors; a UTF-8 packet bound.
+
+Record: [build/EXPERIENCE-01.md](build/EXPERIENCE-01.md). Evidence, metrics, screenshots and review dispositions: [build/evidence/experience-01/README.md](build/evidence/experience-01/README.md).
+
+**Verified at `901de2a`:**
+- Units 144/144; typecheck.
+- Isolated experience harness 69/69 on dev and prod (desktop 1440/1920/dark, phones 390/320; keyboard, reduced motion, axe, reload, isolation, refusals); outer exit 0.
+
+Independent Codex review is **pending**: the Codex CLI is unavailable on the builder host. A same-provider fresh-context review found 2 high and 3 medium/low issues; all fixed with tests.
+
+**Next:** owner taste review of the specimen. Then a compact specimen comparison mode for the split at ≤ 1440. Then tie `basis` to upserted ids. Run the Codex review where Codex is installed.
+
+---
+
 # Integration 02 in progress — 2026-11-29
 
 Exclusive worktree `/home/nuc/Projects/mcp/.lab/blackboard-studio-integration-02`, branch `codex/studio-integration-02`, draft PR [20](https://github.com/blackmath88/blackboard-nextgenui/pull/20), base `codex/studio-integration-01@cc638f0`. Original PR18 e0c85c8, PR19 f4a42c6 and UX/isolation3786f7b heads were verified and remain unchanged. No application inference, UniBas, deployment or merge. Original mission stop: 11:40 UTC; no scheduled continuation.

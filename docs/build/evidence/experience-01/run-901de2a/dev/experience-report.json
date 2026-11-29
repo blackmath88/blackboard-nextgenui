@@ -1,0 +1,479 @@
+{
+  "base": "http://127.0.0.1:4330/studio.html",
+  "startedAt": "2026-11-29T21:14:14.775Z",
+  "engine": "Chromium (Playwright), headless; touch emulation on phones",
+  "note": "Synthetic replay pacing (28 ms ticks, deterministic hold) — not live model latency.",
+  "runs": {
+    "desktop-1440": {
+      "checks": [
+        {
+          "name": "a design starter is offered",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "first visible text before the surface is accepted",
+          "ok": true,
+          "detail": "{\"firstTextMs\":504.4,\"firstAcceptedSurfaceMs\":2653.9,\"completeMs\":2654}"
+        },
+        {
+          "name": "the answer is labelled as a replay",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the specimen appears inside the answer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the same surface is open on the Blackboard",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one surface, one tab",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "inline and Blackboard start in agreement",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (opened)",
+          "ok": true,
+          "detail": "{\"scroll\":1440,\"inner\":1440}"
+        },
+        {
+          "name": "an inline edit changes the Blackboard",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a local edit starts no answer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the edit is marked as yours",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "arrow keys move the colour choice and keep focus in the group",
+          "ok": true,
+          "detail": "pane/design.specimen/sp.accent"
+        },
+        {
+          "name": "the inline preview follows keyboard edits too",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the scale slider responds to the keyboard",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "composition switches by keyboard",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "keyboard focus is visible on the choice",
+          "ok": true,
+          "detail": "solid"
+        },
+        {
+          "name": "every sampled local edit reached the artboard",
+          "ok": true,
+          "detail": "missed 0"
+        },
+        {
+          "name": "local edits paint within two frames budget (p95 < 100 ms)",
+          "ok": true,
+          "detail": "{\"colour\":{\"n\":24,\"medianDomMs\":22.5,\"medianPaintMs\":50,\"p95PaintMs\":50.1},\"scale\":{\"n\":24,\"medianDomMs\":20.5,\"medianPaintMs\":50,\"p95PaintMs\":50.2}}"
+        },
+        {
+          "name": "pinned surface appears under \"Angeheftet\"",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "another surface takes the focus",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the pinned surface reopens from the rail while its message is scrolled away",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reopened with every human value intact",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the follow-up answer knows the human accent",
+          "ok": true,
+          "detail": "Stärkere Hierarchie, dieselben Bestandteile. Die Headline wird schwerer und dichter gesetzt, Kicker und Angaben treten zurück, die Ziffer wird zur zweiten Stimm"
+        },
+        {
+          "name": "the revision opens beside the pinned version",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the new revision is stronger and keeps the accent",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "its meta line says Fassung 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the revising answer carries the revision inline",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the first answer still shows the pinned version inline",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the packet carries the surface, its revision and value ownership",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pinned original and revision can be seen side by side",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (revision)",
+          "ok": true,
+          "detail": "{\"scroll\":1440,\"inner\":1440}"
+        },
+        {
+          "name": "stale answer is refused and the surface is untouched",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "unsafe colour answer is refused and the surface is untouched",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "truncated answer is refused and the surface is untouched",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a stopped answer leaves the Blackboard as it was",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after reload: both versions, the pin and the human accent are back",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a new conversation starts from the proposal, not from the other conversation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "switching back finds the first conversation as it was left",
+          "ok": true,
+          "detail": "#2438C9"
+        },
+        {
+          "name": "reduced motion: no transition on the specimen and no pane animation",
+          "ok": true,
+          "detail": "{\"art\":\"0.001s\",\"body\":\"0.001s\"}"
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe: no violations",
+          "ok": true,
+          "detail": "{\"opened\":[],\"packet\":[],\"revision\":[]}"
+        }
+      ],
+      "axe": {
+        "opened": [],
+        "packet": [],
+        "revision": []
+      },
+      "overflow": {
+        "opened": {
+          "scroll": 1440,
+          "inner": 1440
+        },
+        "revision": {
+          "scroll": 1440,
+          "inner": 1440
+        }
+      }
+    },
+    "desktop-1920": {
+      "checks": [
+        {
+          "name": "revision keeps the human accent",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (revision)",
+          "ok": true,
+          "detail": "{\"scroll\":1920,\"inner\":1920}"
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe: no violations",
+          "ok": true,
+          "detail": "{\"opened\":[],\"revision\":[]}"
+        }
+      ],
+      "axe": {
+        "opened": [],
+        "revision": []
+      },
+      "overflow": {
+        "revision": {
+          "scroll": 1920,
+          "inner": 1920
+        }
+      }
+    },
+    "desktop-1440-dark": {
+      "checks": [
+        {
+          "name": "revision keeps the human accent",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (revision)",
+          "ok": true,
+          "detail": "{\"scroll\":1440,\"inner\":1440}"
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe: no violations",
+          "ok": true,
+          "detail": "{\"opened\":[],\"revision\":[]}"
+        }
+      ],
+      "axe": {
+        "opened": [],
+        "revision": []
+      },
+      "overflow": {
+        "revision": {
+          "scroll": 1440,
+          "inner": 1440
+        }
+      }
+    },
+    "phone-390": {
+      "checks": [
+        {
+          "name": "the specimen is in the answer on the phone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (chat)",
+          "ok": true,
+          "detail": "{\"scroll\":390,\"inner\":390}"
+        },
+        {
+          "name": "an inline tap edits the surface",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Auf dem Blackboard öffnen\" switches to the Blackboard with the same state",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "colour targets are at least 24 px on the phone",
+          "ok": true,
+          "detail": "{\"x\":18,\"y\":660.75,\"width\":28,\"height\":32}"
+        },
+        {
+          "name": "no page overflow (board)",
+          "ok": true,
+          "detail": "{\"scroll\":390,\"inner\":390}"
+        },
+        {
+          "name": "the phone revision keeps the human accent",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (revision)",
+          "ok": true,
+          "detail": "{\"scroll\":390,\"inner\":390}"
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe: no violations",
+          "ok": true,
+          "detail": "{\"board\":[],\"revision\":[]}"
+        }
+      ],
+      "axe": {
+        "board": [],
+        "revision": []
+      },
+      "overflow": {
+        "chat": {
+          "scroll": 390,
+          "inner": 390
+        },
+        "board": {
+          "scroll": 390,
+          "inner": 390
+        },
+        "revision": {
+          "scroll": 390,
+          "inner": 390
+        }
+      }
+    },
+    "phone-320": {
+      "checks": [
+        {
+          "name": "the specimen is in the answer on the phone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (chat)",
+          "ok": true,
+          "detail": "{\"scroll\":320,\"inner\":320}"
+        },
+        {
+          "name": "an inline tap edits the surface",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Auf dem Blackboard öffnen\" switches to the Blackboard with the same state",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "colour targets are at least 24 px on the phone",
+          "ok": true,
+          "detail": "{\"x\":18,\"y\":617,\"width\":28,\"height\":32}"
+        },
+        {
+          "name": "no page overflow (board)",
+          "ok": true,
+          "detail": "{\"scroll\":320,\"inner\":320}"
+        },
+        {
+          "name": "the phone revision keeps the human accent",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page overflow (revision)",
+          "ok": true,
+          "detail": "{\"scroll\":320,\"inner\":320}"
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe: no violations",
+          "ok": true,
+          "detail": "{\"board\":[],\"revision\":[]}"
+        }
+      ],
+      "axe": {
+        "board": [],
+        "revision": []
+      },
+      "overflow": {
+        "chat": {
+          "scroll": 320,
+          "inner": 320
+        },
+        "board": {
+          "scroll": 320,
+          "inner": 320
+        },
+        "revision": {
+          "scroll": 320,
+          "inner": 320
+        }
+      }
+    }
+  },
+  "metrics": {
+    "opening1440": {
+      "firstTextMs": 504.4,
+      "firstAcceptedSurfaceMs": 2653.9,
+      "completeMs": 2654
+    },
+    "inputToPaint1440": {
+      "colour": {
+        "n": 24,
+        "medianDomMs": 22.5,
+        "medianPaintMs": 50,
+        "p95PaintMs": 50.1
+      },
+      "scale": {
+        "n": 24,
+        "medianDomMs": 20.5,
+        "medianPaintMs": 50,
+        "p95PaintMs": 50.2
+      }
+    },
+    "opening-desktop-1920": {
+      "firstTextMs": 507.1,
+      "firstAcceptedSurfaceMs": 2673.6,
+      "completeMs": 2673.8
+    },
+    "opening-desktop-1440-dark": {
+      "firstTextMs": 491,
+      "firstAcceptedSurfaceMs": 2657.5,
+      "completeMs": 2657.6
+    }
+  },
+  "blockedRequests": [],
+  "finishedAt": "2026-11-29T21:15:26.827Z",
+  "passed": 69,
+  "failed": 0
+}

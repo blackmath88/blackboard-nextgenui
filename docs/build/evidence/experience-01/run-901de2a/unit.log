@@ -1,0 +1,29 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/pilot/foldkit-workbench[39m
+
+[90mstderr[2m | src/studio/ux.test.ts[2m > [22m[2mrich Markdown[2m > [22m[2mrenders math to MathML without trusting the source
+[22m[39mWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+[90mstdout[2m | src/studio/experience.test.ts[2m > [22m[2mmeasured cost of the generative path (synthetic, Node, not a browser)[2m > [22m[2mparses and validates a full specimen reply well within a frame
+[22m[39m[experience] parse+decode specimen reply (1674 chars): median 0.142 ms, p95 0.215 ms, n=200
+
+ [32m✓[39m src/studio/experience.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 301[2mms[22m[39m
+ [32m✓[39m src/studio/studio.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 445[2mms[22m[39m
+ [32m✓[39m src/studio/ux.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 469[2mms[22m[39m
+ [32m✓[39m src/studio/eval/eval.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m src/workbench/workbench.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 219[2mms[22m[39m
+ [32m✓[39m src/studio/eval/runner.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 232[2mms[22m[39m
+ [32m✓[39m src/generation/intent.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/workbench/chat-markdown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/workbench/workspace-report.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/workbench/chat.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m144 passed[39m[22m[90m (144)[39m
+[2m   Start at [22m 21:14:03
+[2m   Duration [22m 8.34s[2m (import 34%, environment 32%, transform 24%, tests 8%, worker 1%, setup 1%)[22m
+
+[2mEnvironment [22m [33mhappy-dom was created 10 times[39m[2m · 6.88s total, 32% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
