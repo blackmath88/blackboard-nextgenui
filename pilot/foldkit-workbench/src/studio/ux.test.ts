@@ -7,7 +7,7 @@ import { Message } from './message.js'
 import { type Model, active, initialModel } from './model.js'
 import { replays } from './replay.js'
 import { BoardWidthMax, BoardWidthMin, encodeStudio, makeStudioUpdate, restoreStudio } from './update.js'
-import { boardFills, listDe, matrixLeaders, tabId } from './view.js'
+import { boardFills, listDe, matrixLeaders, matrixScoreLine, tabId } from './view.js'
 
 let tick = 0
 const update = makeStudioUpdate({ now: () => new Date(Date.UTC(2026, 10, 28, 9, 0, tick++)).toISOString() })
@@ -277,6 +277,19 @@ describe('tabs and matrix verdict (integration 02)', () => {
     expect(by({ a: 0, b: 0, c: 0 })).toEqual(['a', 'b', 'c'])
     expect(matrixLeaders([], () => 0)).toEqual([])
     expect([listDe([]), listDe(['A']), listDe(['A', 'B']), listDe(['A', 'B', 'C'])]).toEqual(['', 'A', 'A und B', 'A, B und C'])
+  })
+
+  it('the verdict score uses the raw possible total, and says so when every weight is 0', () => {
+    expect(matrixScoreLine(17, 25, false)).toBe('17 von 25 Punkten')
+    expect(matrixScoreLine(12, 25, true)).toBe('je 12 von 25 Punkten')
+    // all weights 0 (e.g. every architecture weight set to 0): every option ties at 0, but nothing was possible —
+    // the safe bar divisor (1) must never surface as "je 0 von 1 Punkten"
+    const options = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]
+    const leaders = matrixLeaders(options, () => 0)
+    const line = matrixScoreLine(0, 0, leaders.length > 1)
+    expect(leaders.map((o) => o.id)).toEqual(['a', 'b'])
+    expect(line).toBe('ohne Gewichtung: alle Gewichte sind 0')
+    expect(line).not.toMatch(/von 1\b/)
   })
 
   it('the architecture options lead with the conclusion: options, decisions, then matrix and weights', () => {

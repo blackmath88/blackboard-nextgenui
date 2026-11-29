@@ -116,3 +116,19 @@ locators become unique because the composer's action buttons are not rendered fr
 Mobile graph overview/outline, matrix-cards, lane-pick touch moves, safe Markdown renderer, Stop/retry,
 clipboard-success feedback, human edits and pins, split resizer and its a11y. No dependency added. No edits to
 `scripts/verify`, `pilot/app`, `REVIEW.md`, `docs/HANDOFF.md` or `INTEGRATION-02.md`.
+
+## Follow-up after `4809f6b`: zero-weight matrix verdict
+
+Review finding: the matrix clamped the possible total to ≥ 1 for the bar division, and the verdict printed that
+safety divisor — with every weight at 0 it read "je 0 von 1 Punkten".
+
+- `src/studio/view.ts`: the matrix case keeps the raw `possible` total next to the safe divisor `max`. Bars still
+  divide by `max`; the verdict and the cards' "Gewichtete Punkte · von …" header show `possible`. New exported
+  pure helper `matrixScoreLine(leaderTotal, possible, tie)`: "17 von 25 Punkten" / "je 12 von 25 Punkten" as
+  before; with `possible <= 0` it returns "ohne Gewichtung: alle Gewichte sind 0". Leader/tie labels
+  ("Vorn"/"Gleichstand", "vorn"/"gleichauf") are unchanged.
+- `src/studio/ux.test.ts`: one new test — ordinary and tied lines, and the all-zero case (all options tie at 0,
+  the line is the no-weighting text and never "von 1"). Unit count +1.
+- Not executed: no typecheck or test run by the builder (native file edits only). The cards header now reads
+  "von 0" when all weights are 0 — a true value, left as is. Negative weight sums also take the no-weighting
+  text; no fixture has negative weights.

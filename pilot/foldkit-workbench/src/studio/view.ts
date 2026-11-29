@@ -75,6 +75,12 @@ export const matrixLeaders = <T extends { id: string }>(options: ReadonlyArray<T
   const top = Math.max(...options.map((o) => total(o.id)))
   return options.filter((o) => total(o.id) === top)
 }
+/**
+ * The verdict's score against the raw possible total — never against the bar's safe divisor. With no
+ * positive weight there are no points to compare, and the verdict says so instead of "von 1".
+ */
+export const matrixScoreLine = (leaderTotal: number, possible: number, tie: boolean): string =>
+  possible > 0 ? `${tie ? 'je ' : ''}${leaderTotal} von ${possible} Punkten` : 'ohne Gewichtung: alle Gewichte sind 0'
 /** "A", "A und B", "A, B und C". */
 export const listDe = (labels: ReadonlyArray<string>): string =>
   labels.length <= 1 ? (labels[0] ?? '') : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1]}`
@@ -431,7 +437,9 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
       case 'matrix': {
         const weightOf = (cr: (typeof node.criteria)[number]) => (cr.assumption && values[cr.assumption] !== undefined ? values[cr.assumption]! : cr.weight)
         const total = (id: string) => node.criteria.reduce((sum, cr) => sum + (node.scores[id]?.[cr.id] ?? 0) * weightOf(cr), 0)
-        const max = Math.max(1, node.criteria.reduce((sum, cr) => sum + 5 * weightOf(cr), 0))
+        // Raw possible total for the copy; the bars divide by a safe divisor that is never 0.
+        const possible = node.criteria.reduce((sum, cr) => sum + 5 * weightOf(cr), 0)
+        const max = Math.max(1, possible)
         // A tie has several leaders: all of them carry the mark, and it says "gleichauf", not "vorn".
         const leaders = matrixLeaders(node.options, total)
         const leading = new Set(leaders.map((o) => o.id))
@@ -447,7 +455,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
             h.Type('button'), h.Class(`mc-opt${leading.has(o.id) ? ' best' : ''}${mark(o.id)}`), h.AriaPressed(String(selected.has(o.id))), h.OnClick(pick(paneId, o.id)), ...hoverOn(o.id),
           ], [h.span([h.Class('mc-label')], [o.label]), ...(leading.has(o.id) ? [h.span([h.Class('best-note')], [bestNote])] : [])]))),
           h.div([h.Class('mc-row mc-totals')], [
-            h.div([h.Class('mc-crit')], ['Gewichtete Punkte', h.span([h.Class('weight')], [`von ${max}`])]),
+            h.div([h.Class('mc-crit')], ['Gewichtete Punkte', h.span([h.Class('weight')], [`von ${possible}`])]),
             h.div([h.Class('mc-cells')], node.options.map((o) => h.span([h.Class(`mc-cell mc-total${leading.has(o.id) ? ' best' : ''}${mark(o.id)}`)], [
               h.span([h.Class('total-num')], [`${total(o.id)}`]),
               h.span([h.Class('total-bar')], [h.span([h.Style({ width: `${(total(o.id) / max) * 100}%` })], [])]),
@@ -468,7 +476,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         const verdict = lead ? h.p([h.Class(`matrix-verdict${tie ? ' tie' : ''}`)], [
           h.span([h.Class('mv-lead')], [tie ? 'Gleichstand' : 'Vorn']),
           h.strong([h.Class('mv-name')], [listDe(leaders.map((o) => o.label))]),
-          h.span([h.Class('mv-score')], [`${tie ? 'je ' : ''}${total(lead.id)} von ${max} Punkten`]),
+          h.span([h.Class('mv-score')], [matrixScoreLine(total(lead.id), possible, tie)]),
           ...(second ? [h.span([h.Class('mv-gap')], [`${total(lead.id) - total(second.id)} vor ${second.label}`])] : []),
           h.span([h.Class(`mv-basis${ownWeights ? ' mine' : ''}`)], [ownWeights ? 'mit Ihrer Gewichtung' : 'mit vorgeschlagener Gewichtung']),
         ]) : h.span([h.Hidden(true)], [])
