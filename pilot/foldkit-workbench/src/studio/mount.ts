@@ -106,13 +106,34 @@ export const AutoGrow = Mount.define('AutoGrow', {
   ).pipe(Effect.as(Message.Saved())),
 })
 
-/** Keep the focused Blackboard tab visible when it changes or the strip overflows. */
+/**
+ * Keep the focused Blackboard tab visible when it changes or the strip overflows.
+ *
+ * Roving focus: the view moves `tabindex="0"` and the selection with ←/→/Home/End (and Alt+←/→ moves the tab
+ * itself); the DOM focus has to follow, or the keyboard is left on a tab that is no longer the tab stop. Only a
+ * key pressed on a tab arms this, briefly — a pointer click, the chooser menu or a streaming answer never move focus.
+ */
 export const RevealActiveTab = Mount.define('RevealActiveTab', {
   messages: [Message.Saved],
   execute: ({ element }) => Effect.acquireRelease(
     Effect.sync(() => {
       if (!(element instanceof HTMLElement)) return () => {}
       let last: Element | null = null
+      let armedUntil = 0
+      const keydown = (event: KeyboardEvent) => {
+        const onTab = event.target instanceof HTMLElement && event.target.closest('[role="tab"]') !== null
+        const moves = ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) && !event.metaKey && !event.ctrlKey && !event.shiftKey
+        if (onTab && moves) armedUntil = performance.now() + 500
+      }
+      const follow = () => {
+        if (performance.now() > armedUntil) return
+        const on = element.querySelector<HTMLElement>('.tab.on')
+        const active = document.activeElement
+        // Only while the keyboard is still in the strip (or lost its element to the re-render).
+        if (!on || on === active || !(active === null || active === document.body || element.contains(active))) return
+        armedUntil = 0
+        on.focus({ preventScroll: true })
+      }
       const reveal = () => {
         const on = element.querySelector('.tab.on')
         if (!on || on === last) return
@@ -127,15 +148,17 @@ export const RevealActiveTab = Mount.define('RevealActiveTab', {
         if (element.scrollLeft > 2) element.setAttribute('data-scrolled', '')
         else element.removeAttribute('data-scrolled')
       }
-      const observer = new MutationObserver(() => { reveal(); mark() })
+      const observer = new MutationObserver(() => { follow(); reveal(); mark() })
       observer.observe(element, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true })
       // Hidden (phone chat view) → shown: offsets were zero, reveal again.
       const resized = new ResizeObserver(() => { last = null; reveal(); mark() })
       resized.observe(element)
       element.addEventListener('scroll', mark, { passive: true })
+      // Capture: armed before the tab's own handler runs, whether the view re-renders synchronously or later.
+      element.addEventListener('keydown', keydown, true)
       reveal()
       mark()
-      return () => { observer.disconnect(); resized.disconnect(); element.removeEventListener('scroll', mark) }
+      return () => { observer.disconnect(); resized.disconnect(); element.removeEventListener('scroll', mark); element.removeEventListener('keydown', keydown, true) }
     }),
     cleanup => Effect.sync(cleanup),
   ).pipe(Effect.as(Message.Saved())),

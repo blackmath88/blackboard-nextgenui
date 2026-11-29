@@ -126,16 +126,18 @@ for (const vp of viewports) {
   await press(page.locator('.record', { hasText: 'Ereignisprotokoll mit abgeleitetem Zustand' }))
   await press(page.locator('.record', { hasText: 'Gemeinsames Dokument (CRDT)' }))
   await page.waitForTimeout(250)
-  const tray = phone ? page.locator('.board-tray') : page.locator('.composer-box')
-  check('two selected options offer "Vergleichen" where the thumb or pointer is', await tray.getByRole('button', { name: 'Vergleichen' }).isVisible())
-  if (phone) {
-    const covered = await page.evaluate(() => {
-      const bar = document.querySelector('.board-tray').getBoundingClientRect()
-      const pane = document.querySelector('.pane.primary').getBoundingClientRect()
-      return Math.round(pane.bottom - bar.top)
-    })
-    check('the selection bar does not cover the pane', covered <= 0, `overlap ${covered}px`)
-  }
+  // One home for contextual actions wherever the Blackboard is on screen: its docked bar, in every layout.
+  const tray = page.locator('.board-tray')
+  check('two selected options offer "Vergleichen" on the Blackboard\'s docked bar', await tray.getByRole('button', { name: 'Vergleichen' }).isVisible())
+  check('"Vergleichen" is offered exactly once on screen', (await page.getByRole('button', { name: 'Vergleichen' }).count()) === 1, `${await page.getByRole('button', { name: 'Vergleichen' }).count()} visible`)
+  if (!phone) check('beside the Blackboard the composer still names the selection as context', (await page.locator('.composer-box .tray .chip').count()) === 2)
+  const covered = await page.evaluate(() => {
+    const bar = document.querySelector('.board-tray').getBoundingClientRect()
+    const pane = document.querySelector('.pane.primary').getBoundingClientRect()
+    const board = document.querySelector('.board').getBoundingClientRect()
+    return { overlap: Math.round(pane.bottom - bar.top), inside: bar.left >= board.left - 1 && bar.right <= board.right + 1 && bar.bottom <= board.bottom + 1 }
+  })
+  check('the selection bar does not cover the pane and stays inside the Blackboard', covered.overlap <= 0 && covered.inside, JSON.stringify(covered))
   await shot('selection')
   result.smallTargets.options = await smallTargets(phone ? 32 : 20)
   await press(tray.getByRole('button', { name: 'Vergleichen' }))
@@ -230,7 +232,7 @@ for (const vp of viewports) {
   result.smallTargets.plan = await smallTargets(phone ? 32 : 20)
   result.sideways.plan = await sideways()
   await shot('plan-moved')
-  const reassess = (phone ? page.locator('.board-tray') : page.locator('.composer-box')).getByRole('button', { name: 'Plan neu bewerten' })
+  const reassess = page.locator('.board-tray').getByRole('button', { name: 'Plan neu bewerten' })
   await press(reassess)
   await settle()
   check('reassessment answers with the timeline\'s own numbers', /Wochen\*{0,2} \(bis W8\)|Wochen \(bis W8\)/.test(await page.locator('.msg.assistant').last().innerText()))

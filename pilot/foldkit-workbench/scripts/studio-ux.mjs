@@ -169,7 +169,16 @@ const FormulaPrompt = 'Zeig mir die Formel für die Reserve mit einem Rechenweg.
     return { column: Math.round(el.getBoundingClientRect().width), fontSize: cs.fontSize, lineHeight: cs.lineHeight, family: cs.fontFamily.split(',')[0] }
   })
   report.measures.reading = measure
-  check('typography: reading column 520–720 px (≈ 65–85 characters) at 15–16 px', measure.column >= 520 && measure.column <= 720 && parseFloat(measure.fontSize) >= 15 && parseFloat(measure.fontSize) <= 16, JSON.stringify(measure))
+  // Integration 02: until the human sizes the Blackboard the thread is a fixed 480 px column at 1440 px and the
+  // Blackboard takes the rest. The former 520–720 px reading column cannot hold inside a 480 px thread; the
+  // lower bound follows the thread (480 px minus its padding and scrollbar gutter).
+  const columns = await page.evaluate(() => {
+    const w = (s) => Math.round(document.querySelector(s).getBoundingClientRect().width)
+    return { auto: document.querySelector('.studio').classList.contains('board-auto'), rail: w('.rail'), chat: w('.chat'), board: w('.board'), viewport: innerWidth }
+  })
+  report.measures.columns = columns
+  check('layout: an unsized Blackboard takes the room beside a fixed 480 px thread at 1440 px', columns.auto && columns.chat === 480 && columns.board === columns.viewport - columns.rail - 480, JSON.stringify(columns))
+  check('typography: thread reading column 380–720 px at 15–16 px', measure.column >= 380 && measure.column <= 720 && parseFloat(measure.fontSize) >= 15 && parseFloat(measure.fontSize) <= 16, JSON.stringify(measure))
   await rich.scrollIntoViewIfNeeded()
   await page.locator('.messages').evaluate((el) => { const m = [...el.querySelectorAll('.msg.assistant')].at(-1); el.scrollTop = m.offsetTop - 20 })
   await page.waitForTimeout(200)
@@ -289,6 +298,17 @@ const FormulaPrompt = 'Zeig mir die Formel für die Reserve mit einem Rechenweg.
   check('references: a click selects the object and keeps it in view', await page.evaluate((id) => { const el = document.querySelector(`.pane [data-oid="${id}"]`); const pane = el?.closest('.pane'); if (!el || !pane) return false; const a = el.getBoundingClientRect(), b = pane.getBoundingClientRect(); return el.classList.contains('selected') && a.top >= b.top && a.bottom <= b.bottom }, refId))
   await page.locator('.chip-x').first().click()
 
+  // roving tabs: one tab stop; an arrow key selects the neighbour and the DOM focus follows it
+  const tabBefore = await page.locator('.tabs .tab.on').getAttribute('data-pane')
+  await page.locator('.tabs .tab.on').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(250)
+  const roving = await page.evaluate(() => {
+    const a = document.activeElement
+    return { pane: a?.getAttribute('data-pane') ?? null, role: a?.getAttribute('role') ?? null, on: a?.classList.contains('on') ?? false, selected: a?.getAttribute('aria-selected') ?? null, stops: document.querySelectorAll('.tabs [role=tab][tabindex="0"]').length, panel: document.getElementById(a?.getAttribute('aria-controls') ?? '')?.getAttribute('role') ?? null }
+  })
+  check('tabs: ArrowRight selects the next representation and focus follows the single tab stop', roving.role === 'tab' && roving.on && roving.selected === 'true' && roving.stops === 1 && roving.pane !== null && roving.pane !== tabBefore && roving.panel === 'tabpanel', JSON.stringify({ before: tabBefore, ...roving }))
+
   // revision: the plan pane is re-proposed after a card move → revision marks
   await send(page, 'Mach daraus einen Umsetzungsplan.')
   await settle(page)
@@ -299,7 +319,8 @@ const FormulaPrompt = 'Zeig mir die Formel für die Reserve mit einem Rechenweg.
   // The plan pane (arch.plan, aria-label "Umsetzungsplan") is Rev. 1 from the plan reply; the reassess
   // reply re-upserts it with re-toned timeline items → Rev. 2 with change marks. No fallback pass.
   const rev = await page.evaluate(() => {
-    const pane = document.querySelector('.pane.primary[aria-label="Umsetzungsplan"]')
+    // The primary pane is a tabpanel named by its tab (aria-labelledby), so it is found by its heading.
+    const pane = [...document.querySelectorAll('.pane.primary')].find((p) => p.querySelector('.pane-head h2')?.textContent === 'Umsetzungsplan')
     return {
       found: !!pane,
       rev: pane?.querySelector('.pane-meta span')?.textContent ?? '', delta: pane?.querySelector('.changed-note')?.textContent ?? '',

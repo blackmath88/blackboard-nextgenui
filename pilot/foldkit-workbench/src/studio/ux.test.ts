@@ -6,7 +6,8 @@ import { blocks, inlines, loadMath, mathMarkup, nextShown, streamSafe, type Bloc
 import { Message } from './message.js'
 import { type Model, active, initialModel } from './model.js'
 import { replays } from './replay.js'
-import { makeStudioUpdate } from './update.js'
+import { BoardWidthMax, BoardWidthMin, encodeStudio, makeStudioUpdate, restoreStudio } from './update.js'
+import { boardFills, listDe, matrixLeaders, tabId } from './view.js'
 
 let tick = 0
 const update = makeStudioUpdate({ now: () => new Date(Date.UTC(2026, 10, 28, 9, 0, tick++)).toISOString() })
@@ -200,6 +201,88 @@ describe('workspace presentation state', () => {
     expect(JSON.stringify(overviewOf(active(m))!.root)).toMatch(/320/) // effective human value appears
     expect(titles(m)).toContain('Auf dem Blackboard')
 
+  })
+})
+
+describe('Blackboard width ownership (integration 02)', () => {
+  const at = '2026-11-28T08:00:00.000Z'
+  const reload = (m: Model) => restoreStudio(encodeStudio(m), at).model
+  const layout = (m: Model) => ({ width: m.boardWidth, sized: m.boardSized === true, fills: boardFills(m) })
+
+  it('the Blackboard fills until the human sizes it, and that ownership survives a reload', () => {
+    const fresh = initialModel(at)
+    expect(layout(fresh)).toEqual({ width: 560, sized: false, fills: true })
+    expect(layout(reload(fresh))).toEqual({ width: 560, sized: false, fills: true })
+    const nudged = run(fresh, Message.NudgedBoard({ delta: 40 }))
+    expect(layout(nudged)).toEqual({ width: 600, sized: true, fills: false })
+    expect(layout(reload(nudged))).toEqual({ width: 600, sized: true, fills: false })
+    // a drag back onto the default width is still a chosen width: the flag decides, never the number
+    const dragged = run(fresh, Message.MovedResize({ width: 560 }))
+    expect(layout(reload(dragged))).toEqual({ width: 560, sized: true, fills: false })
+    expect(layout(reload(run(dragged, Message.ResetBoardWidth())))).toEqual({ width: 560, sized: false, fills: true })
+    // resetting the lab keeps the layout the human chose
+    expect(layout(run(nudged, Message.ResetStudio()))).toEqual({ width: 600, sized: true, fills: false })
+  })
+
+  it('drag, keyboard and restore share one range', () => {
+    const fresh = initialModel(at)
+    expect(run(fresh, Message.MovedResize({ width: 99999 })).boardWidth).toBe(BoardWidthMax)
+    expect(run(fresh, Message.MovedResize({ width: 12 })).boardWidth).toBe(BoardWidthMin)
+    expect(run(fresh, Message.NudgedBoard({ delta: -5000 })).boardWidth).toBe(BoardWidthMin)
+    expect(run(fresh, Message.NudgedBoard({ delta: 5000 })).boardWidth).toBe(BoardWidthMax)
+    const saved = (boardWidth: number, boardSized?: boolean) => restoreStudio(JSON.stringify({ version: 1, conversations: fresh.conversations, activeId: fresh.activeId, boardWidth, ...(boardSized === undefined ? {} : { boardSized }) }), at).model
+    expect(layout(saved(5000, true))).toEqual({ width: BoardWidthMax, sized: true, fills: false })
+    expect(layout(saved(100, true))).toEqual({ width: BoardWidthMin, sized: true, fills: false })
+    // states saved before the flag existed: the default width fills, any other saved width is kept fixed
+    expect(layout(saved(560))).toEqual({ width: 560, sized: false, fills: true })
+    expect(layout(saved(720))).toEqual({ width: 720, sized: true, fills: false })
+    // an explicit flag always wins over the width
+    expect(layout(saved(720, false))).toEqual({ width: 720, sized: false, fills: true })
+  })
+
+  it('closing the split never leaves an unchosen width marked as sized', () => {
+    const fresh = initialModel(at)
+    const open = run(fresh, Message.ToggledSplit())
+    expect(layout(open)).toEqual({ width: 900, sized: false, fills: true })
+    // untouched split: the parked width and its (absent) ownership come back together
+    expect(layout(run(open, Message.ToggledSplit()))).toEqual({ width: 560, sized: false, fills: true })
+    // resized inside the split: the human's width is kept with its ownership — not 560 marked as sized
+    for (const resize of [Message.MovedResize({ width: 1000 }), Message.NudgedBoard({ delta: 100 })]) {
+      const resized = run(open, resize)
+      expect(layout(run(resized, Message.ToggledSplit()))).toEqual({ width: 1000, sized: true, fills: false })
+      expect(layout(run(resized, Message.SelectedConversation({ id: active(resized).id })))).toEqual({ width: 1000, sized: true, fills: false })
+    }
+    // a width chosen before the split is restored when the split closes untouched
+    const chosen = run(fresh, Message.MovedResize({ width: 700 }), Message.ToggledSplit())
+    expect(layout(chosen)).toEqual({ width: 900, sized: true, fills: false })
+    expect(layout(run(chosen, Message.ToggledSplit()))).toEqual({ width: 700, sized: true, fills: false })
+    expect(layout(run(chosen, Message.SelectedConversation({ id: active(chosen).id })))).toEqual({ width: 700, sized: true, fills: false })
+  })
+})
+
+describe('tabs and matrix verdict (integration 02)', () => {
+  it('tab ids are injective and valid as DOM ids', () => {
+    const ids = ['arch.options', 'arch_options', 'arch-options', 'arch options', 'arch.options.v2', 'arch_2e_options', 'chat.m-4.b0', 'ä', 'a']
+    const mapped = ids.map(tabId)
+    expect(new Set(mapped).size).toBe(ids.length)
+    expect(mapped.every((id) => /^tab-[A-Za-z0-9_-]+$/.test(id))).toBe(true)
+    expect(tabId('arch-options')).toBe('tab-arch-options')
+  })
+
+  it('a tie has every leader, in declared order; a clear lead has one', () => {
+    const options = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }]
+    const by = (totals: Record<string, number>) => matrixLeaders(options, (id) => totals[id]!).map((o) => o.id)
+    expect(by({ a: 3, b: 7, c: 5 })).toEqual(['b'])
+    expect(by({ a: 7, b: 3, c: 7 })).toEqual(['a', 'c'])
+    expect(by({ a: 0, b: 0, c: 0 })).toEqual(['a', 'b', 'c'])
+    expect(matrixLeaders([], () => 0)).toEqual([])
+    expect([listDe([]), listDe(['A']), listDe(['A', 'B']), listDe(['A', 'B', 'C'])]).toEqual(['', 'A', 'A und B', 'A, B und C'])
+  })
+
+  it('the architecture options lead with the conclusion: options, decisions, then matrix and weights', () => {
+    const pane = active(start(architecture)).panes.find((p) => p.rep.id === 'arch.options')!
+    const children = (pane.rep.root as unknown as { children: Array<{ type: string; id?: string; children?: Array<{ type: string }> }> }).children
+    expect(children.map((n) => n.id ?? n.children?.[0]?.type)).toEqual(['arch.alternatives', 'arch.decisions', 'arch.matrix', 'assumptions'])
   })
 })
 

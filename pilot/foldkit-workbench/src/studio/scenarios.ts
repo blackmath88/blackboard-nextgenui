@@ -76,6 +76,16 @@ export const archOptions: Representation = {
           { id: 'opt.direct', title: 'Direkte Modellaufrufe pro Klick', detail: 'Jede Interaktion ruft das Modell auf, das die Ansicht neu erzeugt.', meta: 'Einfach, aber teuer' },
         ],
       },
+      // Conclusion before machinery: what is proposed comes before the matrix and the sliders that produce it.
+      {
+        type: 'records',
+        id: 'arch.decisions',
+        variant: 'decision',
+        items: [
+          { id: 'dec.log', title: 'Interaktionen als Ereignisse protokollieren', detail: 'Status: vorgeschlagen. Grundlage für Kontext, Wiederherstellung und Prüfung.', meta: 'Vorgeschlagen', tone: 'accent' },
+          { id: 'dec.select', title: 'Auswahl löst keinen Modellaufruf aus', detail: 'Status: vorgeschlagen. Nur ausdrückliche Aktionen erzeugen einen Turn.', meta: 'Vorgeschlagen', tone: 'accent' },
+        ],
+      },
       {
         type: 'matrix',
         id: 'arch.matrix',
@@ -111,15 +121,6 @@ export const archOptions: Representation = {
             { id: 'w.effort', label: 'Umsetzungsaufwand', value: 2, min: 0, max: 5, step: 1 },
           ],
         }],
-      },
-      {
-        type: 'records',
-        id: 'arch.decisions',
-        variant: 'decision',
-        items: [
-          { id: 'dec.log', title: 'Interaktionen als Ereignisse protokollieren', detail: 'Status: vorgeschlagen. Grundlage für Kontext, Wiederherstellung und Prüfung.', meta: 'Vorgeschlagen', tone: 'accent' },
-          { id: 'dec.select', title: 'Auswahl löst keinen Modellaufruf aus', detail: 'Status: vorgeschlagen. Nur ausdrückliche Aktionen erzeugen einen Turn.', meta: 'Vorgeschlagen', tone: 'accent' },
-        ],
       },
     ],
   },

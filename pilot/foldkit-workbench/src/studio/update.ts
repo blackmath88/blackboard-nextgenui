@@ -120,7 +120,8 @@ export const restoreStudio = (raw: string | null, at: string): { model: Model; r
     if (decoded._tag === 'Failure' || decoded.success.conversations.length === 0) return { model: fresh, restored: false, ignored: true }
     const { conversations, activeId } = decoded.success
     const boardWidth = clampWidth(decoded.success.boardWidth)
-    // States saved before the flag existed: any width other than the 560 default was set by the human.
+    // States saved before the flag existed carry no provenance. A width other than the 560 default is kept as a
+    // fixed width (compatible with what was on screen); it may have been dragged or parked by an open split.
     const boardSized = decoded.success.boardSized ?? decoded.success.boardWidth !== DefaultBoardWidth
     const sequence = conversations.reduce((n, c) => n + c.messages.length + c.interactions.length + 1, 1)
     return {
@@ -558,13 +559,15 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
 
     // ------------------------------------------------------------ layout
     StartedResize: () => ({ model: { ...model, resizing: true } }),
-    MovedResize: ({ width }) => ({ model: { ...model, boardWidth: clampWidth(width), boardSized: true } }),
+    // A width the human sets while the split is open is theirs: it supersedes the width parked for closing the
+    // split, so width and ownership always travel together (closing never yields an unchosen "sized" width).
+    MovedResize: ({ width }) => ({ model: { ...model, boardWidth: clampWidth(width), boardSized: true, widthBeforeSplit: null } }),
     EndedResize: () => save({ ...model, resizing: false, resizingSplit: false }),
     ResetBoardWidth: () => save({ ...model, boardWidth: DefaultBoardWidth, boardSized: false }),
     StartedSplitResize: () => ({ model: { ...model, resizingSplit: true } }),
     MovedSplit: ({ ratio }) => ({ model: { ...model, splitRatio: Number.isFinite(ratio) ? Math.max(0.3, Math.min(0.7, ratio)) : 0.5 } }),
     NudgedSplit: ({ delta }) => ({ model: { ...model, splitRatio: Math.max(0.3, Math.min(0.7, model.splitRatio + delta)) } }),
-    NudgedBoard: ({ delta }) => save({ ...model, boardWidth: clampWidth(model.boardWidth + delta), boardSized: true }),
+    NudgedBoard: ({ delta }) => save({ ...model, boardWidth: clampWidth(model.boardWidth + delta), boardSized: true, widthBeforeSplit: null }),
 
     // ------------------------------------------------------------ artifact bridge
     ReceivedArtifactMessage: ({ artifactId, paneId, raw }) => {
