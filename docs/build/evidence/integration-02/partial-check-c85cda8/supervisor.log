@@ -1,0 +1,9 @@
+Source: /tmp/bb-export-src.cue5y7q1 
+Evidence: /tmp/bb-export-evidence.5i23x0hi 
+Receipt: /tmp/bb-export-evidence.5i23x0hi.source.json
+PASS  guard/guard-test
+PASS  check/typecheck
+PASS  check/unit
+PASS  check/build
+sandbox: runner exit status 0
+Outer receipt: /tmp/bb-export-evidence.5i23x0hi.outer.json

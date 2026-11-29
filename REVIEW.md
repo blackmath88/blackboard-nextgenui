@@ -2,6 +2,8 @@
 
 Scope: baseline `cc638f0`; native Codex isolation and legacy reviewers read source and prior receipts only. No reviewer executed application code. Findings below remain open until disposition and isolated evidence are recorded.
 
+[FIX] pilot/foldkit-workbench/src/studio/update.ts:534 — Frozen c85cda8 restores pre-split width on closing/switching conversations but retains new manual ownership from an in-split resize (560/false → 900/false → 1000/true → 560/true). Restore width and ownership together or preserve the human-resized pair; add regression. Independent source review, not runtime.
+[CHECK] pilot/foldkit-workbench/src/studio/update.ts:124 — Legacy non-default width can come from automatic split widening; migration preserves prior width but its comment must not claim every such width was human-set.
 [FIX] pilot/foldkit-workbench/scripts/verify/legacy-guard.cjs:81 — Proof publication occurs on Node's listening event after the kernel listener exists; legitimate startup/restart can be fatally refused. Any pending-registration repair must deny TCP until full proof and bind PID/start/script/port/generation/deadline, retaining collision/foreign/expired refusal.
 [CHECK] pilot/foldkit-workbench/scripts/verify/legacy-negative.mjs:38 — Restart control waits for the new generation and misses the publication window. Add deterministic delayed-publication/restart and invalid-pending controls.
 [CHECK] pilot/foldkit-workbench/scripts/verify/legacy-curl.cjs:17 — Ownership verification precedes curl process connection; existing zero-contact tests do not prove absence of a replacement race between those operations. Preserve private namespaces and disclose residual scope.
