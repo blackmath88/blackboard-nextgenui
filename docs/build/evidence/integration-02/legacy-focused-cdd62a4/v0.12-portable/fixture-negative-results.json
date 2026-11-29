@@ -1,0 +1,38 @@
+[
+  {
+    "name": "unchanged fixture content passes",
+    "ok": true
+  },
+  {
+    "name": "changed fixture content fails",
+    "ok": true
+  },
+  {
+    "name": "added fixture file fails",
+    "ok": true
+  },
+  {
+    "name": "a __proto__ filename is counted as an added file",
+    "ok": true
+  },
+  {
+    "name": "deleted fixture file fails",
+    "ok": true
+  },
+  {
+    "name": "changed executable bit fails",
+    "ok": true
+  },
+  {
+    "name": "owner execute is distinguished from group-only execute",
+    "ok": true
+  },
+  {
+    "name": "symlink is refused without following it",
+    "ok": true
+  },
+  {
+    "name": "missing fixture is an error, not an empty passing snapshot",
+    "ok": true
+  }
+]

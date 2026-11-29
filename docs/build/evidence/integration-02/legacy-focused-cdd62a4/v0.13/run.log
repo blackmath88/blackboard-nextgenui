@@ -1,0 +1,91 @@
+== 1. single-dir mode (no PILOT_HOME): the pilot dir byte for byte as before, nothing about projects written
+LEGACY GUARD: no listener on 4920
+PASS /state: project = the dir's id, projects.home false, one project; chats and board as in v0.12
+PASS /projects names the one project and how to get several (PILOT_HOME); /project new is refused (400), nothing written
+PASS ?project=<its id> works, any other project is 404 (nothing is created)
+PASS after the run every file of the dir is byte for byte what it was; metrics.jsonl only grew at its end (server_start)
+PASS no projects.json in the dir, no projects home created, pilot/app/projects/ untouched
+LEGACY GUARD: no listener on 4920
+PASS a turn in single-dir mode writes what v0.12 wrote (transcript, state.json, metrics) and still no projects.json
+== 2. PILOT_HOME: projects.json is created lazily; the default dir is listed by reference, never copied or moved
+LEGACY GUARD: no listener on 4920
+PASS an empty home: one project, the default dir (PILOT_DIR) by reference: id pilot-verify-v13ref, dir ../.pilot-verify-v13ref; no projects.json yet
+PASS a turn in it goes to the referenced dir's transcript.jsonl; still no projects.json
+PASS /project new Move flat -> project move-flat; projects.json {rev 1, [pilot-verify-v13ref (../.pilot-verify-v13ref), move-flat (move-flat)]}
+PASS the new project's dir has rules.json seeded from rules.example.json (byte for byte), nothing else but its metrics
+PASS the referenced dir was not copied or moved: the same dir (inode), its transcript only grew at the end, the home holds only projects.json and move-flat/
+PASS metrics.jsonl of move-flat: project_new {project, name, from pilot-verify-v13ref, created projects.json}
+PASS /state without project opens the first listed (the reference); /state?project=move-flat the new one (empty board, main only)
+PASS a second project with the same name gets its own id and dir (move-flat-2); an existing dir is never reused
+== 3. per-project isolation: items, counts, pins, flags
+PASS the task proposed in move-flat is in move-flat/state.json only (not in the referenced project)
+PASS /state of each project shows its own board (the other project's item never shows)
+PASS the model saw only move-flat's chat ("1 messages in context")
+PASS the controller counts per project: /rules says messages 2 in move-flat and 98+ in the other
+PASS pins per project: /model chat morrow in move-flat writes move-flat/roles.json; the other project stays unpinned
+PASS flags per project: /flag settled-input on in move-flat writes move-flat/flags.json; the other project stays off
+PASS /stats is per project: move-flat counts its 2 messages, not the other project's
+PASS an unknown project is 404 everywhere (state, events, chat, command, answer, move)
+== 4. SSE per project; one watcher per open project
+PASS a tab on move-flat gets its changes (transcript.jsonl, state.json)
+PASS a tab on the other project gets none of them (only its hello)
+PASS while a tab had move-flat open, a hand edit of its state.json was seen (file_edit logged)
+PASS 5 s after its last tab left, move-flat is no longer watched: a hand edit logs no file_edit (the ledger still attributes it)
+PASS a tab opening it again starts the watcher again (the change is pushed)
+PASS a projects.json change is pushed to every open tab (change projects.json)
+== 5. rename, archive (nothing deleted), unarchive
+PASS /project rename: projects.json name, project_rename by user in that project's metrics
+PASS /project archive (the project you are in): archived: true, you are taken to the first listed project; every file stays
+PASS /projects hides it ("1 archived"), /projects all lists it; it still opens by its id
+PASS the last listed project cannot be archived
+PASS /project unarchive Moving house: back in the list
+PASS /project <name>: switches (returns the project id); an unknown one says so
+== 6. path safety, a missing dir, a broken projects.json
+PASS an entry outside pilot/app/, a bad id, the home itself: not listed, 404
+PASS an entry whose dir does not exist: listed as missing, 404, and the dir is not created
+PASS a broken projects.json: the last good list is used, /project new is refused and the file is not overwritten
+PASS PILOT_HOME outside pilot/app/ is refused at start
+PASS every earlier project file still there after all of it (nothing deleted): the reference's chats, move-flat, tax-2
+== 7. the page (browser-check.js v13)
+== v13
+PASS PILOT_HOME: / opens the first project and the URL names it (?project=health-insurance-claim)
+PASS the sidebar groups chats under projects: health insurance claim (current, its three chats) and move flat (its two chats)  (health-insurance-claim*:c-hospital,c-invoices,main | move-flat:c-boxes,main)
+PASS the sidebar is open, its bar says "projects", "+ new project" at the top; the current chat is marked inside the current project
+PASS the title bar and the tab title name the project and the chat
+PASS the board of health insurance claim (the v0.12 kanban)  (task-4,task-5,task-7,task-8,task-9,task-11 | task-3,task-10 | task-1,task-2)
+PASS 1280 px: the sidebar is its own column, headers fit (no overflow), no horizontal scroll  ({"navRight":232,"benchLeft":240,"h":false,"longest":0})
+PASS a click on "flat search" under move flat: the URL says ?project=move-flat, the board is that project's (four tasks), its log  (task-2,task-3,task-4 | task-1 | )
+PASS move flat is now the current project (its header marked, its chats in the live list); no map pane there
+PASS metrics.jsonl of move flat: project_switch {from health-insurance-claim, to move-flat, how sidebar}; nothing of it in the other project
+PASS Back returns to health insurance claim and its board
+PASS tab 2 at ?project=health-insurance-claim&chat=c-invoices shows that project and chat
+NOTE click .new-chat-in[data-project="move-flat"]: the point (129,344) does not hit the element; {"viewport":{"innerWidth":1280,"innerHeight":800,"clientWidth":1280,"scrollWidth":1280,"bodyScrollWidth":1280,"horizontalOverflow":false,"dpr":1},"tab":{"visibility":"visible","hasFocus":true,"active":"input#input","url":"/?project=health-insurance-claim"},"media":{"max-width:899px":false,"max-width:900px":false,"reduced-motion":false,"light":true},"animations":[{"state":"finished","name":"-ua-view-transition-group-anim-root","target":"html"},{"state":"finished","name":"-ua-view-transition-group-anim-pane-chat","target":"html"},{"state":"finished","name":"-ua-view-transition-group-anim-pane-kanban","target":"html"},{"state":"finished","name":"-ua-view-transition-fade-in","target":"html"},{"state":"finished","name":"-ua-mix-blend-mode-plus-lighter","target":"html"},{"state":"finished","name":"-ua-view-transition-fade-out","target":"html"},{"state":"finished","name":"-ua-mix-blend-mode-plus-lighter","target":"html"},{"state":"finished","name":"-ua-view-transition-fade-in","target":"html"}],"elements":[{"sel":".new-chat-in[data-project=\"move-flat\"]","hiddenAttr":false,"display":"block","visibility":"visible","position":"static","pointerEvents":"auto","transform":"none","overflowX":"visible","rect":[35,334,188,20],"inViewport":true,"center":[129,344],"hit":"html","hitOk":false,"hiddenBy":[]}]}
+FAIL "+ new chat" under move flat: tab 1 opens move flat at a new chat (?project=move-flat&chat=c-…); its chats.json lists it, the other project's does not
+FAIL the task lands on move flat's board (task-5, dashed, tagged with the new chat) and in move-flat/state.json only  (2 ms)
+PASS tab 2 (health insurance claim) never shows it: its board is unchanged
+FAIL a reload keeps tab 1 in move flat at the new chat
+PASS "+ new project" puts /project new in the input (the name is yours to type)
+PASS /project new tax return: ?project=tax-return, its own dir with rules.json, listed third in projects.json; an empty workbench (no side panes)
+PASS the new project shows in the sidebar as current, with "+ new chat" and its one chat  (health-insurance-claim:main,c-hospital,c-invoices | move-flat:c-boxes,main | tax-return*:main)
+PASS a click on a header collapses that project (aria-expanded false, its chats hidden)
+PASS collapsed stays collapsed after a reload; a second click expands it
+PASS Alt+S focuses the current chat of the current project; ↑ reaches its "+ new chat"; Escape returns to the input  (main@tax-return / key new-chat)
+PASS 820 px: the sidebar is a closed drawer; ☰ opens it over the page with the project groups; no horizontal scroll
+PASS a chat of another project picked in the drawer opens that project and chat, and the drawer closes
+PASS /project archive tax return: hidden from the list behind "archived projects: 1 (show)", its dir stays
+PASS light mode: the current project header keeps its marker (lavender edge)
+PASS tab 2 is still in health insurance claim at c-invoices
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+3 BROWSER CHECK(S) FAILED
+FAIL browser checks (v13) all passed
+== 8. demo v0.13 within 30 s (ports +300, dir .pilot-demo-verify13)
+   up after 0 s
+PASS demo serves within 30 s: two projects (health insurance claim with 4 chats, move flat with 2), the first one's board
+PASS demo: move flat has its own, different board (5 items, the kanban shown)
+PASS try lines: switch project (board changes), + new chat in a project, + new project, a second tab in another project
+PASS Ctrl+C on the demo leaves no processes on its ports
+PASS make-fixture-v13.js is deterministic; health insurance claim is the v0.12 fixture byte for byte
+
+1 v0.13 CHECK(S) FAILED

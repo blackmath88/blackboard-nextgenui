@@ -8,6 +8,22 @@ Start from the exact tested integration revision recorded in `INTEGRATION-02.md`
 
 Read `SESSION-02-IMPLEMENTATION-BRIEF.md` for detailed acceptance. The existing synthetic 19-step JSON and the historical proposed 21-turn plan are distinct; preserve both and explicitly select/freeze the intended live set before evaluation. Structural novelty must not reward unnecessary complexity or penalise a well-fitting familiar representation. Blind usefulness/fit review remains necessary.
 
+## Frozen offline evaluation reference
+
+`evidence/integration-02/session-02-input-manifest.json` records exact source revision `c85cda8b0e0fd95f42595d50fcc8e1f11724d63a`, file/prompt SHA-256 and UTF-8 byte lengths. The existing JSON dataset hash is `9ddce5bcaa4b9f1406828aa630eded53d6170e9db3c9f38aff1804a3777c865e`. Parent parsed data only: 19 unique steps in five journeys, every evolution target exists, and recorded file bytes equal the committed source. No application/evaluator/model was executed to create this manifest. Independent Codex data-only review verified all file/prompt hashes, byte lengths, counts and the scope distinction; no findings.
+
+| Journey | Steps | What the existing fixture asks to preserve |
+| --- | --- | --- |
+| Research | 4 | Sources, selected finding, contradictory evidence, text-only clarification |
+| Comparison | 4 | Human weight, changed leader, two selected options, text-only clarification |
+| Project | 4 | Moved task, changed duration, dependent timeline and selected-task context |
+| Architecture | 4 | Selected node and existing identities across diagram evolution |
+| Open composition | 3 | Human duration edit while changing representation form |
+
+The dataset contains 8 required-patch, 9 optional-patch and 2 no-patch steps; interaction kinds are 12 ask, 4 select, 2 edit and 1 move. This is the exact **offline reference**, and a proposal for a first bounded future evaluation. It is not an approved live dataset or proof that the runner executes the UI semantics correctly.
+
+The older handoff describes a 21-turn composition (four openings × four turns plus five novel questions), but its cited current JSON actually contains the later 19-step set. The 21-turn plan is retained as historical scope; its full concrete prompts are not frozen by that paragraph. Do not label the current JSON “21 turns,” assume 19 and 21 are equivalent, or dispatch either live set before selecting the concrete prompts and permissions. Additional cancellation/staleness/reload/pin/invalid-context tests are offline safety regressions, not extra paid evaluation turns by implication.
+
 ## Offline implementation gates
 
 | Gate | Current source observation | Required proof before live wiring |

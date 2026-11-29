@@ -12,6 +12,31 @@ Scope: baseline `cc638f0`; native Codex isolation and legacy reviewers read sour
 [CHECK] pilot/app/dev/browser-check.js:1553 — Ignored animation-wait timeout can allow clicks into a transition; require readiness and preserve hit-target/state diagnostics.
 [CHECK] pilot/app/dev/browser-check.js:1449 — Compound drawer failure does not identify hidden/display/media-query/viewport/overflow state. Background-tab behavior is a hypothesis, not a confirmed product defect.
 
+## Completed studio source review — 4809f6b and narrow follow-up
+
+Independent Codex reviewer read the completed studio diff and builder record. The earlier split ownership issue is resolved: drag and keyboard resize clear the parked pre-split width, and regressions cover split close and conversation switching. Tab focus, single action placement and responsive CSS have no additional concrete source finding. The 380px minimum reading-column assertion matches the deliberately narrower fixed480px thread; rendered readability remains a separate check.
+
+[FIX] pilot/foldkit-workbench/src/studio/view.ts:479 — The new verdict exposed a safety-clamped denominator for all-zero weights (“0 von 1”). Claude follow-up 7a67f08 separates raw possible total from bar divisor and adds a zero-weight regression. Runtime proof of the follow-up is pending.
+[CHECK] pilot/foldkit-workbench/src/studio/mount.ts:125 — Actual roving focus depends on rendered DOM mutation; final physical-key browser check required. No source-only review is substituted for it.
+
+## Legacy complete-diff review — repairs queued before runtime
+
+[FIX] pilot/app/dev/browser-check.js:570 — Await every newly asynchronous secondary-target close, including v05 and v11, so closure failures settle before scenario verdicts.
+[FIX] pilot/app/dev/browser-check.js:130 — Failed CDP listing cannot prove target absence; require a successful listing or independently confirmed owned-browser exit.
+[CHECK] pilot/app/dev/browser-check.js:194 — Foreground before measuring physical-click coordinates, not only before the later input dispatch.
+[FIX] pilot/foldkit-workbench/scripts/verify/legacy-guard.cjs:144 — Revalidate every pending field before promotion to full proof; PID/generation alone could overwrite a corrupted intent. Add corrupt-then-release producer coverage.
+
+The completed pending protocol removes stale reclamation, makes identity-read failures fatal and retries only verified pending denial. Independent safety reviewer found no unsafe relaxation blocking isolated negative controls. Synthetic hooks are confined to the probe. The verification-to-connect residual race remains disclosed; negative tests are not a blanket guarantee.
+
+## Unapplied guard proposal — independent pre-review
+
+Source: `docs/build/evidence/integration-02/proposals/pending-guard-proposal.txt`, captured from the pending Claude native Edit call. It is incomplete, not applied or executed, and is not an approved implementation. Line references below are to this proposal snapshot. Parent forwarded findings to its sole builder.
+
+[FIX] docs/build/evidence/integration-02/proposals/pending-guard-proposal.txt:44 — Stale-intent deletion races: two starters can read the old file, then one deletes the other's newly published intent. Fail closed on any existing pending intent; a new isolated run can recover. Do not add concurrent reclamation.
+[FIX] docs/build/evidence/integration-02/proposals/pending-guard-proposal.txt:43 — Recovery omits port/netns/role/generation/deadline validation and silently erases malformed intents that should be fatal.
+[CHECK] docs/build/evidence/integration-02/proposals/pending-guard-proposal.txt:26 — Process exit between identity reads can throw without recording the fatal sentinel; normalize identity-read failures.
+[CHECK] docs/build/evidence/integration-02/proposals/pending-guard-proposal.txt:62 — Test old-listener snapshots paired with a new pending generation; false restart refusals may remain. Pending itself grants no TCP permission in the reviewed fragment; full wiring and negative controls remain unreviewed.
+
 ---
 
 # Integration review — historical final evidence assessment

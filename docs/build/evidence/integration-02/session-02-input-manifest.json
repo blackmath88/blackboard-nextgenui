@@ -1,0 +1,303 @@
+{
+  "status": "frozen offline reference only; proposed future evaluation, no live approval",
+  "sourceRevision": "c85cda8b0e0fd95f42595d50fcc8e1f11724d63a",
+  "datasetVersion": 1,
+  "files": [
+    {
+      "path": "docs/build/evidence/session-02/eval-set.json",
+      "sha256": "9ddce5bcaa4b9f1406828aa630eded53d6170e9db3c9f38aff1804a3777c865e",
+      "bytes": 29380
+    },
+    {
+      "path": "pilot/foldkit-workbench/src/studio/eval/journeys.ts",
+      "sha256": "10f17a46bb27b3b2da1154df3452e4ef61a429c5b103ad9b5bd18f0e8c1753bc",
+      "bytes": 23876
+    },
+    {
+      "path": "pilot/foldkit-workbench/src/studio/context.ts",
+      "sha256": "d07c1ed29c8e0453c020991bcc40c8698d5cfbb19a62cf0372375da22e1682b8",
+      "bytes": 5086
+    },
+    {
+      "path": "pilot/foldkit-workbench/src/studio/catalogue.ts",
+      "sha256": "3655687bb8dd4b1bf46b62dbd37f60a2d39dbb87c45e227def790af288c8ac93",
+      "bytes": 4158
+    },
+    {
+      "path": "docs/build/GENERATIVE-EXPERIENCE-SESSION-02-HANDOFF.md",
+      "sha256": "b7b93d92afb085b1bc82200fa0cf3e4653d62969fe578f9b13752e75b3a0dd65",
+      "bytes": 6222
+    }
+  ],
+  "journeyCount": 5,
+  "stepCount": 19,
+  "patchExpectations": {
+    "required": 8,
+    "optional": 9,
+    "none": 2
+  },
+  "interactionCounts": {
+    "ask": 12,
+    "select": 4,
+    "edit": 2,
+    "move": 1
+  },
+  "journeys": [
+    {
+      "id": "research",
+      "title": "Forschungsfrage → Synthese → Belege erkunden",
+      "steps": [
+        {
+          "id": "research.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": null,
+          "promptSha256": "45b1bf0e3120b681111363d2c313255e89296efffad4440a99fa551a75cd149c",
+          "promptUtf8Bytes": 1055
+        },
+        {
+          "id": "research.2",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Ansprechperson|Patenschaft|Pate"
+            ],
+            "action": "ask-why"
+          },
+          "patch": "optional",
+          "evolvesStep": null,
+          "promptSha256": "a983712134d629457a6532215c55a51e52408fbaf521673ab3af620c018e9590",
+          "promptUtf8Bytes": 47
+        },
+        {
+          "id": "research.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "optional",
+          "evolvesStep": null,
+          "promptSha256": "bbbb3d7bae6d11e6a655d0ae5cf69b0fabc35154b1d4e409c866e226e1022c38",
+          "promptUtf8Bytes": 70
+        },
+        {
+          "id": "research.4",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "none",
+          "evolvesStep": null,
+          "promptSha256": "263729e14e6dc1335296fb918aac56234b277065561e6d14e6bed8f6df61915a",
+          "promptUtf8Bytes": 58
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Technologievergleich → Matrix → geänderte Prioritäten → neue Empfehlung",
+      "steps": [
+        {
+          "id": "comparison.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": null,
+          "promptSha256": "474f81dbd941c2ab1d636dab85a7fccfce7249702006122bbcc6595f6d4b63f6",
+          "promptUtf8Bytes": 656
+        },
+        {
+          "id": "comparison.2",
+          "interaction": {
+            "type": "edit",
+            "label": "Kosten",
+            "value": 5
+          },
+          "patch": "optional",
+          "evolvesStep": "comparison.1",
+          "promptSha256": "ac72f1c45eb57f3d49ca801f5cefde60473cce095918eaf869a192b202f6490d",
+          "promptUtf8Bytes": 69
+        },
+        {
+          "id": "comparison.3",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Lumen",
+              "Tessera"
+            ],
+            "action": "compare"
+          },
+          "patch": "optional",
+          "evolvesStep": null,
+          "promptSha256": "488939c1483be0d86900c5863082b5babb667bf2728b49d190015ba42a28d9ea",
+          "promptUtf8Bytes": 41
+        },
+        {
+          "id": "comparison.4",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "none",
+          "evolvesStep": null,
+          "promptSha256": "e2e96f041b5b102b8df027572a755f5cc79123a3888bc4a01b70799915eae372",
+          "promptUtf8Bytes": 73
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "title": "Projektgespräch → Plan → Abhängigkeiten → überarbeitete Zeitleiste",
+      "steps": [
+        {
+          "id": "project.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": null,
+          "promptSha256": "5a22c4d50f89a24e5ea8e95ead4ad611c4d9ff931aeb9847f01e234f3b9fe451",
+          "promptUtf8Bytes": 684
+        },
+        {
+          "id": "project.2",
+          "interaction": {
+            "type": "move",
+            "label": "Anforderungen klären",
+            "lane": "Erledigt|Fertig|Abgeschlossen|Done"
+          },
+          "patch": "optional",
+          "evolvesStep": "project.1",
+          "promptSha256": "cfabfa27733826fc646a097c2a87cf6f960bc1d0c2731a31f0e365e70770f71a",
+          "promptUtf8Bytes": 55
+        },
+        {
+          "id": "project.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": "project.1",
+          "promptSha256": "3f62472aa2dff13af00d8177c0a7b42082df83fe883cd6e266a0e2b00985a179",
+          "promptUtf8Bytes": 124
+        },
+        {
+          "id": "project.4",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Datenmodell"
+            ],
+            "action": "investigate"
+          },
+          "patch": "optional",
+          "evolvesStep": null,
+          "promptSha256": "bba5fc41604637879265381897ce842942b546887b8dc65a62841aebaecc95aa",
+          "promptUtf8Bytes": 35
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architekturgespräch → Systemdiagramm → Knoten wählen → vertiefte Erklärung",
+      "steps": [
+        {
+          "id": "architecture.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": null,
+          "promptSha256": "c6244155dea299b9b1ff89138fb96d0667e942c5a2cd7064dc68486b15aea486",
+          "promptUtf8Bytes": 708
+        },
+        {
+          "id": "architecture.2",
+          "interaction": {
+            "type": "select",
+            "labels": [
+              "Ereignisbus"
+            ],
+            "action": "investigate"
+          },
+          "patch": "optional",
+          "evolvesStep": null,
+          "promptSha256": "8b914a63a7b04aca1c554d228d222a4e2076aed1d6d4c942c65d9187899bf42e",
+          "promptUtf8Bytes": 36
+        },
+        {
+          "id": "architecture.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "optional",
+          "evolvesStep": null,
+          "promptSha256": "3458be767248840babccddffff4df5c5abc2ba7707d14f1ab0138cf5386cd583",
+          "promptUtf8Bytes": 80
+        },
+        {
+          "id": "architecture.4",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": "architecture.1",
+          "promptSha256": "351f5b7cfa98652670a55496a5c4c40e90f21df024329ed306dc1dc53d09569a",
+          "promptUtf8Bytes": 99
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "title": "Offene Frage → eine Oberfläche, die die Anwendung nicht vorgesehen hat",
+      "steps": [
+        {
+          "id": "open.1",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": null,
+          "promptSha256": "8ba5b496a7e1586aebe26d4932684f767b09f7c6f688468c29d6c4c7c611bfdb",
+          "promptUtf8Bytes": 492
+        },
+        {
+          "id": "open.2",
+          "interaction": {
+            "type": "edit",
+            "label": "Einsichten",
+            "value": 35
+          },
+          "patch": "optional",
+          "evolvesStep": "open.1",
+          "promptSha256": "a1fce57e8079dff5d048393028b1a994906c8347811003c4db8f4f6b836893bb",
+          "promptUtf8Bytes": 61
+        },
+        {
+          "id": "open.3",
+          "interaction": {
+            "type": "ask"
+          },
+          "patch": "required",
+          "evolvesStep": "open.1",
+          "promptSha256": "42e11aeb873e4132029b772bb85bec05bd24c4727f172e07b08b4737ddf51919",
+          "promptUtf8Bytes": 117
+        }
+      ]
+    }
+  ],
+  "checksExecuted": [
+    "19 unique step IDs",
+    "all evolvesStep targets exist",
+    "frozen source bytes equal worktree files",
+    "SHA-256 file and prompt digests computed"
+  ],
+  "notProven": [
+    "runtime interaction fidelity",
+    "effective semantic validation",
+    "live model quality",
+    "provider price or token budget",
+    "outbound data approval"
+  ]
+}

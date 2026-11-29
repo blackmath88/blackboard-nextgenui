@@ -1,0 +1,62 @@
+UNAPPLIED PROPOSAL ONLY. Not authorised runtime source. Snapshot of pending Claude Edit input at 08:49 UTC.
+Target: /home/nuc/Projects/mcp/.lab/blackboard-studio-integration-02/pilot/foldkit-workbench/scripts/verify/legacy-guard.cjs
+
+// ---- pending registration: an identity-bound, short-lived INTENT published before listen() ----
+// It closes the window between the kernel listener existing and the full proof being written. A pending
+// registration never authorises contact: the only non-fatal outcome is a deny/retry without TCP. Everything
+// else about it (malformed, forged, wrong role/PID/start, expired, foreign or mixed listener) is fatal.
+const PENDING_TTL_MS=5000
+const selfRoles=new Set(['proxy','app','fake','probe']) // roles that listen in-process; chrome is registered by its launcher
+const pendingFile = port => path.join(dir,`pending-${port}.json`)
+const inflight=new Map() // port -> this process's own unfinished intent
+const readPending = port => {
+ let raw
+ try{raw=fs.readFileSync(pendingFile(port),'utf8')}catch(e){if(e.code==='ENOENT')return undefined;throw error(`unreadable pending registration ${port}`,true)}
+ let q;try{q=JSON.parse(raw)}catch{throw error(`malformed pending registration ${port}`,true)}
+ if(!q||typeof q!=='object'||Array.isArray(q))throw error(`malformed pending registration ${port}`,true)
+ return q
+}
+const checkPending = (q,port,listeners) => {
+ if(q.kind!=='pending'||q.token!==token||q.netns!==ns.netns||q.port!==port||typeof q.role!=='string'||!selfRoles.has(q.role)||roles[q.role]!==q.script)throw error(`invalid pending registration ${port}`,true)
+ if(!Number.isSafeInteger(q.pid)||q.pid<2||typeof q.start!=='string'||typeof q.generation!=='string'||!/^[0-9a-f]{24}$/.test(q.generation)||!Number.isSafeInteger(q.createdAt)||!Number.isSafeInteger(q.deadline)||q.deadline-q.createdAt!==PENDING_TTL_MS||q.createdAt>Date.now()+1000)throw error(`malformed pending registration ${port}`,true)
+ if(Date.now()>q.deadline)throw error(`expired pending registration ${port}`,true)
+ if(!alive(q.pid)||!descendant(q.pid)||startTime(q.pid)!==q.start)throw error(`stale pending owner on ${port}`,true)
+ if(processScript(q.pid)!==q.script)throw error(`wrong pending process role on ${port}`,true)
+ if(listeners.length){const owned=pidSocketInodes(q.pid);if(listeners.some(x=>!owned.has(x.inode)))throw error(`foreign or mixed listener during pending registration ${port}`,true)}
+}
+const publishPending = port => {
+ if(inflight.has(port))return inflight.get(port) // same process, same port, still unfinished: one intent
+ const q={kind:'pending',token,pid:process.pid,start:startTime(process.pid),port,role,script,netns:ns.netns,generation:crypto.randomBytes(12).toString('hex'),createdAt:Date.now()}
+ q.deadline=q.createdAt+PENDING_TTL_MS
+ const tmp=`${pendingFile(port)}.${process.pid}.${q.generation}.tmp`
+ fs.writeFileSync(tmp,JSON.stringify(q),{mode:0o600,flag:'wx'})
+ try{
+  for(let attempt=0;;attempt++){
+   // link() is atomic and exclusive: readers never see a partial intent and two starters cannot both win.
+   try{fs.linkSync(tmp,pendingFile(port));break}catch(e){if(e.code!=='EEXIST'||attempt)throw error(`pending registration collision on ${port}`,true)}
+   // Only an intent of this run whose owner is provably gone may be replaced (a killed starter); anything else is a collision.
+   let old;try{old=JSON.parse(fs.readFileSync(pendingFile(port),'utf8'))}catch{throw error(`pending registration collision on ${port} (unreadable intent)`,true)}
+   let live=true;try{live=alive(old.pid)&&startTime(old.pid)===old.start}catch{live=false}
+   if(!old||old.kind!=='pending'||old.token!==token||!Number.isSafeInteger(old.pid)||old.pid===process.pid||live)throw error(`pending registration collision on ${port}`,true)
+   fs.unlinkSync(pendingFile(port))
+  }
+ }finally{try{fs.unlinkSync(tmp)}catch{}}
+ inflight.set(port,q)
+ return q
+}
+// Removes this process's own intent only (failed listen, failed proof, exit). Never touches another owner's file.
+const withdrawPending = (port,q) => {
+ if(inflight.get(port)!==q)return
+ inflight.delete(port)
+ try{const cur=JSON.parse(fs.readFileSync(pendingFile(port),'utf8'));if(cur.pid===process.pid&&cur.generation===q.generation)fs.unlinkSync(pendingFile(port))}catch{}
+}
+process.on('exit',()=>{for(const [port,q] of [...inflight])withdrawPending(port,q)})
+const verify = (host,port) => {
+ port=endpoint(host,port)
+ if(fs.existsSync(fatalPath))throw error('run already poisoned by a safety failure')
+ // Order matters: listener snapshot, then intent, then proof. A kernel listener implies its intent was published
+ // earlier, and an intent is only withdrawn after the full proof is in place.
+ const listeners=listenInodes(port)
+ const q=readPending(port)
+ if(q){checkPending(q,port,listeners);throw Object.assign(error(`pending registration on ${port}: retry after full proof`),{pending:true})}
+ if(!listeners.length)throw error(`no listener on ${port}`) // intentional fake-down fallback stays a normal refusal

@@ -1,0 +1,41 @@
+{
+  "mode": "v0.13",
+  "isolation": {
+    "netns": "net:[4026532872]",
+    "userns": "user:[4026532926]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "de09b178f864357c5e30ef188975d198e53dfee1d2cdfc515cb04e73e2109820",
+    "after": "a39e8cc70113ad0c840784265b38e32c63d3fc3c28a8a60c0338ebaef748c434",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+  },
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 69,
+  "failures": [
+    "FAIL \"+ new chat\" under move flat: tab 1 opens move flat at a new chat (?project=move-flat&chat=c-…); its chats.json lists it, the other project's does not",
+    "FAIL the task lands on move flat's board (task-5, dashed, tagged with the new chat) and in move-flat/state.json only  (2 ms)",
+    "FAIL a reload keeps tab 1 in move flat at the new chat",
+    "FAIL browser checks (v13) all passed"
+  ],
+  "skipped": false,
+  "marker": false,
+  "browserMarker": false,
+  "p0Transcript": true,
+  "ok": false,
+  "finishedAt": "2026-11-29T09:16:26.151Z"
+}
