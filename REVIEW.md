@@ -1,4 +1,18 @@
-# Integration review — final evidence assessment
+# Integration 02 — independent source review, 2026-11-29
+
+Scope: baseline `cc638f0`; native Codex isolation and legacy reviewers read source and prior receipts only. No reviewer executed application code. Findings below remain open until disposition and isolated evidence are recorded.
+
+[FIX] pilot/foldkit-workbench/scripts/verify/legacy-guard.cjs:81 — Proof publication occurs on Node's listening event after the kernel listener exists; legitimate startup/restart can be fatally refused. Any pending-registration repair must deny TCP until full proof and bind PID/start/script/port/generation/deadline, retaining collision/foreign/expired refusal.
+[CHECK] pilot/foldkit-workbench/scripts/verify/legacy-negative.mjs:38 — Restart control waits for the new generation and misses the publication window. Add deterministic delayed-publication/restart and invalid-pending controls.
+[CHECK] pilot/foldkit-workbench/scripts/verify/legacy-curl.cjs:17 — Ownership verification precedes curl process connection; existing zero-contact tests do not prove absence of a replacement race between those operations. Preserve private namespaces and disclose residual scope.
+[FIX] pilot/app/dev/verify-v0.5.sh:31 — SSE readiness can consume a previous listener's stale hello; synchronously truncate/use unique output, require fresh readiness and fail on child exit/timeout without weakening the exact error-event assertion.
+[FIX] pilot/app/dev/browser-check.js:109 — close disconnects CDP but leaves its target open; close the actual tab and foreground the tested target before physical input/resize.
+[CHECK] pilot/app/dev/browser-check.js:1553 — Ignored animation-wait timeout can allow clicks into a transition; require readiness and preserve hit-target/state diagnostics.
+[CHECK] pilot/app/dev/browser-check.js:1449 — Compound drawer failure does not identify hidden/display/media-query/viewport/overflow state. Background-tab behavior is a hypothesis, not a confirmed product defect.
+
+---
+
+# Integration review — historical final evidence assessment
 
 Scope: accepted3786f7b reconciled with PR18 through e0c85c8 on a separate branch. Productbbd35b2; verification5088096. Independent native Codex product, safety and fresh-context visual reviewers inspected source/images/receipts, not independent harness executions. Verdict: studio verified, repository-wide merge not ready. Full dispositions and evidence: docs/build/SESSION-015-INTEGRATION.md.
 
