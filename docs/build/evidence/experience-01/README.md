@@ -107,7 +107,7 @@ Notes:
 
 **Weak:**
 
-- At 1440 the split comparison stacks vertically (the existing ≤ 820 px container rule) and crops both artboards. A compact specimen comparison mode is the obvious next design step.
+- At `901de2a`, the 1440 split stacked and cropped both artboards. This is addressed by the compact comparison (see the follow-up section at the end).
 - Meta lines inside the artboards are tiny at inline size.
 - The Raster figure "01" sits mid-module rather than on a strong grid line.
 - The sandbox renders with a substitute sans; the intended SF/Inter faces were not seen.
@@ -128,3 +128,31 @@ The Codex reviewer is unavailable on the builder host. A same-provider, fresh-co
 | Low: `basis` not tied to upserted ids | Open; documented in [EXPERIENCE-01.md](../../EXPERIENCE-01.md) |
 | Harness: length-only comparison; fixed sleeps; split-button throw | Fixed `40703d6`–`901de2a` |
 | A11y: slider's visible label is a toggle button, so its name relies on `aria-label` | Open (same pattern as existing assumption sliders) |
+
+## Follow-up: compact version comparison — run `blackboard-exp01-18909cb`
+
+| Unit | Revision | Harnesses | Result |
+| --- | --- | --- | --- |
+| `blackboard-exp01-c5700e8` | `c5700e8` | full set | **Stopped by me after dev experience 82/86.** At 1440 (light and dark) artboards overflowed the board: sized from a height cap with `width: auto`. |
+| `blackboard-exp01-71d8f36` | `71d8f36` | full set | **Stopped by me after dev experience 82/86.** The screenshot showed Fassung 2 clipped; the comparison's implicit grid column had grown to its content. |
+| **`blackboard-exp01-18909cb`** | **`18909cb`** | experience, acceptance, ux, journeys, shots | **All pass, outer exit 0.** Experience **86/86** on dev and prod; acceptance **72/72**; UX **95/95**; journeys **164/164** (each on dev and prod); units **147/147**. Receipts: [run-18909cb/](run-18909cb/). |
+
+New experience checks, at 1440 light, 1920 and 1440 dark:
+
+- Two version columns, oldest first.
+- Each variant row holds both versions at one size and aligned.
+- No artboard is cropped: it lies within the board and the window, keeps its 4:5 aspect, and is at least 160 px wide.
+- The diff names the change, and the human values are stated as applying to both.
+- At 1440, one edit in the comparison repaints all four artboards.
+- Axe is clean and there is no page overflow.
+
+Measured minimum artboard widths: 331 px at 1440, 397 px at 1920, 308 px at 1440 dark.
+
+**Inherited scroll-anchoring check:** it passed on both dev and prod in this run. It failed in the baseline `2d146c2` and at `40703d6`/`901de2a`, so it is **intermittent**, not fixed by this slice.
+
+| | |
+| --- | --- |
+| ![1440 compare](run-18909cb/screenshots/desktop-1440-06-revision-beside-pinned.png) 1440: aligned, whole | ![1920 compare](run-18909cb/screenshots/desktop-1920-03-compare.png) 1920 |
+| ![1440 dark compare](run-18909cb/screenshots/desktop-1440-dark-03-compare.png) 1440 dark | |
+
+Builder observation: at 1920 the comparison is capped at 860 px and left-aligned, leaving an empty band on wide boards. That needs owner taste review.

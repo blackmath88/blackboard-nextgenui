@@ -62,6 +62,23 @@ Starter **Gestaltung vergleichen** → "Vergleiche eine klare weisse Komposition
 
 Separation, as asked: transport (`replay-design.ts`, `director.fromRaw`) · parsing and validation (`catalogue.parseModelReply`, `spec.decodePatch`, `update.staleBasis`) · rendering (`view-specimen.ts`, `specimen.ts`) · local interaction (`ChangedAssumption` → pure update) · persistence (unchanged `Persisted` v1; additive schema).
 
+## Follow-up: compact version comparison (`c5700e8` → `18909cb`)
+
+The split used to stack a pinned specimen and its successor vertically at ≤ 1440, cropping both. It now switches to one aligned comparison when both panes in the split belong to the same specimen family (`familyOf` strips `.vN`):
+
+- Versions are columns, oldest first, with "Fassung n · angeheftet/aktuell · stark/ruhig · Headline n".
+- Variants are rows, so each artboard sits beside its counterpart at the same size and the differences read straight across.
+- `specimenDiff` lists what the newer *proposal* changed (hierarchy, proposed values, headline, variants).
+- The human values are shown once, as applying to both, and the shared controls sit beneath: one edit repaints both versions.
+- Split pairs that are not one specimen family keep the existing behaviour.
+
+Two isolated runs caught layout defects before the final pass:
+
+- `c5700e8`: artboards sized from a height cap with `width: auto` overflowed at 1440.
+- `71d8f36`: the comparison's implicit grid column grew to its content (860 px in a 712 px pane).
+
+Both are fixed, and the harness now requires every artboard to be whole within both the board and the window, with intact aspect and at least 160 px wide.
+
 ## Verification
 
 See [evidence/experience-01/README.md](evidence/experience-01/README.md) for the exact runs, receipts, screenshots and metrics.

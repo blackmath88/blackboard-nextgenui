@@ -19,7 +19,9 @@ Record: [build/EXPERIENCE-01.md](build/EXPERIENCE-01.md). Evidence, metrics, scr
 
 Independent Codex review is **pending**: the Codex CLI is unavailable on the builder host. A same-provider fresh-context review found 2 high and 3 medium/low issues; all fixed with tests.
 
-**Next:** owner taste review of the specimen. Then a compact specimen comparison mode for the split at ≤ 1440. Then tie `basis` to upserted ids. Run the Codex review where Codex is installed.
+**Follow-up done:** compact version comparison in the split (`18909cb`), with versions as columns, variants as rows, and a stated diff; see the record.
+
+**Next:** owner taste review of the specimen and the comparison. Then tie `basis` to upserted ids. Run the Codex review where Codex is installed.
 
 ---
 
