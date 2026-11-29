@@ -53,7 +53,7 @@ const artboard = (h: H, node: Specimen, variant: Specimen['variants'][number], v
     h.Role('img'),
     h.AriaLabel(`${variant.label}: „${node.lines.join(' ')}“, ${r.accentLabel} auf ${groundName[variant.ground]}, Komposition ${r.compositionLabel}`),
     h.DataAttribute('variant', variant.id), h.DataAttribute('accent', r.accent), h.DataAttribute('composition', r.composition),
-    h.DataAttribute('headline-size', String(L.headline.size)), h.DataAttribute('hierarchy', node.hierarchy),
+    h.DataAttribute('headline-size', String(L.headline.size)), h.DataAttribute('hierarchy', node.hierarchy), h.DataAttribute('scale', r.scale.toFixed(2)),
   ], [
     h.rect([h.Width(String(w)), h.Height(String(H0)), h.Fill(pal.fill)], []),
     ...(L.grid && !compact ? [h.g([h.Class('sp-grid'), h.Stroke(pal.ink), h.StrokeOpacity('0.12'), h.StrokeWidth('0.75')], [

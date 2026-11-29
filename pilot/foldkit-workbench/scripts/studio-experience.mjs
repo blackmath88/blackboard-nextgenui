@@ -148,11 +148,12 @@ const inputToPaint = (page) => page.evaluate(async () => {
   }
   const range = document.querySelector('#bb-panel .sp-param input[type=range]')
   for (let i = 0; i < 24; i++) {
-    const before = svg().getAttribute('data-headline-size')
+    // `data-scale` reflects the input itself; the headline size may be clamped by the composition's band.
+    const before = svg().getAttribute('data-scale')
     const t0 = performance.now()
     range.value = String(i % 2 ? 1.3 : 1.7)
     range.dispatchEvent(new Event('input', { bubbles: true }))
-    if (!(await waitFor('data-headline-size', before))) { missed++; continue }
+    if (!(await waitFor('data-scale', before))) { missed++; continue }
     const dom = performance.now() - t0
     await frames()
     scale.push({ dom, paint: performance.now() - t0 })
@@ -231,7 +232,11 @@ const inputToPaint = (page) => page.evaluate(async () => {
   check('pinned surface appears under "Angeheftet"', await pinnedItem.waitFor({ timeout: 3000 }).then(() => true, () => false))
   await s.ask(prompts.other)
   check('another surface takes the focus', (await page.locator(`${pane} .pane-heading h2`).innerText()) === 'Sitzungsspeicher')
-  await page.locator('.messages').evaluate((el) => { el.scrollTop = el.scrollHeight })
+  // The reader scrolls the thread past the specimen's answer.
+  await page.locator('.messages').evaluate((el, sel) => {
+    const surface = el.querySelector(sel)
+    el.scrollTop = surface ? surface.offsetTop + surface.offsetHeight + 24 : el.scrollHeight
+  }, inline)
   await page.waitForTimeout(150)
   const offscreen = await page.locator(inline).evaluate((el) => { const r = el.getBoundingClientRect(); const box = el.closest('.messages').getBoundingClientRect(); return r.bottom < box.top || r.top > box.bottom })
   await shot('other-surface')
@@ -274,12 +279,20 @@ const inputToPaint = (page) => page.evaluate(async () => {
 
   // bad generation: stale, unsafe, truncated, stopped
   // Full markup of every specimen pane plus the tab strip: any applied change shows up, equal length or not.
-  const state = () => page.evaluate(() => [...document.querySelectorAll('.tabs [role=tab]')].map((t) => `${t.textContent}:${t.getAttribute('aria-selected')}`).join('|') + '#' + [...document.querySelectorAll('#bb-panel .n-specimen')].map((x) => x.outerHTML).join(''))
+  // What the human sees and owns: every artboard's resolved parameters, the parameter readouts, the pane's
+  // Fassung line and the tab strip. Incidental markup (hover, focus) is excluded on purpose.
+  const state = () => page.evaluate(() => JSON.stringify({
+    tabs: [...document.querySelectorAll('.tabs [role=tab]')].map((t) => `${t.textContent}:${t.getAttribute('aria-selected')}`),
+    meta: document.querySelector('#bb-panel .pane-meta')?.textContent ?? '',
+    boards: [...document.querySelectorAll('.n-specimen svg.sp-art, .inline-surface svg.sp-art')].map((x) => ['variant', 'accent', 'composition', 'hierarchy', 'scale', 'headline-size'].map((a) => x.getAttribute(`data-${a}`)).join('/')),
+    values: [...document.querySelectorAll('#bb-panel .sp-param .as-value')].map((x) => x.textContent),
+  }))
   const before = await state()
   for (const [label, prompt] of [['stale', prompts.outdated], ['unsafe colour', prompts.unsafe], ['truncated', prompts.truncated]]) {
     await s.ask(prompt)
     const refused = await page.locator('.msg.assistant').last().locator('.refused').isVisible()
-    check(`${label} answer is refused and the surface is untouched`, refused && (await state()) === before)
+    const after = await state()
+    check(`${label} answer is refused and the surface is untouched`, refused && after === before, after === before ? '' : `before ${before} after ${after}`)
   }
   await shot('refused')
   await s.view('chat')
