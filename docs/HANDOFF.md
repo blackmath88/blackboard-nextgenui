@@ -1,4 +1,18 @@
-# Integration closure — 2026-11-28
+# Integration 02 in progress — 2026-11-29
+
+Exclusive branch/worktree: `codex/studio-integration-02`, based on discovered later candidate `cc638f0`. Verified source heads: PR18 `e0c85c8`, PR19 `f4a42c6`, isolation/UX `3786f7b`; previous candidate already reconciles PR18 and isolation. Existing worktrees/source branches remain untouched. The user authorised Linuc integration, isolated tests and a separate draft PR; no application inference, UniBas, deployment or merge.
+
+Claude selected per policy because allowance is unreadable and its availability probe succeeded. Active bounded studio builder: `run_fbc1fbdd-a8e2-4859-93ee-0ec46f9a0a0f`. Check settlement before a new writer. Codex coordinates and independently reviews. No provider limit or fallback has been observed. Read `build/INTEGRATION-02.md` and the builder checkpoint before continuing; source edits are in progress and not yet verified. A premature permission-gate diagnosis was corrected after the builder reported an anchor-mismatch failure; no permission mode was widened.
+
+Fresh isolated baseline at `cc638f0`: 108 units, typecheck/build, production 71 acceptance / 93 UX / 152 journey checks, screenshots and shutdown pass (exit 0). Legacy v0.5 passes this run; v0.12-portable and v0.13 reproduce recorded UI failures, no fatal sentinel. Both supervisors have MainPID 0; legacy exits 1 as expected. Evidence is committed under `build/evidence/integration-02/baseline/`; do not relabel baseline images as final integration. Initial checkpoints: `6c78315`, `ffe556a`.
+
+Independent source reviewers identified publication timing, stale SSE readiness, tab lifecycle/readiness and prepared desktop-edit defects. Current builder is incorporating desktop findings; `build/INTEGRATION-02-LEGACY-REPAIR.md` bounds the next repair. `build/SESSION-02-CONTROLLED-READINESS.md` records offline gaps and separate A1–A6/SDK/network decisions; live execution remains explicitly unauthorised. Review is source-only so far; final code/rendered review is pending.
+
+Practice receipt: `blackmath88/development-practice@8a416833d269475653861964984cb8cfb6aa37c1`, resolved once; baseline, decision ledger, draft prototype/build guidance. Applied bounded integration, evidence preservation, explicit ownership and independent review. Historical bruh placement is superseded by the user's Linuc instruction. Current work has no final completion or human acceptance claim.
+
+---
+
+# Integration closure — historical, 2026-11-28
 
 Codex is primary by explicit owner instruction to conserve Claude allowance. Separate branch/worktree: `codex/studio-integration-01`, `/home/nuc/Projects/mcp/.lab/blackboard-studio-integration-01`. Accepted closure3786f7b is reconciled with PR #18 f14c803, mobile1a7a23e and offline preparatione0c85c8. Final product commitbbd35b2; verification helper checkpoint5088096. PR #18, its dedicated Session02 handoff and the original Mac worktree are untouched. No merge/deploy/institutional route/application inference.
 

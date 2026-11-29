@@ -21,7 +21,7 @@ import { Message, type ExplicitAction } from './message.js'
 import { type ChatEntry, type Model, type Pane, active, assumptionValues } from './model.js'
 import { AutoGrow, FollowStudioChat, RevealActiveTab, OrientSplit, FocusTabMenu } from './mount.js'
 import { evaluate, objectIndex, type Expr, type Node, type Representation, type Tone } from './spec.js'
-import { undiscussed } from './update.js'
+import { BoardWidthMax, BoardWidthMin, undiscussed } from './update.js'
 import { OverviewId, overviewOf, promotable, revisionChanges } from './derive.js'
 
 type H = HtmlBuilder<Message>
@@ -42,6 +42,42 @@ const time = (iso: string) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })
 }
 
+const nodesOf = (node: Node): Node[] => [node, ...('children' in node ? node.children.flatMap(nodesOf) : [])]
+
+/** What a representation is, named from its most telling node (produced rows in the thread). */
+const kindNames: Partial<Record<Node['type'], string>> = {
+  diagram: 'Diagramm', matrix: 'Matrix', table: 'Tabelle', board: 'Plan', timeline: 'Zeitachse',
+  assumptions: 'Rechner', records: 'Befunde', sources: 'Quellen', artifact: 'Artefakt',
+}
+const kindPriority: ReadonlyArray<Node['type']> = ['matrix', 'diagram', 'board', 'timeline', 'assumptions', 'artifact', 'table', 'records', 'sources']
+const kindOf = (root: Node): Node['type'] | undefined => {
+  const types = new Set(nodesOf(root).map((n) => n.type))
+  return kindPriority.find((t) => types.has(t))
+}
+/** Injective: safe characters stay, every other one (and "_" itself) becomes _<codepoint>_, so "a.b" and "a_b" differ. */
+export const tabId = (paneId: string) => `tab-${[...paneId].map((ch) => (/[A-Za-z0-9-]/.test(ch) ? ch : `_${ch.codePointAt(0)!.toString(16)}_`)).join('')}`
+
+/** Human edits (assumption values, moved cards) that touch objects in this pane. */
+const hasHumanEdits = (pane: Pane, c: ReturnType<typeof active>) => {
+  const ids = objectIndex(pane.rep.root)
+  return [...Object.keys(c.assumptions), ...Object.keys(c.cards)].some((id) => ids.has(id))
+}
+
+/**
+ * Until the human sizes the Blackboard (drag, keyboard), the thread keeps a fixed measure and the Blackboard
+ * takes the remaining width. Ownership is the explicit, persisted `boardSized` flag — never inferred from a width.
+ */
+export const boardFills = (model: Pick<Model, 'boardSized'>): boolean => model.boardSized !== true
+
+/** Every option sharing the highest weighted total, in declared order: a tie has several leaders. */
+export const matrixLeaders = <T extends { id: string }>(options: ReadonlyArray<T>, total: (id: string) => number): ReadonlyArray<T> => {
+  if (options.length === 0) return []
+  const top = Math.max(...options.map((o) => total(o.id)))
+  return options.filter((o) => total(o.id) === top)
+}
+/** "A", "A und B", "A, B und C". */
+export const listDe = (labels: ReadonlyArray<string>): string =>
+  labels.length <= 1 ? (labels[0] ?? '') : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1]}`
 
 export const studioView = (model: Model, h: H, deps: { restoreNote: string | undefined; bootedAt: string }): Document => {
   const c = active(model)
@@ -49,8 +85,8 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   const hover = model.hover ?? null
   const values = assumptionValues(c)
   const busy = !!model.streaming
-  // Until the human resizes it, the Blackboard takes the larger share on wide screens.
-  const boardWidth = model.boardWidth === 560 ? 'max(560px, 40vw)' : `${model.boardWidth}px`
+  const autoBoard = boardFills(model)
+  const boardWidth = `${model.boardWidth}px`
 
   const hoverOn = (id: string) => [h.DataAttribute('oid', id), h.OnMouseEnter(Message.HoveredObject({ objectId: id })), h.OnMouseLeave(Message.HoveredObject({ objectId: null }))]
 
@@ -173,8 +209,12 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     if (entry.role === 'user') {
       const last = entry.id === lastUserId
       return h.li([h.Class(`msg user${model.editing === entry.id ? ' editing' : ''}`), h.Key(entry.id), h.DataAttribute('message-id', entry.id)], [
-        ...(entry.context.length ? [h.div([h.Class('msg-context')], entry.context.map((ref) =>
-          h.button([h.Type('button'), h.Class(`ctx${hover === ref.objectId ? ' linked' : ''}`), h.Title(ref.kind), h.OnClick(Message.ClickedRef({ objectId: ref.objectId })), ...hoverOn(ref.objectId)], [ref.label])))] : []),
+        // Desktop: a thread turn — "Sie" and the context objects the question carried, no bubble. Phone keeps the bubble.
+        h.div([h.Class('msg-context msg-who')], [
+          h.span([h.Class('who')], ['Sie']),
+          ...(entry.context.length ? [h.span([h.Class('who-with')], ['mit']), ...entry.context.map((ref) =>
+            h.button([h.Type('button'), h.Class(`ctx${hover === ref.objectId ? ' linked' : ''}${selected.has(ref.objectId) ? ' on' : ''}`), h.Title(ref.kind), h.OnClick(Message.ClickedRef({ objectId: ref.objectId })), ...hoverOn(ref.objectId)], [ref.label]))] : []),
+        ]),
         h.div([h.Class('bubble')], [prose(entry.markdown, 'prose', 2, entry.id)]),
         h.div([h.Class('msg-actions')], [
           ...(entry.packet ? [iconButton('Was die KI sieht', infoIcon(h), Message.InspectedPacket({ messageId: entry.id }))] : []),
@@ -192,6 +232,23 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         : prose(live ? streamSafe(entry.markdown) : entry.markdown, 'prose', 2, live ? undefined : entry.id),
       ...(entry.refused ? [h.p([h.Class('refused'), h.Role('status')], [entry.refused])] : []),
       ...(entry.stopped ? [h.p([h.Class('stopped')], ['Angehalten. Das Blackboard wurde nicht verändert.'])] : []),
+      // One produced row per representation this answer created or evolved: a row that opens the pane.
+      ...(!live && entry.touched.length ? [h.div([h.Class('produced'), h.Role('group'), h.AriaLabel('Auf dem Blackboard')], entry.touched.map((id) => {
+        const pane = c.panes.find((p) => p.rep.id === id)
+        if (!pane) return h.span([h.Class('produced-row gone'), h.Title('Nicht mehr auf dem Blackboard')], [h.span([h.Class('pr-title')], ['Geschlossene Darstellung'])])
+        const type = kindOf(pane.rep.root)
+        return h.button([
+          h.Type('button'), h.Class(`produced-row${c.focusPaneId === id ? ' on' : ''}`),
+          h.Title('Auf dem Blackboard öffnen'), h.OnClick(Message.FocusedPane({ paneId: id })),
+        ], [
+          kindIcon(h, type),
+          h.span([h.Class('pr-title')], [pane.rep.title]),
+          h.span([h.Class('pr-kind')], [type ? kindNames[type]! : 'Darstellung']),
+          ...(pane.revision > 1 ? [h.span([h.Class('pr-ver')], [`Fassung ${pane.revision}`])] : []),
+          ...(pane.pinned ? [pinIcon(h)] : []),
+          ...(hasHumanEdits(pane, c) ? [h.span([h.Class('mine-dot'), h.Title('enthält Ihre Änderungen')], [h.span([h.Class('sr')], ['enthält Ihre Änderungen'])])] : []),
+        ])
+      }))] : []),
       ...(!live ? [h.div([h.Class(`msg-actions${last ? ' last' : ''}`)], [
         iconButton(model.copied === entry.id ? 'Kopiert' : 'Kopieren', model.copied === entry.id ? checkIcon(h) : copyIcon(h), Message.CopiedMessage({ messageId: entry.id })),
         ...(last && !busy ? [iconButton('Neu generieren', retryIcon(h), Message.RetriedLast())] : []),
@@ -204,15 +261,6 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
           ], [there ? 'Auf dem Blackboard' : (blocks(entry.markdown)[index]?.kind === 'table' ? 'Tabelle aufs Blackboard' : 'Liste aufs Blackboard')])
         }),
         h.span([h.Class('spacer')], []),
-        ...(entry.touched.length ? [h.span([h.Class('touched')], [
-          h.span([h.Class('touched-label')], ['Blackboard:']),
-          ...entry.touched.map((id) => {
-            const pane = c.panes.find((p) => p.rep.id === id)
-            return pane
-              ? h.button([h.Type('button'), h.Class('pane-link'), h.OnClick(Message.FocusedPane({ paneId: id }))], [pane.rep.title])
-              : h.span([h.Class('pane-link gone')], [id])
-          }),
-        ])] : []),
         ...(entry.origin === 'replay' ? [h.span([h.Class('origin'), h.Title('Antwort im Modellformat, während der Entwicklung verfasst und über den Katalog-Validator geladen — kein Live-Modell')], ['Wiedergabe'])] : []),
       ])] : []),
     ])
@@ -384,19 +432,23 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         const weightOf = (cr: (typeof node.criteria)[number]) => (cr.assumption && values[cr.assumption] !== undefined ? values[cr.assumption]! : cr.weight)
         const total = (id: string) => node.criteria.reduce((sum, cr) => sum + (node.scores[id]?.[cr.id] ?? 0) * weightOf(cr), 0)
         const max = Math.max(1, node.criteria.reduce((sum, cr) => sum + 5 * weightOf(cr), 0))
-        const best = [...node.options].sort((a, b) => total(b.id) - total(a.id))[0]?.id
-        const col = (id: string) => `${id === best ? ' best-col' : ''}${mark(id)}`
+        // A tie has several leaders: all of them carry the mark, and it says "gleichauf", not "vorn".
+        const leaders = matrixLeaders(node.options, total)
+        const leading = new Set(leaders.map((o) => o.id))
+        const tie = leaders.length > 1
+        const bestNote = tie ? 'gleichauf' : 'vorn'
+        const col = (id: string) => `${leading.has(id) ? ' best-col' : ''}${mark(id)}`
         const weightClass = (cr: (typeof node.criteria)[number]) => `weight${cr.assumption && c.assumptions[cr.assumption] ? ' edited' : ''}`
         // Narrow Blackboards (phone, stacked split): option totals pinned on top, each criterion a row with one
         // narrow column per option, so a criterion still compares across options without sideways scrolling.
         const cards = h.div([h.Class('matrix-cards'), h.Style({ '--n': String(node.options.length) })], [
           // The option names stay in view while totals and criteria scroll, so a pip column never loses its option.
           h.div([h.Class('mc-opts')], node.options.map((o) => h.button([
-            h.Type('button'), h.Class(`mc-opt${o.id === best ? ' best' : ''}${mark(o.id)}`), h.AriaPressed(String(selected.has(o.id))), h.OnClick(pick(paneId, o.id)), ...hoverOn(o.id),
-          ], [h.span([h.Class('mc-label')], [o.label]), ...(o.id === best ? [h.span([h.Class('best-note')], ['vorn'])] : [])]))),
+            h.Type('button'), h.Class(`mc-opt${leading.has(o.id) ? ' best' : ''}${mark(o.id)}`), h.AriaPressed(String(selected.has(o.id))), h.OnClick(pick(paneId, o.id)), ...hoverOn(o.id),
+          ], [h.span([h.Class('mc-label')], [o.label]), ...(leading.has(o.id) ? [h.span([h.Class('best-note')], [bestNote])] : [])]))),
           h.div([h.Class('mc-row mc-totals')], [
             h.div([h.Class('mc-crit')], ['Gewichtete Punkte', h.span([h.Class('weight')], [`von ${max}`])]),
-            h.div([h.Class('mc-cells')], node.options.map((o) => h.span([h.Class(`mc-cell mc-total${o.id === best ? ' best' : ''}${mark(o.id)}`)], [
+            h.div([h.Class('mc-cells')], node.options.map((o) => h.span([h.Class(`mc-cell mc-total${leading.has(o.id) ? ' best' : ''}${mark(o.id)}`)], [
               h.span([h.Class('total-num')], [`${total(o.id)}`]),
               h.span([h.Class('total-bar')], [h.span([h.Style({ width: `${(total(o.id) / max) * 100}%` })], [])]),
             ]))),
@@ -405,16 +457,27 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
             h.div([h.Class('mc-crit')], [cr.label, h.span([h.Class(weightClass(cr)), h.Title('Gewicht')], [`×${weightOf(cr)}`])]),
             h.div([h.Class('mc-cells')], node.options.map((o) => {
               const s = node.scores[o.id]?.[cr.id] ?? 0
-              return h.span([h.Class(`mc-cell${o.id === best ? ' best' : ''}${mark(o.id)}`), h.Role('img'), h.AriaLabel(`${o.label}: ${s} von 5`)], [0, 1, 2, 3, 4].map((i) => h.span([h.Class(i < s ? 'pip on' : 'pip')], [])))
+              return h.span([h.Class(`mc-cell${leading.has(o.id) ? ' best' : ''}${mark(o.id)}`), h.Role('img'), h.AriaLabel(`${o.label}: ${s} von 5`)], [0, 1, 2, 3, 4].map((i) => h.span([h.Class(i < s ? 'pip on' : 'pip')], [])))
             })),
           ])),
         ])
-        return h.div([h.Class('matrix')], [cards, h.div([h.Class('n-matrix')], [h.table([], [
+        // Conclusion before machinery: who leads, by how much, and whether that rests on the human's own weights.
+        const lead = leaders[0]
+        const second = [...node.options].filter((o) => !leading.has(o.id)).sort((a, b) => total(b.id) - total(a.id))[0]
+        const ownWeights = node.criteria.some((cr) => cr.assumption && c.assumptions[cr.assumption])
+        const verdict = lead ? h.p([h.Class(`matrix-verdict${tie ? ' tie' : ''}`)], [
+          h.span([h.Class('mv-lead')], [tie ? 'Gleichstand' : 'Vorn']),
+          h.strong([h.Class('mv-name')], [listDe(leaders.map((o) => o.label))]),
+          h.span([h.Class('mv-score')], [`${tie ? 'je ' : ''}${total(lead.id)} von ${max} Punkten`]),
+          ...(second ? [h.span([h.Class('mv-gap')], [`${total(lead.id) - total(second.id)} vor ${second.label}`])] : []),
+          h.span([h.Class(`mv-basis${ownWeights ? ' mine' : ''}`)], [ownWeights ? 'mit Ihrer Gewichtung' : 'mit vorgeschlagener Gewichtung']),
+        ]) : h.span([h.Hidden(true)], [])
+        return h.div([h.Class('matrix')], [verdict, cards, h.div([h.Class('n-matrix')], [h.table([], [
           h.thead([], [h.tr([], [
             h.th([h.Class('crit'), h.Attribute('scope', 'col')], ['Kriterium']),
             ...node.options.map((o) => h.th([h.Class(`opt${col(o.id)}`), h.Attribute('scope', 'col')], [h.button([h.Type('button'), h.Class(`opt-head${mark(o.id)}`), h.AriaPressed(String(selected.has(o.id))), h.OnClick(pick(paneId, o.id)), ...hoverOn(o.id)], [
               o.label,
-              ...(o.id === best ? [h.span([h.Class('best-note')], ['vorn'])] : []),
+              ...(leading.has(o.id) ? [h.span([h.Class('best-note')], [bestNote])] : []),
             ])])),
           ])]),
           h.tbody([], [
@@ -426,13 +489,16 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
               ...node.options.map((o) => {
                 const s = node.scores[o.id]?.[cr.id] ?? 0
                 return h.td([h.Class(`score${col(o.id)}`)], [
-                  h.span([h.Class('pips'), h.Role('img'), h.AriaLabel(`${s} von 5`)], [0, 1, 2, 3, 4].map((i) => h.span([h.Class(i < s ? 'pip on' : 'pip')], []))),
+                  h.span([h.Class('score-cell'), h.Role('img'), h.AriaLabel(`${s} von 5`)], [
+                    h.span([h.Class('score-v'), h.AriaHidden(true)], [String(s)]),
+                    h.span([h.Class('score-bar'), h.AriaHidden(true)], [h.span([h.Style({ width: `${Math.max(0, Math.min(5, s)) * 20}%` })], [])]),
+                  ]),
                 ])
               }),
             ])),
             h.tr([h.Class('total')], [
               h.th([h.Class('crit'), h.Attribute('scope', 'row')], ['Gewichtet']),
-              ...node.options.map((o) => h.td([h.Class(`${o.id === best ? 'best' : ''}${col(o.id)}`)], [
+              ...node.options.map((o) => h.td([h.Class(`${leading.has(o.id) ? 'best' : ''}${col(o.id)}`)], [
                 h.span([h.Class('total-num')], [`${total(o.id)}`]),
                 h.span([h.Class('total-bar')], [h.span([h.Style({ width: `${(total(o.id) / max) * 100}%` })], [])]),
               ])),
@@ -623,11 +689,11 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     const arrived = !derivedPane && pane.turnId === lastAssistantId
     const changed = fresh ? new Set(revisionChanges(pane).keys()) : new Set<string>()
     const turn = c.messages.find((m) => m.id === pane.turnId)
-    const ids = objectIndex(pane.rep.root)
-    const human = [...Object.keys(c.assumptions), ...Object.keys(c.cards)].some((id) => ids.has(id))
+    const human = hasHumanEdits(pane, c)
     return h.div([
       h.Class(`pane ${role}${streaming && pendingPatch?.upsert.some((r) => r.id === pane.rep.id) ? ' refreshing' : ''}`),
-      h.Key(`${role}/${pane.rep.id}`), h.Role('region'), h.AriaLabel(pane.rep.title), h.Tabindex(0),
+      h.Key(`${role}/${pane.rep.id}`), h.Tabindex(0),
+      ...(role === 'primary' ? [h.Id('bb-panel'), h.Role('tabpanel'), h.AriaLabelledBy(tabId(pane.rep.id))] : [h.Role('region'), h.AriaLabel(pane.rep.title)]),
     ], [
       h.div([h.Class('pane-head')], [
         h.div([h.Class('pane-heading')], [
@@ -653,24 +719,44 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   const board = h.aside([h.Class(`board${secondary ? ' split' : ''}`), h.AriaLabel('Blackboard'), h.Style({ '--board-w': boardWidth })], [
     h.div([
       h.Class('handle'), h.Role('separator'), h.AriaOrientation('vertical'), h.AriaLabel('Breite des Blackboards'), h.Tabindex(0),
-      h.AriaValuenow(model.boardWidth),
+      // A focusable separator exposes a value; while the Blackboard fills, the text says so.
+      h.AriaValuemin(BoardWidthMin), h.AriaValuemax(BoardWidthMax), h.AriaValuenow(model.boardWidth),
+      h.Attribute('aria-valuetext', autoBoard ? 'füllt den verfügbaren Platz' : `${model.boardWidth} Pixel, von Ihnen gesetzt`),
       h.OnPointerDown(() => Option.some(Message.StartedResize())),
-      h.OnKeyDownPreventDefault((key) => key === 'ArrowLeft' ? Option.some(Message.NudgedBoard({ delta: 40 })) : key === 'ArrowRight' ? Option.some(Message.NudgedBoard({ delta: -40 })) : Option.none()),
+      h.OnKeyDownPreventDefault((key) => {
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight') return Option.none()
+        // While the Blackboard fills, the step starts from the width it is rendered at, not from the stored default.
+        const rendered = autoBoard && typeof document !== 'undefined' ? document.querySelector('.board')?.getBoundingClientRect().width : undefined
+        const from = rendered !== undefined && Number.isFinite(rendered) ? rendered : model.boardWidth
+        return Option.some(Message.NudgedBoard({ delta: Math.round(from + (key === 'ArrowLeft' ? 40 : -40) - model.boardWidth) }))
+      }),
     ], []),
     h.header([h.Class('board-head')], [
       h.div([h.Class('tabs'), h.Role('tablist'), h.AriaLabel('Darstellungen'), h.OnMount(RevealActiveTab())], [
         ...ordered.map((p) => h.button([
-          h.Type('button'), h.Role('tab'), h.AriaSelected(p === focus),
+          h.Type('button'), h.Role('tab'), h.AriaSelected(p === focus), h.Id(tabId(p.rep.id)), h.DataAttribute('pane', p.rep.id),
+          // Roving focus: one tab stop; ←/→/Home/End move between representations, Alt+←/→ reorders.
+          h.Tabindex(p === focus ? 0 : -1), ...(p === focus ? [h.AriaControls('bb-panel')] : []),
           h.Class(`tab${p === focus ? ' on' : ''}${p === secondary ? ' beside' : ''}${p.pinned ? ' pinned' : ''}${p === overviewPane ? ' overview' : ''}${pendingPatch?.upsert.some((r) => r.id === p.rep.id) ? ' updating' : ''}`),
           h.OnClick(Message.FocusedPane({ paneId: p.rep.id })),
+          h.OnKeyDownPreventDefault((key, mods) => {
+            if (mods.altKey && p !== overviewPane && (key === 'ArrowLeft' || key === 'ArrowRight')) return Option.some(Message.MovedPaneBy({ paneId: p.rep.id, delta: key === 'ArrowLeft' ? -1 : 1 }))
+            if (mods.altKey || mods.metaKey || mods.ctrlKey || mods.shiftKey) return Option.none()
+            const i = ordered.indexOf(p)
+            const target = key === 'ArrowLeft' ? ordered[(i - 1 + ordered.length) % ordered.length] : key === 'ArrowRight' ? ordered[(i + 1) % ordered.length]
+              : key === 'Home' ? ordered[0] : key === 'End' ? ordered[ordered.length - 1] : undefined
+            return target && target !== p ? Option.some(Message.FocusedPane({ paneId: target.rep.id })) : Option.none()
+          }),
           ...(p === overviewPane ? [] : [
             h.Draggable(true), h.OnDragStart(Message.StartedPaneDrag({ paneId: p.rep.id })), h.OnDragEnd(Message.EndedDrag()),
             h.AllowDrop(), h.OnDrop(Message.DroppedPaneBefore({ paneId: p.rep.id })),
             h.Title('Ziehen zum Umordnen · Alt+←/→'),
-            h.OnKeyDownPreventDefault((key, mods) => mods.altKey && (key === 'ArrowLeft' || key === 'ArrowRight')
-              ? Option.some(Message.MovedPaneBy({ paneId: p.rep.id, delta: key === 'ArrowLeft' ? -1 : 1 })) : Option.none()),
           ]),
-        ], [...(p.pinned ? [pinIcon(h)] : []), h.span([h.Class('tab-label')], [p.rep.title])])),
+        ], [
+          ...(p.pinned ? [pinIcon(h)] : []),
+          h.span([h.Class('tab-label')], [p.rep.title]),
+          ...(p !== overviewPane && hasHumanEdits(p, c) ? [h.span([h.Class('mine-dot'), h.Title('enthält Ihre Änderungen')], [])] : []),
+        ])),
         ...(pendingPatch?.upsert.filter((r) => !c.panes.some((p) => p.rep.id === r.id)).map((r) => h.span([h.Class('tab ghost-tab'), h.AriaHidden(true)], [h.span([h.Class('tab-label')], [r.title])])) ?? []),
       ]),
       h.div([h.Class('board-tools')], [
@@ -711,11 +797,17 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
             h.p([h.Class('board-empty-sub')], ['Sobald das Gespräch Struktur bekommt, erscheint sie hier — und bleibt, während Sie weiterdenken.']),
           ]),
         ]),
-    // Phone: whatever the Blackboard has pending for the conversation is offered where the thumb is —
-    // a selection, changed assumptions, moved cards, a simulator scenario. Same actions as the composer tray.
-    ...(c.selection.length || edits.length || moves.length || c.pendingArtifact ? [h.div([h.Class('board-tray narrow-only'), h.Role('group'), h.AriaLabel('Kontext für das Gespräch')], [
+    // The one home of contextual actions wherever the Blackboard is on screen: a docked, in-flow bar at its foot —
+    // a selection, changed assumptions, moved cards, a simulator scenario. It never overlays content. From 761 px
+    // the composer shows the same context as tokens only (CSS); in the phone's chat view, where no Blackboard is
+    // on screen, the composer tray carries the actions instead.
+    ...(c.selection.length || edits.length || moves.length || c.pendingArtifact ? [h.div([h.Class('board-tray'), h.Role('group'), h.AriaLabel('Kontext für das Gespräch')], [
       ...(c.selection.length ? [h.div([h.Class('bt-row')], [
         h.span([h.Class('board-tray-count')], [`${c.selection.length} ausgewählt`]),
+        h.span([h.Class('board-tray-labels'), h.Title(c.selection.map((s) => s.label).join(' · '))], [
+          c.selection.slice(0, 2).map((s) => s.label).join(' · '),
+          ...(c.selection.length > 2 ? [h.span([h.Class('board-tray-more')], [` +${c.selection.length - 2}`])] : []),
+        ]),
         h.button([h.Type('button'), h.Class('icon bt-clear'), h.AriaLabel('Auswahl aufheben'), h.Title('Auswahl aufheben'), h.OnClick(Message.ClearedSelection())], [closeIcon(h)]),
         h.span([h.Class('spacer')], []),
         ...actions.map(([action, label]) => actButton(action, label)),
@@ -756,7 +848,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
     title: `${c.title} · Blackboard`,
     lang: 'de',
     body: h.div([
-      h.Class(`studio${model.railOpen ? '' : ' rail-closed'}${model.resizing ? ' resizing' : ''} view-${model.narrowView}`),
+      h.Class(`studio${model.railOpen ? '' : ' rail-closed'}${model.resizing ? ' resizing' : ''}${autoBoard ? ' board-auto' : ''} view-${model.narrowView}`),
       h.Style({ '--board-w': boardWidth }),
     ], [
       rail,
@@ -989,5 +1081,20 @@ const splitIcon = (h: H) => icon(h, 'M2.5 3.5h11v9h-11zM8 3.5v9')
 const infoIcon = (h: H) => icon(h, 'M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8 7.3v3.7M8 5h.01')
 const chevronDownIcon = (h: H) => icon(h, 'M4 6l4 4 4-4')
 const listIcon = (h: H) => icon(h, 'M3 4.5h10M3 8h10M3 11.5h6')
+/** Small glyph naming a representation's kind (produced rows). */
+const kindIcon = (h: H, type: Node['type'] | undefined): Html => {
+  const d: Partial<Record<Node['type'], string>> = {
+    diagram: 'M2.5 2.5h4.5v3.5H2.5zM9 2.5h4.5v3.5H9zM5.5 10h5v3.5h-5zM4.7 6v2h6.6V6M8 8v2',
+    matrix: 'M2.5 2.5h11v11h-11zM2.5 6.2h11M2.5 9.8h11M6.2 2.5v11',
+    table: 'M2.5 3.5h11v9h-11zM2.5 6.5h11M2.5 9.5h11',
+    board: 'M2.5 2.5h3v11h-3zM6.5 2.5h3v7h-3zM10.5 2.5h3v9h-3z',
+    timeline: 'M2.5 4h5M5 8h6M9 12h4.5',
+    assumptions: 'M2.5 5h11M2.5 11h11M6 3.5v3M10.5 9.5v3',
+    records: 'M5.5 4.5h8M5.5 8h8M5.5 11.5h6M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01',
+    sources: 'M5.5 4.5h8M5.5 8h8M5.5 11.5h6M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01',
+    artifact: 'M2.5 3.5h11v9h-11zM2.5 6h11',
+  }
+  return icon(h, (type && d[type]) ?? 'M3 3h10v10H3z', 'i kind-icon')
+}
 
 export type { Representation }

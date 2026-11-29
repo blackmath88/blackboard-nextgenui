@@ -19,7 +19,7 @@ import { guardedStart } from './verify/guard.mjs'
 const { base, out, browser } = await guardedStart({ chromium, url: process.argv[2], out: process.argv[3] })
 mkdirSync(out, { recursive: true })
 
-const sizes = [[390, 844], [1024, 768], [1440, 900]]
+const sizes = [[390, 844], [1024, 768], [1440, 900], [1920, 1080]]
 for (const [width, height] of sizes) {
   for (const scheme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, locale: 'de-CH' })

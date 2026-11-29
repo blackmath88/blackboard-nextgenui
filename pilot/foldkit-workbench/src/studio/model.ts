@@ -124,6 +124,8 @@ export const Model = Schema.Struct({
   conversations: Schema.Array(Conversation),
   activeId: Schema.String,
   boardWidth: Schema.Number,
+  /** The human set the Blackboard width (drag or keyboard). Absent/false: it fills the width the thread leaves. */
+  boardSized: Schema.optional(Schema.Boolean),
   railOpen: Schema.Boolean,
   narrowView: Schema.Literals(['chat', 'board']),
   inspectPacket: Schema.NullOr(Schema.String),
@@ -166,6 +168,7 @@ export const Persisted = Schema.Struct({
   conversations: Schema.Array(Conversation),
   activeId: Schema.String,
   boardWidth: Schema.Number,
+  boardSized: Schema.optional(Schema.Boolean),
 })
 
 export const StudioStorageKey = 'blackboard.studio.v1'
