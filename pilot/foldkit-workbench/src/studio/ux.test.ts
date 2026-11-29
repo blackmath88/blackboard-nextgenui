@@ -279,17 +279,27 @@ describe('tabs and matrix verdict (integration 02)', () => {
     expect([listDe([]), listDe(['A']), listDe(['A', 'B']), listDe(['A', 'B', 'C'])]).toEqual(['', 'A', 'A und B', 'A, B und C'])
   })
 
-  it('the verdict score uses the raw possible total, and says so when every weight is 0', () => {
+  it('the verdict score uses the raw possible total, and says so when the weight sum is not positive', () => {
     expect(matrixScoreLine(17, 25, false)).toBe('17 von 25 Punkten')
     expect(matrixScoreLine(12, 25, true)).toBe('je 12 von 25 Punkten')
+    // smallest positive sum keeps the ordinary line
+    expect(matrixScoreLine(5, 5, false)).toBe('5 von 5 Punkten')
     // all weights 0 (e.g. every architecture weight set to 0): every option ties at 0, but nothing was possible —
     // the safe bar divisor (1) must never surface as "je 0 von 1 Punkten"
     const options = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]
     const leaders = matrixLeaders(options, () => 0)
-    const line = matrixScoreLine(0, 0, leaders.length > 1)
+    const zero = matrixScoreLine(0, 0, leaders.length > 1)
     expect(leaders.map((o) => o.id)).toEqual(['a', 'b'])
-    expect(line).toBe('ohne Gewichtung: alle Gewichte sind 0')
-    expect(line).not.toMatch(/von 1\b/)
+    expect(zero).toBe('je 0 Punkte · Summe der Gewichte nicht positiv')
+    // weights +2 and −2 cancel: the sum is 0 but a leader can still have points — the line must not say "alle 0"
+    const cancelled = matrixScoreLine(10, 0, false)
+    expect(cancelled).toBe('10 Punkte · Summe der Gewichte nicht positiv')
+    // a negative sum (spec weights are Schema.Number): actual points with a typographic minus, singular form
+    expect(matrixScoreLine(-5, -15, false)).toBe('−5 Punkte · Summe der Gewichte nicht positiv')
+    expect(matrixScoreLine(1, -5, false)).toBe('1 Punkt · Summe der Gewichte nicht positiv')
+    for (const line of [zero, cancelled, matrixScoreLine(0, -15, true)]) {
+      expect(line).not.toMatch(/von 1\b|von 0\b|von −|alle Gewichte sind 0/)
+    }
   })
 
   it('the architecture options lead with the conclusion: options, decisions, then matrix and weights', () => {

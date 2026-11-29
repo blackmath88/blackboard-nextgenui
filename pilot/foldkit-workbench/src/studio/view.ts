@@ -76,11 +76,15 @@ export const matrixLeaders = <T extends { id: string }>(options: ReadonlyArray<T
   return options.filter((o) => total(o.id) === top)
 }
 /**
- * The verdict's score against the raw possible total — never against the bar's safe divisor. With no
- * positive weight there are no points to compare, and the verdict says so instead of "von 1".
+ * The verdict's score against the raw possible total — never against the bar's safe divisor. When the weights
+ * do not sum to a positive number (all 0, negative, or cancelling out) there is no "von …" to state: the line
+ * gives the leader's actual points and says the weight sum is not positive — it does not claim every weight is 0.
  */
-export const matrixScoreLine = (leaderTotal: number, possible: number, tie: boolean): string =>
-  possible > 0 ? `${tie ? 'je ' : ''}${leaderTotal} von ${possible} Punkten` : 'ohne Gewichtung: alle Gewichte sind 0'
+export const matrixScoreLine = (leaderTotal: number, possible: number, tie: boolean): string => {
+  const each = tie ? 'je ' : ''
+  if (possible > 0) return `${each}${leaderTotal} von ${possible} Punkten`
+  return `${each}${minus(String(leaderTotal))} ${Math.abs(leaderTotal) === 1 ? 'Punkt' : 'Punkte'} · Summe der Gewichte nicht positiv`
+}
 /** "A", "A und B", "A, B und C". */
 export const listDe = (labels: ReadonlyArray<string>): string =>
   labels.length <= 1 ? (labels[0] ?? '') : `${labels.slice(0, -1).join(', ')} und ${labels[labels.length - 1]}`

@@ -317,6 +317,40 @@ check('phone: the matrix compares options in a narrow grid with pinned totals', 
 report.overflow.phoneMatrix = await sideways()
 check('phone: the options pane has no sideways scroll', report.overflow.phoneMatrix.length === 0, JSON.stringify(report.overflow.phoneMatrix))
 await shot('14b-phone-matrix')
+// The pane opens on options and decisions; the matrix sits below the fold. Scroll it into the usable viewport
+// (physical scroll via the locator API) and capture it, then put the pane back for the diagram step.
+const phonePane = page.locator('.board .pane.primary')
+const paneScrollBefore = await phonePane.evaluate((el) => el.scrollTop)
+await page.locator('.matrix-cards .mc-totals').scrollIntoViewIfNeeded()
+await page.locator('.matrix-verdict').scrollIntoViewIfNeeded()
+await page.waitForTimeout(250)
+const matrixInView = await page.evaluate(() => {
+  const pane = document.querySelector('.board .pane.primary').getBoundingClientRect()
+  const top = Math.max(0, pane.top), bottom = Math.min(innerHeight, pane.bottom)
+  // Visible = inside the pane and the viewport, and the topmost element at its centre (not under a sticky row or bar).
+  const seen = (el) => {
+    const r = el.getBoundingClientRect()
+    if (!r.width || !r.height || r.top < top - 1 || r.bottom > bottom + 1) return false
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return !!hit && el.contains(hit)
+  }
+  const names = [...document.querySelectorAll('.matrix-cards .mc-opt .mc-label')]
+  const totals = [...document.querySelectorAll('.matrix-cards .mc-totals .total-num')]
+  const verdict = ['.matrix-verdict .mv-lead', '.matrix-verdict .mv-name', '.matrix-verdict .mv-score'].map((s) => document.querySelector(s))
+  return {
+    names: names.map((el) => ({ text: el.textContent.trim(), seen: seen(el) })),
+    totals: totals.map((el) => ({ text: el.textContent.trim(), seen: seen(el) })),
+    verdict: verdict.map((el) => (el ? { text: el.textContent.trim(), seen: seen(el) } : null)),
+  }
+})
+report.phoneMatrixInView = matrixInView
+const allSeen = (list) => list.length > 0 && list.every((x) => x && x.text && x.seen)
+check('phone: scrolled to the matrix, its verdict, pinned option names and totals are on screen together',
+  allSeen(matrixInView.verdict) && allSeen(matrixInView.names) && allSeen(matrixInView.totals) && matrixInView.names.length === matrixInView.totals.length,
+  JSON.stringify(matrixInView))
+await shot('14b-phone-matrix-scrolled')
+await phonePane.evaluate((el, y) => { el.scrollTop = y }, paneScrollBefore)
+await page.waitForTimeout(150)
 await page.getByRole('tab', { name: 'Systemlandkarte' }).click()
 await page.waitForTimeout(300)
 check('phone: the diagram reads as a layered outline', await page.locator('.diagram-outline .do-node').first().isVisible() && !(await page.locator('.diagram-scroll').isVisible()))

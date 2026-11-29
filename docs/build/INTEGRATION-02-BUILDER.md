@@ -131,4 +131,37 @@ safety divisor — with every weight at 0 it read "je 0 von 1 Punkten".
   the line is the no-weighting text and never "von 1"). Unit count +1.
 - Not executed: no typecheck or test run by the builder (native file edits only). The cards header now reads
   "von 0" when all weights are 0 — a true value, left as is. Negative weight sums also take the no-weighting
-  text; no fixture has negative weights.
+  text; no fixture has negative weights. (Superseded below: that text was false for negative or cancelling sums.)
+
+## Follow-up on `cdd62a4`: tab locator, phone-matrix evidence, non-positive weight sums
+
+Parent's isolated run on `4809…`: acceptance 71 and UX 95 pass; journeys fail on tablet-820 when
+`openPane('Alternativen')` runs after the weight edit. Cause (parent's diagnosis, consistent with the source): the
+tab's `.mine-dot` carries `title="enthält Ihre Änderungen"`, which joins the tab's accessible name, so the exact
+name "Alternativen" no longer matches. Phones pass because they open panes through the chooser.
+
+- `scripts/studio-journeys.mjs`: `openPane` finds the tab by its visible `.tab-label`, matched exactly (escaped
+  regex, `^…$`), inside `.tabs [role=tab]`; the phone chooser regex is escaped too. The plan tab title is read from
+  `.tab-label` (was the whole tab's `innerText`). The accessible name is untouched. New check after the weight edit:
+  the Alternativen tab's accessible name contains "enthält Ihre Änderungen" (`includeHidden`, so layout-independent)
+  — this guards the edit-state metadata. Journeys +1 check per viewport (+4 per run).
+- Other exact-name assumptions inspected: `studio-journeys.mjs` (only `openPane` used an exact tab name; chat/
+  Blackboard switch uses `^` regexes) and `studio-acceptance.mjs` (tab names are substring matches, `.tab.on`
+  innerText is unaffected because the dot has no text, the `exact` matches are on Kopieren/Kopiert buttons).
+  `studio-ux.mjs` and `studio-shots.mjs` were not read (outside this follow-up's ownership).
+- `scripts/studio-acceptance.mjs`: after the unchanged `14b-phone-matrix` capture, the matrix totals row and the
+  verdict are scrolled into view with `scrollIntoViewIfNeeded`; a check asserts that the verdict (lead, names, score),
+  every pinned option name and every total are inside the pane and the viewport and are the topmost element at
+  their centre; then `14b-phone-matrix-scrolled` is captured and the pane's scroll is restored before the diagram
+  step. Result detail is stored in `report.phoneMatrixInView`. Acceptance +1 check. No product layout change.
+- `src/studio/view.ts`: `matrixScoreLine` with `possible <= 0` now reads
+  "[je ]<Punkte des Führenden> Punkt(e) · Summe der Gewichte nicht positiv" (typographic minus for negatives). It
+  no longer claims every weight is 0, which was false for negative or cancelling (+2/−2) weights. Positive sums
+  unchanged; bars still divide by the safe `max(1, possible)`; the cards header still shows the actual `possible`.
+- `src/studio/ux.test.ts`: the verdict test now covers the boundary (possible 5 → ordinary line), all-zero tie,
+  cancelling sum with a positive leader, negative sum with negative and singular leader totals, and that no
+  non-positive line says "von 1", "von 0", "von −" or "alle Gewichte sind 0". Unit count unchanged.
+- Not executed: nothing compiled or run by the builder. Known limits: with mixed-sign weights and a positive sum,
+  "von <possible>" understates the true maximum (5 × the sum of all weights, while the best score on a negative
+  weight is 0, so the real maximum is 5 × the positive weights); the cards header reads "von 0"/"von -15" for non-positive sums. Both left as is (no fixture has negative
+  weights). The scrolled check assumes the verdict plus totals fit in the 844 px phone pane.

@@ -68,14 +68,18 @@ for (const vp of viewports) {
     const tab = page.getByRole('tab', { name: name === 'board' ? /^Blackboard/ : /^Chat/ })
     if ((await tab.getAttribute('aria-selected')) !== 'true') { await press(tab); await page.waitForTimeout(350) }
   }
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // A tab's accessible name also carries its state (the "enthält Ihre Änderungen" dot), so an exact name match
+  // breaks once the human edits a pane. Match the tab by its visible label, exactly, and keep the name as is.
+  const tabNamed = (title) => page.locator('.tabs [role=tab]').filter({ has: page.locator('.tab-label', { hasText: new RegExp(`^\\s*${esc(title)}\\s*$`) }) })
   const openPane = async (title) => {
     await view('board')
-    const direct = page.locator('.tabs').getByRole('tab', { name: title, exact: true })
+    const direct = tabNamed(title)
     const toggle = page.getByRole('button', { name: 'Alle Darstellungen' })
     // Phones go through the menu on purpose: it is the reliable way to any pane.
     if (phone && await toggle.isVisible().catch(() => false)) {
       await press(toggle)
-      await press(page.getByRole('menuitemradio', { name: new RegExp(`^${title}`) }))
+      await press(page.getByRole('menuitemradio', { name: new RegExp(`^${esc(title)}`) }))
     } else await press(direct)
     await page.waitForTimeout(350)
   }
@@ -180,6 +184,8 @@ for (const vp of viewports) {
   await weight.fill('1')
   await page.waitForTimeout(350)
   check('a weight edit is marked as yours', await page.locator('.pane-meta .human').isVisible())
+  // The edit state stays in the tab's accessible name (layout-independent: the strip may sit behind the chooser).
+  check('the edited pane\'s tab names the edit to assistive technology', (await page.locator('.tabs').getByRole('tab', { name: /Alternativen.*enthält Ihre Änderungen/, includeHidden: true }).count()) === 1)
   await shot('matrix-edited')
 
   // 4 — diagram: shape and readable detail without sideways scroll
@@ -213,7 +219,7 @@ for (const vp of viewports) {
   check('the earlier weight edit survived two turns', await page.locator('.pane-meta .human').isVisible())
 
   // 6 — touch-friendly plan manipulation and timeline semantics
-  await openPane(await page.locator('.tabs [role=tab]').filter({ hasText: /plan/i }).first().innerText())
+  await openPane((await page.locator('.tabs [role=tab] .tab-label').filter({ hasText: /plan/i }).first().innerText()).trim())
   const legend = await page.locator('.tl-legend').innerText().catch(() => '')
   check('the timeline carries status from the start', /erledigt/.test(legend) && /in Arbeit/.test(legend) && /Risiko/.test(legend), legend.replace(/\n/g, ' '))
   const card = page.locator('.card', { hasText: 'Artefakt-Brücke härten' })
