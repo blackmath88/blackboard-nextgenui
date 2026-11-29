@@ -98,6 +98,33 @@ const session = async (name, { width, height, touch = false, scheme = 'light' })
   return { context, page, errors, run, check, shot, phone, press, settle, view, ask, axe, overflow, accentOf, until, pane, inline }
 }
 
+/**
+ * The compact comparison: two version columns, one row per variant, every artboard whole (aspect intact,
+ * inside the board horizontally, at a readable size) and a sentence on what changed.
+ */
+const compared = async (s, olderLabel, newerLabel) => {
+  const { page, check } = s
+  const ok = await page.locator('#bb-panel .sp-compare').waitFor({ timeout: 3000 }).then(() => true, () => false)
+  if (!ok) return false
+  const geo = await page.evaluate(() => {
+    const board = document.querySelector('.board').getBoundingClientRect()
+    const arts = [...document.querySelectorAll('#bb-panel .sp-compare svg.sp-art')].map((a) => a.getBoundingClientRect())
+    const cols = [...document.querySelectorAll('#bb-panel .spc-col .spc-open')].map((b) => b.textContent)
+    const diff = document.querySelector('#bb-panel .spc-diff')?.textContent ?? ''
+    return {
+      n: arts.length, cols, diff,
+      whole: arts.every((r) => r.left >= board.left - 1 && r.right <= board.right + 1 && Math.abs(r.height / r.width - 1.25) < 0.02),
+      minWidth: Math.round(Math.min(...arts.map((r) => r.width))),
+      aligned: arts.length === 4 && Math.abs(arts[0].top - arts[1].top) < 1 && Math.abs(arts[2].top - arts[3].top) < 1 && Math.abs(arts[0].width - arts[1].width) < 1,
+    }
+  })
+  check('comparison: two version columns, oldest first', geo.cols.join('|') === `${olderLabel}|${newerLabel}`, geo.cols.join('|'))
+  check('comparison: each variant row holds both versions at one size, side by side', geo.n === 4 && geo.aligned, JSON.stringify(geo))
+  check('comparison: no artboard is cropped and none is smaller than 160 px', geo.whole && geo.minWidth >= 160, `min ${geo.minWidth}px`)
+  check('comparison: says what changed and that the human values apply to both', /Hierarchie: ruhig → stark/.test(geo.diff) && /Ihre Werte gelten für beide/.test(geo.diff), geo.diff.slice(0, 200))
+  return geo.n === 4 && geo.aligned && geo.whole
+}
+
 /** Arm in-page timing for the next answer, then start it. */
 const timedOpening = async (s) => {
   await s.page.evaluate(() => {
@@ -273,8 +300,16 @@ const inputToPaint = (page) => page.evaluate(async () => {
   const split = page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' })
   if ((await split.count()) && (await split.isEnabled())) await split.click()
   await page.waitForTimeout(250)
-  check('pinned original and revision can be seen side by side', (await page.locator('.pane .n-specimen').count()) >= 2)
+  check('pinned original and revision can be seen side by side', await compared(s, 'Fassung 1', 'Fassung 2'))
   await shot('revision-beside-pinned')
+  // one edit in the comparison applies to both versions
+  await page.locator('#bb-panel .sp-compare .sp-param label.sp-choice[title="Tannengrün"]').click()
+  check('an edit in the comparison repaints both versions', await page.waitForFunction(() => {
+    const arts = [...document.querySelectorAll('#bb-panel .sp-compare svg.sp-art')]
+    return arts.length === 4 && arts.every((a) => a.getAttribute('data-accent') === '#0B6B43')
+  }, null, { timeout: 3000 }).then(() => true, () => false))
+  await page.locator('#bb-panel .sp-compare .sp-param label.sp-choice[title="Ultramarin"]').click()
+  await s.until('#bb-panel .sp-compare', 'data-accent', '#2438C9')
   await s.axe('revision')
   await s.overflow('revision')
   if ((await split.count()) && (await split.getAttribute('aria-pressed')) === 'true') await split.click()
@@ -357,6 +392,11 @@ for (const [name, opts] of [['desktop-1920', { width: 1920, height: 1080 }], ['d
   await shot('revision')
   await s.axe('revision')
   await s.overflow('revision')
+  await page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' }).click()
+  check('the comparison opens from the split control', await compared(s, 'Fassung 1', 'Fassung 2'))
+  await shot('compare')
+  await s.axe('compare')
+  await s.overflow('compare')
   check('no page errors', s.errors.length === 0, s.errors.slice(0, 3).join(' | '))
   check('axe: no violations', Object.values(s.run.axe).every((v) => v.length === 0), JSON.stringify(s.run.axe))
   await s.context.close()

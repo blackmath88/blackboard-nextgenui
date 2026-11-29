@@ -15,7 +15,8 @@ import { Option } from 'effect'
 
 import { artifactDocument } from './artifact.js'
 import { labelOf, specimenIn } from './context.js'
-import { specimenView } from './view-specimen.js'
+import { specimenCompare, specimenView } from './view-specimen.js'
+import { familyOf } from './specimen.js'
 import { starters } from './director.js'
 import { blocks, inlines, streamSafe, mathMarkup, type Inline, type Block } from './markdown.js'
 import { Message, type ExplicitAction } from './message.js'
@@ -717,6 +718,15 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
   const pendingPatch = streaming?.patch as { upsert: Array<{ id: string; title: string }> } | null | undefined
   const secondary = model.split ? c.panes.find((p) => p.pinned && p !== focus) : undefined
   const canSplit = c.panes.some((p) => p.pinned && p !== focus)
+  // Two versions of one specimen in the split: compare them aligned instead of stacking two cropped panes.
+  const compared = (() => {
+    if (!secondary || !focus) return undefined
+    const a = specimenIn(secondary.rep.root)
+    const b = specimenIn(focus.rep.root)
+    if (!a || !b || familyOf(secondary.rep.id) !== familyOf(focus.rep.id)) return undefined
+    const pair = [{ pane: secondary, node: a }, { pane: focus, node: b }].sort((x, y) => x.pane.revision - y.pane.revision)
+    return [pair[0]!, pair[1]!] as const
+  })()
   const paneView = (pane: Pane, role: 'primary' | 'secondary'): Html => {
     const derivedPane = pane.rep.id === OverviewId
     const fresh = !derivedPane && pane.turnId === lastAssistantId && pane.history.length > 0
@@ -816,7 +826,12 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         ...(p.rep.purpose ? [h.span([h.Class('tm-sub')], [p.rep.purpose])] : []),
       ]))),
     ] : []),
-    focus
+    focus && compared
+      ? h.div([
+          h.Class('pane primary comparing'), h.Key(`compare/${compared[0].pane.rep.id}/${compared[1].pane.rep.id}`), h.Tabindex(0),
+          h.Id('bb-panel'), h.Role('tabpanel'), h.AriaLabelledBy(tabId(focus.rep.id)),
+        ], [specimenCompare(h, compared[0], compared[1], { edits: c.assumptions, selected, hover })])
+      : focus
       ? (secondary ? h.div([h.Class('panes'), h.Style({ '--split-first': `${model.splitRatio}fr`, '--split-second': `${1 - model.splitRatio}fr` })], [paneView(focus, 'primary'),
         h.div([h.Class('split-resizer'), h.Role('separator'), h.AriaOrientation('vertical'), h.OnMount(OrientSplit()), h.Tabindex(0), h.AriaLabel('Aufteilung der beiden Darstellungen'), h.AriaValuemin(30), h.AriaValuemax(70), h.AriaValuenow(Math.round(model.splitRatio * 100)),
           h.OnPointerDown(() => Option.some(Message.StartedSplitResize())),

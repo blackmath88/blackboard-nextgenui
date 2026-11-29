@@ -157,3 +157,31 @@ export const layout = (node: Specimen, r: Resolved): Layout => {
     }
   }
 }
+
+const num2 = (v: number) => v.toFixed(2).replace('.', ',')
+const proposalLabel = (p: SpecimenParam) => (p.choices ? p.choices[choiceIndex(p, p.value)]?.label ?? String(p.value) : num2(p.value))
+const hierarchyName = { calm: 'ruhig', strong: 'stark' } as const
+
+/** Pure family key: a pinned original and its successors (`id.vN`) are one surface. */
+export const familyOf = (paneId: string) => paneId.replace(/\.v\d+$/, '')
+
+/**
+ * What the newer version changes against the older one, in words. Only what the model proposed:
+ * human values are shared by both versions and are reported separately by the comparison.
+ */
+export const specimenDiff = (older: Specimen, newer: Specimen): string[] => {
+  const out: string[] = []
+  if (older.hierarchy !== newer.hierarchy) out.push(`Hierarchie: ${hierarchyName[older.hierarchy]} → ${hierarchyName[newer.hierarchy]}`)
+  if (older.lines.join(' ') !== newer.lines.join(' ')) out.push(`Headline: „${older.lines.join(' ')}“ → „${newer.lines.join(' ')}“`)
+  for (const p of newer.params) {
+    const before = older.params.find((q) => q.id === p.id)
+    if (!before) out.push(`neu: ${p.label}`)
+    else if (before.value !== p.value) out.push(`${p.label}, Vorschlag: ${proposalLabel(before)} → ${proposalLabel(p)}`)
+  }
+  for (const q of older.params) if (!newer.params.some((p) => p.id === q.id)) out.push(`entfällt: ${q.label}`)
+  const added = newer.variants.filter((v) => !older.variants.some((o) => o.id === v.id)).map((v) => v.label)
+  const removed = older.variants.filter((o) => !newer.variants.some((v) => v.id === o.id)).map((o) => o.label)
+  if (added.length) out.push(`neue Fassung: ${added.join(', ')}`)
+  if (removed.length) out.push(`ohne: ${removed.join(', ')}`)
+  return out
+}

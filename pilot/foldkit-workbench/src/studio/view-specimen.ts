@@ -14,7 +14,8 @@ import type { HtmlBuilder } from 'foldkit/html'
 import { Message } from './message.js'
 import type { HumanValue } from './model.js'
 import { choiceIndex, type SpecimenNode, type SpecimenParam } from './spec.js'
-import { Board, contrast, inkOn, layout, palette, ratioGrade, ratioLabel, resolve, type Ground } from './specimen.js'
+import { Board, contrast, inkOn, layout, palette, ratioGrade, ratioLabel, resolve, specimenDiff, type Ground } from './specimen.js'
+import type { Pane } from './model.js'
 
 type H = HtmlBuilder<Message>
 type Html = ReturnType<H['div']>
@@ -128,7 +129,6 @@ const control = (h: H, param: SpecimenParam, value: number, ctx: SpecimenContext
 export const specimenView = (h: H, node: Specimen, ctx: SpecimenContext): Html => {
   const values = specimenValues(node, ctx.edits)
   const r = resolve(node, values)
-  const L = layout(node, r)
   const inline = ctx.mode === 'inline'
   const boards = h.div([h.Class(`sp-boards n-${node.variants.length}`)], node.variants.map((variant) => {
     const pal = palette(variant.ground, r.accent)
@@ -160,11 +160,67 @@ export const specimenView = (h: H, node: Specimen, ctx: SpecimenContext): Html =
       ])] : []),
     ])
   }
-  return h.div([h.Class(`n-specimen hierarchy-${node.hierarchy}`), h.DataAttribute('oid', node.id)], [
-    boards,
-    h.div([h.Class('sp-params'), h.Role('group'), h.AriaLabel('Parameter der Komposition')], [
-      ...node.params.map((p) => control(h, p, values[p.id] ?? p.value, ctx)),
-      h.p([h.Class('sp-derived'), h.AriaLive('polite')], [`Headline ${L.headline.size} · Skala ${num2(r.scale)} · ${r.compositionLabel} · ${node.hierarchy === 'strong' ? 'starke' : 'ruhige'} Hierarchie`]),
+  return h.div([h.Class(`n-specimen hierarchy-${node.hierarchy}`), h.DataAttribute('oid', node.id)], [boards, paramsView(h, node, ctx)])
+}
+
+const paramsView = (h: H, node: Specimen, ctx: SpecimenContext): Html => {
+  const values = specimenValues(node, ctx.edits)
+  const r = resolve(node, values)
+  const L = layout(node, r)
+  return h.div([h.Class('sp-params'), h.Role('group'), h.AriaLabel('Parameter der Komposition')], [
+    ...node.params.map((p) => control(h, p, values[p.id] ?? p.value, ctx)),
+    h.p([h.Class('sp-derived'), h.AriaLive('polite')], [`Headline ${L.headline.size} · Skala ${num2(r.scale)} · ${r.compositionLabel} · ${node.hierarchy === 'strong' ? 'starke' : 'ruhige'} Hierarchie`]),
+  ])
+}
+
+export type Version = { pane: Pane; node: Specimen }
+
+/**
+ * Compact comparison of two versions of one surface (a pinned original and its successor).
+ * Versions are columns, oldest first; variants are rows, so each artboard sits beside its
+ * counterpart at the same size. The words list what the newer proposal changed; the human's
+ * values apply to both and are edited once, below, on the newer version.
+ */
+export const specimenCompare = (h: H, older: Version, newer: Version, ctx: Omit<SpecimenContext, 'paneId' | 'mode'>): Html => {
+  const versions = [older, newer]
+  const diff = specimenDiff(older.node, newer.node)
+  const owned = newer.node.params.filter((p) => ctx.edits[p.id]).map((p) => {
+    const v = ctx.edits[p.id]!.value
+    return p.choices ? p.choices[choiceIndex(p, v)]?.label ?? String(v) : num2(v)
+  })
+  const rows = newer.node.variants
+  const head = (v: Version) => {
+    const L = layout(v.node, resolve(v.node, specimenValues(v.node, ctx.edits)))
+    return h.div([h.Class('spc-col'), h.DataAttribute('pane', v.pane.rep.id)], [
+      h.button([h.Type('button'), h.Class('spc-open'), h.Title('Diese Fassung allein öffnen'), h.OnClick(Message.FocusedPane({ paneId: v.pane.rep.id }))], [`Fassung ${v.pane.revision}`]),
+      h.span([h.Class('spc-meta')], [`${v.pane.pinned ? 'angeheftet' : 'aktuell'} · ${v.node.hierarchy === 'strong' ? 'stark' : 'ruhig'} · Headline ${L.headline.size}`]),
+    ])
+  }
+  return h.section([h.Class('sp-compare'), h.Role('region'), h.AriaLabel(`Fassungen vergleichen: ${newer.pane.rep.title}`)], [
+    h.div([h.Class('spc-head')], [
+      h.h2([], [newer.pane.rep.title]),
+      h.p([h.Class('purpose')], [`Fassung ${older.pane.revision} und Fassung ${newer.pane.revision} nebeneinander — gleiche Grösse, gleiche Werte`]),
     ]),
+    h.div([h.Class('spc-grid')], [
+      ...versions.map(head),
+      ...rows.flatMap((variant) => [
+        h.div([h.Class('spc-row-label')], [h.span([h.Class('sp-v-label')], [variant.label]), ...(variant.note ? [h.span([h.Class('sp-v-note')], [variant.note])] : [])]),
+        ...versions.map((v) => {
+          const own = v.node.variants.find((x) => x.id === variant.id)
+          if (!own) return h.div([h.Class('spc-missing')], ['in dieser Fassung nicht vorhanden'])
+          const values = specimenValues(v.node, ctx.edits)
+          const ratio = palette(own.ground, resolve(v.node, values).accent).ratio
+          return h.figure([h.Class('spc-cell'), h.DataAttribute('pane', v.pane.rep.id)], [
+            artboard(h, v.node, own, values, false),
+            h.figcaption([h.Class('spc-ratio')], [`Schrift ${ratioLabel(ratio)}`]),
+          ])
+        }),
+      ]),
+    ]),
+    h.ul([h.Class('spc-diff'), h.AriaLabel('Was sich geändert hat')], [
+      ...(diff.length ? diff : ['Der Vorschlag ist in beiden Fassungen gleich.']).map((line) => h.li([], [line])),
+      ...(owned.length ? [h.li([h.Class('spc-owned')], [`Ihre Werte gelten für beide: ${owned.join(' · ')}`])] : []),
+    ]),
+    paramsView(h, newer.node, { ...ctx, paneId: newer.pane.rep.id, mode: 'pane' }),
   ])
 }

@@ -14,7 +14,7 @@ import { active, initialModel, type Conversation, type Model } from './model.js'
 import { parseModelReply } from './catalogue.js'
 import { DesignPaneId, designPrompts, designReply, specimenRep } from './replay-design.js'
 import { choiceIndex, decodePatch, decodeRepresentation, type SpecimenNode } from './spec.js'
-import { contrast, Ink, inkOn, layout, palette, Paper, resolve } from './specimen.js'
+import { contrast, familyOf, Ink, inkOn, layout, palette, Paper, resolve, specimenDiff } from './specimen.js'
 import { encodeStudio, makeStudioUpdate, restoreStudio } from './update.js'
 import { specimenValues } from './view-specimen.js'
 import { specimenIn } from './context.js'
@@ -339,6 +339,31 @@ describe('review findings (fresh-context review of 14db371)', () => {
     const c = active(say(m, 'Welche Signalfarbe passt besser?'))
     expect(pane(c, DesignPaneId).revision).toBe(2)
     expect(specimen(c, DesignPaneId).hierarchy).toBe('strong')
+  })
+})
+
+describe('compact version comparison', () => {
+  it('names what the newer proposal changed, not the human values', () => {
+    const c = active(say(run(pick(open(), 'sp.accent', 1), Message.ToggledPin({ paneId: DesignPaneId })), designPrompts.stronger))
+    const diff = specimenDiff(specimen(c, DesignPaneId), specimen(c, `${DesignPaneId}.v2`))
+    expect(diff).toEqual(['Hierarchie: ruhig → stark', 'Typografische Skala, Vorschlag: 1,50 → 1,62'])
+    expect(diff.join(' ')).not.toMatch(/Ultramarin|Signalfarbe/)
+    expect(specimenDiff(specimen(c, DesignPaneId), specimen(c, DesignPaneId))).toEqual([])
+  })
+
+  it('treats a pinned original and its successors as one family', () => {
+    expect(familyOf('design.specimen')).toBe('design.specimen')
+    expect(familyOf('design.specimen.v2')).toBe('design.specimen')
+    expect(familyOf('design.specimen.v12')).toBe('design.specimen')
+    expect(familyOf('db.decision')).not.toBe(familyOf('design.specimen'))
+  })
+
+  it('split with the pinned original keeps both versions and edits once for both', () => {
+    let m = say(run(open(), Message.ToggledPin({ paneId: DesignPaneId })), designPrompts.stronger)
+    m = run(m, Message.ToggledSplit())
+    expect(m.split).toBe(true)
+    const c = active(pick(m, 'sp.accent', 3, `${DesignPaneId}.v2`))
+    for (const id of [DesignPaneId, `${DesignPaneId}.v2`]) expect(resolve(specimen(c, id), specimenValues(specimen(c, id), c.assumptions)).accent, id).toBe('#0B6B43')
   })
 })
 

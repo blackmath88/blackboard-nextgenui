@@ -1245,3 +1245,30 @@ button.produced-row:hover { background: var(--hover); }
   .swatches { gap: 12px; }
   .sp-swatch { width: 28px; height: 28px; }
 }
+
+/* Compact version comparison: one aligned surface instead of two stacked, cropped panes. Versions are
+ * columns (oldest first), variants are rows; artboards share one size so differences read directly. */
+.pane.comparing { padding: 24px 28px 48px; }
+.sp-compare { display: grid; gap: 20px; }
+.spc-head h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.spc-head .purpose { margin: 4px 0 0; }
+.spc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; align-items: start; max-width: 860px; }
+.spc-col { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-bottom: 8px; border-bottom: 2px solid var(--fg); }
+.spc-col:first-child { border-bottom-color: var(--line-2); }
+.spc-open { font-size: 13px; font-weight: 600; color: var(--fg); border-radius: 4px; }
+.spc-open:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.spc-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.spc-row-label { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding-top: 10px; }
+.spc-cell { margin: 0; min-width: 0; }
+.spc-cell .sp-art { max-height: min(46vh, 520px); width: auto; max-width: 100%; }
+.spc-ratio { padding-top: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.spc-missing { font-size: 12px; color: var(--muted); padding: 12px 0; }
+.spc-diff { margin: 0; padding: 12px 0 0; list-style: none; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: 13px; color: var(--fg-2); max-width: 860px; }
+.spc-diff li::before { content: '→ '; color: var(--muted); }
+.spc-diff .spc-owned { color: var(--fg); }
+.spc-diff .spc-owned::before { content: '● '; color: var(--accent); font-size: 9px; vertical-align: 2px; }
+.sp-compare .sp-params { max-width: 860px; }
+@container board (max-width: 560px) {
+  .pane.comparing { padding: 18px 16px 40px; }
+  .spc-grid { gap: 8px 12px; }
+}
