@@ -113,7 +113,8 @@ const compared = async (s, olderLabel, newerLabel) => {
     const diff = document.querySelector('#bb-panel .spc-diff')?.textContent ?? ''
     return {
       n: arts.length, cols, diff,
-      whole: arts.every((r) => r.left >= board.left - 1 && r.right <= board.right + 1 && Math.abs(r.height / r.width - 1.25) < 0.02),
+      // Inside the board and inside the window: what the reader can actually see.
+      whole: arts.every((r) => r.left >= Math.max(0, board.left) - 1 && r.right <= Math.min(innerWidth, board.right) + 1 && Math.abs(r.height / r.width - 1.25) < 0.02),
       minWidth: Math.round(Math.min(...arts.map((r) => r.width))),
       aligned: arts.length === 4 && Math.abs(arts[0].top - arts[1].top) < 1 && Math.abs(arts[2].top - arts[3].top) < 1 && Math.abs(arts[0].width - arts[1].width) < 1,
     }

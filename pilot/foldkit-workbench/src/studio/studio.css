@@ -1249,7 +1249,7 @@ button.produced-row:hover { background: var(--hover); }
 /* Compact version comparison: one aligned surface instead of two stacked, cropped panes. Versions are
  * columns (oldest first), variants are rows; artboards share one size so differences read directly. */
 .pane.comparing { padding: 24px 28px 48px; }
-.sp-compare { display: grid; gap: 20px; }
+.sp-compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .spc-head h2 { margin: 0; font-size: 20px; font-weight: 600; }
 .spc-head .purpose { margin: 4px 0 0; }
 .spc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; align-items: start; max-width: 860px; }
