@@ -1,0 +1,6 @@
+PASS owned CDP and browser navigation succeed
+PASS browser fetch, image, WebSocket and preconnect foreign paths receive zero TCP
+PASS JavaScript foreign navigation is blocked before TCP
+PASS CDP foreign navigation is blocked before TCP
+PASS second tab owned load and blocked foreign navigation receive zero TCP
+PASS idle and browser teardown leave the foreign counter at zero

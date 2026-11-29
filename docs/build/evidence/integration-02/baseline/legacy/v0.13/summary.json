@@ -1,0 +1,45 @@
+{
+  "mode": "v0.13",
+  "isolation": {
+    "netns": "net:[4026532474]",
+    "userns": "user:[4026532629]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+  },
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 65,
+  "failures": [
+    "FAIL \"+ new chat\" under move flat: tab 1 opens move flat at a new chat (?project=move-flat&chat=c-…); its chats.json lists it, the other project's does not",
+    "FAIL the task lands on move flat's board (task-5, dashed, tagged with the new chat) and in move-flat/state.json only  (1 ms)",
+    "FAIL a reload keeps tab 1 in move flat at the new chat",
+    "FAIL a click on a header collapses that project (aria-expanded false, its chats hidden)",
+    "FAIL collapsed stays collapsed after a reload; a second click expands it",
+    "FAIL 820 px: the sidebar is a closed drawer; ☰ opens it over the page with the project groups; no horizontal scroll",
+    "FAIL a chat of another project picked in the drawer opens that project and chat, and the drawer closes",
+    "FAIL browser checks (v13) all passed"
+  ],
+  "skipped": false,
+  "marker": false,
+  "browserMarker": false,
+  "p0Transcript": true,
+  "ok": false,
+  "finishedAt": "2026-11-29T07:51:34.637Z"
+}

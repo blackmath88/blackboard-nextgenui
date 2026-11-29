@@ -1,6 +1,6 @@
 # Blackboard integration 02 — working checkpoint
 
-Status: in progress, 2026-11-29. User authorised up to four hours on Linuc, an exclusive integration worktree, isolated regression/browser/accessibility verification, independent review, and a separate draft PR. No application model inference, UniBas middleware, public deployment or merge. Start approximately 07:43 UTC; stop work by 11:43 UTC. Runtime commands have independent process-group deadlines; no scheduled continuation is created.
+Status: in progress, 2026-11-29. User authorised up to four hours on Linuc, an exclusive integration worktree, isolated regression/browser/accessibility verification, independent review, and a separate draft PR. No application model inference, UniBas middleware, public deployment or merge. Start approximately 07:43 UTC; conservative stop time 11:40 UTC. Runtime commands have independent process-group deadlines; no scheduled continuation is created.
 
 ## Source and ownership
 
@@ -37,6 +37,10 @@ Baseline verification started in a disposable source export at `cc638f0` under u
 Practice source: `blackmath88/development-practice@8a416833d269475653861964984cb8cfb6aa37c1`, resolved once. Read baseline, decision ledger, draft prototype profile and build method. Applied proportionate integration, preserved source evidence, bounded ownership and explicit verification. Source is advisory draft, not permission. The historical bruh runbook's host and one-slice schedule are superseded by the user's current Linuc integration instruction.
 
 ## Resume checkpoint
+
+07:59 UTC checkpoint: baseline studio completed 07:46:45–07:54:20 UTC, exit 0; 108 units, 71 acceptance, 93 UX, 152 journey checks, screenshots and owned-server shutdown pass. Legacy baseline: v0.5 passes; v0.12-portable fails the historical drawer assertion (95 pass lines); v0.13 fails seven browser assertions (65 pass lines), including new-chat/task/reload plus collapse/drawer. All final legacy receipts have no fatal safety sentinel. Retained reports, logs, source/outer receipts and six selected screenshots: `evidence/integration-02/baseline/`.
+
+Claude's first prepared `view.ts` write is pending at Happier's runtime permission gate; session status reports one pending request. User was asked to approve that concrete request. No automatic rejection reason was returned; no permission mode was widened and no alternate writer applied the pending edit. The worktree still has no product changes. Independent pre-review of the prepared command found sizing ownership/clamp, roving-focus, ID-collision and tie-label issues; these are queued to the builder for the complete implementation. Parent's readiness document received source review and its budget-scope/UTF-8/usage-validation wording was corrected. Do not treat the proposed edit as an implemented or tested integration.
 
 07:52 UTC checkpoint: baseline guards/typecheck/units/build/production acceptance pass; later studio harnesses still running. Focused legacy baseline v0.5 passes (the historical SSE failure is intermittent); v0.12-portable reproduces the 820px closed-drawer assertion with 95 pass lines, no fatal guard or skip; v0.13 pending. Native source reviewers found (a) proof publication after kernel listen, (b) stale SSE `hello` reuse, (c) CDP disconnect leaving the target tab alive, and missing diagnostic/readiness assertions. These are source findings; foreground rendering remains a hypothesis until repaired runtime checks show behavior. Exact isolated baseline receipts remain under `/tmp/blackboard-int02-*` and the recorded export paths; no failures have been discarded.
 

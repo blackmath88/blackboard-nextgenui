@@ -1,0 +1,20 @@
+[
+  {
+    "case": "v0.5",
+    "revision": "cc638f067d8cf19887484b8ce7d57818137ad9e1",
+    "exit": 0,
+    "log": "/tmp/blackboard-int02-legacy-baseline/v0.5.log"
+  },
+  {
+    "case": "v0.12-portable",
+    "revision": "cc638f067d8cf19887484b8ce7d57818137ad9e1",
+    "exit": 1,
+    "log": "/tmp/blackboard-int02-legacy-baseline/v0.12-portable.log"
+  },
+  {
+    "case": "v0.13",
+    "revision": "cc638f067d8cf19887484b8ce7d57818137ad9e1",
+    "exit": 1,
+    "log": "/tmp/blackboard-int02-legacy-baseline/v0.13.log"
+  }
+]

@@ -1,0 +1,16 @@
+Source: /tmp/bb-export-src.2vt61kf_ 
+Evidence: /tmp/bb-export-evidence.wlk1dfx2 
+Receipt: /tmp/bb-export-evidence.wlk1dfx2.source.json
+PASS  guard/guard-test
+PASS  guard/guard-browser-test
+PASS  check/typecheck
+PASS  check/unit
+PASS  check/build
+PASS  prod/server — pid 417 owns http://127.0.0.1:4331 (inodes 20941843)
+PASS  prod/acceptance
+PASS  prod/ux
+PASS  prod/journeys
+PASS  prod/shots
+PASS  prod/server-stopped
+sandbox: runner exit status 0
+Outer receipt: /tmp/bb-export-evidence.wlk1dfx2.outer.json

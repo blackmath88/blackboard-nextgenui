@@ -16,8 +16,8 @@ Read `SESSION-02-IMPLEMENTATION-BRIEF.md` for detailed acceptance. The existing 
 | Action fidelity | `eval/runner.ts::act` manually writes assumptions/card state. | Reuse actual interaction semantics or prove equivalence, including clamp/revert, provenance, pane revision and repeated IDs. |
 | Atomic streaming | Current studio uses deterministic director/replay. | Partial JSON cannot mutate the workspace; exactly one accepted final patch; interruption and malformed completion preserve the last usable view. |
 | Concurrency | No live request-generation contract is wired. | Cancellation, duplicate final, conversation switch, old pane revision and edit-during-stream cases preserve current human-owned state. |
-| Context boundary | Existing packet trimming is character-based and mainly drops history. | Enforce serialised UTF-8 byte cap, pane-qualified structure/revisions and relevant effective values; deterministic refusal when essential context cannot fit. |
-| Budget and cancellation | Experimental runner has proposed prices, no failed-call reservation or enforced transport cancellation. | Reserve worst-case spend before dispatch; failed/unknown usage cannot release uncertain liability; reject nonfinite/negative usage; bounded cancellation/deadline; no automatic retry/fallback. Synthetic tests only. |
+| Context boundary | Existing packet trimming drops only recent history; other fields can still exceed 6,000 UTF-16 code units. | Enforce serialised UTF-8 byte cap, pane-qualified structure/revisions and relevant effective values; deterministic refusal when essential context cannot fit. |
+| Budget and cancellation | Experimental runner has proposed prices, no failed-call reservation or enforced transport cancellation. | Reserve worst-case spend before dispatch; failed/unknown usage cannot release uncertain liability; reject nonfinite/negative usage, model mismatch and cached input greater than total input; bounded cancellation/deadline; no automatic retry/fallback. Synthetic tests only. |
 | Evaluation denominator | Failed/missing evolution outputs can escape continuity scoring. | Include every required step, including refused/missing outputs, and separate schema/semantic validity, usefulness, continuity and human review. |
 
 These are source findings, not executed negative-test results. Current integration improvements do not silently convert any row to passed.
@@ -27,7 +27,7 @@ These are source findings, not executed negative-test results. Current integrati
 | Decision | Current state | Concrete decision required later |
 | --- | --- | --- |
 | A1 provider/credential | Not authorised; no secret inspected. | One provider/account and approved secret destination outside repository/browser. Existing Claude Code access is engineering access, not an application route. |
-| A2 spend | Not authorised; historical documents propose conflicting caps. | One explicit numerical cap, stop fraction, per-call reserve, max calls/tokens and provider-level cap where supported. Verify prices at that time; do not reuse estimates. |
+| A2 spend | Not authorised for this run; historical documents propose different experiment/session/workspace caps. | Explicit numerical caps for the selected scopes, stop fraction, per-call reserve, max calls/tokens and provider-level cap where supported. Verify prices at that time; do not reuse estimates. |
 | A3 model | Not selected/verified. | One verified model identifier; any comparison model requires its own bounded scope. No automatic provider/account switch. |
 | A4 data/retention | This integration uses synthetic fixtures only. | Approve exact frozen synthetic packet/evaluation set and current provider retention terms before outbound data. No Knowledge Lab or real project data by implication. |
 | A5 local model | Excluded. | Remains off; do not access or load a local model as fallback. |
