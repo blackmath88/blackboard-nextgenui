@@ -54,7 +54,8 @@ describe('director compositions', () => {
       return c.panes.map((p) => JSON.stringify(p.rep.root).match(/"type":"(\w+)"/g)?.join()).join('|')
     })
     expect(new Set(shapes).size).toBe(starters.length)
-    expect(starters.length).toBe(4)
+    // Architektur, Budget, Forschung, Lernplan + Gestaltung (Experience 01: replayed design conversation).
+    expect(starters.length).toBe(5)
   })
 })
 

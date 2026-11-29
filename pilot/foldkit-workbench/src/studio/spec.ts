@@ -195,6 +195,45 @@ export const ArtifactNode = Schema.Struct({
   height: Schema.optional(Schema.Number),
 })
 
+/** A colour the host may paint: six hex digits, nothing else reaches CSS. */
+const Hex = Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/))
+
+/**
+ * A graphic composition specimen: original typographic artboards compared under
+ * shared, human-owned parameters. The model proposes copy, variants, structure
+ * and default parameter values; the host owns geometry, colour contrast and
+ * rendering. Parameter values live with the human (like assumptions), keyed by
+ * the parameter id, so a later revision cannot reset them.
+ */
+export const SpecimenParam = Schema.Struct({
+  id: Id,
+  label: Label,
+  /** What the parameter drives in the host renderer. */
+  role: Schema.Literals(['accent', 'scale', 'composition']),
+  value: Schema.Number,
+  min: Schema.Number,
+  max: Schema.Number,
+  step: Schema.Number,
+  /** Discrete choices (value = index). Accent choices carry a colour. */
+  choices: Schema.optional(Schema.Array(Schema.Struct({ label: Label, color: Schema.optional(Hex) })).check(Schema.isMaxLength(6))),
+})
+export type SpecimenParam = typeof SpecimenParam.Type
+
+export const SpecimenNode = Schema.Struct({
+  type: Schema.Literal('specimen'),
+  id: Id,
+  /** Headline, one entry per line: line breaks are a typographic decision. */
+  lines: Schema.Array(Label).check(Schema.isMinLength(1), Schema.isMaxLength(4)),
+  kicker: Schema.optional(Label),
+  figure: Schema.optional(Schema.String.check(Schema.isMaxLength(4))),
+  meta: Schema.optional(Schema.Array(Label).check(Schema.isMaxLength(3))),
+  /** How decisively type and geometry separate first from second reading. */
+  hierarchy: Schema.Literals(['calm', 'strong']),
+  /** The compared grounds. `paper`: white, signal as a mark. `signal`: the signal is the ground. `ink`: dark ground. */
+  variants: Schema.Array(Schema.Struct({ id: Id, label: Label, ground: Schema.Literals(['paper', 'signal', 'ink']), note: Schema.optional(Label) })).check(Schema.isMinLength(1), Schema.isMaxLength(3)),
+  params: Schema.Array(SpecimenParam).check(Schema.isMaxLength(6)),
+})
+
 // ---------------------------------------------------------------- containers
 
 export interface Section {
@@ -213,12 +252,12 @@ export type Leaf =
   | typeof TextNode.Type | typeof CalloutNode.Type | typeof MetricNode.Type | typeof TableNode.Type
   | typeof MatrixNode.Type | typeof BarsNode.Type | typeof DiagramNode.Type | typeof TimelineNode.Type
   | typeof BoardNode.Type | typeof RecordsNode.Type | typeof SourcesNode.Type | typeof AssumptionsNode.Type
-  | typeof ActionNode.Type | typeof ArtifactNode.Type
+  | typeof ActionNode.Type | typeof ArtifactNode.Type | typeof SpecimenNode.Type
 export type Node = Leaf | Section | Grid
 
 const Leaves = [
   TextNode, CalloutNode, MetricNode, TableNode, MatrixNode, BarsNode, DiagramNode, TimelineNode,
-  BoardNode, RecordsNode, SourcesNode, AssumptionsNode, ActionNode, ArtifactNode,
+  BoardNode, RecordsNode, SourcesNode, AssumptionsNode, ActionNode, ArtifactNode, SpecimenNode,
 ] as const
 
 export const Node: Schema.Codec<Node> = Schema.Union([
@@ -265,8 +304,18 @@ export type Representation = typeof Representation.Type
 export const WorkspacePatch = Schema.Struct({
   upsert: Schema.Array(Representation).check(Schema.isMaxLength(4)),
   focus: Schema.optional(Id),
+  /**
+   * The pane revisions this proposal was composed from (taken from the context packet).
+   * The host refuses the whole patch when any of them is no longer current — a stale reply
+   * must not overwrite a surface that moved on while it was being generated.
+   */
+  basis: Schema.optional(Schema.Array(Schema.Struct({ id: Id, revision: Schema.Number })).check(Schema.isMaxLength(4))),
 })
 export type WorkspacePatch = typeof WorkspacePatch.Type
+
+/** Index of a choice parameter's value, clamped into its choices. */
+export const choiceIndex = (param: SpecimenParam, value: number): number =>
+  Math.max(0, Math.min((param.choices?.length ?? 1) - 1, Math.round(Number.isFinite(value) ? value : param.value)))
 
 export const decodeRepresentation = Schema.decodeUnknownResult(Representation)
 export const decodePatch = Schema.decodeUnknownResult(WorkspacePatch)
@@ -310,6 +359,11 @@ export const objectIndex = (node: Node, into: Map<string, { kind: string; label:
     case 'sources': node.items.forEach((s) => into.set(s.id, { kind: 'Quelle', label: s.title })); break
     case 'assumptions': into.set(node.id, { kind: 'Annahmen', label: 'Annahmen' }); node.items.forEach((a) => into.set(a.id, { kind: 'Annahme', label: a.label })); break
     case 'artifact': into.set(node.id, { kind: 'Artefakt', label: node.title }); break
+    case 'specimen':
+      into.set(node.id, { kind: 'Komposition', label: node.lines.join(' ') })
+      node.variants.forEach((v) => into.set(v.id, { kind: 'Option', label: v.label }))
+      node.params.forEach((p) => into.set(p.id, { kind: 'Parameter', label: p.label }))
+      break
     default: break
   }
   return into

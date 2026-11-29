@@ -1156,3 +1156,85 @@ button.produced-row:hover { background: var(--hover); }
 
 /* Each scrollable pane remains reachable when its content has no focusable controls. */
 .pane:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+/* ------------------------------------------------------------ composition specimen (Experience 01)
+ *
+ * One surface, two presentations: the Blackboard pane and the inline preview in the answer render the same
+ * pane with the same human values. The shell stays quiet; expression lives inside the artboards. Parameter
+ * changes paint immediately — a control that is moved many times a minute gets no transition.
+ */
+.n-specimen { display: grid; gap: 28px; }
+.sp-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+.sp-boards.n-1 { grid-template-columns: minmax(0, 420px); }
+.sp-boards.n-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.sp-variant { margin: 0; min-width: 0; }
+.sp-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; font-family: var(--display); }
+.sp-art, .sp-art * { transition: none; }
+.sp-art.ground-paper { box-shadow: 0 0 0 1px var(--line-2); }
+.sp-headline { letter-spacing: -0.035em; font-feature-settings: 'ss01', 'cv11'; }
+.sp-kicker { font-weight: 500; letter-spacing: 0.01em; }
+.sp-figure { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+.sp-figure.calm { font-weight: 600; }
+.sp-figure.strong { font-weight: 200; }
+.sp-meta { opacity: 0.74; }
+.sp-meta.strong { opacity: 0.58; }
+.hierarchy-strong .sp-kicker { letter-spacing: 0.04em; }
+.sp-variant.selected .sp-art { outline: 2px solid var(--accent); outline-offset: 4px; }
+.sp-variant.linked:not(.selected) .sp-art { outline: 1px solid var(--accent-line); outline-offset: 4px; }
+
+.sp-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; padding-top: 12px; }
+.sp-pick { display: grid; gap: 2px; text-align: left; border-radius: 4px; }
+.sp-v-label { font-size: 13px; font-weight: 600; color: var(--fg); }
+.sp-v-note { font-size: 12px; color: var(--fg-2); }
+.sp-pick:hover .sp-v-label { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.sp-variant.selected .sp-v-label { color: var(--accent-ink); }
+.sp-readout { display: grid; grid-template-columns: auto auto; gap: 2px 10px; margin: 0; font-size: 12px; }
+.sp-readout dt { color: var(--muted); }
+.sp-readout dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
+.sp-grade { margin-left: 6px; color: var(--muted); }
+
+.sp-params { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px 32px; padding-top: 16px; border-top: 1px solid var(--line); }
+.sp-derived { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sr-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.sp-choices { position: relative; display: flex; flex-wrap: wrap; margin-top: 8px; }
+.sp-choice { position: relative; cursor: pointer; border-radius: 4px; }
+.sp-choice:has(.sr-input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swatches { gap: 10px; }
+.sp-swatch { display: block; width: 22px; height: 22px; border-radius: 4px; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.sp-choice.on .sp-swatch { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg); }
+.segmented-choice { gap: 16px; }
+.segmented-choice .sp-choice { padding: 3px 0 4px; font-size: 13px; color: var(--fg-2); border-bottom: 2px solid transparent; }
+.segmented-choice .sp-choice:hover { color: var(--fg); }
+.segmented-choice .sp-choice.on { color: var(--fg); font-weight: 600; border-bottom-color: var(--fg); }
+
+/* Inline: the same surface inside the answer — compact, live, and one step from the Blackboard. */
+.inline-surface { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.is-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 10px; min-width: 0; }
+.is-head .kind-icon { width: 14px; height: 14px; color: var(--muted); flex: none; }
+.is-title { font-weight: 600; white-space: nowrap; }
+.is-meta { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.is-open { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 6px; margin-right: -6px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--accent-ink); }
+.is-open .i { width: 13px; height: 13px; }
+.is-open:hover { background: var(--hover); }
+.is-open.on { color: var(--muted); }
+.sp-inline-body .sp-boards { gap: 12px; max-width: 420px; }
+.sp-inline-controls { display: flex; align-items: center; gap: 12px; padding-top: 10px; flex-wrap: wrap; }
+.sp-inline-controls .sp-choices { margin-top: 0; }
+.sp-inline-label { font-size: 12px; color: var(--muted); }
+.sp-inline-value { font-size: 12px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+
+@container board (max-width: 560px) {
+  .sp-boards { gap: 16px; }
+  .sp-caption { grid-template-columns: 1fr; }
+  .sp-readout { justify-content: start; }
+  .sp-readout dd { text-align: left; }
+}
+@media (max-width: 760px) {
+  .sp-boards { gap: 14px; }
+  .sp-caption { grid-template-columns: 1fr; }
+  .sp-readout dd { text-align: left; }
+  .sp-choice { min-height: 32px; display: flex; align-items: center; }
+  .swatches { gap: 12px; }
+  .sp-swatch { width: 28px; height: 28px; }
+}

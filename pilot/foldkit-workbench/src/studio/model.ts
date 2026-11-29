@@ -77,7 +77,7 @@ export const HumanValue = Schema.Struct({
   proposed: Schema.Number,
 })
 
-export const Scenario = Schema.Literals(['architecture', 'budget', 'research', 'learning', 'open'])
+export const Scenario = Schema.Literals(['architecture', 'budget', 'research', 'learning', 'design', 'open'])
 export type Scenario = typeof Scenario.Type
 
 export const Conversation = Schema.Struct({
@@ -224,6 +224,7 @@ export const assumptionValues = (conversation: Conversation): Record<string, num
   const visit = (node: typeof Representation.Type.root): void => {
     if (node.type === 'section' || node.type === 'grid') node.children.forEach(visit)
     else if (node.type === 'assumptions') node.items.forEach((item) => { values[item.id] = item.value })
+    else if (node.type === 'specimen') node.params.forEach((param) => { values[param.id] = param.value })
   }
   conversation.panes.forEach((pane) => visit(pane.rep.root))
   for (const [id, edit] of Object.entries(conversation.assumptions)) values[id] = edit.value

@@ -19,6 +19,7 @@ import { findObject } from './context.js'
 import { onboardingSimulator } from './artifact.js'
 import { parseModelReply, WorkspaceMarker } from './catalogue.js'
 import { replays } from './replay.js'
+import { designPrompts, designReply } from './replay-design.js'
 
 export type Turn = {
   markdown: string
@@ -39,6 +40,7 @@ export const starters: ReadonlyArray<{ scenario: Scenario; label: string; prompt
   { scenario: 'budget', label: 'Budget planen', prompt: 'Wir haben 480’000 CHF für das Produktteam 2027. Wie sollten wir das Budget aufteilen?' },
   { scenario: 'research', label: 'Forschung verdichten', prompt: 'Fasse zusammen, was wir über Remote-Onboarding und die Produktivität neuer Mitarbeitender wissen.' },
   { scenario: 'learning', label: 'Lernplan entwerfen', prompt: 'Ich möchte in sechs Wochen Effect und Foldkit lernen, abends neben der Arbeit. Wie gehe ich vor?' },
+  { scenario: 'design', label: 'Gestaltung vergleichen', prompt: designPrompts.opening },
 ]
 
 const detect = (text: string): Scenario => {
@@ -128,10 +130,11 @@ const opening = (scenario: Scenario): Turn => {
         ].join('\n'),
         patch: { upsert: [learnPlan], focus: 'learn.plan' },
       }
+    case 'design':
     case 'open':
       return {
         scenario,
-        markdown: 'Im synthetischen Modus kenne ich vier Gesprächstypen: **Architektur**, **Budget**, **Forschung** und **Lernplan**. Wählen Sie einen Einstieg unten oder formulieren Sie Ihre Frage mit einem dieser Themen.',
+        markdown: 'Im synthetischen Modus kenne ich fünf Gesprächstypen: **Architektur**, **Budget**, **Forschung**, **Lernplan** und **Gestaltung**. Wählen Sie einen Einstieg unten oder formulieren Sie Ihre Frage mit einem dieser Themen.',
         patch: null,
       }
   }
@@ -562,16 +565,30 @@ const freeText = (conversation: Conversation, packet: Packet): Turn => {
   return opening(detect(packet.request))
 }
 
-export const respond = (conversation: Conversation, packet: Packet): Turn => {
-  const replay = packet.interaction ? undefined : replays.find((r) => r.match.test(packet.request))
-  if (replay) {
-    const parsed = parseModelReply(replay.raw)
-    const at = replay.raw.indexOf(`\n${WorkspaceMarker}\n`)
-    // Hand the host the raw patch: it validates replayed output like any model output.
-    const patch = at >= 0 ? JSON.parse(replay.raw.slice(at + WorkspaceMarker.length + 2)) : null
-    const title = parsed._tag === 'WithPatch' ? parsed.patch.upsert[0]?.title : undefined
-    return { markdown: parsed.markdown, patch, origin: 'replay', ...(title && conversation.messages.length <= 1 ? { title } : {}) }
+/** Marker for a reply whose workspace part is not JSON: the host's decoder refuses it like any invalid patch. */
+const Unparseable = { unparseable: true } as const
+
+/**
+ * A raw model-format reply → a turn. The patch is handed over undecoded: the host validates
+ * replayed output exactly like model output, and an unparseable body reaches it as invalid.
+ */
+export const fromRaw = (raw: string, conversation: Conversation, scenario?: Scenario): Turn => {
+  const parsed = parseModelReply(raw)
+  const at = raw.indexOf(`\n${WorkspaceMarker}\n`)
+  let patch: unknown = null
+  if (at >= 0) {
+    try { patch = JSON.parse(raw.slice(at + WorkspaceMarker.length + 2)) } catch { patch = Unparseable }
   }
+  const title = parsed._tag === 'WithPatch' ? parsed.patch.upsert[0]?.title : undefined
+  return { markdown: parsed.markdown, patch, origin: 'replay', ...(scenario ? { scenario } : {}), ...(title && conversation.messages.length <= 1 ? { title } : {}) }
+}
+
+export const respond = (conversation: Conversation, packet: Packet): Turn => {
+  // The design conversation is replayed from the packet alone (see replay-design.ts).
+  const design = designReply(packet, conversation.scenario)
+  if (design !== undefined) return fromRaw(design, conversation, conversation.scenario === 'open' || conversation.messages.length <= 1 ? 'design' : conversation.scenario)
+  const replay = packet.interaction ? undefined : replays.find((r) => r.match.test(packet.request))
+  if (replay) return fromRaw(replay.raw, conversation)
   if (conversation.messages.filter((m) => m.role === 'assistant').length === 0 || conversation.scenario === 'open') {
     const scenario = detect(packet.request)
     if (scenario !== 'open' || conversation.messages.length <= 1) return opening(scenario)

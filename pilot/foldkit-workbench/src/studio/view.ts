@@ -14,7 +14,8 @@ import type { Document, HtmlBuilder } from 'foldkit/html'
 import { Option } from 'effect'
 
 import { artifactDocument } from './artifact.js'
-import { labelOf } from './context.js'
+import { labelOf, specimenIn } from './context.js'
+import { specimenView } from './view-specimen.js'
 import { starters } from './director.js'
 import { blocks, inlines, streamSafe, mathMarkup, type Inline, type Block } from './markdown.js'
 import { Message, type ExplicitAction } from './message.js'
@@ -47,9 +48,9 @@ const nodesOf = (node: Node): Node[] => [node, ...('children' in node ? node.chi
 /** What a representation is, named from its most telling node (produced rows in the thread). */
 const kindNames: Partial<Record<Node['type'], string>> = {
   diagram: 'Diagramm', matrix: 'Matrix', table: 'Tabelle', board: 'Plan', timeline: 'Zeitachse',
-  assumptions: 'Rechner', records: 'Befunde', sources: 'Quellen', artifact: 'Artefakt',
+  assumptions: 'Rechner', records: 'Befunde', sources: 'Quellen', artifact: 'Artefakt', specimen: 'Komposition',
 }
-const kindPriority: ReadonlyArray<Node['type']> = ['matrix', 'diagram', 'board', 'timeline', 'assumptions', 'artifact', 'table', 'records', 'sources']
+const kindPriority: ReadonlyArray<Node['type']> = ['specimen', 'matrix', 'diagram', 'board', 'timeline', 'assumptions', 'artifact', 'table', 'records', 'sources']
 const kindOf = (root: Node): Node['type'] | undefined => {
   const types = new Set(nodesOf(root).map((n) => n.type))
   return kindPriority.find((t) => types.has(t))
@@ -242,6 +243,24 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         : prose(live ? streamSafe(entry.markdown) : entry.markdown, 'prose', 2, live ? undefined : entry.id),
       ...(entry.refused ? [h.p([h.Class('refused'), h.Role('status')], [entry.refused])] : []),
       ...(entry.stopped ? [h.p([h.Class('stopped')], ['Angehalten. Das Blackboard wurde nicht verändert.'])] : []),
+      // A surface this answer produced and still owns renders here too — the same pane and the same human values
+      // as on the Blackboard, not a copy. Once a later answer has replaced it, only the produced row remains.
+      ...(!live ? entry.touched.flatMap((id) => {
+        const pane = c.panes.find((p) => p.rep.id === id)
+        const specimen = pane && pane.turnId === entry.id ? specimenIn(pane.rep.root) : undefined
+        if (!pane || !specimen) return []
+        const open = c.focusPaneId === id
+        return [h.section([h.Class(`inline-surface${open ? ' open' : ''}`), h.Key(`inline/${id}`), h.DataAttribute('surface', id), h.AriaLabel(`${pane.rep.title}, Fassung ${pane.revision}, auch auf dem Blackboard`)], [
+          h.div([h.Class('is-head')], [
+            kindIcon(h, 'specimen'),
+            h.span([h.Class('is-title')], [pane.rep.title]),
+            h.span([h.Class('is-meta')], [`Fassung ${pane.revision}${pane.pinned ? ' · angeheftet' : ''}${hasHumanEdits(pane, c) ? ' · Ihre Werte' : ''}`]),
+            h.span([h.Class('spacer')], []),
+            h.button([h.Type('button'), h.Class(`is-open${open ? ' on' : ''}`), h.AriaPressed(String(open)), h.OnClick(Message.FocusedPane({ paneId: id }))], [open ? 'Auf dem Blackboard geöffnet' : 'Auf dem Blackboard öffnen', arrowRightIcon(h)]),
+          ]),
+          specimenView(h, specimen, { paneId: id, edits: c.assumptions, selected, hover, mode: 'inline' }),
+        ])]
+      }) : []),
       // One produced row per representation this answer created or evolved: a row that opens the pane.
       ...(!live && entry.touched.length ? [h.div([h.Class('produced'), h.Role('group'), h.AriaLabel('Auf dem Blackboard')], entry.touched.map((id) => {
         const pane = c.panes.find((p) => p.rep.id === id)
@@ -254,7 +273,8 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
           kindIcon(h, type),
           h.span([h.Class('pr-title')], [pane.rep.title]),
           h.span([h.Class('pr-kind')], [type ? kindNames[type]! : 'Darstellung']),
-          ...(pane.revision > 1 ? [h.span([h.Class('pr-ver')], [`Fassung ${pane.revision}`])] : []),
+          ...(pane.turnId !== entry.id ? [h.span([h.Class('pr-ver'), h.Title('Eine spätere Antwort hat diese Darstellung weiterentwickelt')], [`inzwischen Fassung ${pane.revision}`])]
+            : pane.revision > 1 ? [h.span([h.Class('pr-ver')], [`Fassung ${pane.revision}`])] : []),
           ...(pane.pinned ? [pinIcon(h)] : []),
           ...(hasHumanEdits(pane, c) ? [h.span([h.Class('mine-dot'), h.Title('enthält Ihre Änderungen')], [h.span([h.Class('sr')], ['enthält Ihre Änderungen'])])] : []),
         ])
@@ -668,6 +688,8 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         }))
       case 'action':
         return h.button([h.Type('button'), h.Class('n-action'), h.Disabled(busy), h.OnClick(Message.ClickedPaneAction({ paneId, prompt: node.prompt }))], [node.label, arrowRightIcon(h)])
+      case 'specimen':
+        return specimenView(h, node, { paneId, edits: c.assumptions, selected, hover, mode: 'pane' })
       case 'artifact':
         return h.figure([h.Class('n-artifact')], [
           h.figcaption([h.Title('Läuft isoliert: ohne Netzwerk, Speicher oder Zugriff auf diese Seite')], [h.span([h.Class('artifact-title')], [node.title])]),
@@ -1105,6 +1127,7 @@ const kindIcon = (h: H, type: Node['type'] | undefined): Html => {
     records: 'M5.5 4.5h8M5.5 8h8M5.5 11.5h6M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01',
     sources: 'M5.5 4.5h8M5.5 8h8M5.5 11.5h6M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01',
     artifact: 'M2.5 3.5h11v9h-11zM2.5 6h11',
+    specimen: 'M2.5 2.5h5v11h-5zM8.5 2.5h5v11h-5zM4 5.5h2M10 11h2',
   }
   return icon(h, (type && d[type]) ?? 'M3 3h10v10H3z', 'i kind-icon')
 }

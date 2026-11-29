@@ -6,9 +6,12 @@
 
 import type { Conversation, ContextRef, Interaction, Pane } from './model.js'
 import { assumptionValues } from './model.js'
-import { objectIndex, type Node } from './spec.js'
+import { choiceIndex, objectIndex, type Node } from './spec.js'
 
-const MaxPacket = 6000
+/** Upper bound in UTF-8 bytes — what a transport actually carries, not UTF-16 code units. */
+export const MaxPacketBytes = 6000
+const encoder = new TextEncoder()
+export const packetBytes = (packet: unknown): number => encoder.encode(JSON.stringify(packet)).length
 
 export type Found = { pane: Pane; node: Node; item: Record<string, unknown> | undefined }
 
@@ -45,6 +48,11 @@ const findIn = (node: Node, id: string): { node: Node; item: Record<string, unkn
     case 'records': { const o = node.items.find((r) => r.id === id); return o ? { node, item: o } : undefined }
     case 'sources': { const o = node.items.find((r) => r.id === id); return o ? { node, item: o } : undefined }
     case 'assumptions': { const o = node.items.find((r) => r.id === id); return o ? { node, item: o } : undefined }
+    case 'specimen': {
+      if (node.id === id) return { node, item: { id: node.id, type: node.type, hierarchy: node.hierarchy } }
+      const o = node.params.find((r) => r.id === id) ?? node.variants.find((r) => r.id === id)
+      return o ? { node, item: o } : undefined
+    }
     default: return undefined
   }
 }
@@ -70,10 +78,54 @@ const clip = (value: unknown, max = 280) => {
 
 export type Packet = ReturnType<typeof buildPacket>
 
+export const specimenIn = (node: Node): Extract<Node, { type: 'specimen' }> | undefined => {
+  if (node.type === 'specimen') return node
+  if (node.type === 'section' || node.type === 'grid') for (const child of node.children) {
+    const hit = specimenIn(child)
+    if (hit) return hit
+  }
+  return undefined
+}
+
+/**
+ * The surface the next turn is about: the focused pane (or the pane of the selection), with the
+ * parameter values as they are now and who owns each of them. Bounded: parameters and variants only.
+ */
+export const surfaceOf = (conversation: Conversation, pane: Pane | undefined) => {
+  if (!pane) return null
+  const specimen = specimenIn(pane.rep.root)
+  return {
+    id: pane.rep.id,
+    title: pane.rep.title,
+    revision: pane.revision,
+    pinned: pane.pinned,
+    ...(specimen ? {
+      specimen: {
+        id: specimen.id,
+        hierarchy: specimen.hierarchy,
+        lines: specimen.lines,
+        variants: specimen.variants.map((v) => ({ id: v.id, label: v.label, ground: v.ground })),
+        params: specimen.params.map((p) => {
+          // Pane-local: the human value, else what *this* revision proposed (a pinned predecessor keeps its own).
+          const edit = conversation.assumptions[p.id]
+          const value = edit?.value ?? p.value
+          const choice = p.choices?.[choiceIndex(p, value)]
+          return {
+            id: p.id, label: p.label, role: p.role, value, proposed: edit?.proposed ?? p.value, owner: edit ? 'human' as const : 'proposal' as const,
+            ...(choice ? { choice: choice.label, ...(choice.color ? { color: choice.color } : {}) } : {}),
+          }
+        }),
+      },
+    } : {}),
+  }
+}
+
 /** The bounded state the next assistant turn receives. */
 export const buildPacket = (conversation: Conversation, request: string, interaction: Interaction | null, selection: ReadonlyArray<ContextRef>) => {
   const values = assumptionValues(conversation)
   const focus = conversation.panes.find((p) => p.rep.id === conversation.focusPaneId)
+  // The surface follows an explicit choice: the interaction's pane, else the selection's pane, else the focus.
+  const surfacePane = conversation.panes.find((p) => p.rep.id === (interaction?.paneId || selection[0]?.paneId)) ?? focus
   const packet = {
     request: clip(request, 600),
     interaction: interaction && {
@@ -93,9 +145,10 @@ export const buildPacket = (conversation: Conversation, request: string, interac
     values,
     workspace: conversation.panes.map((p) => ({ id: p.rep.id, title: p.rep.title, revision: p.revision, pinned: p.pinned })),
     focus: focus ? { id: focus.rep.id, revision: focus.revision } : null,
+    surface: surfaceOf(conversation, surfacePane),
     recent: conversation.messages.slice(-6).map((m) => ({ role: m.role, text: clip(m.markdown, 280) })),
   }
   // Keep the packet bounded: drop the oldest conversation lines first.
-  while (JSON.stringify(packet).length > MaxPacket && packet.recent.length > 0) packet.recent.shift()
+  while (packetBytes(packet) > MaxPacketBytes && packet.recent.length > 0) packet.recent.shift()
   return packet
 }

@@ -210,12 +210,17 @@ const beginTurn = (model: Model, text: string, interaction: Interaction | null, 
   const turn = respond(withUser, packet)
   let patch: Representation[] | null = null
   let focus: string | undefined
+  let basis: ReadonlyArray<{ id: string; revision: number }> | undefined
   let refused: string | undefined
   if (turn.patch !== null && turn.patch !== undefined) {
     const decoded = decodePatch(turn.patch)
-    if (decoded._tag === 'Success') {
+    const stale = decoded._tag === 'Success' ? staleBasis(withUser, decoded.success.basis) : null
+    if (decoded._tag === 'Success' && stale) {
+      refused = stale
+    } else if (decoded._tag === 'Success') {
       patch = [...decoded.success.upsert]
       focus = decoded.success.focus
+      basis = decoded.success.basis
     } else {
       refused = 'Die vorgeschlagene Darstellung war ungültig und wurde nicht übernommen. Die bisherige Arbeitsfläche bleibt erhalten.'
     }
@@ -231,15 +236,33 @@ const beginTurn = (model: Model, text: string, interaction: Interaction | null, 
     editing: null,
     streaming: {
       conversationId: c.id, entry: assistant, shown: 0, step: 0, hold: ThinkTicks,
-      patch: patch ? { upsert: patch, focus } : null,
+      patch: patch ? { upsert: patch, focus, ...(basis ? { basis } : {}) } : null,
       scenario: turn.scenario ?? c.scenario,
       ...(turn.title ? { title: turn.title } : {}),
     },
   }
 }
 
+/**
+ * A proposal composed from revisions that are no longer current is stale: refused as a whole.
+ * A basis pane that no longer exists is stale too — the reply was about something the human removed.
+ */
+export const staleBasis = (c: Conversation, basis: ReadonlyArray<{ id: string; revision: number }> | undefined): string | null => {
+  for (const b of basis ?? []) {
+    const pane = c.panes.find((p) => p.rep.id === b.id)
+    if (!pane) return `Die Antwort bezog sich auf eine Darstellung, die nicht mehr auf dem Blackboard liegt. Sie wurde nicht übernommen; die Arbeitsfläche bleibt, wie sie ist.`
+    if (pane.revision !== b.revision) return `Die Antwort bezog sich auf Fassung ${b.revision} von „${pane.rep.title}“, inzwischen gilt Fassung ${pane.revision}. Sie wurde nicht übernommen; die Arbeitsfläche bleibt, wie sie ist.`
+  }
+  return null
+}
+
 /** Merge validated representations into the conversation, preserving pins and history. */
-export const applyPatch = (c: Conversation, upsert: ReadonlyArray<Representation>, focus: string | undefined, turnId: string): Conversation => {
+export const applyPatch = (c: Conversation, upsert: ReadonlyArray<Representation>, focus: string | undefined, turnId: string): Conversation =>
+  placePatch(c, upsert, focus, turnId).conversation
+
+/** As `applyPatch`, and report the pane ids the patch actually landed in (a pinned pane's successor has its own id). */
+export const placePatch = (c: Conversation, upsert: ReadonlyArray<Representation>, focus: string | undefined, turnId: string): { conversation: Conversation; placed: string[] } => {
+  const placed: string[] = []
   let panes = [...c.panes]
   let focusPaneId = focus ?? c.focusPaneId
   for (const rep of upsert) {
@@ -247,6 +270,7 @@ export const applyPatch = (c: Conversation, upsert: ReadonlyArray<Representation
     const existing = panes[index]
     if (existing === undefined) {
       panes.push({ rep, revision: 1, turnId, pinned: false, history: [] })
+      placed.push(rep.id)
     } else if (existing.pinned) {
       // A pinned pane is frozen. The new version opens beside it.
       const id = `${rep.id}.v${existing.revision + 1}`
@@ -255,32 +279,42 @@ export const applyPatch = (c: Conversation, upsert: ReadonlyArray<Representation
       if (sibling >= 0) panes[sibling] = pane
       else panes.splice(index + 1, 0, pane)
       if (focusPaneId === rep.id) focusPaneId = id
+      placed.push(id)
     } else {
       panes[index] = {
         ...existing, rep, revision: existing.revision + 1, turnId,
         history: [existing.rep, ...existing.history].slice(0, MaxHistory),
       }
+      placed.push(rep.id)
     }
   }
-  return { ...c, panes, focusPaneId: focusPaneId ?? panes[0]?.rep.id ?? null }
+  return { conversation: { ...c, panes, focusPaneId: focusPaneId ?? panes[0]?.rep.id ?? null }, placed }
 }
 
 const finishStream = (model: Model, at: string): Model => {
   const s = model.streaming
   if (!s) return model
-  const patch = s.patch as { upsert: Representation[]; focus?: string } | null
+  const patch = s.patch as { upsert: Representation[]; focus?: string; basis?: ReadonlyArray<{ id: string; revision: number }> } | null
+  const target = model.conversations.find((c) => c.id === s.conversationId)
+  // Re-check at commit: the human may have restored or closed the surface while the answer streamed.
+  const stale = patch && target ? staleBasis(target, patch.basis) : null
+  const accepted = stale ? null : patch
   return {
     ...model,
     streaming: null,
-    boardUnseen: Boolean(patch) || model.boardUnseen === true,
+    boardUnseen: Boolean(accepted) || model.boardUnseen === true,
     conversations: model.conversations.map((c) => {
       if (c.id !== s.conversationId) return c
-      const next = patch ? applyPatch(c, patch.upsert, patch.focus, s.entry.id) : c
+      const placed = accepted ? placePatch(c, accepted.upsert, accepted.focus, s.entry.id) : { conversation: c, placed: [] }
+      const next = placed.conversation
+      const entry: ChatEntry = stale
+        ? { ...s.entry, at, touched: [], refused: stale }
+        : { ...s.entry, at, touched: accepted ? placed.placed : s.entry.touched }
       return {
         ...next,
         scenario: s.scenario,
         ...(s.title && c.title === 'Neues Gespräch' ? { title: s.title } : {}),
-        messages: [...next.messages, { ...s.entry, at }],
+        messages: [...next.messages, entry],
         updatedAt: at,
       }
     }),
