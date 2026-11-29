@@ -19,6 +19,7 @@ const zero=()=>assert.equal(readFileSync(count,'utf8'),'')
 try{
  let owned=start(here+'/legacy-probe.cjs',['5900',count]);await wait(()=>existsSync(proof(5900)))
  await test('relative-path fake script registers its canonical role',async()=>{const p=start('dev/fake-model.js',['5907','morrow']);try{await g.waitOwned(5907,'fake');assert.equal(g.verify('127.0.0.1',5907).script,'/work/pilot/app/dev/fake-model.js')}finally{await stop(p)}})
+ await test('normal startup withdraws its intent and the full proof carries the intent generation',async()=>{assert.equal(existsSync(g.pendingFile(5900)),false);assert.match(JSON.parse(readFileSync(proof(5900),'utf8')).generation,/^[0-9a-f]{24}$/)})
  await test('owned fixture HTTP succeeds',async()=>assert.match(await(await fetch('http://127.0.0.1:5900')).text(),/synthetic probe/))
  for(const [name,change] of [
   ['forged token',p=>({...p,token:'forged'})],['wrong role',p=>({...p,role:'app'})],['dead PID',p=>({...p,pid:999999})],['PID start time mismatch',p=>({...p,start:'0'})],['replaced socket inode',p=>({...p,inodes:['0']})],
@@ -35,9 +36,114 @@ try{
  const generation=JSON.parse(readFileSync(proof(5900))).generation
  await stop(owned)
  await test('expected stopped fake is normal refusal without fatal sentinel',async()=>{assert.throws(()=>g.verify('127.0.0.1',5900));assert.equal(existsSync(g.fatalPath),false)})
- owned=start(here+'/legacy-probe.cjs',['5900',count]);await wait(()=>g.listenInodes(5900).length&&JSON.parse(readFileSync(proof(5900))).generation!==generation)
+ owned=start(here+'/legacy-probe.cjs',['5900',count]);await wait(()=>g.listenInodes(5900).length&&JSON.parse(readFileSync(proof(5900))).generation!==generation&&!existsSync(g.pendingFile(5900)))
  await test('legitimate restart gets a new verified generation',async()=>assert.match(await(await fetch('http://127.0.0.1:5900')).text(),/synthetic probe/))
  await stop(owned)
+ // ---- pending registration (intent before listen): deny/retry only, never contact; every invalid state is fatal ----
+ // legacy-probe.cjs holds the startup window open on a gate file, so none of these controls depends on timing.
+ // The guard never reclaims an intent; a killed gated probe leaves one behind and the test removes it explicitly.
+ const probe=here+'/legacy-probe.cjs',pend=port=>g.pendingFile(port)
+ const rm=file=>{if(existsSync(file))unlinkSync(file)}
+ const exited=p=>p.exitCode!==null||p.signalCode!==null
+ const refused=port=>"fetch('http://127.0.0.1:"+port+"').then(()=>process.exit(1),()=>process.exit(0))"
+ const pendingDeny=port=>{let e;try{g.verify('127.0.0.1',port)}catch(x){e=x}assert.equal(e?.pending,true,'expected a pending deny, got: '+e?.message);assert.equal(existsSync(g.fatalPath),false)}
+ const gated=async(port,mode,f)=>{
+  const gate='/tmp/probe-gate-'+port;rm(gate);rm(pend(port));writeFileSync(count,'')
+  const p=start(probe,[String(port),count,gate,mode])
+  try{await wait(()=>existsSync(pend(port))&&(mode==='block'||g.listenInodes(port).length>0));await f(p,gate)}
+  finally{if(!exited(p))await stop(p);rm(gate);rm(pend(port))}
+ }
+ await test('delayed initial publication: verified intent denies with zero TCP, full proof then authorises',()=>gated(5910,'defer',async(p,gate)=>{
+  assert.equal(existsSync(proof(5910)),false);assert.ok(g.listenInodes(5910).length>0)
+  const intent=JSON.parse(readFileSync(pend(5910),'utf8'));assert.equal(intent.pid,p.pid);assert.equal(intent.deadline-intent.createdAt,g.PENDING_TTL_MS)
+  pendingDeny(5910)
+  assert.equal(await client(refused(5910)),0);zero();assert.equal(existsSync(g.fatalPath),false)
+  assert.notEqual(await ended(start(here+'/legacy-curl.cjs',['-s','localhost:5910'])),0);zero();assert.equal(existsSync(g.fatalPath),false)
+  writeFileSync(gate,'')
+  const full=await g.waitOwned(5910,'probe')
+  assert.equal(full.generation,intent.generation);assert.equal(full.pid,p.pid);assert.equal(existsSync(pend(5910)),false)
+  assert.match(await(await fetch('http://127.0.0.1:5910')).text(),/synthetic probe/)
+ }))
+ await test('delayed restart over an old proof: deny with zero TCP and no fatal, then a new verified generation',async()=>{
+  const first=start(probe,['5911',count]);const old=await g.waitOwned(5911,'probe');await stop(first)
+  await gated(5911,'defer',async(p,gate)=>{
+   assert.equal(JSON.parse(readFileSync(proof(5911),'utf8')).generation,old.generation) // the previous proof is still on disk
+   pendingDeny(5911)
+   assert.equal(await client(refused(5911)),0);zero();assert.equal(existsSync(g.fatalPath),false)
+   const ready=g.waitOwned(5911,'probe') // must wait through the intent instead of refusing the stale proof fatally
+   ready.catch(()=>{}) // a rejection is asserted by the await below, not reported as unhandled
+   await pause(200);assert.equal(existsSync(g.fatalPath),false);zero()
+   writeFileSync(gate,'')
+   const full=await ready
+   assert.notEqual(full.generation,old.generation);assert.equal(full.pid,p.pid);assert.equal(existsSync(pend(5911)),false)
+   assert.match(await(await fetch('http://127.0.0.1:5911')).text(),/synthetic probe/)
+  })
+ })
+ for(const [name,change] of [
+  ['expired',q=>({...q,createdAt:q.createdAt-g.PENDING_TTL_MS-1000,deadline:q.deadline-g.PENDING_TTL_MS-1000})],
+  ['extended deadline',q=>({...q,deadline:q.deadline+60000})],
+  ['forged token',q=>({...q,token:'forged'})],
+  ['wrong role',q=>({...q,role:'app'})],
+  ['wrong role with matching script',q=>({...q,role:'fake',script:'/work/pilot/app/dev/fake-model.js'})],
+  ['chrome role',q=>({...q,role:'chrome',script:'/usr/lib/chromium/chromium'})],
+  ['dead PID',q=>({...q,pid:999999})],
+  ['wrong live PID',q=>({...q,pid:process.pid})],
+  ['PID start time mismatch',q=>({...q,start:'0'})],
+  ['wrong port',q=>({...q,port:5900})],
+  ['wrong namespace',q=>({...q,netns:'net:[0]'})],
+  ['bad generation',q=>({...q,generation:'0'})],
+  ['wrong kind',q=>({...q,kind:'proof'})],
+  ['truncated JSON',()=>'{"kind":"pending"'],
+  ['non-object JSON',()=>'[]'],
+ ])await test('pending intent '+name+' is fatal before TCP',()=>gated(5912,'defer',async()=>{
+  const next=change(JSON.parse(readFileSync(pend(5912),'utf8')));writeFileSync(pend(5912),typeof next==='string'?next:JSON.stringify(next))
+  assert.equal(await client(refused(5912)),0);zero();assert.ok(existsSync(g.fatalPath));assert.equal(existsSync(proof(5912)),false)
+ }))
+ // Corrupt-then-release: the owner's pid and generation stay intact, so only a full re-validation of the on-disk intent
+ // before register() can catch the corruption. No client probes; the producer itself must go fatal and write no proof.
+ for(const [name,change] of [
+  ['forged token',q=>({...q,token:'forged'})],
+  ['wrong port',q=>({...q,port:5900})],
+  ['wrong role',q=>({...q,role:'app'})],
+  ['wrong role with matching script',q=>({...q,role:'fake',script:'/work/pilot/app/dev/fake-model.js'})],
+  ['wrong namespace',q=>({...q,netns:'net:[0]'})],
+  ['extended deadline',q=>({...q,deadline:q.deadline+60000})],
+  ['expired',q=>({...q,createdAt:q.createdAt-g.PENDING_TTL_MS-1000,deadline:q.deadline-g.PENDING_TTL_MS-1000})],
+ ])await test('pending intent '+name+' corrupted then gate released: producer fatal, no full proof',()=>gated(5915,'defer',async(p,gate)=>{
+  rm(proof(5915))
+  const q=JSON.parse(readFileSync(pend(5915),'utf8'));assert.equal(q.pid,p.pid)
+  const next=change(q);assert.equal(next.pid,q.pid);assert.equal(next.generation,q.generation)
+  writeFileSync(pend(5915),JSON.stringify(next));assert.equal(existsSync(g.fatalPath),false)
+  writeFileSync(gate,'')
+  assert.equal(await Promise.race([ended(p),pause(5000).then(()=>'timeout')]),97)
+  assert.ok(existsSync(g.fatalPath));assert.equal(JSON.parse(readFileSync(g.fatalPath,'utf8')).pid,p.pid) // the producer, not a client
+  assert.equal(existsSync(proof(5915)),false);assert.throws(()=>g.verify('127.0.0.1',5915));zero()
+ }))
+ await test('foreign listener under a verified intent is fatal with zero TCP; the failed listen then removes its intent',async()=>{
+  const gate='/tmp/probe-gate-5913';rm(gate);rm(pend(5913));rm(proof(5913));writeFileSync(count,'')
+  const p=start(probe,['5913',count,gate,'block']);let intruder
+  try{
+   await wait(()=>existsSync(pend(5913)))
+   assert.equal(g.listenInodes(5913).length,0);pendingDeny(5913) // intent published, kernel bind not attempted yet
+   intruder=await foreign(5913)
+   assert.equal(await client(refused(5913)),0);zero();assert.ok(existsSync(g.fatalPath));clearFatal()
+   writeFileSync(gate,'') // the owner now really binds and gets EADDRINUSE from the kernel
+   assert.equal(await ended(p),97);zero()
+   assert.ok(existsSync(g.fatalPath));assert.equal(existsSync(pend(5913)),false);assert.equal(existsSync(proof(5913)),false)
+  }finally{if(!exited(p))await stop(p);if(intruder)await stop(intruder);rm(gate);rm(pend(5913))}
+ })
+ await test('an existing intent, live or dead owner, is never reclaimed: later starters and clients fail closed',async()=>{
+  const gate='/tmp/probe-gate-5914';rm(gate);rm(pend(5914));rm(proof(5914));writeFileSync(count,'')
+  const a=start(probe,['5914',count,gate,'block'])
+  try{
+   await wait(()=>existsSync(pend(5914)));const raw=readFileSync(pend(5914),'utf8')
+   assert.equal(await ended(start(probe,['5914',count])),97);assert.ok(existsSync(g.fatalPath));assert.equal(readFileSync(pend(5914),'utf8'),raw);clearFatal()
+   await stop(a) // killed mid-startup: its intent stays and must poison the port, not be cleaned up
+   assert.equal(await ended(start(probe,['5914',count])),97);assert.ok(existsSync(g.fatalPath));assert.equal(readFileSync(pend(5914),'utf8'),raw);clearFatal()
+   assert.equal(await client(refused(5914)),0);assert.ok(existsSync(g.fatalPath));assert.equal(readFileSync(pend(5914),'utf8'),raw)
+   zero();assert.equal(existsSync(proof(5914)),false);assert.equal(g.listenInodes(5914).length,0)
+  }finally{if(!exited(a))await stop(a);rm(gate);rm(pend(5914))}
+ })
  const f=await foreign(5901)
  for(const [name,code] of [
   ['fetch',"fetch('http://127.0.0.1:5901').catch(()=>process.exit(0))"],
@@ -54,7 +160,7 @@ try{
   ['app',4747,'/work/pilot/app/server.js',[],{PILOT_CONFIG:'pilot.config.dev.json'}],
   ['fake',5701,'/work/pilot/app/dev/fake-model.js',['5701','frontier'],{}],
   ['CDP',9333,here+'/legacy-chrome.cjs',['--headless=new','--remote-debugging-port=9333','--user-data-dir=/tmp/pilot-cdp-negative','--no-first-run','about:blank'],{}],
- ])await test('occupied '+role+' port fails closed with zero TCP',async()=>{const foreignListener=await foreign(port);try{assert.notEqual(await ended(start(file,args,{...process.env,...extra})),0);zero();assert.ok(existsSync(g.fatalPath))}finally{await stop(foreignListener)}})
+ ])await test('occupied '+role+' port fails closed with zero TCP',async()=>{const foreignListener=await foreign(port);try{assert.notEqual(await ended(start(file,args,{...process.env,...extra})),0);zero();assert.ok(existsSync(g.fatalPath));assert.equal(existsSync(g.pendingFile(port)),false)}finally{await stop(foreignListener)}})
  const proxy=start(here+'/legacy-proxy.cjs',['19335']);await g.waitOwned(19335,'proxy')
  const proxyRequest=(url,method='GET',headers={})=>new Promise((resolve,reject)=>{
   const req=require('node:http').request({hostname:'127.0.0.1',port:19335,path:url,method,headers,agent:false},res=>{let body='';res.on('data',d=>body+=d);res.on('end',()=>resolve({status:res.statusCode,body}))})
@@ -71,7 +177,7 @@ try{
   await stop(target)
   await Promise.race([closed,pause(1500).then(()=>{throw Error('interrupted SSE remained open')})])
   const previous=JSON.parse(readFileSync(proof(5904))).generation
-  target=start(here+'/legacy-probe.cjs',['5904',count]);await wait(()=>JSON.parse(readFileSync(proof(5904))).generation!==previous)
+  target=start(here+'/legacy-probe.cjs',['5904',count]);await wait(()=>JSON.parse(readFileSync(proof(5904))).generation!==previous&&!existsSync(g.pendingFile(5904)))
   assert.equal((await proxyRequest('http://127.0.0.1:5904/')).status,200)
  })
  for(const [name,change] of [['forged target proof',p=>({...p,token:'bad'})],['replaced target socket',p=>({...p,inodes:['0']})],['dead target PID',p=>({...p,pid:999999})]])await test('proxy refuses '+name+' before target TCP',async()=>{

@@ -59,17 +59,26 @@ async function openBrowser() {
     try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page'); } catch { /* not up yet */ }
     if (!target) await sleep(100);
   }
+  if (!target) { chrome.kill(); throw new Error(`Chrome DevTools page target did not come up on port ${port} within 8 s`); }
   const page = await connectTab(target);
   // pilot-v0.5: a second tab in the same browser (two tabs stay in sync)
   page.newTab = async () => connectTab(await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json());
   const closeFirst = page.close;
-  page.close = () => { closeFirst(); chrome.kill(); setTimeout(() => fs.rmSync(dir, { recursive: true, force: true }), 300); };
+  // the browser process is killed right after, so the first tab's closure is not re-verified over /json
+  page.close = async () => { await closeFirst({ verify: false }); chrome.kill(); setTimeout(() => fs.rmSync(dir, { recursive: true, force: true }), 300); };
   return page;
 }
 
+// The tab that last received physical input or a viewport change. Chrome only lays out, animates and applies media
+// queries reliably in the foreground tab, so every tab brings itself to the front before such a command.
+let frontTab = null;
+const PHYSICAL = /^(Input\.|Emulation\.setDeviceMetricsOverride$)/;
+
 async function connectTab(target) {
   const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((r) => { ws.onopen = r; });
+  await new Promise((r, reject) => { ws.onopen = r; ws.onerror = () => reject(new Error(`DevTools socket for target ${target.id} did not open`)); });
+  const self = {}; let closed = false;
+  const gone = new Promise((r) => { ws.onclose = () => r('socket closed'); });
   let id = 0; const pending = {}; const net = []; const errors = [];
   ws.onmessage = (m) => {
     const j = JSON.parse(m.data);
@@ -78,7 +87,11 @@ async function connectTab(target) {
     if (j.method === 'Network.loadingFailed') { const r = net.find((n) => n.id === j.params.requestId); if (r) r.failed = j.params.errorText; }
     if (j.method === 'Runtime.exceptionThrown') errors.push(j.params.exceptionDetails.exception ? j.params.exceptionDetails.exception.description : j.params.exceptionDetails.text);
   };
-  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+  const raw = (method, params = {}) => new Promise((r) => { const i = ++id; pending[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+  const send = async (method, params = {}) => {
+    if (PHYSICAL.test(method) && frontTab !== self) { await raw('Page.bringToFront'); frontTab = self; }
+    return raw(method, params);
+  };
   for (const m of ['Network.enable', 'Runtime.enable', 'Page.enable']) await send(m);
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
@@ -106,9 +119,96 @@ async function connectTab(target) {
     async type(text) { await page.eval(`document.getElementById('input').focus()`); await send('Input.insertText', { text }); },
     async submit(text, wait = 1800) { await page.type(text); await page.key('Enter'); await sleep(wait); },
     status() { return page.eval(`document.getElementById('models').textContent`); },
-    close() { ws.close(); },
+    // Closes the owned DevTools target itself, then the transport. Closing only the socket left the tab open: it
+    // kept its SSE connection and could stay the foreground tab. verify: the target must be gone from /json.
+    async close({ verify = true } = {}) {
+      if (closed) return; closed = true;
+      if (frontTab === self) frontTab = null;
+      let how = 'socket already closed';
+      if (ws.readyState === 1) how = await Promise.race([raw('Page.close').then((j) => (j.error ? `Page.close error: ${j.error.message}` : 'Page.close acknowledged')), gone, sleep(1500).then(() => 'Page.close timeout')]);
+      if (verify) {
+        const list = `http://127.0.0.1:${ENV.cdp}/json`;
+        // Only a successful listing that lacks the target proves it closed. A failed fetch or parse proves nothing (the
+        // browser may be unreachable with the tab still open), so it counts as "still open" and fails closed.
+        let lastError = '';
+        const listed = async () => {
+          try {
+            const r = await fetch(list);
+            if (!r.ok) throw new Error(`/json HTTP ${r.status}`);
+            const j = await r.json();
+            if (!Array.isArray(j)) throw new Error('/json is not a list');
+            lastError = ''; return j.some((t) => t.id === target.id);
+          } catch (err) { lastError = err.message; return true; }
+        };
+        let open = true;
+        for (let i = 0; i < 20 && (open = await listed()); i++) {
+          if (i === 5) { try { await fetch(`${list}/close/${target.id}`); how += ', then /json/close'; } catch { /* checked by the next listing */ } }
+          await sleep(50);
+        }
+        if (open) check(`owned tab ${target.id} is closed (the DevTools target, not only its socket)`, false, lastError ? `${how}; closure unproven, listing failed: ${lastError}` : how);
+      }
+      try { ws.close(); } catch { /* already closed */ }
+    },
   };
   return page;
+}
+
+// Element and page state for a failing layout or interaction check: viewport, media queries, tab visibility, running
+// animations, and per selector the hidden/display chain, box, and what a click at its centre would actually hit.
+// Read-only; it never clicks, focuses or changes the page.
+async function diagnose(p, sels = []) {
+  try {
+    return await p.eval(`(() => {
+      const d = document, de = d.documentElement;
+      const desc = (n) => !n ? null : n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\\s+/).join('.') : '');
+      const one = (sel) => {
+        const el = d.querySelector(sel);
+        if (!el) return { sel, missing: true };
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+        const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+        const hit = d.elementFromPoint(cx, cy);
+        const hiddenBy = [];
+        for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const s = getComputedStyle(n); if (n.hidden || s.display === 'none' || s.visibility === 'hidden') hiddenBy.push(desc(n) + (n.hidden ? '[hidden]' : '') + ' display:' + s.display + ' visibility:' + s.visibility); }
+        return { sel, hiddenAttr: el.hidden, display: cs.display, visibility: cs.visibility, position: cs.position, pointerEvents: cs.pointerEvents, transform: cs.transform, overflowX: cs.overflowX,
+          rect: [r.left, r.top, r.width, r.height].map(Math.round), inViewport: r.width > 0 && r.height > 0 && cx >= 0 && cy >= 0 && cx < innerWidth && cy < innerHeight,
+          center: [cx, cy], hit: desc(hit), hitOk: !!hit && (hit === el || el.contains(hit)), hiddenBy };
+      };
+      const mq = (q) => matchMedia(q).matches;
+      return JSON.stringify({
+        viewport: { innerWidth, innerHeight, clientWidth: de.clientWidth, scrollWidth: de.scrollWidth, bodyScrollWidth: d.body ? d.body.scrollWidth : null, horizontalOverflow: de.scrollWidth > innerWidth, dpr: devicePixelRatio },
+        tab: { visibility: d.visibilityState, hasFocus: d.hasFocus(), active: desc(d.activeElement), url: location.pathname + location.search },
+        media: { 'max-width:899px': mq('(max-width: 899px)'), 'max-width:900px': mq('(max-width: 900px)'), 'reduced-motion': mq('(prefers-reduced-motion: reduce)'), light: mq('(prefers-color-scheme: light)') },
+        animations: d.getAnimations().slice(0, 8).map((a) => ({ state: a.playState, name: a.animationName || a.transitionProperty || (a.effect && a.effect.pseudoElement) || 'animation', target: a.effect && a.effect.target ? desc(a.effect.target) : null })),
+        elements: ${JSON.stringify(sels)}.map(one),
+      });
+    })()`);
+  } catch (err) { return `diagnostics unavailable: ${err.message}`; }
+}
+
+// No finite animation or transition is still running (a View Transition would swallow a click) and the tab is the
+// visible one. Infinite animations (a cursor, a spinner) never end and are not waited for.
+const SETTLED = `document.visibilityState === 'visible' && document.getAnimations().every((a) => a.playState !== 'running' || !a.effect || !Number.isFinite(a.effect.getComputedTiming().endTime))`;
+
+// Required readiness: a timeout is a FAIL with the page state, never silently ignored. Returns whether it was reached.
+async function requireReady(p, what, expr, sels = [], ms = 4000) {
+  await p.send('Page.bringToFront'); frontTab = null;   // re-asserted by the next physical command of whichever tab acts
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { if (await p.eval(expr)) return true; await sleep(20); }
+  check(`ready: ${what}`, false, `not reached within ${ms} ms; ${await diagnose(p, sels)}`);
+  return false;
+}
+
+// A real pointer click (move, press, release) at the element's centre; unchanged except that it reports, without
+// altering the click, when the point would not hit the element (covered, hidden, off-screen, mid-transition).
+async function physicalClick(p, sel) {
+  // foreground first: layout, media queries and elementFromPoint are only reliable in the front tab, so the coordinates
+  // must be measured there, not only the later Input dispatch (which re-asserts the front tab itself)
+  await p.send('Page.bringToFront'); frontTab = null;
+  const b = await p.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return { x, y, hitOk: !!hit && (hit === el || el.contains(hit)) }; })()`);
+  if (!b) { console.log(`NOTE click ${sel}: no such element; ${await diagnose(p)}`); return false; }
+  if (!b.hitOk) console.log(`NOTE click ${sel}: the point (${b.x},${b.y}) does not hit the element; ${await diagnose(p, [sel])}`);
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: b.x, y: b.y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 });
+  return true;
 }
 
 // ---- scenarios ----
@@ -481,7 +581,7 @@ async function v05(page) {
   check('tab without SSE: a proposal from the background extraction appears without a reload (polling)', fbx !== null && c.net.filter((n) => n.url === URL).length === 1);
   check('tab B (and A) got dec-7 by SSE as well', (await waitFor(page, `!!document.querySelector('.item[data-id="dec-7"]')`)) !== null);
   check('no uncaught page errors in tabs B and C', b.errors.length === 0 && c.errors.length === 0, [...b.errors, ...c.errors].join(' | '));
-  b.close(); c.close();
+  await b.close(); await c.close();
   console.log(`TIMING tab sync ${timings.tabSyncMs} ms; hand edit -> DOM ${lat.join(', ')} ms`);
 }
 
@@ -1239,7 +1339,7 @@ async function v11(page) {
   await page.eval(`document.querySelector('${card('task-7')}').focus()`);
   await page.key('ArrowRight', 1); await settled();
   check('after a move in tab 2, tab 1 is current (SSE): its next move is written (no 409)', moves() === n0 + 1 && item('task-7').column === 'doing' && /^task-7 moved to doing/.test(await said()), await said());
-  tab2.close();
+  await tab2.close();
 
   // ---- a hand edit of column/order shows live and reads "you (file edit)" ----
   const s = JSON.parse(fs.readFileSync(file('state.json'), 'utf8'));
@@ -1316,12 +1416,7 @@ async function v12(page) {
   const chatsDoc = () => JSON.parse(fs.readFileSync(file('chats.json'), 'utf8'));
   const items = () => JSON.parse(fs.readFileSync(file('state.json'), 'utf8')).items;
   const shot = async (name, p = page) => { if (!process.env.SHOT_DIR) return; const r = await p.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(process.env.SHOT_DIR, name), Buffer.from(r.result.data, 'base64')); };
-  const click = async (sel, p = page) => {
-    const b = await p.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-    if (!b) return false;
-    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: b.x, y: b.y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 });
-    return true;
-  };
+  const click = (sel, p = page) => physicalClick(p, sel);
   const listed = (p = page) => p.eval(`[...document.querySelectorAll('#chat-list .chat-link')].map((a) => a.dataset.chat).join(',')`);
   const current = (p = page) => p.eval(`(document.querySelector('#chat-list .chat-link[aria-current="page"]') || {}).dataset?.chat || null`);
   const where = (p = page) => p.eval(`location.pathname + location.search`);
@@ -1404,7 +1499,7 @@ async function v12(page) {
   await waitFor(`document.getElementById('meta').textContent.includes('live')`, 4000, tab2);
   check('a reload keeps tab 2 in c-hospital', await where(tab2) === '/?chat=c-hospital' && await current(tab2) === 'c-hospital');
   check('tab 1 is still in the new chat (each tab has its own chat)', await where() === `/?chat=${nc}` && await current() === nc);
-  tab2.close();
+  await tab2.close();
 
   // ---- the open question shows in every chat, saying where it was asked ----
   const mods = JSON.parse(fs.readFileSync(file('modules.json'), 'utf8'));
@@ -1444,23 +1539,32 @@ async function v12(page) {
   check('/chat unarchive pharmacy: back in the list', (await listed()).split(',').includes(nc) && chatsDoc().chats.find((c) => c.id === nc).archived === undefined);
 
   // ---- the drawer below 900 px ----
+  // The assertions below are unchanged; a failing one now also prints the page state (viewport, media queries, tab
+  // visibility, hidden/display chain, hit target), and the resize has to have reached the page before they run.
+  const DRAWER = ['#chats', '#chats-btn'];
   await page.send('Emulation.setDeviceMetricsOverride', { width: 820, height: 800, deviceScaleFactor: 1, mobile: false });
   await sleep(300);
-  check('820 px: the sidebar is a closed drawer, the ☰ button in the title bar opens it; no horizontal scroll', await page.eval(`document.getElementById('chats').hidden && getComputedStyle(document.getElementById('chats-btn')).display !== 'none' && document.documentElement.scrollWidth <= innerWidth`));
+  await requireReady(page, 'v12 the 820 px viewport reached the page and nothing is animating', `innerWidth === 820 && ${SETTLED}`, DRAWER);
+  const closed820 = await page.eval(`document.getElementById('chats').hidden && getComputedStyle(document.getElementById('chats-btn')).display !== 'none' && document.documentElement.scrollWidth <= innerWidth`);
+  check('820 px: the sidebar is a closed drawer, the ☰ button in the title bar opens it; no horizontal scroll', closed820, closed820 ? '' : await diagnose(page, DRAWER));
   await click('#chats-btn'); await sleep(200);
   const dr = await page.eval(`(() => { const n = document.getElementById('chats'); return { open: !n.hidden, fixed: getComputedStyle(n).position === 'fixed', w: Math.round(n.getBoundingClientRect().width), h: document.documentElement.scrollWidth > innerWidth }; })()`);
-  check('☰ opens the drawer over the page (fixed), no horizontal scroll', dr.open && dr.fixed && dr.w > 0 && !dr.h, JSON.stringify(dr));
+  const drOk = dr.open && dr.fixed && dr.w > 0 && !dr.h;
+  check('☰ opens the drawer over the page (fixed), no horizontal scroll', drOk, JSON.stringify(dr) + (drOk ? '' : ` ${await diagnose(page, DRAWER)}`));
   await shot('v12-drawer.png');
   const other = (await current()) === 'c-invoices' ? 'c-hospital' : 'c-invoices';
   await click(`#chat-list .chat-link[data-chat="${other}"]`);
   await waitFor(`location.search === '?chat=${other}'`);
   await sleep(150);
-  check('a chat picked in the drawer opens and the drawer closes', await where() === `/?chat=${other}` && await page.eval(`document.getElementById('chats').hidden`));
+  const picked = await where() === `/?chat=${other}` && await page.eval(`document.getElementById('chats').hidden`);
+  check('a chat picked in the drawer opens and the drawer closes', picked, picked ? '' : await diagnose(page, [...DRAWER, `#chat-list .chat-link[data-chat="${other}"]`]));
   await page.eval(`document.getElementById('input').focus()`);
   await altS(); await sleep(150);
-  check('Alt+S opens the drawer and focuses the current chat; Escape closes it again', await page.eval(`!document.getElementById('chats').hidden && document.activeElement.dataset.chat === '${other}'`) && (await page.key('Escape'), await sleep(100), await page.eval(`document.getElementById('chats').hidden && document.activeElement.id === 'input'`)));
+  const altDrawer = await page.eval(`!document.getElementById('chats').hidden && document.activeElement.dataset.chat === '${other}'`) && (await page.key('Escape'), await sleep(100), await page.eval(`document.getElementById('chats').hidden && document.activeElement.id === 'input'`));
+  check('Alt+S opens the drawer and focuses the current chat; Escape closes it again', altDrawer, altDrawer ? '' : await diagnose(page, DRAWER));
   await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await sleep(200);
+  await requireReady(page, 'v12 the 1280 px viewport is back', `innerWidth === 1280 && ${SETTLED}`, DRAWER);
 
   // ---- light mode and the files ----
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
@@ -1481,12 +1585,7 @@ async function v13(page) {
   const events = (p) => fs.readFileSync(file(p, 'metrics.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const items = (p) => JSON.parse(fs.readFileSync(file(p, 'state.json'), 'utf8')).items;
   const shot = async (name, p = page) => { if (!process.env.SHOT_DIR) return; const r = await p.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(process.env.SHOT_DIR, name), Buffer.from(r.result.data, 'base64')); };
-  const click = async (sel, p = page) => {
-    const b = await p.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-    if (!b) return false;
-    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: b.x, y: b.y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 });
-    return true;
-  };
+  const click = (sel, p = page) => physicalClick(p, sel);
   const where = (p = page) => p.eval(`location.pathname + location.search`);
   const board = (p = page) => p.eval(`['todo', 'doing', 'done'].map((c) => [...document.querySelectorAll('#pane-kanban .col.' + c + ' .item')].map((x) => x.dataset.id).join(',')).join(' | ')`);
   const cards = (p = page) => p.eval(`[...document.querySelectorAll('#pane-kanban .item .text')].map((x) => x.textContent).join(' / ')`);
@@ -1550,12 +1649,17 @@ async function v13(page) {
   await shot('v13-new-project.png');
 
   // ---- collapse a project header (kept in this browser) ----
-  await waitFor(`document.getAnimations().length === 0`);   // the pane change animates (View Transition); a click during it reaches the transition, not the page
-  await click('.proj-head[data-project="health-insurance-claim"]');
-  check('a click on a header collapses that project (aria-expanded false, its chats hidden)', await page.eval(`(() => { const h = document.querySelector('.proj-head[data-project="health-insurance-claim"]'); return h.getAttribute('aria-expanded') === 'false' && h.nextElementSibling.hidden; })()`));
+  // the pane change animates (View Transition); a click during it reaches the transition, not the page. This wait
+  // used to be ignored when it timed out; it is now required (a timeout is a FAIL with the page state).
+  const HEAD = '.proj-head[data-project="health-insurance-claim"]';
+  await requireReady(page, 'v13 the pane-change transition has ended before the header click', SETTLED, [HEAD]);
+  await click(HEAD);
+  const collapsed = await page.eval(`(() => { const h = document.querySelector('.proj-head[data-project="health-insurance-claim"]'); return h.getAttribute('aria-expanded') === 'false' && h.nextElementSibling.hidden; })()`);
+  check('a click on a header collapses that project (aria-expanded false, its chats hidden)', collapsed, collapsed ? '' : await diagnose(page, [HEAD]));
   await page.goto(`${URL}?project=tax-return`);
   await waitFor(`document.getElementById('meta').textContent.includes('live') && !!document.querySelector('.proj-head')`);
-  check('collapsed stays collapsed after a reload; a second click expands it', await page.eval(`document.querySelector('.proj-head[data-project="health-insurance-claim"]').getAttribute('aria-expanded') === 'false'`) && (await click('.proj-head[data-project="health-insurance-claim"]'), await page.eval(`document.querySelector('.proj-head[data-project="health-insurance-claim"]').getAttribute('aria-expanded') === 'true'`)));
+  const recollapsed = await page.eval(`document.querySelector('.proj-head[data-project="health-insurance-claim"]').getAttribute('aria-expanded') === 'false'`) && (await click('.proj-head[data-project="health-insurance-claim"]'), await page.eval(`document.querySelector('.proj-head[data-project="health-insurance-claim"]').getAttribute('aria-expanded') === 'true'`));
+  check('collapsed stays collapsed after a reload; a second click expands it', recollapsed, recollapsed ? '' : await diagnose(page, [HEAD]));
 
   // ---- keyboard: Alt+S, arrows over headers and chats ----
   const altS = () => page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 's', code: 'KeyS', windowsVirtualKeyCode: 83, modifiers: 1 }).then(() => page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 's', code: 'KeyS', windowsVirtualKeyCode: 83, modifiers: 1 }));
@@ -1570,14 +1674,21 @@ async function v13(page) {
   // ---- the drawer below 900 px ----
   await page.send('Emulation.setDeviceMetricsOverride', { width: 820, height: 800, deviceScaleFactor: 1, mobile: false });
   await sleep(300);
-  check('820 px: the sidebar is a closed drawer; ☰ opens it over the page with the project groups; no horizontal scroll', await page.eval(`document.getElementById('chats').hidden`) && (await click('#chats-btn'), await sleep(200), await page.eval(`!document.getElementById('chats').hidden && getComputedStyle(document.getElementById('chats')).position === 'fixed' && document.querySelectorAll('#project-list .proj').length === 3 && document.documentElement.scrollWidth <= innerWidth`)));
+  // Same assertions as before; the resize must have reached the page first, and a failure prints the page state.
+  const DRAWER = ['#chats', '#chats-btn'];
+  await requireReady(page, 'v13 the 820 px viewport reached the page and nothing is animating', `innerWidth === 820 && ${SETTLED}`, DRAWER);
+  const closed820 = await page.eval(`document.getElementById('chats').hidden`);
+  const drawer = closed820 && (await click('#chats-btn'), await sleep(200), await page.eval(`!document.getElementById('chats').hidden && getComputedStyle(document.getElementById('chats')).position === 'fixed' && document.querySelectorAll('#project-list .proj').length === 3 && document.documentElement.scrollWidth <= innerWidth`));
+  check('820 px: the sidebar is a closed drawer; ☰ opens it over the page with the project groups; no horizontal scroll', drawer, drawer ? '' : `closed before the click: ${closed820}; ${await diagnose(page, DRAWER)}`);
   await shot('v13-drawer.png');
   await click('.chat-link[data-project="move-flat"][data-chat="c-boxes"]');
   await waitFor(`location.search === '?project=move-flat&chat=c-boxes'`);
   await sleep(200);
-  check('a chat of another project picked in the drawer opens that project and chat, and the drawer closes', await where() === '/?project=move-flat&chat=c-boxes' && await page.eval(`document.getElementById('chats').hidden`) && await curProj() === 'move-flat');
+  const picked = await where() === '/?project=move-flat&chat=c-boxes' && await page.eval(`document.getElementById('chats').hidden`) && await curProj() === 'move-flat';
+  check('a chat of another project picked in the drawer opens that project and chat, and the drawer closes', picked, picked ? '' : await diagnose(page, [...DRAWER, '.chat-link[data-project="move-flat"][data-chat="c-boxes"]']));
   await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await sleep(200);
+  await requireReady(page, 'v13 the 1280 px viewport is back', `innerWidth === 1280 && ${SETTLED}`, DRAWER);
 
   // ---- archive (nothing deleted) ----
   await page.submit('/project archive tax return', 700);
@@ -1588,7 +1699,7 @@ async function v13(page) {
   await shot('v13-light.png');
   await page.send('Emulation.setEmulatedMedia', { features: [] });
   check('tab 2 is still in health insurance claim at c-invoices', await where(tab2) === '/?project=health-insurance-claim&chat=c-invoices');
-  tab2.close();
+  await tab2.close();
 }
 
 const SCENARIOS = { p1, p2, v03, v04, v05, v06, v07, v08, v09, v10, v11, v12, v13 };
@@ -1725,12 +1836,12 @@ const ENVS = {
       check('no uncaught page errors', page.errors.length === 0, page.errors.join(' | '));
       const external = page.net.filter((n) => !n.url.startsWith(URL) && !n.url.startsWith('data:') && n.url !== 'about:blank');
       check('page made no request outside its own server', external.length === 0, external.map((n) => n.url).join(', '));
-      page.close(); page = null;
+      await page.close(); page = null;
       for (const k of Object.keys(procs)) await stop(k);
     }
   } catch (err) { console.error('ERROR', err); fails++; }
   finally {
-    if (page) page.close();
+    if (page) { try { await page.close(); } catch (err) { console.error('ERROR closing the browser', err); } }
     for (const k of Object.keys(procs)) await stop(k);
     if (ENV.dir !== '.pilot') fs.rmSync(path.join(APP, ENV.dir), { recursive: true, force: true });
     if (ENV.home) fs.rmSync(path.join(APP, `${ENV.dir}-default`), { recursive: true, force: true });
