@@ -21,7 +21,7 @@ import type { Return } from 'foldkit/update'
 
 import { postArtifactState, reviewArtifactMessage } from './artifact.js'
 import { promoteBlock } from './derive.js'
-import { buildPacket, findObject, refFor } from './context.js'
+import { buildPacket, findInPane, findObject, refFor } from './context.js'
 import { respond } from './director.js'
 import { Message, type ExplicitAction } from './message.js'
 import {
@@ -272,12 +272,19 @@ export const placePatch = (c: Conversation, upsert: ReadonlyArray<Representation
       panes.push({ rep, revision: 1, turnId, pinned: false, history: [] })
       placed.push(rep.id)
     } else if (existing.pinned) {
-      // A pinned pane is frozen. The new version opens beside it.
-      const id = `${rep.id}.v${existing.revision + 1}`
+      // A pinned pane is frozen. The new version goes to its successor: an unpinned successor evolves (with
+      // history), a pinned one is skipped. Successor ids derive from the base id, so they never nest.
+      const base = rep.id.replace(/\.v\d+$/, '')
+      let k = existing.revision + 1
+      let id = `${base}.v${k}`
+      while (panes.find((p) => p.rep.id === id)?.pinned) id = `${base}.v${++k}`
       const sibling = panes.findIndex((p) => p.rep.id === id)
-      const pane: Pane = { rep: { ...rep, id }, revision: existing.revision + 1, turnId, pinned: false, history: [] }
-      if (sibling >= 0) panes[sibling] = pane
-      else panes.splice(index + 1, 0, pane)
+      const prior = panes[sibling]
+      if (prior) {
+        panes[sibling] = { ...prior, rep: { ...rep, id }, revision: prior.revision + 1, turnId, history: [prior.rep, ...prior.history].slice(0, MaxHistory) }
+      } else {
+        panes.splice(index + 1, 0, { rep: { ...rep, id }, revision: existing.revision + 1, turnId, pinned: false, history: [] })
+      }
       if (focusPaneId === rep.id) focusPaneId = id
       placed.push(id)
     } else {
@@ -496,12 +503,15 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     ClickedPaneAction: ({ prompt }) => save(beginTurn(model, prompt, null, at)),
     ChangedAssumption: ({ paneId, id, value }) => {
       if (!Number.isFinite(value)) return { model }
-      const found = findObject(c, id)
+      // Resolve against the pane the control belongs to: a pinned predecessor and its successor share
+      // parameter ids but may propose different values and ranges.
+      const own = c.panes.find((p) => p.rep.id === paneId)
+      const found = (own && findInPane(own, id)) ?? findObject(c, id)
       const item = found?.item as { value?: number; min?: number; max?: number } | undefined
       if (!item || typeof item.value !== 'number') return { model }
       const clamped = Math.min(item.max ?? value, Math.max(item.min ?? value, value))
       const previous = c.assumptions[id]
-      const proposed = previous?.proposed ?? item.value
+      const proposed = own && found?.pane === own ? item.value : previous?.proposed ?? item.value
       const [withLog, , sequence] = record(model, c, at, { type: 'edit-assumption', paneId, objectIds: [id], payload: { from: assumptionValues(c)[id] ?? proposed, to: clamped }, explicit: false })
       // Collapse a drag into one record: replace the last edit of the same id.
       const interactions = (() => {
@@ -561,7 +571,8 @@ export const makeStudioUpdate = (deps: StudioDeps) => (model: Model, message: Me
     RestoredRevision: ({ paneId }) => save(updateActive(model, (x) => ({
       ...x,
       panes: x.panes.map((p) => p.rep.id === paneId && p.history[0] && !p.pinned
-        ? { ...p, rep: p.history[0], history: [p.rep, ...p.history.slice(1)], revision: p.revision + 1 }
+        // The restored version belongs to the human action, not to the answer that produced the replaced one.
+        ? { ...p, rep: p.history[0], history: [p.rep, ...p.history.slice(1)], revision: p.revision + 1, turnId: `restore:${p.revision + 1}` }
         : p),
     }))),
     ToggledLog: () => ({ model: { ...model, showLog: !model.showLog } }),

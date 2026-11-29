@@ -24,6 +24,12 @@ export const findObject = (conversation: Conversation, objectId: string): Found 
   return undefined
 }
 
+/** Locate an object inside one pane — the pane a presentation belongs to, not the first one that has the id. */
+export const findInPane = (pane: Pane, objectId: string): Found | undefined => {
+  const hit = findIn(pane.rep.root, objectId)
+  return hit ? { pane, ...hit } : undefined
+}
+
 const findIn = (node: Node, id: string): { node: Node; item: Record<string, unknown> | undefined } | undefined => {
   switch (node.type) {
     case 'section': case 'grid':
@@ -111,7 +117,7 @@ export const surfaceOf = (conversation: Conversation, pane: Pane | undefined) =>
           const value = edit?.value ?? p.value
           const choice = p.choices?.[choiceIndex(p, value)]
           return {
-            id: p.id, label: p.label, role: p.role, value, proposed: edit?.proposed ?? p.value, owner: edit ? 'human' as const : 'proposal' as const,
+            id: p.id, label: p.label, role: p.role, value, proposed: p.value, owner: edit ? 'human' as const : 'proposal' as const,
             ...(choice ? { choice: choice.label, ...(choice.color ? { color: choice.color } : {}) } : {}),
           }
         }),

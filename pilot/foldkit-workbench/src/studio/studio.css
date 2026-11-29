@@ -1218,6 +1218,13 @@ button.produced-row:hover { background: var(--hover); }
 .is-open .i { width: 13px; height: 13px; }
 .is-open:hover { background: var(--hover); }
 .is-open.on { color: var(--muted); }
+.is-open-short { display: none; }
+@media (max-width: 760px) {
+  /* On the phone the Blackboard is another view: always offer the switch, never claim it is showing. */
+  .is-open-long { display: none; }
+  .is-open-short { display: inline; }
+  .is-open.on { color: var(--accent-ink); }
+}
 .sp-inline-body .sp-boards { gap: 12px; max-width: 420px; }
 .sp-inline-controls { display: flex; align-items: center; gap: 12px; padding-top: 10px; flex-wrap: wrap; }
 .sp-inline-controls .sp-choices { margin-top: 0; }

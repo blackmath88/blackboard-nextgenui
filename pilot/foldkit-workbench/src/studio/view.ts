@@ -256,7 +256,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
             h.span([h.Class('is-title')], [pane.rep.title]),
             h.span([h.Class('is-meta')], [`Fassung ${pane.revision}${pane.pinned ? ' · angeheftet' : ''}${hasHumanEdits(pane, c) ? ' · Ihre Werte' : ''}`]),
             h.span([h.Class('spacer')], []),
-            h.button([h.Type('button'), h.Class(`is-open${open ? ' on' : ''}`), h.AriaPressed(String(open)), h.OnClick(Message.FocusedPane({ paneId: id }))], [open ? 'Auf dem Blackboard geöffnet' : 'Auf dem Blackboard öffnen', arrowRightIcon(h)]),
+            h.button([h.Type('button'), h.Class(`is-open${open ? ' on' : ''}`), h.AriaPressed(String(open)), h.OnClick(Message.FocusedPane({ paneId: id }))], [h.span([h.Class('is-open-long')], [open ? 'Auf dem Blackboard geöffnet' : 'Auf dem Blackboard öffnen']), h.span([h.Class('is-open-short')], ['Öffnen']), arrowRightIcon(h)]),
           ]),
           specimenView(h, specimen, { paneId: id, edits: c.assumptions, selected, hover, mode: 'inline' }),
         ])]

@@ -190,7 +190,9 @@ export const designReply = (packet: Packet, scenario: string): string | undefine
   if (/unzulässige farb/i.test(text)) return unsafeColour()
   if (/abgebrochene darstellung/i.test(text)) return truncated()
   if (/veraltete antwort/i.test(text)) return onSpecimen ? outdated(onSpecimen) : noSurface()
-  if (!packet.interaction && /komposition|signalfarbe|weisse?n? grund|gestaltung vergleichen/i.test(text) && !/hierarchie/i.test(text)) return opening()
+  // Open a specimen only when there is none yet: a later question about colour must not reset the surface.
+  const hasSpecimen = packet.workspace.some((p) => p.id === DesignPaneId || p.id.startsWith(`${DesignPaneId}.`))
+  if (!hasSpecimen && !packet.interaction && /komposition|signalfarbe|weisse?n? grund|gestaltung vergleichen/i.test(text) && !/hierarchie/i.test(text)) return opening()
   if (scenario !== 'design') return undefined
   switch (packet.interaction?.type) {
     case 'edit-assumption': return onSpecimen ? consequences(onSpecimen, packet) : noSurface()

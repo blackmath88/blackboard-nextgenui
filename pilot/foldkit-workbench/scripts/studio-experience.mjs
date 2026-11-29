@@ -90,9 +90,12 @@ const session = async (name, { width, height, touch = false, scheme = 'light' })
     check(`no page overflow (${label})`, run.overflow[label].scroll <= run.overflow[label].inner, JSON.stringify(run.overflow[label]))
   }
   const accentOf = (scope) => page.locator(`${scope} svg.sp-art[data-variant="sp.paper"]`).first().getAttribute('data-accent')
+  /** Wait (bounded) until the first artboard in `scope` carries `attr=value`; false on timeout, never throws. */
+  const until = (scope, attr, value) => page.waitForFunction(([sel, a, v]) => document.querySelector(sel)?.getAttribute(a) === v,
+    [`${scope} svg.sp-art[data-variant="sp.paper"]`, attr, value], { timeout: 3000 }).then(() => true, () => false)
   const pane = '#bb-panel'
   const inline = `.inline-surface[data-surface="${SP}"]`
-  return { context, page, errors, run, check, shot, phone, press, settle, view, ask, axe, overflow, accentOf, pane, inline }
+  return { context, page, errors, run, check, shot, phone, press, settle, view, ask, axe, overflow, accentOf, until, pane, inline }
 }
 
 /** Arm in-page timing for the next answer, then start it. */
@@ -176,8 +179,7 @@ const inputToPaint = (page) => page.evaluate(async () => {
   // local edit in the chat → Blackboard follows, no turn
   const messages = await page.locator('.msg').count()
   await page.locator(`${inline} label.sp-choice[title="Ultramarin"]`).click()
-  await page.waitForTimeout(80)
-  check('an inline edit changes the Blackboard', (await s.accentOf(pane)) === '#2438C9' && (await s.accentOf(inline)) === '#2438C9')
+  check('an inline edit changes the Blackboard', (await s.until(pane, 'data-accent', '#2438C9')) && (await s.until(inline, 'data-accent', '#2438C9')))
   check('a local edit starts no answer', (await page.locator('.msg').count()) === messages && !(await page.locator('.msg.live').count()))
   check('the edit is marked as yours', await page.locator(`${pane} .sp-param.edited`).first().isVisible())
 
@@ -185,7 +187,7 @@ const inputToPaint = (page) => page.evaluate(async () => {
   const checked = page.locator(`${pane} .sp-param input[type=radio][name$="/sp.accent"]:checked`)
   await checked.focus()
   await page.keyboard.press('ArrowRight')
-  await page.waitForTimeout(80)
+  await s.until(pane, 'data-accent', '#F2B400')
   const focusName = await page.evaluate(() => document.activeElement?.getAttribute('name') ?? '')
   check('arrow keys move the colour choice and keep focus in the group', (await s.accentOf(pane)) === '#F2B400' && focusName.endsWith('/sp.accent'), focusName)
   check('the inline preview follows keyboard edits too', (await s.accentOf(inline)) === '#F2B400')
@@ -198,8 +200,7 @@ const inputToPaint = (page) => page.evaluate(async () => {
   check('the scale slider responds to the keyboard', Number(await page.locator(`${pane} svg.sp-art`).first().getAttribute('data-headline-size')) > Number(sizeBefore))
   await page.locator(`${pane} .sp-param input[type=radio][name$="/sp.layout"]:checked`).focus()
   await page.keyboard.press('ArrowRight')
-  await page.waitForTimeout(80)
-  check('composition switches by keyboard', (await page.locator(`${pane} svg.sp-art`).first().getAttribute('data-composition')) === 'grid')
+  check('composition switches by keyboard', await s.until(pane, 'data-composition', 'grid'))
   const focusVisible = await page.evaluate(() => {
     const label = document.activeElement?.closest('label')
     return label ? getComputedStyle(label).outlineStyle : 'none'
@@ -258,16 +259,17 @@ const inputToPaint = (page) => page.evaluate(async () => {
   await page.waitForTimeout(100)
   // compare beside: split with the pinned original
   const split = page.getByRole('button', { name: 'Angeheftete Darstellung daneben zeigen' })
-  if (await split.isEnabled()) await split.click()
+  if ((await split.count()) && (await split.isEnabled())) await split.click()
   await page.waitForTimeout(250)
   check('pinned original and revision can be seen side by side', (await page.locator('.pane .n-specimen').count()) >= 2)
   await shot('revision-beside-pinned')
   await s.axe('revision')
   await s.overflow('revision')
-  if (await split.getAttribute('aria-pressed') === 'true') await split.click()
+  if ((await split.count()) && (await split.getAttribute('aria-pressed')) === 'true') await split.click()
 
   // bad generation: stale, unsafe, truncated, stopped
-  const state = () => page.evaluate(() => [...document.querySelectorAll('.tabs [role=tab]')].map((t) => t.textContent).join('|') + '#' + [...document.querySelectorAll('#bb-panel svg.sp-art')].map((x) => x.outerHTML.length).join(','))
+  // Full markup of every specimen pane plus the tab strip: any applied change shows up, equal length or not.
+  const state = () => page.evaluate(() => [...document.querySelectorAll('.tabs [role=tab]')].map((t) => `${t.textContent}:${t.getAttribute('aria-selected')}`).join('|') + '#' + [...document.querySelectorAll('#bb-panel .n-specimen')].map((x) => x.outerHTML).join(''))
   const before = await state()
   for (const [label, prompt] of [['stale', prompts.outdated], ['unsafe colour', prompts.unsafe], ['truncated', prompts.truncated]]) {
     await s.ask(prompt)
@@ -297,8 +299,9 @@ const inputToPaint = (page) => page.evaluate(async () => {
   await s.settle()
   check('a new conversation starts from the proposal, not from the other conversation', (await s.accentOf(pane)) === '#D7301F')
   await page.locator(`${pane} label.sp-choice[title="Tannengrün"]`).click()
+  // Both conversations carry the same title; new conversations are prepended, so the first one is last.
   await page.locator('.rail .conv').filter({ hasText: 'Signal und Grund' }).last().click()
-  await page.waitForTimeout(250)
+  await s.until(inline, 'data-accent', '#2438C9')
   const back = await s.accentOf(inline)
   check('switching back finds the first conversation as it was left', back === '#2438C9', back)
 

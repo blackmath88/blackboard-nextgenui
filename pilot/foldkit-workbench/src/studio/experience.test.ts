@@ -290,6 +290,58 @@ describe('the accepted workspace survives bad generation', () => {
   })
 })
 
+describe('review findings (fresh-context review of 14db371)', () => {
+  const pinnedAndRevised = () => say(run(open(), Message.ToggledPin({ paneId: DesignPaneId })), designPrompts.stronger)
+
+  it('an edit on the successor is resolved against the successor, not the pinned predecessor', () => {
+    const m = pinnedAndRevised()
+    const v2 = `${DesignPaneId}.v2`
+    // 1.5 is v1's proposal but a real choice on v2 (which proposes 1.62): it must be kept
+    const kept = active(pick(m, 'sp.scale', 1.5, v2))
+    expect(kept.assumptions['sp.scale']).toMatchObject({ value: 1.5, proposed: 1.62 })
+    expect(specimenValues(specimen(kept, v2), kept.assumptions)['sp.scale']).toBe(1.5)
+    // returning to v2's own proposal removes the human value; each version shows its own proposal again
+    const back = active(pick(pick(m, 'sp.scale', 1.5, v2), 'sp.scale', 1.62, v2))
+    expect(back.assumptions['sp.scale']).toBeUndefined()
+    expect(specimenValues(specimen(back, DesignPaneId), back.assumptions)['sp.scale']).toBe(1.5)
+    expect(surfaceOf(kept, pane(kept, v2))!.specimen!.params[1]).toMatchObject({ value: 1.5, proposed: 1.62, owner: 'human' })
+  })
+
+  it('revising the pinned original again evolves its successor with history, never overwrites it', () => {
+    const m = run(pinnedAndRevised(), Message.FocusedPane({ paneId: DesignPaneId }))
+    const c = active(say(m, designPrompts.stronger))
+    const v2 = pane(c, `${DesignPaneId}.v2`)
+    expect(v2.revision).toBe(3)
+    expect(v2.history).toHaveLength(1)
+    expect(c.panes.map((p) => p.rep.id)).toEqual([DesignPaneId, `${DesignPaneId}.v2`])
+  })
+
+  it('a pinned successor is skipped and ids derive from the base, so they never nest', () => {
+    let m = run(pinnedAndRevised(), Message.ToggledPin({ paneId: `${DesignPaneId}.v2` }))
+    m = say(m, designPrompts.stronger)
+    const ids = active(m).panes.map((p) => p.rep.id)
+    expect(ids).toContain(`${DesignPaneId}.v3`)
+    expect(ids.every((id) => !/\.v\d+\.v\d+/.test(id))).toBe(true)
+    const { restored } = restoreStudio(encodeStudio(m), '2026-11-29T12:00:00.000Z')
+    expect(restored).toBe(true)
+  })
+
+  it('a restored revision no longer claims the answer that produced the replaced one', () => {
+    const m = say(open(), designPrompts.stronger)
+    const reviser = lastAssistant(active(m)).id
+    const c = active(run(m, Message.RestoredRevision({ paneId: DesignPaneId })))
+    expect(pane(c, DesignPaneId).turnId).not.toBe(reviser)
+    expect(c.messages.some((x) => x.id === pane(c, DesignPaneId).turnId)).toBe(false)
+  })
+
+  it('a later question about colour does not reset an existing surface', () => {
+    const m = say(open(), designPrompts.stronger)
+    const c = active(say(m, 'Welche Signalfarbe passt besser?'))
+    expect(pane(c, DesignPaneId).revision).toBe(2)
+    expect(specimen(c, DesignPaneId).hierarchy).toBe('strong')
+  })
+})
+
 describe('routing inside the design conversation', () => {
   it('other replays still answer; the design fallback only catches what nothing else does', () => {
     const m = say(open(), 'Sollen wir für den Sitzungsspeicher PostgreSQL oder SQLite verwenden?')

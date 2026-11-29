@@ -77,7 +77,8 @@ const artboard = (h: H, node: Specimen, variant: Specimen['variants'][number], v
 
 const editLine = (h: H, param: SpecimenParam, edit: typeof HumanValue.Type | undefined): Html[] => {
   if (!edit) return []
-  const proposed = param.choices ? param.choices[choiceIndex(param, edit.proposed)]?.label ?? String(edit.proposed) : num2(edit.proposed)
+  // What *this* version proposed — a pinned predecessor and its successor may differ.
+  const proposed = param.choices ? param.choices[choiceIndex(param, param.value)]?.label ?? String(param.value) : num2(param.value)
   return [h.div([h.Class('as-edit sp-edit')], [
     h.span([], [`Ihr Wert · vorgeschlagen ${proposed}`]),
     h.button([h.Type('button'), h.Class('link'), h.OnClick(Message.ResetAssumption({ id: param.id }))], ['Zurücksetzen']),
