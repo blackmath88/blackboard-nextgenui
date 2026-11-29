@@ -199,5 +199,9 @@ export const designReply = (packet: Packet, scenario: string): string | undefine
     default: break
   }
   if (/hierarchie|stärker|kräftiger|deutlicher/i.test(text)) return onSpecimen ? stronger(onSpecimen) : noSurface()
-  return raw('Im synthetischen Modus kann ich an dieser Probe die **Hierarchie** verstärken, die beiden Fassungen **vergleichen** oder die Folgen Ihrer Parameter besprechen. Wählen Sie eine Fassung aus oder schreiben Sie, was sich ändern soll.')
+  return undefined
 }
+
+/** What the design replay says when nothing more specific (no design or other replay) matches. */
+export const designFallback = (): string =>
+  raw('Im synthetischen Modus kann ich an dieser Probe die **Hierarchie** verstärken, die beiden Fassungen **vergleichen** oder die Folgen Ihrer Parameter besprechen. Wählen Sie eine Fassung aus oder schreiben Sie, was sich ändern soll.')

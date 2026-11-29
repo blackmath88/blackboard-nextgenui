@@ -400,7 +400,7 @@ export const studioView = (model: Model, h: H, deps: { restoreNote: string | und
         h.div([], [h.strong([], ['Was die KI sieht']), h.p([h.Class('sheet-sub')], ['Das begrenzte Kontextpaket dieser Frage — Auswahl, Ihre Änderungen, Fokus.'])]),
         h.button([h.Type('button'), h.Class('icon small'), h.AriaLabel('Schliessen'), h.OnClick(Message.ClosedPacket())], [closeIcon(h)]),
       ]),
-      h.pre([h.Class('packet')], [packetEntry.packet]),
+      h.pre([h.Class('packet'), h.Tabindex(0), h.AriaLabel('Kontextpaket als JSON')], [packetEntry.packet]),
     ])] : []),
   ])
 

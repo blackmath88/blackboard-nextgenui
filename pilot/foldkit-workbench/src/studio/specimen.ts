@@ -88,56 +88,70 @@ export type Layout = {
 /**
  * Lay out one artboard. Hierarchy `strong` widens the gap between first and second reading:
  * a heavier, larger headline; kicker and meta step back; the figure becomes a second voice.
+ * The headline is sized from the scale, then fitted to the measure and to the band its
+ * composition gives it — type never collides with the rule, the disc or the meta lines.
  */
 export const layout = (node: Specimen, r: Resolved): Layout => {
   const { w, h, m } = Board
   const strong = node.hierarchy === 'strong'
+  const n = node.lines.length
   const longest = Math.max(...node.lines.map((l) => [...l].length), 1)
-  // Body 12 units; the headline sits three steps up the chosen scale, never wider than the measure.
-  const wanted = 12 * r.scale ** 3 * (strong ? 1.24 : 1)
-  const fit = (w - 2 * m) / (longest * 0.56)
-  const size = Math.round(Math.min(wanted, fit, 128))
-  const leading = Math.round(size * (strong ? 0.94 : 1.04))
-  const blockHeight = leading * (node.lines.length - 1) + size * 0.74
+  const lead = strong ? 0.94 : 1.04
+  const cap = 0.72
+  // Body 16 units; the headline sits three steps up the chosen scale.
+  const wanted = 16 * r.scale ** 3 * (strong ? 1.24 : 1)
+  const widthFit = (w - 2 * m) / (longest * 0.56)
+  const fitBand = (top: number, bottom: number) => (bottom - top) / (cap + lead * (n - 1))
+  const sized = (top: number, bottom: number) => Math.max(18, Math.round(Math.min(wanted, widthFit, fitBand(top, bottom), 132)))
   const kicker = { x: m, y: m + 10, size: strong ? 10 : 11 }
   const meta = { x: m, y: h - m - 14, size: strong ? 10 : 11 }
+  const metaTop = meta.y - (node.meta?.length ?? 0) * (meta.size + 4) - 8
   const figureSize = strong ? 64 : 40
+  const weight = strong ? 800 : 640
+  const headline = (size: number, firstBaseline: number) => ({ x: m, y: Math.round(firstBaseline), size, leading: Math.round(size * lead), weight })
   switch (r.composition) {
     case 'axis': {
-      const top = h * 0.5 - blockHeight * 0.18
+      // Headline anchored to the foot; the disc floats in the space between figure and headline.
+      const rule = { x1: m, x2: w - m, y: Math.round(metaTop - 4), w: strong ? 3 : 1.5 }
+      const bottom = rule.y - 20
+      const size = sized(m + figureSize + 24, bottom)
+      const first = bottom - Math.round(size * lead) * (n - 1)
+      const capTop = first - size * cap
+      const figureBottom = m + figureSize * 0.74
+      const room = capTop - figureBottom
+      const radius = Math.max(16, Math.min(strong ? 52 : 44, room / 2 - 14))
       return {
-        headline: { x: m, y: Math.round(top), size, leading, weight: strong ? 800 : 640 },
-        kicker, meta,
+        headline: headline(size, first), kicker, meta,
         figure: { x: w - m, y: m + figureSize * 0.74, size: figureSize, anchor: 'end' },
-        disc: { cx: w - m - 56, cy: Math.round(h * 0.34), r: strong ? 48 : 40 },
-        field: null,
-        rule: { x1: m, x2: w - m, y: Math.round(h - m - 44), w: strong ? 3 : 1.5 },
-        grid: false,
+        disc: { cx: Math.round(w - m - radius - 8), cy: Math.round(figureBottom + room / 2), r: Math.round(radius) },
+        field: null, rule, grid: false,
       }
     }
     case 'grid': {
+      // A 4 × 5 module: disc and figure share the first rows, the rule closes row two, type fills the rest.
       const col = (w - 2 * m) / 4
       const row = (h - 2 * m) / 5
+      const ruleY = Math.round(m + row * 2)
+      const size = sized(ruleY + 14, metaTop - 6)
       return {
-        headline: { x: m, y: Math.round(m + row * 3 + size * 0.2), size, leading, weight: strong ? 800 : 640 },
-        kicker, meta,
-        figure: { x: m + col * 4, y: Math.round(m + row + figureSize * 0.74 - 8), size: figureSize, anchor: 'end' },
-        disc: { cx: Math.round(m + col * 0.5), cy: Math.round(m + row * 1.5), r: Math.round(col * (strong ? 0.5 : 0.42)) },
+        headline: headline(size, ruleY + 14 + size * cap), kicker, meta,
+        figure: { x: m + col * 4, y: Math.round(m + row + figureSize * 0.37), size: figureSize, anchor: 'end' },
+        disc: { cx: Math.round(m + col * 0.5), cy: Math.round(m + row * 1.15), r: Math.round(col * (strong ? 0.48 : 0.4)) },
         field: null,
-        rule: { x1: m, x2: w - m, y: Math.round(m + row * 3 - 12), w: strong ? 3 : 1 },
+        rule: { x1: m, x2: w - m, y: ruleY, w: strong ? 3 : 1 },
         grid: true,
       }
     }
     case 'field': {
       const fieldH = Math.round(h * (strong ? 0.5 : 0.42))
+      const top = fieldH + m
+      const size = sized(top, metaTop - 6)
       return {
-        headline: { x: m, y: Math.round(fieldH + m + size * 0.78), size, leading, weight: strong ? 800 : 640 },
-        kicker: { ...kicker, y: m + 10 },
-        meta,
+        headline: headline(size, top + size * cap), kicker, meta,
         figure: { x: w - m, y: fieldH - 14, size: figureSize, anchor: 'end' },
         disc: null,
         field: { x: 0, y: 0, w, h: fieldH },
-        rule: { x1: m, x2: m + 64, y: Math.round(h - m - 44), w: strong ? 3 : 1.5 },
+        rule: { x1: m, x2: m + 64, y: Math.round(metaTop - 4), w: strong ? 3 : 1.5 },
         grid: false,
       }
     }

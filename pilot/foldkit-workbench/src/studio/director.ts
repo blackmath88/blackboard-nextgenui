@@ -19,7 +19,7 @@ import { findObject } from './context.js'
 import { onboardingSimulator } from './artifact.js'
 import { parseModelReply, WorkspaceMarker } from './catalogue.js'
 import { replays } from './replay.js'
-import { designPrompts, designReply } from './replay-design.js'
+import { designFallback, designPrompts, designReply } from './replay-design.js'
 
 export type Turn = {
   markdown: string
@@ -589,6 +589,7 @@ export const respond = (conversation: Conversation, packet: Packet): Turn => {
   if (design !== undefined) return fromRaw(design, conversation, conversation.scenario === 'open' || conversation.messages.length <= 1 ? 'design' : conversation.scenario)
   const replay = packet.interaction ? undefined : replays.find((r) => r.match.test(packet.request))
   if (replay) return fromRaw(replay.raw, conversation)
+  if (conversation.scenario === 'design') return fromRaw(designFallback(), conversation)
   if (conversation.messages.filter((m) => m.role === 'assistant').length === 0 || conversation.scenario === 'open') {
     const scenario = detect(packet.request)
     if (scenario !== 'open' || conversation.messages.length <= 1) return opening(scenario)

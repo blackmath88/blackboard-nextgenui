@@ -290,6 +290,33 @@ describe('the accepted workspace survives bad generation', () => {
   })
 })
 
+describe('routing inside the design conversation', () => {
+  it('other replays still answer; the design fallback only catches what nothing else does', () => {
+    const m = say(open(), 'Sollen wir für den Sitzungsspeicher PostgreSQL oder SQLite verwenden?')
+    const c = active(m)
+    expect(c.focusPaneId).toBe('db.decision')
+    expect(pane(c, DesignPaneId).revision).toBe(1)
+    expect(lastAssistant(active(say(m, 'Und sonst?'))).markdown).toMatch(/synthetischen Modus/)
+  })
+})
+
+describe('artboard geometry', () => {
+  it('the headline never crosses the rule or runs into the meta lines, in any composition or hierarchy', () => {
+    const base = specimenIn(specimenRep('x', 'calm', 1.5).root as never)!
+    for (const hierarchy of ['calm', 'strong'] as const) for (const layoutIndex of [0, 1, 2]) for (const scale of [1.2, 1.5, 1.8]) {
+      const node = { ...base, hierarchy }
+      const L = layout(node, resolve(node, { 'sp.scale': scale, 'sp.layout': layoutIndex }))
+      const capTop = L.headline.y - L.headline.size * 0.72
+      const lastBaseline = L.headline.y + L.headline.leading * (node.lines.length - 1)
+      const label = `${hierarchy}/${layoutIndex}/${scale}`
+      if (layoutIndex === 1) expect(capTop, label).toBeGreaterThan(L.rule.y)
+      else expect(lastBaseline, label).toBeLessThan(L.rule.y)
+      expect(lastBaseline, label).toBeLessThan(L.meta.y - 20)
+      if (L.disc) expect(L.disc.r, label).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('bounded context', () => {
   it('stays under the UTF-8 byte bound even with multi-byte text', () => {
     let m = open()

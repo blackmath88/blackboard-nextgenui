@@ -56,7 +56,7 @@ const artboard = (h: H, node: Specimen, variant: Specimen['variants'][number], v
     h.DataAttribute('headline-size', String(L.headline.size)), h.DataAttribute('hierarchy', node.hierarchy),
   ], [
     h.rect([h.Width(String(w)), h.Height(String(H0)), h.Fill(pal.fill)], []),
-    ...(L.grid && !compact ? [h.g([h.Class('sp-grid'), h.Stroke(pal.ink), h.StrokeOpacity('0.16'), h.StrokeWidth('0.75')], [
+    ...(L.grid && !compact ? [h.g([h.Class('sp-grid'), h.Stroke(pal.ink), h.StrokeOpacity('0.12'), h.StrokeWidth('0.75')], [
       ...[0, 1, 2, 3, 4].map((i) => h.line([h.X1(n(m + col * i)), h.X2(n(m + col * i)), h.Y1(String(m)), h.Y2(String(H0 - m))], [])),
       ...[0, 1, 2, 3, 4, 5].map((i) => h.line([h.X1(String(m)), h.X2(String(w - m)), h.Y1(n(m + row * i)), h.Y2(n(m + row * i))], [])),
     ])] : []),

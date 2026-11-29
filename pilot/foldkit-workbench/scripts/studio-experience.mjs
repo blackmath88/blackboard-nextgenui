@@ -221,7 +221,8 @@ const inputToPaint = (page) => page.evaluate(async () => {
 
   // pin, continue elsewhere, scroll the source away, reopen
   await page.locator(`${pane} .pane-tools button`, { hasText: 'Anheften' }).click()
-  check('pinned surface appears under "Angeheftet"', await page.locator('.rail .pinned-item', { hasText: 'Signal und Grund' }).isVisible())
+  const pinnedItem = page.locator('.rail .pinned-item', { hasText: 'Signal und Grund' })
+  check('pinned surface appears under "Angeheftet"', await pinnedItem.waitFor({ timeout: 3000 }).then(() => true, () => false))
   await s.ask(prompts.other)
   check('another surface takes the focus', (await page.locator(`${pane} .pane-heading h2`).innerText()) === 'Sitzungsspeicher')
   await page.locator('.messages').evaluate((el) => { el.scrollTop = el.scrollHeight })
