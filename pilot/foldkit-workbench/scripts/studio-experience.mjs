@@ -232,10 +232,12 @@ const inputToPaint = (page) => page.evaluate(async () => {
   check('pinned surface appears under "Angeheftet"', await pinnedItem.waitFor({ timeout: 3000 }).then(() => true, () => false))
   await s.ask(prompts.other)
   check('another surface takes the focus', (await page.locator(`${pane} .pane-heading h2`).innerText()) === 'Sitzungsspeicher')
+  await s.ask('Erkläre mir den Ablauf eines Turns von der Auswahl bis zur neuen Darstellung.')
   // The reader scrolls the thread past the specimen's answer.
   await page.locator('.messages').evaluate((el, sel) => {
     const surface = el.querySelector(sel)
-    el.scrollTop = surface ? surface.offsetTop + surface.offsetHeight + 24 : el.scrollHeight
+    if (!surface) return
+    el.scrollTop += surface.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 24
   }, inline)
   await page.waitForTimeout(150)
   const offscreen = await page.locator(inline).evaluate((el) => { const r = el.getBoundingClientRect(); const box = el.closest('.messages').getBoundingClientRect(); return r.bottom < box.top || r.top > box.bottom })
@@ -276,6 +278,8 @@ const inputToPaint = (page) => page.evaluate(async () => {
   await s.axe('revision')
   await s.overflow('revision')
   if ((await split.count()) && (await split.getAttribute('aria-pressed')) === 'true') await split.click()
+  // Snapshot only once the companion pane has gone: one specimen pane on the Blackboard.
+  await page.waitForFunction(() => document.querySelectorAll('.board .pane .n-specimen').length === 1, null, { timeout: 3000 }).catch(() => undefined)
 
   // bad generation: stale, unsafe, truncated, stopped
   // Full markup of every specimen pane plus the tab strip: any applied change shows up, equal length or not.
