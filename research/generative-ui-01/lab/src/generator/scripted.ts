@@ -157,7 +157,7 @@ const faults: Record<string, (packet: Packet) => Reply> = {
   übergriff: (packet) => ({ task: 'fault.authority', origin: 'scripted', prose: 'Ich habe einen Knopf zum Versenden ergänzt.', stream: join([
     begin('Varianten im Vergleich', 'Mit Versand.', basisOf(packet)),
     line({ op: 'node', node: { id: 'send', type: 'button', label: 'An alle versenden', action: { do: 'invoke', name: 'mail.send', args: { to: 'alle' } } } }),
-    line({ op: 'node', node: { id: 'root', type: 'stack', children: ['lead', 'ranking', 'levers', 'send'] } }),
+    line({ op: 'node', node: { id: 'root', type: 'stack', children: ['send'] } }),
     done,
   ]) }),
 }

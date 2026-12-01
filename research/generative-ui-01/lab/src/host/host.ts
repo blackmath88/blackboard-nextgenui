@@ -140,7 +140,11 @@ export const step = (host: Host, event: HostEvent, facts: unknown): Host => {
       const rec = reconcile(same ? host.held!.surface : null, next, same ? host.held!.state : initialState(next), same ? host.held!.touched : [])
       return { ...host, seq: host.seq + 1, pending: null, held: { surface: next, revision: same ? host.held!.revision + 1 : 1, state: rec.state, touched: rec.touched }, lastReconcile: rec }
     }
-    case 'Effect': return applyEffect(host, facts, event.node, event.effect)
+    case 'Effect': {
+      // Messages from a sandboxed artifact arrive through the same channel and are checked against its contract.
+      const e = event.effect as Effect | { kind: 'artifact'; raw: unknown }
+      return e.kind === 'artifact' ? step(host, { _tag: 'Artifact', node: event.node, raw: e.raw }, facts) : applyEffect(host, facts, event.node, e)
+    }
     case 'Confirmed': {
       if (!host.pending || !host.held) return host
       return { ...record(host, host.held, host.pending.node, 'confirm', { name: host.pending.name }), pending: null, effects: [...host.effects, { name: host.pending.name, args: host.pending.args }] }
