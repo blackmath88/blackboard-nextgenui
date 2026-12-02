@@ -293,6 +293,13 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   try {
     const { pathname, searchParams } = new URL(req.url, `http://${HOST}`);
+    // Only answer to this server's own Host name: no DNS rebinding, so another site cannot read the transcript through a
+    // hostname that resolves to 127.0.0.1. Refuse POSTs that a browser marks as coming from another origin (including
+    // "null"): no cross-site chat turns, commands or answers. Requests without Origin (curl, scripts, a local reverse
+    // proxy) are unchanged. Checked by dev/verify-security.sh.
+    const own = [`${HOST}:${PORT}`, `localhost:${PORT}`];
+    if (!own.includes(String(req.headers.host || ''))) return sendJson(res, 421, { error: 'unexpected Host header' });
+    if (req.method === 'POST' && req.headers.origin && !own.map((h) => `http://${h}`).includes(req.headers.origin)) return sendJson(res, 403, { error: 'cross-origin request refused' });
     const isPost = req.method === 'POST' && ['/answer', '/metric', '/frame', '/move', '/touch', '/command', '/chat'].includes(pathname);
     if (req.method === 'GET' && (pathname === '/state' || pathname === '/events') || isPost) {
       let body = null;
