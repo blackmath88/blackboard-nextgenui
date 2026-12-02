@@ -18,7 +18,11 @@ explainers/
   04-growing-workbench/          grow panes by consent (English)
 pilot/
   cli-pilot-v1/                  concept and build plan for the first real build
-  app/                           the build (local Node server, tagged iterations v0.3–v0.10)
+  app/                           the build (local Node server, tagged iterations v0.3–v0.13)
+  foldkit-workbench/             Foldkit workbench + Blackboard studio (studio.html), the current front line
+research/
+  generative-ui-01/              generative UI research lab (compositions, validator, gallery)
+docs/                            handoff, assessments, vision, build session records
 notes/
   summaries/
     generative-ui-shared-state-summary.json   the conversation's session summary
@@ -28,7 +32,25 @@ Each explainer keeps its own `README.md` with its acts, structure and sources. T
 
 The pilot build lives in `pilot/app/` and grows in tagged iterations (`pilot-v0.3` to `pilot-v0.10`; see `pilot/app/CHANGELOG.md` and `pilot/app/REPORT.md`). Run any of them with `cd pilot/app && npm run demo -- v0.N`, or a tag with `bash pilot/app/scripts/try.sh pilot-v0.N`.
 
-## How to open
+## Run it (for a real work case)
+
+`main` is the single source of truth. Everything is runnable from a fresh clone:
+
+```sh
+# Pilot app: local Node server with board + accepted records
+cd pilot/app && npm ci && npm start          # npm run verify = all version checks
+
+# Foldkit workbench + studio
+cd pilot/foldkit-workbench && npm ci && npm run dev   # http://127.0.0.1:4320, studio at /studio.html
+npm run check                                         # typecheck + tests + build
+
+# Generative UI lab
+cd research/generative-ui-01/lab && npm ci && npm run check
+```
+
+Older experiment branches were archived as `archive/<branch-name>` tags on 2026-12-02 (for example `git checkout archive/codex/studio-ux-polish-01`). New work: branch from `main`, merge back.
+
+## How to open the explainers
 
 - Double-click `index.html`. Everything works from `file://`: no build, no server, no dependencies. The pages load Google Fonts if they are online and fall back to system fonts if not.
 - Or serve the folder, for example `python3 -m http.server` in the repo root, then open <http://localhost:8000/>.
