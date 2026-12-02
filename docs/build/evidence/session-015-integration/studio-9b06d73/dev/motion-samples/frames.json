@@ -1,0 +1,52 @@
+[
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0001.jpg",
+    "t": 0
+  },
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0030.jpg",
+    "t": 2408
+  },
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0053.jpg",
+    "t": 4324
+  },
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0054.jpg",
+    "t": 4429
+  },
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0055.jpg",
+    "t": 4528
+  },
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0056.jpg",
+    "t": 4632
+  },
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0057.jpg",
+    "t": 4695
+  },
+  {
+    "scene": "01-stream-and-arrival",
+    "file": "frame-0058.jpg",
+    "t": 4774
+  },
+  {
+    "scene": "04-phone-switch",
+    "file": "frame-0029.jpg",
+    "t": 1991
+  },
+  {
+    "scene": "04-phone-switch",
+    "file": "frame-0070.jpg",
+    "t": 6115
+  }
+]

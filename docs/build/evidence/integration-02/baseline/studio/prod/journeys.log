@@ -1,0 +1,154 @@
+PASS  [phone-360] the answer stays in view on the phone; the Blackboard tab signals new content — <button role="tab" aria-selected="false" type="button">Blackboard<span aria-label="neu" class="unseen"></span></button>
+PASS  [phone-360] the Blackboard holds what the answer produced
+PASS  [phone-360] two selected options offer "Vergleichen" where the thumb or pointer is
+PASS  [phone-360] the selection bar does not cover the pane — overlap 0px
+PASS  [phone-360] acting on a selection returns to the chat to read the answer
+PASS  [phone-360] the next turn uses the selection as context
+PASS  [phone-360] the Blackboard evolved: the comparison is in front — Gegenüberstellung
+PASS  [phone-360] the comparison pane fits without sideways scroll — []
+PASS  [phone-360] narrow matrix: no sideways scroll — []
+PASS  [phone-360] narrow matrix: option names stay pinned while the criteria scroll — {"namesTop":0,"namesVisible":true,"rowVisible":true}
+PASS  [phone-360] a weight edit is marked as yours
+PASS  [phone-360] narrow diagram: a graph overview is shown and fits — []
+PASS  [phone-360] narrow diagram: labels render at a readable size — {"scale":0.97,"font":"11.5px"}
+PASS  [phone-360] narrow diagram: tapping a node shows its details in view — {"top":578,"bottom":682,"vh":740}
+PASS  [phone-360] narrow diagram: the readable outline is still there
+PASS  [phone-360] axe clean: diagram
+PASS  [phone-360] a new turn adds the plan and focuses it — Umsetzungsplan
+PASS  [phone-360] the earlier weight edit survived two turns
+PASS  [phone-360] the timeline carries status from the start — erledigt in Arbeit geplant Risiko Meilenstein
+PASS  [phone-360] a selected card offers its lanes
+PASS  [phone-360] lane buttons are touch-sized — {"w":74,"h":36}
+PASS  [phone-360] the card moved and is marked as moved by you
+PASS  [phone-360] the risk stays flagged on the timeline after the move
+PASS  [phone-360] reassessment answers with the timeline's own numbers
+PASS  [phone-360] the plan is now a second version
+PASS  [phone-360] the Blackboard keeps its scroll position across Chat ↔ Blackboard — 260 → 260
+PASS  [phone-360] after a reload the conversation, panes and the moved card are restored
+PASS  [phone-360] reopening a completed revision clears stale done/doing timeline status
+PASS  [phone-360] "Alle Darstellungen" lists every representation including Überblick — Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan
+PASS  [phone-360] representation chooser focuses the current item
+PASS  [phone-360] End reaches the last representation
+PASS  [phone-360] Home reaches the first representation
+PASS  [phone-360] Escape closes the chooser and restores its trigger
+PASS  [phone-360] Tab leaves and dismisses the chooser
+PASS  [phone-360] choosing a representation restores the trigger focus
+PASS  [phone-360] the overview names decisions, changes and next steps
+PASS  [phone-360] axe clean: overview
+PASS  [phone-360] a code block copies with one tap and confirms — 206 chars
+PASS  [phone-360] no page-level horizontal overflow
+PASS  [phone-360] axe clean: rich-chat
+PASS  [phone-360] no page errors
+PASS  [phone-430] the answer stays in view on the phone; the Blackboard tab signals new content — <button role="tab" aria-selected="false" type="button">Blackboard<span aria-label="neu" class="unseen"></span></button>
+PASS  [phone-430] the Blackboard holds what the answer produced
+PASS  [phone-430] two selected options offer "Vergleichen" where the thumb or pointer is
+PASS  [phone-430] the selection bar does not cover the pane — overlap 0px
+PASS  [phone-430] acting on a selection returns to the chat to read the answer
+PASS  [phone-430] the next turn uses the selection as context
+PASS  [phone-430] the Blackboard evolved: the comparison is in front — Gegenüberstellung
+PASS  [phone-430] the comparison pane fits without sideways scroll — []
+PASS  [phone-430] narrow matrix: no sideways scroll — []
+PASS  [phone-430] narrow matrix: option names stay pinned while the criteria scroll — {"namesTop":0,"namesVisible":true,"rowVisible":true}
+PASS  [phone-430] a weight edit is marked as yours
+PASS  [phone-430] narrow diagram: a graph overview is shown and fits — []
+PASS  [phone-430] narrow diagram: labels render at a readable size — {"scale":1.17,"font":"11.5px"}
+PASS  [phone-430] narrow diagram: tapping a node shows its details in view — {"top":625,"bottom":730,"vh":932}
+PASS  [phone-430] narrow diagram: the readable outline is still there
+PASS  [phone-430] axe clean: diagram
+PASS  [phone-430] a new turn adds the plan and focuses it — Umsetzungsplan
+PASS  [phone-430] the earlier weight edit survived two turns
+PASS  [phone-430] the timeline carries status from the start — erledigt in Arbeit geplant Risiko Meilenstein
+PASS  [phone-430] a selected card offers its lanes
+PASS  [phone-430] lane buttons are touch-sized — {"w":74,"h":36}
+PASS  [phone-430] the card moved and is marked as moved by you
+PASS  [phone-430] the risk stays flagged on the timeline after the move
+PASS  [phone-430] reassessment answers with the timeline's own numbers
+PASS  [phone-430] the plan is now a second version
+PASS  [phone-430] the Blackboard keeps its scroll position across Chat ↔ Blackboard — 260 → 260
+PASS  [phone-430] after a reload the conversation, panes and the moved card are restored
+PASS  [phone-430] reopening a completed revision clears stale done/doing timeline status
+PASS  [phone-430] "Alle Darstellungen" lists every representation including Überblick — Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan
+PASS  [phone-430] representation chooser focuses the current item
+PASS  [phone-430] End reaches the last representation
+PASS  [phone-430] Home reaches the first representation
+PASS  [phone-430] Escape closes the chooser and restores its trigger
+PASS  [phone-430] Tab leaves and dismisses the chooser
+PASS  [phone-430] choosing a representation restores the trigger focus
+PASS  [phone-430] the overview names decisions, changes and next steps
+PASS  [phone-430] axe clean: overview
+PASS  [phone-430] a code block copies with one tap and confirms — 206 chars
+PASS  [phone-430] no page-level horizontal overflow
+PASS  [phone-430] axe clean: rich-chat
+PASS  [phone-430] no page errors
+PASS  [tablet-820] the Blackboard appears beside the chat
+PASS  [tablet-820] the Blackboard holds what the answer produced
+PASS  [tablet-820] two selected options offer "Vergleichen" where the thumb or pointer is
+PASS  [tablet-820] the next turn uses the selection as context
+PASS  [tablet-820] the Blackboard evolved: the comparison is in front — Gegenüberstellung
+PASS  [tablet-820] the comparison pane fits without sideways scroll — []
+PASS  [tablet-820] narrow matrix: no sideways scroll — []
+PASS  [tablet-820] narrow matrix: option names stay pinned while the criteria scroll — {"namesTop":464,"namesVisible":true,"rowVisible":true}
+PASS  [tablet-820] a weight edit is marked as yours
+PASS  [tablet-820] narrow diagram: a graph overview is shown and fits — []
+PASS  [tablet-820] narrow diagram: labels render at a readable size — {"scale":1.12,"font":"11.5px"}
+PASS  [tablet-820] narrow diagram: tapping a node shows its details in view — {"top":594,"bottom":698,"vh":1180}
+PASS  [tablet-820] narrow diagram: the readable outline is still there
+PASS  [tablet-820] axe clean: diagram
+PASS  [tablet-820] a new turn adds the plan and focuses it — Umsetzungsplan
+PASS  [tablet-820] the earlier weight edit survived two turns
+PASS  [tablet-820] the timeline carries status from the start — erledigt in Arbeit geplant Risiko Meilenstein
+PASS  [tablet-820] a selected card offers its lanes
+PASS  [tablet-820] the card moved and is marked as moved by you
+PASS  [tablet-820] the risk stays flagged on the timeline after the move
+PASS  [tablet-820] reassessment answers with the timeline's own numbers
+PASS  [tablet-820] the plan is now a second version
+PASS  [tablet-820] after a reload the conversation, panes and the moved card are restored
+PASS  [tablet-820] reopening a completed revision clears stale done/doing timeline status
+PASS  [tablet-820] "Alle Darstellungen" lists every representation including Überblick — Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan
+PASS  [tablet-820] representation chooser focuses the current item
+PASS  [tablet-820] End reaches the last representation
+PASS  [tablet-820] Home reaches the first representation
+PASS  [tablet-820] Escape closes the chooser and restores its trigger
+PASS  [tablet-820] Tab leaves and dismisses the chooser
+PASS  [tablet-820] choosing a representation restores the trigger focus
+PASS  [tablet-820] the overview names decisions, changes and next steps
+PASS  [tablet-820] axe clean: overview
+PASS  [tablet-820] a code block copies with one tap and confirms — 206 chars
+PASS  [tablet-820] no page-level horizontal overflow
+PASS  [tablet-820] axe clean: rich-chat
+PASS  [tablet-820] no page errors
+PASS  [desktop-1440] the Blackboard appears beside the chat
+PASS  [desktop-1440] the Blackboard holds what the answer produced
+PASS  [desktop-1440] two selected options offer "Vergleichen" where the thumb or pointer is
+PASS  [desktop-1440] the next turn uses the selection as context
+PASS  [desktop-1440] the Blackboard evolved: the comparison is in front — Gegenüberstellung
+PASS  [desktop-1440] the comparison pane fits without sideways scroll — []
+PASS  [desktop-1440] wide matrix: the table is shown
+PASS  [desktop-1440] a weight edit is marked as yours
+PASS  [desktop-1440] wide diagram: selecting a node opens the inspector
+PASS  [desktop-1440] axe clean: diagram
+PASS  [desktop-1440] a new turn adds the plan and focuses it — Umsetzungsplan
+PASS  [desktop-1440] the earlier weight edit survived two turns
+PASS  [desktop-1440] the timeline carries status from the start — erledigt in Arbeit geplant Risiko Meilenstein
+PASS  [desktop-1440] a selected card offers its lanes
+PASS  [desktop-1440] the card moved and is marked as moved by you
+PASS  [desktop-1440] the risk stays flagged on the timeline after the move
+PASS  [desktop-1440] reassessment answers with the timeline's own numbers
+PASS  [desktop-1440] the plan is now a second version
+PASS  [desktop-1440] after a reload the conversation, panes and the moved card are restored
+PASS  [desktop-1440] reopening a completed revision clears stale done/doing timeline status
+PASS  [desktop-1440] "Alle Darstellungen" lists every representation including Überblick — Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan
+PASS  [desktop-1440] representation chooser focuses the current item
+PASS  [desktop-1440] End reaches the last representation
+PASS  [desktop-1440] Home reaches the first representation
+PASS  [desktop-1440] Escape closes the chooser and restores its trigger
+PASS  [desktop-1440] Tab leaves and dismisses the chooser
+PASS  [desktop-1440] choosing a representation restores the trigger focus
+PASS  [desktop-1440] the overview names decisions, changes and next steps
+PASS  [desktop-1440] axe clean: overview
+PASS  [desktop-1440] a code block copies with one tap and confirms — 206 chars
+PASS  [desktop-1440] no page-level horizontal overflow
+PASS  [desktop-1440] axe clean: rich-chat
+PASS  [desktop-1440] no page errors
+
+152 passed, 0 failed → /evidence/prod/journeys

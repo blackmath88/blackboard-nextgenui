@@ -1,0 +1,94 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/pilot/foldkit-workbench[39m
+
+ [32m✓[39m src/workbench/workbench.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 340[2mms[22m[39m
+[90mstderr[2m | src/studio/ux.test.ts[2m > [22m[2mrich Markdown[2m > [22m[2mrenders math to MathML without trusting the source
+[22m[39mWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ [31m❯[39m src/studio/studio.test.ts [2m([22m[2m39 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 865[2mms[22m[39m
+   [32m✓[39m catalogue [2m(3)[22m
+     [32m✓[39m accepts every fixture representation[32m 40[2mms[22m[39m
+     [32m✓[39m refuses unknown node types, oversized lists and bad ids[32m 3[2mms[22m[39m
+     [32m✓[39m evaluates derived values without code and never throws[32m 1[2mms[22m[39m
+   [32m✓[39m director compositions [2m(1)[22m
+     [32m✓[39m produces a valid, materially different workspace for each scenario[32m 45[2mms[22m[39m
+   [31m❯[39m workspace talks back [2m(8)[22m
+     [32m✓[39m selection records context without starting a turn[32m 15[2mms[22m[39m
+     [32m✓[39m an explicit comparison sends the selection and evolves the workspace[32m 26[2mms[22m[39m
+     [32m✓[39m a human budget edit is recalculated locally, survives regeneration and reaches the next turn[32m 101[2mms[22m[39m
+     [32m✓[39m moving a card is a typed, non-inferential interaction until reassessment is requested[32m 18[2mms[22m[39m
+     [32m✓[39m reassessment keeps a flagged risk and states the time the timeline shows[32m 13[2mms[22m[39m
+     [32m✓[39m the representations menu opens, closes on Escape and closes when a pane is chosen[32m 25[2mms[22m[39m
+[31m     [31m×[31m copying a code block marks that block and leaves the conversation untouched[39m[32m 27[2mms[22m[39m
+     [32m✓[39m the scenario comparison fills the reserve delta[32m 17[2mms[22m[39m
+   [32m✓[39m continuity [2m(5)[22m
+     [32m✓[39m a pinned pane is never overwritten; the new version opens beside it[32m 8[2mms[22m[39m
+     [32m✓[39m an unpinned pane keeps history and its identity[32m 7[2mms[22m[39m
+     [32m✓[39m round-trips through storage, and ignores a foreign document[32m 14[2mms[22m[39m
+     [32m✓[39m a refused patch keeps the previous workspace[32m 9[2mms[22m[39m
+     [32m✓[39m the context packet stays bounded[32m 6[2mms[22m[39m
+   [32m✓[39m artifact bridge [2m(4)[22m
+     [32m✓[39m accepts an allowed, well-formed event[32m 3[2mms[22m[39m
+     [32m✓[39m rejects unknown events, unknown methods, nested payloads and oversized messages[32m 3[2mms[22m[39m
+     [32m✓[39m wraps artifact HTML in a no-network content security policy[32m 1[2mms[22m[39m
+     [32m✓[39m an accepted artifact event becomes pending context, not a turn[32m 9[2mms[22m[39m
+   [32m✓[39m cycle B [2m(4)[22m
+     [32m✓[39m the model contract is generated from the runtime schema and its parser uses the same validator[32m 87[2mms[22m[39m
+     [32m✓[39m promotes a reply table into a native pane with a chart, without a turn[32m 126[2mms[22m[39m
+     [32m✓[39m derives an overview of human edits and decisions without a model call[32m 12[2mms[22m[39m
+     [32m✓[39m replays the last accepted artifact state on re-initialisation and bounds reported size[32m 14[2mms[22m[39m
+   [32m✓[39m weights and learning [2m(2)[22m
+     [32m✓[39m a human weight change can flip the recommendation and is explained on request[32m 16[2mms[22m[39m
+     [32m✓[39m learning plan reassessment uses the learning board, not the architecture plan[32m 10[2mms[22m[39m
+   [32m✓[39m replayed model-format replies [2m(2)[22m
+     [32m✓[39m a novel question is composed through the model contract and the host validator[32m 15[2mms[22m[39m
+     [32m✓[39m an out-of-catalogue replay is refused and leaves the workspace untouched[32m 4[2mms[22m[39m
+   [32m✓[39m arranging and drafts [2m(1)[22m
+     [32m✓[39m reorders panes without touching their content and persists the draft[32m 9[2mms[22m[39m
+   [32m✓[39m premium chat behaviour [2m(9)[22m
+     [32m✓[39m streams deterministically: a short think, then whole words[32m 10[2mms[22m[39m
+     [32m✓[39m stopping keeps the visible text and leaves the Blackboard untouched[32m 4[2mms[22m[39m
+     [32m✓[39m escape stops a running answer[32m 4[2mms[22m[39m
+     [32m✓[39m retry replaces the last answer and keeps human edits[32m 14[2mms[22m[39m
+     [32m✓[39m editing the last question replaces that turn[32m 19[2mms[22m[39m
+     [32m✓[39m never shows half a bold marker while streaming, and keeps finished ones[32m 37[2mms[22m[39m
+     [32m✓[39m the overview names next steps that point at real objects[32m 33[2mms[22m[39m
+     [32m✓[39m a stopped answer never keeps references to objects that never arrived[32m 4[2mms[22m[39m
+     [32m✓[39m the overview raises a warning the Blackboard is showing[32m 30[2mms[22m[39m
+ [32m✓[39m src/studio/ux.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1171[2mms[22m[39m
+ [32m✓[39m src/workbench/chat-markdown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/generation/intent.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m src/workbench/chat.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/workbench/workspace-report.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 20[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/studio/studio.test.ts[2m > [22mworkspace talks back[2m > [22mcopying a code block marks that block and leaves the conversation untouched
+[31m[1mAssertionError[22m: expected undefined to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m src/studio/studio.test.ts:[2m147:26[22m[39m
+    [90m145|[39m     [35mconst[39m m0 [33m=[39m [34mstart[39m(starters[[34m0[39m][33m![39m[33m.[39mprompt)
+    [90m146|[39m     const { model, commands } = update(m0, Message.CopiedCode({ key: '…
+    [90m147|[39m     [34mexpect[39m(model[33m.[39mcopied)[33m.[39m[34mtoBeNull[39m()
+    [90m   |[39m                          [31m^[39m
+    [90m148|[39m     expect(run(model, Message.FinishedCopy({ messageId: 'm-1/2' })).co…
+    [90m149|[39m     expect(run(model, Message.FinishedCopy({ messageId: null })).copie…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m85 passed[39m[22m[90m (86)[39m
+[2m   Start at [22m 19:42:31
+[2m   Duration [22m 14.14s[2m (import 32%, environment 31%, transform 29%, tests 7%, setup 1%, worker 1%)[22m
+
+[2mEnvironment [22m [33mhappy-dom was created 7 times[39m[2m · 11.33s total, 31% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

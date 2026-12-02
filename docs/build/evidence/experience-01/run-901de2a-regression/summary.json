@@ -1,0 +1,158 @@
+{
+  "startedAt": "2026-11-29T21:19:55.866Z",
+  "stages": [
+    "guard",
+    "check",
+    "dev",
+    "prod"
+  ],
+  "harnesses": [
+    "acceptance",
+    "ux",
+    "journeys"
+  ],
+  "ports": {
+    "dev": 4330,
+    "prod": 4331
+  },
+  "results": [
+    {
+      "stage": "guard",
+      "name": "guard-test",
+      "ms": 5510,
+      "log": "guard/guard-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "guard",
+      "name": "guard-browser-test",
+      "ms": 6636,
+      "log": "guard/guard-browser-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "typecheck",
+      "ms": 10794,
+      "log": "check/typecheck.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "unit",
+      "ms": 8866,
+      "log": "check/unit.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "build",
+      "ms": 975,
+      "log": "check/build.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 424 owns http://127.0.0.1:4330 (inodes 22825512)"
+    },
+    {
+      "stage": "dev",
+      "name": "acceptance",
+      "ms": 76218,
+      "log": "dev/acceptance.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "ux",
+      "ms": 147075,
+      "log": "dev/ux.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "journeys",
+      "ms": 137978,
+      "log": "dev/journeys.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server-stopped",
+      "ok": true
+    },
+    {
+      "stage": "prod",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 1269 owns http://127.0.0.1:4331 (inodes 22842939)"
+    },
+    {
+      "stage": "prod",
+      "name": "acceptance",
+      "ms": 73673,
+      "log": "prod/acceptance.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "ux",
+      "ms": 133120,
+      "log": "prod/ux.log",
+      "ok": false,
+      "exit": 1,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "journeys",
+      "ms": 127477,
+      "log": "prod/journeys.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "server-stopped",
+      "ok": true
+    }
+  ],
+  "isolation": {
+    "netns": "net:[4026532473]",
+    "userns": "user:[4026532627]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "finishedAt": "2026-11-29T21:32:05.001Z",
+  "ok": false
+}

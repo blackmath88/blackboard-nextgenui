@@ -1,0 +1,13 @@
+Disposable source: /tmp/bb-closure-production-supervised-src.VixPlw
+Evidence: /tmp/bb-closure-production-supervised-evidence.fV4LYa
+PASS  guard/guard-test
+PASS  guard/guard-browser-test
+PASS  check/typecheck
+PASS  check/unit
+PASS  check/build
+PASS  prod/server — pid 375 owns http://127.0.0.1:4331 (inodes 18423252)
+PASS  prod/acceptance
+PASS  prod/ux
+PASS  prod/shots
+PASS  prod/server-stopped
+sandbox: runner exit status 0

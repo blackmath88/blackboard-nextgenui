@@ -1,0 +1,10 @@
+DIAG {"perPhase":{"owned-load":{"http":0,"ws":0},"probe":{"http":0,"ws":0},"api-navigation":{"http":0,"ws":0},"page-navigation":{"http":0,"ws":0},"idle":{"http":0,"ws":0},"teardown":{"http":0,"ws":0}},"ownedLoad":"ok","apiNavigation":"refused-by-guard","pageNavigation":"chrome-error://chromewebdata/","connections":{"4396":[],"4397":[]},"netLogSources":4}
+✔ guarded context blocks foreign HTTP and WebSocket targets; foreign listeners get zero connections (5895.454154ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6563.689092

@@ -27,8 +27,20 @@ cmd() { curl -s -X POST localhost:4780/command -H 'content-type: application/jso
 post() { curl -s -w '\n%{http_code}' -X POST localhost:4780/answer -H 'content-type: application/json' -d "$1"; }
 state() { curl -s "localhost:4780/state${1:-}"; }
 settle() { for i in $(seq 1 100); do [ "$(state | q 'x.extracting')" = "false" ] && return; sleep 0.1; done; }
-# listen <ms>: SSE events into $T/ev.jsonl in the background; returns once the hello has arrived
-listen() { node dev/sse-probe.js listen 4780 "$1" "$T/ev.jsonl" & LISTEN=$!; PIDS+=($!); for i in $(seq 1 50); do grep -q '"hello"' "$T/ev.jsonl" 2>/dev/null && return; sleep 0.05; done; }
+# sse_ready <pid> <file>: wait (bounded, 5 s) for a hello in <file>. The caller truncated <file> before the spawn, so
+# a hello can only come from this subscriber. A subscriber that exits first, or the deadline, is a FAIL, not a pass.
+sse_ready() {
+  for i in $(seq 1 100); do
+    grep -q '"event":"hello"' "$2" 2>/dev/null && return 0
+    kill -0 "$1" 2>/dev/null || { check "SSE subscriber $1 exited before its hello ($2)" false; return 1; }
+    sleep 0.05
+  done
+  check "SSE subscriber $1: no fresh hello within 5 s ($2)" false; return 1
+}
+# listen <ms>: SSE events into $T/ev.jsonl in the background; returns once THIS subscriber's hello has arrived.
+# The file is emptied synchronously first: sse-probe.js only truncates it once node has started, and until then the
+# previous listener's hello would still be there.
+listen() { : > "$T/ev.jsonl"; node dev/sse-probe.js listen 4780 "$1" "$T/ev.jsonl" & LISTEN=$!; PIDS+=($!); sse_ready $LISTEN "$T/ev.jsonl"; }
 endlisten() { wait $LISTEN 2>/dev/null; }
 rev() { node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).rev)' "$DIR/$1"; }
 lines() { grep -c . "$DIR/$1"; }
@@ -56,8 +68,8 @@ check "every hand edit: event and /state showing it within 1 s; /state has the n
 echo "   event latency: median $(q 'x.eventMs.slice().sort((a,b)=>a-b)[5]' < $T/lat.json) ms, max $(q 'Math.max(...x.eventMs)' < $T/lat.json) ms (150 ms of it is the debounce)"
 
 echo "== 3. debounce 150 ms; every client gets every event"
-node dev/sse-probe.js listen 4780 1500 "$T/ev2.jsonl" & L2=$!; PIDS+=($!)
-listen 1500; until grep -q hello "$T/ev2.jsonl" 2>/dev/null; do sleep 0.05; done
+: > "$T/ev2.jsonl"; node dev/sse-probe.js listen 4780 1500 "$T/ev2.jsonl" & L2=$!; PIDS+=($!)
+listen 1500; sse_ready $L2 "$T/ev2.jsonl"
 node -e 'const fs=require("fs"),f=process.argv[1];let s=fs.readFileSync(f,"utf8");for(let i=0;i<5;i++){fs.writeFileSync(f,s.replace(/"text": "write in German[^"]*"/,`"text": "write in German ${i}"`));const t=Date.now();while(Date.now()-t<10){}}' "$DIR/state.json"
 endlisten; wait $L2
 check "5 hand writes within ~50 ms -> exactly 1 state.json event" "$(qa 'x.filter(e=>e.data.file==="state.json").length===1' < $T/ev.jsonl)"
@@ -137,8 +149,8 @@ check "demo serves /state within 30 s: map pane, dec-2 proposed" "$( [ -n "$UP" 
 for i in $(seq 1 20); do grep -q 'Ctrl+C stops' "$T/demo.log" && break; sleep 0.2; done
 FLIP=$(grep -o "node -e '[^']*'" "$T/demo.log" | sed -n 1p); BREAK=$(grep -o "node -e '[^']*'" "$T/demo.log" | sed -n 2p)
 check "try lines: two tabs, the flip and break one-liners point at the demo's own dir" "$(grep -qi 'two tabs' "$T/demo.log" && echo "$FLIP" | grep -q "$(pwd)/.pilot-demo-verify05/state.json" && echo "$BREAK" | grep -q '.pilot-demo-verify05/state.json' && echo true)"
-node dev/sse-probe.js listen 4958 1500 "$T/dev.jsonl" & DL=$!; PIDS+=($!)
-for i in $(seq 1 50); do grep -q hello "$T/dev.jsonl" 2>/dev/null && break; sleep 0.05; done
+: > "$T/dev.jsonl"; node dev/sse-probe.js listen 4958 1500 "$T/dev.jsonl" & DL=$!; PIDS+=($!)
+sse_ready $DL "$T/dev.jsonl"
 eval "$FLIP"; wait $DL
 check "the printed flip one-liner: SSE event for state.json, /state shows dec-2 confirmed" "$(qa 'x.some(e=>e.data.file==="state.json")' < $T/dev.jsonl | grep -q true && curl -s localhost:4958/state | q 'x.items.find(i=>i.id==="dec-2").status==="confirmed"')"
 eval "$BREAK"; sleep 0.4

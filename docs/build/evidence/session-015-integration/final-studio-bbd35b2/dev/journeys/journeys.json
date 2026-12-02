@@ -1,0 +1,948 @@
+{
+  "base": "http://127.0.0.1:4330/studio.html",
+  "startedAt": "2026-11-28T20:18:21.268Z",
+  "engine": "Chrome (Playwright), touch emulation on phones and tablet",
+  "scheme": "light",
+  "viewports": {
+    "phone-360": {
+      "checks": [
+        {
+          "name": "the answer stays in view on the phone; the Blackboard tab signals new content",
+          "ok": true,
+          "detail": "<button role=\"tab\" aria-selected=\"false\" type=\"button\">Blackboard<span aria-label=\"neu\" class=\"unseen\"></span></button>"
+        },
+        {
+          "name": "the Blackboard holds what the answer produced",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two selected options offer \"Vergleichen\" where the thumb or pointer is",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the selection bar does not cover the pane",
+          "ok": true,
+          "detail": "overlap 0px"
+        },
+        {
+          "name": "acting on a selection returns to the chat to read the answer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the next turn uses the selection as context",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard evolved: the comparison is in front",
+          "ok": true,
+          "detail": "Gegenüberstellung"
+        },
+        {
+          "name": "the comparison pane fits without sideways scroll",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow matrix: no sideways scroll",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow matrix: option names stay pinned while the criteria scroll",
+          "ok": true,
+          "detail": "{\"namesTop\":0,\"namesVisible\":true,\"rowVisible\":true}"
+        },
+        {
+          "name": "a weight edit is marked as yours",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "narrow diagram: a graph overview is shown and fits",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow diagram: labels render at a readable size",
+          "ok": true,
+          "detail": "{\"scale\":0.97,\"font\":\"11.5px\"}"
+        },
+        {
+          "name": "narrow diagram: tapping a node shows its details in view",
+          "ok": true,
+          "detail": "{\"top\":578,\"bottom\":682,\"vh\":740}"
+        },
+        {
+          "name": "narrow diagram: the readable outline is still there",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: diagram",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a new turn adds the plan and focuses it",
+          "ok": true,
+          "detail": "Umsetzungsplan"
+        },
+        {
+          "name": "the earlier weight edit survived two turns",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the timeline carries status from the start",
+          "ok": true,
+          "detail": "erledigt in Arbeit geplant Risiko Meilenstein"
+        },
+        {
+          "name": "a selected card offers its lanes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "lane buttons are touch-sized",
+          "ok": true,
+          "detail": "{\"w\":74,\"h\":36}"
+        },
+        {
+          "name": "the card moved and is marked as moved by you",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the risk stays flagged on the timeline after the move",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reassessment answers with the timeline's own numbers",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan is now a second version",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard keeps its scroll position across Chat ↔ Blackboard",
+          "ok": true,
+          "detail": "260 → 260"
+        },
+        {
+          "name": "after a reload the conversation, panes and the moved card are restored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reopening a completed revision clears stale done/doing timeline status",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Alle Darstellungen\" lists every representation including Überblick",
+          "ok": true,
+          "detail": "Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan"
+        },
+        {
+          "name": "representation chooser focuses the current item",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "End reaches the last representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Home reaches the first representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Escape closes the chooser and restores its trigger",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Tab leaves and dismisses the chooser",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "choosing a representation restores the trigger focus",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the overview names decisions, changes and next steps",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: overview",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a code block copies with one tap and confirms",
+          "ok": true,
+          "detail": "206 chars"
+        },
+        {
+          "name": "no page-level horizontal overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: rich-chat",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "axe": {
+        "diagram": [],
+        "overview": [],
+        "rich-chat": []
+      },
+      "smallTargets": {
+        "options": [],
+        "diagram": [
+          {
+            "name": "Artefakt-Brücke",
+            "cls": "inline-link",
+            "w": 90,
+            "h": 20
+          }
+        ],
+        "plan": [
+          {
+            "name": "Ereignisschema: Woche 1 bis 1",
+            "cls": "tl-bar tone-positive",
+            "w": 24,
+            "h": 20
+          },
+          {
+            "name": "Protokoll: Woche 2 bis 3",
+            "cls": "tl-bar tone-accent",
+            "w": 52,
+            "h": 20
+          },
+          {
+            "name": "Kontextpaket: Woche 3 bis 4",
+            "cls": "tl-bar",
+            "w": 52,
+            "h": 20
+          },
+          {
+            "name": "Artefakt-Brücke: Woche 4 bis 6 · 3 W",
+            "cls": "tl-bar tone-caution",
+            "w": 80,
+            "h": 20
+          },
+          {
+            "name": "Wiederherstellung: Woche 6 bis 7",
+            "cls": "tl-bar",
+            "w": 52,
+            "h": 20
+          },
+          {
+            "name": "Review: Woche 8 bis 8",
+            "cls": "tl-bar milestone",
+            "w": 17,
+            "h": 17
+          }
+        ]
+      },
+      "sideways": {
+        "compare": [],
+        "plan": []
+      },
+      "narrowBoard": true
+    },
+    "phone-430": {
+      "checks": [
+        {
+          "name": "the answer stays in view on the phone; the Blackboard tab signals new content",
+          "ok": true,
+          "detail": "<button role=\"tab\" aria-selected=\"false\" type=\"button\">Blackboard<span aria-label=\"neu\" class=\"unseen\"></span></button>"
+        },
+        {
+          "name": "the Blackboard holds what the answer produced",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two selected options offer \"Vergleichen\" where the thumb or pointer is",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the selection bar does not cover the pane",
+          "ok": true,
+          "detail": "overlap 0px"
+        },
+        {
+          "name": "acting on a selection returns to the chat to read the answer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the next turn uses the selection as context",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard evolved: the comparison is in front",
+          "ok": true,
+          "detail": "Gegenüberstellung"
+        },
+        {
+          "name": "the comparison pane fits without sideways scroll",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow matrix: no sideways scroll",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow matrix: option names stay pinned while the criteria scroll",
+          "ok": true,
+          "detail": "{\"namesTop\":0,\"namesVisible\":true,\"rowVisible\":true}"
+        },
+        {
+          "name": "a weight edit is marked as yours",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "narrow diagram: a graph overview is shown and fits",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow diagram: labels render at a readable size",
+          "ok": true,
+          "detail": "{\"scale\":1.17,\"font\":\"11.5px\"}"
+        },
+        {
+          "name": "narrow diagram: tapping a node shows its details in view",
+          "ok": true,
+          "detail": "{\"top\":625,\"bottom\":730,\"vh\":932}"
+        },
+        {
+          "name": "narrow diagram: the readable outline is still there",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: diagram",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a new turn adds the plan and focuses it",
+          "ok": true,
+          "detail": "Umsetzungsplan"
+        },
+        {
+          "name": "the earlier weight edit survived two turns",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the timeline carries status from the start",
+          "ok": true,
+          "detail": "erledigt in Arbeit geplant Risiko Meilenstein"
+        },
+        {
+          "name": "a selected card offers its lanes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "lane buttons are touch-sized",
+          "ok": true,
+          "detail": "{\"w\":74,\"h\":36}"
+        },
+        {
+          "name": "the card moved and is marked as moved by you",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the risk stays flagged on the timeline after the move",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reassessment answers with the timeline's own numbers",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan is now a second version",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard keeps its scroll position across Chat ↔ Blackboard",
+          "ok": true,
+          "detail": "260 → 260"
+        },
+        {
+          "name": "after a reload the conversation, panes and the moved card are restored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reopening a completed revision clears stale done/doing timeline status",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Alle Darstellungen\" lists every representation including Überblick",
+          "ok": true,
+          "detail": "Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan"
+        },
+        {
+          "name": "representation chooser focuses the current item",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "End reaches the last representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Home reaches the first representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Escape closes the chooser and restores its trigger",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Tab leaves and dismisses the chooser",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "choosing a representation restores the trigger focus",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the overview names decisions, changes and next steps",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: overview",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a code block copies with one tap and confirms",
+          "ok": true,
+          "detail": "206 chars"
+        },
+        {
+          "name": "no page-level horizontal overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: rich-chat",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "axe": {
+        "diagram": [],
+        "overview": [],
+        "rich-chat": []
+      },
+      "smallTargets": {
+        "options": [],
+        "diagram": [
+          {
+            "name": "Artefakt-Brücke",
+            "cls": "inline-link",
+            "w": 90,
+            "h": 20
+          }
+        ],
+        "plan": [
+          {
+            "name": "Ereignisschema: Woche 1 bis 1",
+            "cls": "tl-bar tone-positive",
+            "w": 30,
+            "h": 20
+          },
+          {
+            "name": "Protokoll: Woche 2 bis 3",
+            "cls": "tl-bar tone-accent",
+            "w": 65,
+            "h": 20
+          },
+          {
+            "name": "Kontextpaket: Woche 3 bis 4",
+            "cls": "tl-bar",
+            "w": 65,
+            "h": 20
+          },
+          {
+            "name": "Artefakt-Brücke: Woche 4 bis 6 · 3 W",
+            "cls": "tl-bar tone-caution",
+            "w": 99,
+            "h": 20
+          },
+          {
+            "name": "Wiederherstellung: Woche 6 bis 7",
+            "cls": "tl-bar",
+            "w": 65,
+            "h": 20
+          },
+          {
+            "name": "Review: Woche 8 bis 8",
+            "cls": "tl-bar milestone",
+            "w": 17,
+            "h": 17
+          }
+        ]
+      },
+      "sideways": {
+        "compare": [],
+        "plan": []
+      },
+      "narrowBoard": true
+    },
+    "tablet-820": {
+      "checks": [
+        {
+          "name": "the Blackboard appears beside the chat",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard holds what the answer produced",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two selected options offer \"Vergleichen\" where the thumb or pointer is",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the next turn uses the selection as context",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard evolved: the comparison is in front",
+          "ok": true,
+          "detail": "Gegenüberstellung"
+        },
+        {
+          "name": "the comparison pane fits without sideways scroll",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow matrix: no sideways scroll",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow matrix: option names stay pinned while the criteria scroll",
+          "ok": true,
+          "detail": "{\"namesTop\":464,\"namesVisible\":true,\"rowVisible\":true}"
+        },
+        {
+          "name": "a weight edit is marked as yours",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "narrow diagram: a graph overview is shown and fits",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "narrow diagram: labels render at a readable size",
+          "ok": true,
+          "detail": "{\"scale\":1.12,\"font\":\"11.5px\"}"
+        },
+        {
+          "name": "narrow diagram: tapping a node shows its details in view",
+          "ok": true,
+          "detail": "{\"top\":594,\"bottom\":698,\"vh\":1180}"
+        },
+        {
+          "name": "narrow diagram: the readable outline is still there",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: diagram",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a new turn adds the plan and focuses it",
+          "ok": true,
+          "detail": "Umsetzungsplan"
+        },
+        {
+          "name": "the earlier weight edit survived two turns",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the timeline carries status from the start",
+          "ok": true,
+          "detail": "erledigt in Arbeit geplant Risiko Meilenstein"
+        },
+        {
+          "name": "a selected card offers its lanes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the card moved and is marked as moved by you",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the risk stays flagged on the timeline after the move",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reassessment answers with the timeline's own numbers",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan is now a second version",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the conversation, panes and the moved card are restored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reopening a completed revision clears stale done/doing timeline status",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Alle Darstellungen\" lists every representation including Überblick",
+          "ok": true,
+          "detail": "Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan"
+        },
+        {
+          "name": "representation chooser focuses the current item",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "End reaches the last representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Home reaches the first representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Escape closes the chooser and restores its trigger",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Tab leaves and dismisses the chooser",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "choosing a representation restores the trigger focus",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the overview names decisions, changes and next steps",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: overview",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a code block copies with one tap and confirms",
+          "ok": true,
+          "detail": "206 chars"
+        },
+        {
+          "name": "no page-level horizontal overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: rich-chat",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "axe": {
+        "diagram": [],
+        "overview": [],
+        "rich-chat": []
+      },
+      "smallTargets": {
+        "options": [],
+        "diagram": [],
+        "plan": [
+          {
+            "name": "Review: Woche 8 bis 8",
+            "cls": "tl-bar milestone",
+            "w": 17,
+            "h": 17
+          }
+        ]
+      },
+      "sideways": {
+        "compare": [],
+        "plan": [
+          "tl-scroll"
+        ]
+      },
+      "narrowBoard": true
+    },
+    "desktop-1440": {
+      "checks": [
+        {
+          "name": "the Blackboard appears beside the chat",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard holds what the answer produced",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "two selected options offer \"Vergleichen\" where the thumb or pointer is",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the next turn uses the selection as context",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the Blackboard evolved: the comparison is in front",
+          "ok": true,
+          "detail": "Gegenüberstellung"
+        },
+        {
+          "name": "the comparison pane fits without sideways scroll",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "wide matrix: the table is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a weight edit is marked as yours",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "wide diagram: selecting a node opens the inspector",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: diagram",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a new turn adds the plan and focuses it",
+          "ok": true,
+          "detail": "Umsetzungsplan"
+        },
+        {
+          "name": "the earlier weight edit survived two turns",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the timeline carries status from the start",
+          "ok": true,
+          "detail": "erledigt in Arbeit geplant Risiko Meilenstein"
+        },
+        {
+          "name": "a selected card offers its lanes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the card moved and is marked as moved by you",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the risk stays flagged on the timeline after the move",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reassessment answers with the timeline's own numbers",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the plan is now a second version",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "after a reload the conversation, panes and the moved card are restored",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reopening a completed revision clears stale done/doing timeline status",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "\"Alle Darstellungen\" lists every representation including Überblick",
+          "ok": true,
+          "detail": "Überblick, Systemlandkarte, Alternativen, Gegenüberstellung, Umsetzungsplan"
+        },
+        {
+          "name": "representation chooser focuses the current item",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "End reaches the last representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Home reaches the first representation",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Escape closes the chooser and restores its trigger",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "Tab leaves and dismisses the chooser",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "choosing a representation restores the trigger focus",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the overview names decisions, changes and next steps",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: overview",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "a code block copies with one tap and confirms",
+          "ok": true,
+          "detail": "206 chars"
+        },
+        {
+          "name": "no page-level horizontal overflow",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "axe clean: rich-chat",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no page errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "axe": {
+        "diagram": [],
+        "overview": [],
+        "rich-chat": []
+      },
+      "smallTargets": {
+        "options": [],
+        "diagram": [],
+        "plan": [
+          {
+            "name": "Review: Woche 8 bis 8",
+            "cls": "tl-bar milestone",
+            "w": 17,
+            "h": 17
+          }
+        ]
+      },
+      "sideways": {
+        "compare": [],
+        "plan": []
+      },
+      "narrowBoard": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "token": "2772aef3…",
+  "mode": "prod",
+  "pid": 1143,
+  "port": 4331,
+  "origin": "http://127.0.0.1:4331",
+  "inodes": [
+    "22811422"
+  ],
+  "hostNetns": "net:[4026531833]",
+  "hostUserns": "user:[4026531837]",
+  "netns": "net:[4026532473]",
+  "userns": "user:[4026532627]",
+  "evidenceRoot": "/evidence",
+  "chromium": "/usr/bin/chromium",
+  "createdAt": "2026-11-29T21:17:04.483Z"
+}

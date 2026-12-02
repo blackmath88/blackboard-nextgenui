@@ -1,0 +1,82 @@
+== 1. the v0.8 fixture (copy in .pilot-verify-v08c): the map fades after one message, the kanban removal question is due
+LEGACY GUARD: no listener on 4810
+PASS before: kanban is a tab (faded at turn 30), map and index shown, turn 37
+PASS /why map before: last touch click at turn 30, 7 turns since, fades after turn 38 if nobody touches it
+PASS after one message: the map faded (untouched 8 turns), it is still in modules.json with state faded
+PASS ... logged pane_fade map (idle 8, fadeAfterTurns 8, last touch turn 30) and said so in a controller line
+PASS ... and asks once: "Remove the kanban pane?" (pending kanban, pendingKind remove, controller_ask question remove)
+PASS /why map after: faded to a tab at turn 38, the pane_fade line, 8 turns since, threshold 8, removal question at turn 46
+PASS /why: panes line marks the tabs
+PASS the removal question refuses a (always): 400, still pending
+PASS n keeps the kanban as a tab and is recorded like any consent (removals.kanban, consent question remove with id)
+PASS after n the question is not asked again (once per pane)
+PASS /why kanban: the removal question and your no, with sources
+PASS /stats Consent still passes (removal answers are not growth answers)
+PASS every source cited by /why, every pane and every item resolves (CITES OK 209 in 22 explanations)
+== 2. live data: touches, the proposal guard, removal yes/never and growth afterwards
+LEGACY GUARD: no listener on 4810
+PASS setup: index (always) and map (yes) added; each pane starts with lastTouch how added
+PASS POST /touch: chat 400 (never fades), unknown how 400, a pane that is not shown 404
+PASS a touch moves lastTouch and logs pane_touch; a second touch in the same turn writes nothing (changed false, rev 5 kept)
+PASS dec-1 is an unanswered proposal on the map
+PASS the index faded after 3 untouched turns (default); the map, holding dec-1, never faded (its own fadeAfterTurns 4 long passed)
+PASS /why map says why it does not fade: it holds dec-1, a tab would hide a decision; the per-rule threshold is cited
+PASS the removal question for the index came after 2 turns as a tab
+PASS a touch on the tab brings the index back and withdraws its open removal question (system line, controller_withdraw)
+PASS confirming dec-1 is a touch of the map (pane_touch how decide at turn 8)
+PASS 4 turns later the map fades (its rule's fadeAfterTurns 4), and so does the index again (3)
+PASS a proposal arriving in a faded map brings the map back (pane_unfade reason proposal, not a touch, controller line)
+PASS a withdrawn question does not count as asked: the index faded again and, 2 turns later, is asked again
+PASS an answered question is not asked again (once per pane): after n, three more turns, still 2 asks
+== 3. removal yes and never, and what growth does afterwards (fresh dir)
+LEGACY GUARD: no listener on 4810
+PASS index faded after 1 untouched turn, removal question after 1 turn as a tab
+PASS y removes the pane (not in modules.json panes, removals.index yes, pane_remove with answerRef = the consent id)
+PASS after removal the old "always" does not re-add it, and the rule does not ask before the count doubles (6 messages at removal)
+PASS the rule asks again once the count doubled (12 ≥ 2 × 6): a growth question, not an automatic add
+PASS /why index while removed: removed with your answer yes, its rule is asking again
+PASS yes adds a new index pane (a new pane: no removalAsked)
+PASS the new pane fades and is offered for removal again (once per pane, this is a new one)
+PASS x removes it for good: no growth question even after the count more than doubled
+PASS no pane ever left modules.json without a removal consent yes/never (every pane_remove has one)
+PASS /rules and /panes show the removal
+PASS every source cited on live data resolves (CITES OK 37 in 5 explanations)
+PASS without fadeAfterTurns fading is off and /why says so
+== 4. page (headless Chrome): tabs, bring-back, touches, the removal question
+== v08
+PASS kanban is a slim labelled tab (button "▸ kanban"), map and index are full panes
+PASS the tab keeps its place in the layout order (below map and index) and its row shrinks to about one line  ({"k":{"top":719,"h":32,"w":477,"left":787},"mp":{"top":16,"h":344,"w":477,"left":787},"ix":{"top":368,"h":344,"w":477,"left":787}})
+PASS after the message the map is a tab too; the index stays
+PASS the controller says the map faded (a plain controller line, no keys)
+PASS the removal question "Remove the kanban pane?" has y/n/x buttons (no always)  ({"text":"controllerThe kanban pane has been a tab for 8 turns. Remove the kanban pane? (y removes it, the rule may offer it again later; n keeps the tab; x removes it for good)y yesn nox never","keys":["yes","no","never"]})
+PASS the placeholder says y/n/x
+PASS with two tabs the index takes the freed height  ({"mp2":{"top":16,"h":32,"w":477,"left":787},"ix":{"top":368,"h":344,"w":477,"left":787},"ix2":{"top":56,"h":655,"w":477,"left":787}})
+PASS "a" in the empty input does not answer the removal question (it is text)
+PASS a wheel over the index logs pane_touch index scroll at turn 38
+PASS a second touch of the index in the same turn writes nothing new (once per pane per turn)
+PASS a click on the map tab brings the map back at once (58 ms, before the server's answer), with a View Transition
+PASS the server records pane_touch map tab (unfaded) and the map is no longer faded in modules.json
+PASS the removal question for the kanban is still open (touching the map does not answer it)
+PASS reduced motion: Enter on the kanban tab shows the kanban in the same frame, without a View Transition
+PASS ... and touching the kanban while its removal question is open withdraws the question
+PASS focus set by script (no key) is not a touch
+PASS Tab into the index (18 tabs) logs pane_touch index focus at turn 39
+PASS the chat pane has no tab and no touch events (it never fades)
+PASS 800 px with a tab: no horizontal scroll, the tab label on one line inside its strip (32 px high)  ({"hscroll":false,"lines":1,"inside":true,"h":32})
+PASS 820 px with a tab: no horizontal scroll, the tab label on one line inside its strip (32 px high)  ({"hscroll":false,"lines":1,"inside":true,"h":32})
+PASS 1280 px with a tab: no horizontal scroll, the tab label on one line inside its strip (32 px high)  ({"hscroll":false,"lines":1,"inside":true,"h":32})
+PASS all three side panes faded: tabs stacked at the top (16/56/96), column 210 px (at most 18rem), chat 1030 × 735 px of 735  ({"hscroll":false,"chatH":735,"benchH":735,"tops":[16,56,96],"hs":[32,32,32],"w":210,"chatW":1030})
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v08) all passed
+PASS contrast-check.js passes (the tab reuses the checked pane-title and meta pairs)
+== 5. demo v0.8 within 30 s (ports +200, dir .pilot-demo-verify08)
+   up after 1 s
+PASS demo serves /state within 30 s: kanban a tab, map and index shown
+PASS demo: one message fades the map and asks to remove the kanban
+PASS try lines: the tab, /why map, the message that fades the map and the removal question, clicking a tab
+PASS Ctrl+C on the demo leaves no processes on its ports
+
+ALL v0.8 CHECKS PASSED

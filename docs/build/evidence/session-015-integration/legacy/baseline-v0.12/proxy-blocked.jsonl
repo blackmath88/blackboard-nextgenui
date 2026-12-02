@@ -1,0 +1,25 @@
+{"kind":"CONNECT refused without a tunnel","url":"127.0.0.1:5906","at":"2026-11-28T20:04:11.473Z"}
+{"kind":"upgrade refused without a tunnel","url":"http://127.0.0.1:5906/","at":"2026-11-28T20:04:11.479Z"}
+{"kind":"external request refused without DNS or TCP","url":"http://clients2.google.com/time/1/current?cup2key=10:OcKveZAvV_QRp1YRSreFET2AGrw2MPAsXmpqQrIApH4&cup2hreq=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","at":"2026-11-28T20:04:13.702Z"}
+{"kind":"CONNECT refused without a tunnel","url":"www.google.com:443","at":"2026-11-28T20:04:13.758Z"}
+{"kind":"CONNECT refused without a tunnel","url":"update.googleapis.com:443","at":"2026-11-28T20:04:13.904Z"}
+{"kind":"CONNECT refused without a tunnel","url":"127.0.0.1:5903","at":"2026-11-28T20:04:14.441Z"}
+{"kind":"CONNECT refused without a tunnel","url":"android.clients.google.com:443","at":"2026-11-28T20:04:16.932Z"}
+{"kind":"external request refused without DNS or TCP","url":"http://clients2.google.com/time/1/current?cup2key=10:FoacrbIg6ev_bb8ewJh-IZ0SyL3tiOewu6P2o9hC2C8&cup2hreq=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","at":"2026-11-28T20:04:55.226Z"}
+{"kind":"CONNECT refused without a tunnel","url":"www.google.com:443","at":"2026-11-28T20:04:55.349Z"}
+{"kind":"CONNECT refused without a tunnel","url":"update.googleapis.com:443","at":"2026-11-28T20:04:55.420Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:04:56.095Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:04:56.108Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:04:57.045Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:04:57.613Z"}
+{"kind":"CONNECT refused without a tunnel","url":"android.clients.google.com:443","at":"2026-11-28T20:04:57.704Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:04:59.977Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:04:59.991Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:00.320Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:00.875Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:01.969Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:02.054Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:02.058Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:03.602Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:04.036Z"}
+{"kind":"CONNECT refused without a tunnel","url":"content-autofill.googleapis.com:443","at":"2026-11-28T20:05:07.431Z"}

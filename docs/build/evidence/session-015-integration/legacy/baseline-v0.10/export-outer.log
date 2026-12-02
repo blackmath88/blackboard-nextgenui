@@ -1,0 +1,47 @@
+Disposable source: /tmp/bb-integration-baseline-v0-10-src.4baGHk
+Evidence: /tmp/bb-integration-baseline-v0-10-evidence.hNa2CP
+{
+  "mode": "v0.10",
+  "isolation": {
+    "netns": "net:[4026532874]",
+    "userns": "user:[4026532927]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+  },
+  "exit": null,
+  "signal": "SIGKILL",
+  "timedOut": true,
+  "fatal": {
+    "message": "stale owner on 4830",
+    "pid": 2416,
+    "at": "2026-11-28T19:56:32.624Z"
+  },
+  "passes": 44,
+  "failures": [
+    "FAIL local morrow down: fallback to the cloud candidate is blocked (fallback_blocked role frame), frame_error, nothing proposed",
+    "FAIL /model frame frontier pins it: the frame comes from frontier (an explicit choice), recorded as model frontier",
+    "FAIL pinned frontier down: no fallback to morrow (morrow is up), frame_error"
+  ],
+  "skipped": false,
+  "marker": false,
+  "browserMarker": false,
+  "p0Transcript": true,
+  "ok": false,
+  "finishedAt": "2026-11-28T19:59:44.573Z"
+}
+sandbox: runner exit status 1

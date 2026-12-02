@@ -1,0 +1,89 @@
+PASS  [desktop-1440] a design starter is offered
+PASS  [desktop-1440] first visible text before the surface is accepted — {"firstTextMs":501.5,"firstAcceptedSurfaceMs":2651.6,"completeMs":2651.7}
+PASS  [desktop-1440] the answer is labelled as a replay
+PASS  [desktop-1440] the specimen appears inside the answer
+PASS  [desktop-1440] the same surface is open on the Blackboard
+PASS  [desktop-1440] one surface, one tab
+PASS  [desktop-1440] inline and Blackboard start in agreement
+PASS  [desktop-1440] no page overflow (opened) — {"scroll":1440,"inner":1440}
+PASS  [desktop-1440] an inline edit changes the Blackboard
+PASS  [desktop-1440] a local edit starts no answer
+PASS  [desktop-1440] the edit is marked as yours
+PASS  [desktop-1440] arrow keys move the colour choice and keep focus in the group — pane/design.specimen/sp.accent
+PASS  [desktop-1440] the inline preview follows keyboard edits too
+PASS  [desktop-1440] the scale slider responds to the keyboard
+PASS  [desktop-1440] composition switches by keyboard
+PASS  [desktop-1440] keyboard focus is visible on the choice — solid
+PASS  [desktop-1440] every sampled local edit reached the artboard — missed 0
+PASS  [desktop-1440] local edits paint within two frames budget (p95 < 100 ms) — {"colour":{"n":24,"medianDomMs":22.6,"medianPaintMs":49.9,"p95PaintMs":50.1},"scale":{"n":24,"medianDomMs":20.6,"medianPaintMs":50,"p95PaintMs":50.1}}
+PASS  [desktop-1440] pinned surface appears under "Angeheftet"
+PASS  [desktop-1440] another surface takes the focus
+PASS  [desktop-1440] the pinned surface reopens from the rail while its message is scrolled away
+PASS  [desktop-1440] reopened with every human value intact
+PASS  [desktop-1440] the follow-up answer knows the human accent — Stärkere Hierarchie, dieselben Bestandteile. Die Headline wird schwerer und dichter gesetzt, Kicker und Angaben treten zurück, die Ziffer wird zur zweiten Stimm
+PASS  [desktop-1440] the revision opens beside the pinned version
+PASS  [desktop-1440] the new revision is stronger and keeps the accent
+PASS  [desktop-1440] its meta line says Fassung 2
+PASS  [desktop-1440] the revising answer carries the revision inline
+PASS  [desktop-1440] the first answer still shows the pinned version inline
+PASS  [desktop-1440] the packet carries the surface, its revision and value ownership
+PASS  [desktop-1440] comparison: two version columns, oldest first — Fassung 1|Fassung 2
+PASS  [desktop-1440] comparison: each variant row holds both versions at one size, side by side — {"n":4,"cols":["Fassung 1","Fassung 2"],"diff":"Hierarchie: ruhig → starkIhre Werte gelten für beide: Ultramarin · 1,40 · Raster","whole":true,"minWidth":331,"aligned":true}
+PASS  [desktop-1440] comparison: no artboard is cropped and none is smaller than 160 px — min 331px
+PASS  [desktop-1440] comparison: says what changed and that the human values apply to both — Hierarchie: ruhig → starkIhre Werte gelten für beide: Ultramarin · 1,40 · Raster
+PASS  [desktop-1440] pinned original and revision can be seen side by side
+PASS  [desktop-1440] an edit in the comparison repaints both versions
+PASS  [desktop-1440] no page overflow (revision) — {"scroll":1440,"inner":1440}
+PASS  [desktop-1440] stale answer is refused and the surface is untouched
+PASS  [desktop-1440] unsafe colour answer is refused and the surface is untouched
+PASS  [desktop-1440] truncated answer is refused and the surface is untouched
+PASS  [desktop-1440] a stopped answer leaves the Blackboard as it was
+PASS  [desktop-1440] after reload: both versions, the pin and the human accent are back
+PASS  [desktop-1440] a new conversation starts from the proposal, not from the other conversation
+PASS  [desktop-1440] switching back finds the first conversation as it was left — #2438C9
+PASS  [desktop-1440] reduced motion: no transition on the specimen and no pane animation — {"art":"0.001s","body":"0.001s"}
+PASS  [desktop-1440] no page errors
+PASS  [desktop-1440] axe: no violations — {"opened":[],"packet":[],"revision":[]}
+PASS  [desktop-1920] revision keeps the human accent
+PASS  [desktop-1920] no page overflow (revision) — {"scroll":1920,"inner":1920}
+PASS  [desktop-1920] comparison: two version columns, oldest first — Fassung 1|Fassung 2
+PASS  [desktop-1920] comparison: each variant row holds both versions at one size, side by side — {"n":4,"cols":["Fassung 1","Fassung 2"],"diff":"Hierarchie: ruhig → starkTypografische Skala, Vorschlag: 1,50 → 1,62Ihre Werte gelten für beide: Ultramarin","whole":true,"minWidth":397,"aligned":true}
+PASS  [desktop-1920] comparison: no artboard is cropped and none is smaller than 160 px — min 397px
+PASS  [desktop-1920] comparison: says what changed and that the human values apply to both — Hierarchie: ruhig → starkTypografische Skala, Vorschlag: 1,50 → 1,62Ihre Werte gelten für beide: Ultramarin
+PASS  [desktop-1920] the comparison opens from the split control
+PASS  [desktop-1920] no page overflow (compare) — {"scroll":1920,"inner":1920}
+PASS  [desktop-1920] no page errors
+PASS  [desktop-1920] axe: no violations — {"opened":[],"revision":[],"compare":[]}
+PASS  [desktop-1440-dark] revision keeps the human accent
+PASS  [desktop-1440-dark] no page overflow (revision) — {"scroll":1440,"inner":1440}
+PASS  [desktop-1440-dark] comparison: two version columns, oldest first — Fassung 1|Fassung 2
+PASS  [desktop-1440-dark] comparison: each variant row holds both versions at one size, side by side — {"n":4,"cols":["Fassung 1","Fassung 2"],"diff":"Hierarchie: ruhig → starkTypografische Skala, Vorschlag: 1,50 → 1,62Ihre Werte gelten für beide: Ultramarin","whole":true,"minWidth":308,"aligned":true}
+PASS  [desktop-1440-dark] comparison: no artboard is cropped and none is smaller than 160 px — min 308px
+PASS  [desktop-1440-dark] comparison: says what changed and that the human values apply to both — Hierarchie: ruhig → starkTypografische Skala, Vorschlag: 1,50 → 1,62Ihre Werte gelten für beide: Ultramarin
+PASS  [desktop-1440-dark] the comparison opens from the split control
+PASS  [desktop-1440-dark] no page overflow (compare) — {"scroll":1440,"inner":1440}
+PASS  [desktop-1440-dark] no page errors
+PASS  [desktop-1440-dark] axe: no violations — {"opened":[],"revision":[],"compare":[]}
+PASS  [phone-390] the specimen is in the answer on the phone
+PASS  [phone-390] no page overflow (chat) — {"scroll":390,"inner":390}
+PASS  [phone-390] an inline tap edits the surface
+PASS  [phone-390] "Auf dem Blackboard öffnen" switches to the Blackboard with the same state
+PASS  [phone-390] colour targets are at least 24 px on the phone — {"x":18,"y":660.75,"width":28,"height":32}
+PASS  [phone-390] no page overflow (board) — {"scroll":390,"inner":390}
+PASS  [phone-390] the phone revision keeps the human accent
+PASS  [phone-390] no page overflow (revision) — {"scroll":390,"inner":390}
+PASS  [phone-390] no page errors
+PASS  [phone-390] axe: no violations — {"board":[],"revision":[]}
+PASS  [phone-320] the specimen is in the answer on the phone
+PASS  [phone-320] no page overflow (chat) — {"scroll":320,"inner":320}
+PASS  [phone-320] an inline tap edits the surface
+PASS  [phone-320] "Auf dem Blackboard öffnen" switches to the Blackboard with the same state
+PASS  [phone-320] colour targets are at least 24 px on the phone — {"x":18,"y":617,"width":28,"height":32}
+PASS  [phone-320] no page overflow (board) — {"scroll":320,"inner":320}
+PASS  [phone-320] the phone revision keeps the human accent
+PASS  [phone-320] no page overflow (revision) — {"scroll":320,"inner":320}
+PASS  [phone-320] no page errors
+PASS  [phone-320] axe: no violations — {"board":[],"revision":[]}
+
+86 passed, 0 failed → /evidence/dev/experience
+metrics: {"opening1440":{"firstTextMs":501.5,"firstAcceptedSurfaceMs":2651.6,"completeMs":2651.7},"inputToPaint1440":{"colour":{"n":24,"medianDomMs":22.6,"medianPaintMs":49.9,"p95PaintMs":50.1},"scale":{"n":24,"medianDomMs":20.6,"medianPaintMs":50,"p95PaintMs":50.1}},"opening-desktop-1920":{"firstTextMs":524.9,"firstAcceptedSurfaceMs":2675.5,"completeMs":2675.7},"opening-desktop-1440-dark":{"firstTextMs":491.1,"firstAcceptedSurfaceMs":2657.5,"completeMs":2657.6}}

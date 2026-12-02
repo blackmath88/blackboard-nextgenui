@@ -1,0 +1,9 @@
+baseline v0.9-portable 1 False outer 1
+candidate v0.9-portable 0 True outer 0
+baseline v0.10-portable 0 True outer 0
+candidate v0.10-portable 0 True outer 0
+baseline v0.11-portable 0 True outer 0
+candidate v0.11-portable 0 True outer 0
+baseline v0.12-portable 1 False outer 1
+candidate v0.12-portable 1 False outer 1
+PORTABLE MATRIX COMPLETE 8

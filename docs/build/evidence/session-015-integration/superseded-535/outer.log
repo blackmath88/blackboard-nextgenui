@@ -1,0 +1,21 @@
+Disposable source: /tmp/bb-integration-final-src.OdZQnW
+Evidence: /tmp/bb-integration-final-evidence.nNhW9G
+PASS  guard/guard-test
+PASS  guard/guard-browser-test
+PASS  check/typecheck
+PASS  check/unit
+PASS  check/build
+PASS  dev/server — pid 392 owns http://127.0.0.1:4330 (inodes 18820256)
+PASS  dev/acceptance
+PASS  dev/ux
+PASS  dev/shots
+PASS  dev/motion
+PASS  dev/server-stopped
+PASS  prod/server — pid 1637 owns http://127.0.0.1:4331 (inodes 18894928)
+PASS  prod/acceptance
+PASS  prod/ux
+PASS  prod/shots
+PASS  prod/motion
+PASS  prod/server-stopped
+pilot/foldkit-workbench/scripts/verify/sandbox.sh: line 125: evidence: command not found
+sandbox: runner exit status 127

@@ -1,0 +1,164 @@
+{
+  "scope": "Entire pilot/app source, installed npm export, and all executed legacy/namespace guard helpers. Studio UI files were not executed by these legacy cases and may differ as integration progressed.",
+  "executedHelpers": [
+    "legacy-runner.mjs",
+    "legacy-negative.mjs",
+    "legacy-browser-negative.mjs",
+    "legacy-browser.cjs",
+    "legacy-overlay.mjs",
+    "legacy-guard.cjs",
+    "legacy-proxy.cjs",
+    "legacy-chrome.cjs",
+    "legacy-curl.cjs",
+    "legacy-probe.cjs",
+    "sandbox.sh",
+    "guard.mjs"
+  ],
+  "pairs": [
+    {
+      "case": "p0",
+      "baselineExportHead": "be26d3b2fd5f585c81a27d6dae47e1d58f5fe749",
+      "candidateExportHead": "be26d3b2fd5f585c81a27d6dae47e1d58f5fe749",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "p1",
+      "baselineExportHead": "be26d3b2fd5f585c81a27d6dae47e1d58f5fe749",
+      "candidateExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "p2",
+      "baselineExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "candidateExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.3",
+      "baselineExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "candidateExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.4",
+      "baselineExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "candidateExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.5",
+      "baselineExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "candidateExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.6",
+      "baselineExportHead": "441a0de3d2c9ffffc56a520ce0041234dab00a46",
+      "candidateExportHead": "aed242deba751be32f2c453fabc2751362cb72a9",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.7",
+      "baselineExportHead": "aed242deba751be32f2c453fabc2751362cb72a9",
+      "candidateExportHead": "aed242deba751be32f2c453fabc2751362cb72a9",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.8",
+      "baselineExportHead": "aed242deba751be32f2c453fabc2751362cb72a9",
+      "candidateExportHead": "9b06d73e793152acb93516acb6cecb1794945a91",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.9",
+      "baselineExportHead": "9b06d73e793152acb93516acb6cecb1794945a91",
+      "candidateExportHead": "9b06d73e793152acb93516acb6cecb1794945a91",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.10",
+      "baselineExportHead": "9b06d73e793152acb93516acb6cecb1794945a91",
+      "candidateExportHead": "6d46cdabbbcce5c7b638aaebb716c044c85df9ad",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.11",
+      "baselineExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "candidateExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.12",
+      "baselineExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "candidateExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.13",
+      "baselineExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "candidateExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "browser-all",
+      "baselineExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "candidateExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    },
+    {
+      "case": "v0.6-portable",
+      "baselineExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "candidateExportHead": "660264927af766b0dbcc338d3d5c800f51fe8cc7",
+      "comparedFiles": 2087,
+      "equal": true,
+      "differences": [],
+      "fingerprint": "3bb11bc125f51199b4b8f9ccb8d2c1a919de16d95a7d6396eee2e7f5f37496e9"
+    }
+  ],
+  "allEqual": true
+}

@@ -1,0 +1,139 @@
+{
+  "startedAt": "2026-11-29T21:13:41.074Z",
+  "stages": [
+    "guard",
+    "check",
+    "dev",
+    "prod"
+  ],
+  "harnesses": [
+    "experience",
+    "shots"
+  ],
+  "ports": {
+    "dev": 4330,
+    "prod": 4331
+  },
+  "results": [
+    {
+      "stage": "guard",
+      "name": "guard-test",
+      "ms": 5387,
+      "log": "guard/guard-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "guard",
+      "name": "guard-browser-test",
+      "ms": 6523,
+      "log": "guard/guard-browser-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "typecheck",
+      "ms": 10456,
+      "log": "check/typecheck.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "unit",
+      "ms": 8890,
+      "log": "check/unit.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "build",
+      "ms": 907,
+      "log": "check/build.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 423 owns http://127.0.0.1:4330 (inodes 22805515)"
+    },
+    {
+      "stage": "dev",
+      "name": "experience",
+      "ms": 73210,
+      "log": "dev/experience.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "shots",
+      "ms": 97298,
+      "log": "dev/shots.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server-stopped",
+      "ok": true
+    },
+    {
+      "stage": "prod",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 1143 owns http://127.0.0.1:4331 (inodes 22811422)"
+    },
+    {
+      "stage": "prod",
+      "name": "experience",
+      "ms": 64860,
+      "log": "prod/experience.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "shots",
+      "ms": 79490,
+      "log": "prod/shots.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "server-stopped",
+      "ok": true
+    }
+  ],
+  "isolation": {
+    "netns": "net:[4026532473]",
+    "userns": "user:[4026532627]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "finishedAt": "2026-11-29T21:19:28.849Z",
+  "ok": true
+}

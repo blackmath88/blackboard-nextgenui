@@ -1,0 +1,26 @@
+[
+  {
+    "name": "owned CDP and browser navigation succeed",
+    "ok": true
+  },
+  {
+    "name": "browser fetch, image, WebSocket and preconnect foreign paths receive zero TCP",
+    "ok": true
+  },
+  {
+    "name": "JavaScript foreign navigation is blocked before TCP",
+    "ok": true
+  },
+  {
+    "name": "CDP foreign navigation is blocked before TCP",
+    "ok": true
+  },
+  {
+    "name": "second tab owned load and blocked foreign navigation receive zero TCP",
+    "ok": true
+  },
+  {
+    "name": "idle and browser teardown leave the foreign counter at zero",
+    "ok": true
+  }
+]

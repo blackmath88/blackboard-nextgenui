@@ -1,0 +1,90 @@
+{
+  "scope": "Independent native Codex reviewers; read-only source and image/receipt review, not independent harness execution",
+  "reviews": [
+    {
+      "reviewer": "closure_product_review",
+      "source": "initial integration then aed242d working changes",
+      "findings": [
+        "Stop must persist safe visible prefix; repaired and unit-tested",
+        "Code-copy key and heading base are incompatible positional parameters; reconciled with recursive copy keys",
+        "Optimistic code clipboard feedback replaced by FinishedCopy success/failure",
+        "Timeline must clear stale completed/doing tone when reopened",
+        "Menu state must clear on new/recent conversations; repaired",
+        "Session02 brief preserves persistent bidirectional loop and independent Fable exploration"
+      ],
+      "pending": "final combined runtime receipts and focus/reopen journey"
+    },
+    {
+      "reviewer": "closure_safety_review",
+      "source": "legacy guards and matrix04 through v0.4",
+      "findings": [
+        "No remaining host-contact bypass found in reviewed ownership/proxy design; advisory source review",
+        "Candidate P2 seeding assertion differs despite equal app/guard/toolchain sources; timing inference not proven",
+        "Readiness-controlled paired diagnostic proposed without changing original assertion",
+        "Source535 inner passes cannot override outer wrapper127; frozen wrapper and completed rerun required"
+      ],
+      "pending": "complete matrix04, paired P2 diagnostic, final outer statuses"
+    },
+    {
+      "reviewer": "integration_visual_review",
+      "source": "earlier final-dev images, five upstream mobile-round images, integrated aed242d 360px plan-moved image",
+      "findings": [
+        "Pending edit and artifact discussion affordances repaired in initial integration",
+        "360px selection/edit/move dock actions fit and human ownership remains legible",
+        "Long artifact action row risks horizontal clipping;9b06d73 wraps rows and adds measured bounds checks",
+        "Upstream imported images are design evidence, not execution of integrated candidate"
+      ],
+      "pending": "final360light/dark queued artifact images, menu/diagram/tablet states and motion"
+    },
+    {
+      "reviewer": "integration_visual_review",
+      "source": "completed9b dev receipts and sampled captures",
+      "findings": [
+        "89/89 UX checks and19 axe states read",
+        "152 journey checks reported; menu/diagram/820 selection frames legible",
+        "Actual timestamped frame samples: desktop0/2408ms and six4324-4774ms arrivalframes; phone2485/6115ms; no evident clipping or disruptive jumps in sample",
+        "This is frame sampling, not continuous playback or a verdict on every sequence"
+      ],
+      "pending": "newly discovered phone split focus issue fixed inbbd35b2; corrected final receipts pending"
+    },
+    {
+      "reviewer": "closure_product_review",
+      "source": "PR18 e0c85c8 additive evaluator/preparation",
+      "findings": [
+        "Offline preservation acceptable; no runtime/provider wiring",
+        "Old/new ID union admits references to removed objects; source IDs overly broad",
+        "Manual actions differ from studio clamping/reset/provenance semantics",
+        "Continuity denominator excludes missing/refused evolution",
+        "No timeout/cancellation or failed-call reservation; proposedprices/uncheckedusage not hardbudget",
+        "19-step dataset supplements21-turn plan; evaluationcontracts do not constrainFable freedom"
+      ],
+      "disposition": "Preserved experimental package; explicit readiness limitations in preparation/contracts/current brief"
+    },
+    {
+      "reviewer": "closure_safety_review",
+      "source": "portable fixture helper preparation",
+      "findings": [
+        "Plain-object __proto__ filename omission caught before execution; repaired withnull-prototype map andnegative",
+        "Owner-executable semantics distinguished fromgroup bits; edge-case negative added",
+        "Exact-once Gitclauses andsurroundingconjunctspreserved; immutable schema provenance required"
+      ],
+      "pending": "portablepairedruntime and9helpernegativecontrols"
+    },
+    {
+      "reviewer": "closure_product_review",
+      "source": "final5088096, product6602649..bbd35b2",
+      "outcome": "No source-level blocker in labelled focusable regions/inset focus ring. Brief separates offline implementation gates from live authorisation. Advisory source review."
+    },
+    {
+      "reviewer": "integration_visual_review",
+      "source": "finalbbd35b2 production phone split and360 artifact light/dark frames; dev/prod93UX21axe receipts",
+      "outcome": "No blocking visual regression in inspected final frames; expected scroll boundaries and visible actions. Sampled motion only; no continuous playback, real device or assistive technology claim."
+    },
+    {
+      "reviewer": "closure_safety_review",
+      "source": "final portable summary/source equality and integration strategy",
+      "outcome": "Readiness wording accurate: verified studio, not repository-wide merge-ready. Identical exports; v10/v11 pass both, v12 paired drawer failures, v09 baseline fails closed. Ownership publication reliability unresolved; no pending-registration fix. Integrity is fixture preservation, not all-green legacy. No additional safety bypass identified. Read-only evidence review, no execution."
+    }
+  ],
+  "chronology": "Earlier pending fields describe the reviewer state at that checkpoint; final assessments below supersede them, without erasing findings."
+}

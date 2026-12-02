@@ -1,0 +1,81 @@
+LEGACY GUARD: no listener on 4780
+== 1. GET /events: hello with revs, then {file, rev} for own writes (PILOT_DIR=.pilot-verify-v05)
+PASS hello first, with revs of the files in the dir (state.json 4, rules.json 1)
+PASS transcript.jsonl: rev = number of lines, the last event matches the file
+PASS state.json: rev = the file's rev field after the extraction write (5)
+PASS modules.json pushed when the controller asked (rev 1); metrics.jsonl pushed with a line count
+PASS status events: extracting true, then false
+PASS the server's temp files (.<name>.<pid>.<ts>.tmp) are never pushed
+== 2. hand edit of state.json -> SSE event and /state (10 runs; the number is recorded in CHECKS.md)
+   {"eventMs":[155,153,151,151,151,151,153,151,151,152],"stateMs":[168,158,157,155,154,154,157,157,155,154],"ok":true}
+PASS every hand edit: event and /state showing it within 1 s; /state has the new status
+   event latency: median 151 ms, max 155 ms (150 ms of it is the debounce)
+== 3. debounce 150 ms; every client gets every event
+PASS 5 hand writes within ~50 ms -> exactly 1 state.json event
+PASS a second SSE client received the same event
+== 4. server writes bump rev (state.json, modules.json, roles.json)
+PASS decide: state.json rev 5 -> 6
+PASS consent answer: modules.json rev 1 -> 2
+PASS /model: roles.json rev bumped on every write (1 -> 2)
+== 5. a write with a stale rev is rejected (409 stale) and changes nothing
+PASS decide with rev 5 (file is at 6): 409 {stale: true, file: state.json, rev: 6}
+PASS state.json byte-identical after the stale write
+PASS decide with the current rev: 200
+PASS decide without rev (curl, older checks): still accepted
+PASS an already-decided item is a plain 409 (not stale)
+PASS (setup) the index question is pending again
+PASS consent with a stale modules.json rev: 409 stale, still pending
+PASS consent with the current rev: 200, pane added
+PASS /state reports stateRev and modulesRev for the page
+== 6. invalid JSON in hand-edited files never crashes the server; last good version is shown
+PASS broken state.json: /state still answers with the last good items (5), stateError and fileErrors set
+PASS broken state.json: SSE change event with rev null and the error
+PASS deciding while broken: 409 (not stale), file untouched
+PASS a chat turn with extraction leaves the broken file alone
+PASS fixed state.json: no fileErrors
+PASS broken modules.json: /state answers (200) with the last good panes (index) and fileErrors
+PASS broken modules.json: a turn does not overwrite it (controller_error logged)
+PASS broken modules.json: a consent answer -> 409
+PASS broken roles.json: the pin is kept from the last good version (chat still pinned to morrow)
+PASS broken roles.json: the next reply still comes from morrow (no silent unpin)
+PASS the server process survived all of it (same PID, no uncaught error in its log)
+== 7. page (headless Chrome): two tabs, hand edit -> DOM, stale rev, broken files, reconnect, fallback, c/r
+== v05
+PASS both tabs connect to /events (status bar meta says "live")
+PASS c and r typed into the empty input are text and decide nothing
+PASS placeholder no longer offers c/r from the input
+PASS Tab from the input reaches dec-2; the focused proposal is outlined  (4 Tab presses)
+PASS confirm in tab A shows in tab B within 1 s, without a reload  (513 ms after the keypress)
+PASS hand edit of state.json appears in the page within 1 s (3 runs, hand edit -> DOM)  (263, 254, 227 ms)
+PASS hand edit appears in tab A too
+PASS tab B without SSE still shows the old text (setup)
+PASS stale write: rejected (dec-5 still proposed), tab B reloads state and shows a short notice  (state.json changed since this page last saw it (rev 2, now 3); reloaded, try again)
+PASS the stale write is not an error line in the chat
+PASS after the reload the same keypress goes through (dec-5 confirmed)
+PASS broken state.json: notice "file state.json is not valid JSON, showing last good version" within 1 s; cards still shown  (199 ms)
+PASS confirm while state.json is broken: error line, file untouched
+PASS fixing state.json removes the notice  (197 ms)
+PASS broken modules.json: notice, the map pane stays (last good version)  (182 ms)
+PASS fixing modules.json removes the notice
+PASS after a server restart tab A reconnects and shows an edit made while it was down  (860 ms after the restart)
+PASS tab without EventSource: no /events request, meta "ready"
+PASS tab without SSE: reject button -> the card updates (refresh after the action)
+PASS tab without SSE: a proposal from the background extraction appears without a reload (polling)
+PASS tab B (and A) got dec-7 by SSE as well
+PASS no uncaught page errors in tabs B and C
+TIMING tab sync 513 ms; hand edit -> DOM 263, 254, 227 ms
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v05) all passed
+PASS contrast-check.js still passes (notice uses --text on the panel)
+== 8. demo v0.5 within 30 s; the printed one-liners work as printed (ports +200, dir .pilot-demo-verify05)
+   up after 1 s
+PASS demo serves /state within 30 s: map pane, dec-2 proposed
+PASS try lines: two tabs, the flip and break one-liners point at the demo's own dir
+PASS the printed flip one-liner: SSE event for state.json, /state shows dec-2 confirmed
+PASS the printed break one-liner: fileErrors state.json; run again: repaired
+PASS Ctrl+C on the demo leaves no processes on its ports
+
+ALL v0.5 CHECKS PASSED

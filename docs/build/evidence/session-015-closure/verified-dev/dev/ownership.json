@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "token": "d33314ba…",
+  "mode": "dev",
+  "pid": 376,
+  "port": 4330,
+  "origin": "http://127.0.0.1:4330",
+  "inodes": [
+    "18385648"
+  ],
+  "hostNetns": "net:[4026531833]",
+  "hostUserns": "user:[4026531837]",
+  "netns": "net:[4026532871]",
+  "userns": "user:[4026532928]",
+  "evidenceRoot": "/evidence",
+  "chromium": "/usr/bin/chromium",
+  "createdAt": "2026-11-28T18:10:53.119Z"
+}

@@ -1,0 +1,74 @@
+== 1. /why on the v0.7 fixture (copy in .pilot-verify-v07c)
+LEGACY GUARD: no listener on 4800
+PASS /why: one line per shown pane with its rule, the count when asked, your answer and the add
+PASS /why: items summary (16 by a model, task-7 by file edit; dec-8 status by file edit; task-1, task-2 edited)
+PASS /why map: the rule recorded with the pane, citing the pane entry and rules.json
+PASS /why map: the question with its count, threshold and text, the answer, the add, each with its line
+PASS /why index: the full history (asked at 12, no; asked at 24, yes)
+PASS /why dec-2: proposed by morrow (extraction), from your message m-f003 (not the extract event's m-f004), quote found, confirmed by you
+PASS /why dec-8: status set by file edit, 'when is not recorded' (no file_edit event in the fixture), the server last wrote proposed
+PASS /why task-7: added by you (file edit) at the recorded time, citing the file_edit line
+PASS /why task-1: column edited by file edit: the server wrote "todo", the file says "done"
+PASS /why chat: always there, not grown
+PASS /why <unknown>: 400, names the panes and the items
+PASS every source cited by /why, every pane and all 17 items resolves to the line it names (CITES OK 196 in 22 explanations)
+PASS /why is read-only (every file byte-identical after 31 explanations, no file added)
+== 2. live data: a fresh dir, real turns, consent and a decision
+LEGACY GUARD: no listener on 4800
+PASS /why on live data: index and map shown, each from its question and your answer
+PASS /why dec-1: proposed by morrow from your message m-5aa442cf, confirmed by you through the page
+PASS every source cited on live data resolves (CITES OK 67 in 7 explanations)
+== 3. missing or hand-made facts are said plainly
+PASS a hand edit while the server runs: 'text edited by you (file edit) at <ts>', citing the file_edit line
+PASS an item added by hand: 'added by you (file edit) at <ts>' (file_edit line), status set by file edit
+PASS a model item the server never wrote: 'the file says author model · morrow; the server never wrote it'
+PASS a fromMessage that is not in the transcript: 'which is not in transcript.jsonl'
+PASS a pane added by hand without an answer: not shown (/state), /why says 'no recorded answer'
+PASS ... and 'the pane entry has no controller_add event: added by file edit, when is not recorded'
+PASS a hand-written yes (no consent event): shown, and /why says 'written by file edit, when is not recorded'
+PASS rules.json changed after the pane was added: the recorded rule and 'rules.json says messages ≥ 5 now'
+PASS every source cited after the hand edits resolves (CITES OK 95 in 9 explanations)
+PASS broken state.json: /why dec-1 answers (400, names the error), /why says items cannot be explained, the server lives
+PASS broken modules.json: /why map says it cannot explain until the file is fixed
+PASS /why is read-only on live data too
+PASS /help lists /why
+== 4. page (headless Chrome): /why, links, the why? affordance, keyboard, layout at 800/1280/1600 (+820, 1000)
+== v07
+PASS /why: heading, a panes line, one line per pane (index, map, kanban), two item lines, a details hint  (["why the workbench looks like t","panes: chat + index + map + ka","index: messages ≥ 12; asked at","map: decisions ≥ 2; asked at 2","kanban: tasks ≥ 3; asked at 6 ","17 items: 16 proposed by a mod","9 confirmed, 3 rejected, 5 pro","details: /why <pane> (index, m"])
+PASS /why: every statement cites its sources as [file:line …]  ([modules.json panes; modules.json answers] | [modules.json:14 panes index.rule; rules.json:5 rules index; metrics.jsonl:60 controller_ask; transcript.jsonl:33 m-f033; metrics.jsonl:65 consent c-f03; metrics.jsonl:66 controller_add] | [modules.json:5 panes map.rule; rules.json:11 rules map; metrics.jsonl:12 controller_ask; transcript.jsonl:5 m-f005; metrics.jsonl:13 consent c-f01; metrics.jsonl:14 controller_add] | [modules.json:23 panes kanban.rule; rules.json:17 rules kanban; metrics.jsonl:105 controller_ask; transcript.jsonl:52 m-f052; metrics.jsonl:106 consent c-f05; metrics.jsonl:107 controller_add] | [state.json:3 items; metrics.jsonl item_write via extract ×16 (lines 5–121)] | [state.json:3 items; metrics.jsonl decide ×10])
+PASS /why map line: rule decisions ≥ 2, asked at 2 decisions, you said yes, added by the controller
+PASS /why map: the question, the answer and the add, each cited  (["map pane (reasoning map)","shown: listed in modules.json and answered \"yes\" [modules.json:5 panes map; modules.json:33 answers.map]","rule recorded with the pane: decisions ≥ 2 (rules.json says the same now) [modules.json:5 panes map.rule; rules.json:11 rules map]","the controller asked at 2026-10-14T09:05:44.000Z: 2 decisions reached the threshold 2, \"2 decisions so far. Add a reasoning map?\" [metrics.jsonl:12 controller_ask; transcript.jsonl:5 m-f005] show m-f005","you answered \"yes\" at 2026-10-14T09:05:52.000Z (count 2) [metrics.jsonl:13 consent c-f01]","the controller added the pane at 2026-10-14T09:05:52.000Z at count 2, allowed by your answer \"yes\" (c-f01) [metrics.jsonl:14 controller_add; metrics.jsonl:13 consent c-f01]","answer on file: \"yes\" at 2026-10-14T09:05:52.000Z, given by you (recorded: consent c-f01) [modules.json:33 answers.map; metrics.jsonl:13 consent c-f01]","shown (not faded) [modules.json:5 panes map]","no touch recorded: counted from when it was added (2026-10-14T09:05:52.000Z, turn 2) [modules.json:5 panes map]","turns since: 20 (now turn 22; a turn is one message you sent) [transcript.jsonl user lines ×22]","never fades: rules.json sets no fadeAfterTurns (neither for this rule nor as the default) [rules.json (no fadeAfterTurns)]"])
+PASS "show m-f005" scrolls to that message and flashes it
+PASS the "show" link is not logged as an index jump (Usefulness stays honest)
+PASS /why dec-2: proposed by model morrow, from your message m-f003, the quote is in it, confirmed by you  (dec-2 (decision): "the claim stays on local models only", confirmed
+proposed by model morrow at 2026-10-14T09:05:44.000Z (extraction, candidate morrow, model id fake-morrow) [metrics.jsonl:10 item_write dec-2; metrics.jsonl:11 extract]
+from message m-f003 by you at 2026-10-14T09:05:17.000Z [transcript.jsonl:3 m-f003] show m-f003
+quote "Decision: the claim stays on local models only." is in that message [state.json:18 items dec-2; transcript.jsonl:3 m-f003] show m-f003
+confirmed by you at 2026-10-14T09:06:32.000Z (through the page) [metrics.jsonl:18 decide dec-2])
+PASS /why dec-2: a "show m-f003" link
+PASS /why dec-8: the missing fact is said plainly ("set by you (file edit), when is not recorded")
+PASS /why task-7: "added by you (file edit) at 2026-10-16T18:30:04" with the file_edit line cited
+PASS "why?" on the kanban pane bar shows the same lines as /why kanban  (/why kanban, 13 vs 13 lines)
+PASS every pane bar and every card has a "why?" button (a real button, outside the byline)
+PASS Tab reaches the "why?" of the index pane  (18 tabs)
+PASS Enter on it shows /why index
+PASS "c" on the focused "why?" of proposal dec-7 does not confirm it
+PASS 800 px: no horizontal page scroll; no label breaks or overflows its pane; kanban 3 columns 232/232/232 px at 712 px (threshold 420)  ({"brk":[],"over":[],"hscroll":false})
+PASS 820 px: no horizontal page scroll; no label breaks or overflows its pane; kanban stacked at 259 px (threshold 420)  ({"brk":[],"over":[],"hscroll":false})
+PASS 1000 px: no horizontal page scroll; no label breaks or overflows its pane; kanban stacked at 328 px (threshold 420)  ({"brk":[],"over":[],"hscroll":false})
+PASS 1280 px: no horizontal page scroll; no label breaks or overflows its pane; kanban 3 columns 140/140/140 px at 436 px (threshold 420)  ({"brk":[],"over":[],"hscroll":false})
+PASS 1600 px: no horizontal page scroll; no label breaks or overflows its pane; kanban 3 columns 140/140/140 px at 436 px (threshold 420)  ({"brk":[],"over":[],"hscroll":false})
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v07) all passed
+PASS contrast-check.js passes, including the why? button and the /why lines
+== 5. demo v0.7 within 30 s (ports +200, dir .pilot-demo-verify07)
+   up after 1 s
+PASS demo serves /state within 30 s: index, map and kanban grown from the fixtures
+PASS demo /why dec-2 answers from the demo's files
+PASS try lines: /why, /why map, /why dec-2, the why? click
+PASS Ctrl+C on the demo leaves no processes on its ports
+
+ALL v0.7 CHECKS PASSED

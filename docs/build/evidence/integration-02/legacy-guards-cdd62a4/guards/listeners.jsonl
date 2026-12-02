@@ -1,0 +1,10 @@
+{"pid":19,"port":5900,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"52538920","netns":"net:[4026532872]","inodes":["21246383"],"generation":"373a3f95d22300b1c620b0b9"}
+{"pid":27,"port":5907,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"52538942","netns":"net:[4026532872]","inodes":["21246416"],"generation":"8e7007aaf2565e53ad96ad1c"}
+{"pid":115,"port":5900,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"52539117","netns":"net:[4026532872]","inodes":["21246507"],"generation":"06c19b7f5a351a701e60952b"}
+{"pid":123,"port":5910,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"52539135","netns":"net:[4026532872]","inodes":["21244834"],"generation":"19232d8bd37bcba54ffa7720"}
+{"pid":147,"port":5911,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"52539188","netns":"net:[4026532872]","inodes":["21244880"],"generation":"301e27a9b75291189fefb5ce"}
+{"pid":155,"port":5911,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"52539204","netns":"net:[4026532872]","inodes":["21247075"],"generation":"5c3974daeb30cc26ccadc42b"}
+{"pid":686,"port":19335,"role":"proxy","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-proxy.cjs","start":"52540247","netns":"net:[4026532872]","inodes":["21245894"],"generation":"69842ddfb25b9154b4c00348"}
+{"pid":694,"port":5904,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"52540263","netns":"net:[4026532872]","inodes":["21245934"],"generation":"8cfe7301d53d762b5d1642c0"}
+{"pid":702,"port":5904,"role":"probe","script":"/work/pilot/foldkit-workbench/scripts/verify/legacy-probe.cjs","start":"52540285","netns":"net:[4026532872]","inodes":["21247487"],"generation":"955bee2b0729d68497976477"}
+{"pid":717,"port":5905,"role":"fake","script":"/work/pilot/app/dev/fake-model.js","start":"52540322","netns":"net:[4026532872]","inodes":["21249202"],"generation":"635ff8c8ada1df90ce750edb"}

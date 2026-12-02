@@ -1,0 +1,14 @@
+{
+  "revision": "901de2a07f738d2aef2c25c1ced513c0d77446a9",
+  "legacyBaseline": null,
+  "mode": "studio",
+  "runnerArgs": [
+    "--stages",
+    "check,dev,prod",
+    "--harness",
+    "experience,shots"
+  ],
+  "exit": 0,
+  "sourceReceipt": "/tmp/bb-export-evidence.i6ddpggs.source.json",
+  "finishedAt": "2026-11-29T21:19:28.861908+00:00"
+}

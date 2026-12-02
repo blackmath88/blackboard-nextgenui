@@ -1,0 +1,177 @@
+{
+  "startedAt": "2026-11-28T19:24:46.756Z",
+  "stages": [
+    "guard",
+    "check",
+    "dev",
+    "prod"
+  ],
+  "harnesses": [
+    "acceptance",
+    "ux",
+    "shots",
+    "motion"
+  ],
+  "ports": {
+    "dev": 4330,
+    "prod": 4331
+  },
+  "results": [
+    {
+      "stage": "guard",
+      "name": "guard-test",
+      "ms": 5946,
+      "log": "guard/guard-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "guard",
+      "name": "guard-browser-test",
+      "ms": 6965,
+      "log": "guard/guard-browser-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "typecheck",
+      "ms": 14303,
+      "log": "check/typecheck.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "unit",
+      "ms": 10837,
+      "log": "check/unit.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "build",
+      "ms": 1515,
+      "log": "check/build.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 392 owns http://127.0.0.1:4330 (inodes 18820256)"
+    },
+    {
+      "stage": "dev",
+      "name": "acceptance",
+      "ms": 92796,
+      "log": "dev/acceptance.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "ux",
+      "ms": 143889,
+      "log": "dev/ux.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "shots",
+      "ms": 82207,
+      "log": "dev/shots.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "motion",
+      "ms": 56685,
+      "log": "dev/motion.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server-stopped",
+      "ok": true
+    },
+    {
+      "stage": "prod",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 1637 owns http://127.0.0.1:4331 (inodes 18894928)"
+    },
+    {
+      "stage": "prod",
+      "name": "acceptance",
+      "ms": 78857,
+      "log": "prod/acceptance.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "ux",
+      "ms": 154945,
+      "log": "prod/ux.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "shots",
+      "ms": 66250,
+      "log": "prod/shots.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "motion",
+      "ms": 52022,
+      "log": "prod/motion.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "server-stopped",
+      "ok": true
+    }
+  ],
+  "isolation": {
+    "netns": "net:[4026532999]",
+    "userns": "user:[4026533053]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "finishedAt": "2026-11-28T19:37:35.053Z",
+  "ok": true
+}

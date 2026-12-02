@@ -1,0 +1,39 @@
+Disposable source: /tmp/bb-integration-baseline-p0-src.ZTbXL3
+Evidence: /tmp/bb-integration-baseline-p0-evidence.peg4hl
+{
+  "mode": "p0",
+  "isolation": {
+    "netns": "net:[4026532875]",
+    "userns": "user:[4026532929]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+  },
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 0,
+  "failures": [],
+  "skipped": false,
+  "marker": true,
+  "browserMarker": true,
+  "p0Transcript": true,
+  "ok": true,
+  "finishedAt": "2026-11-28T19:32:03.097Z"
+}
+sandbox: runner exit status 0

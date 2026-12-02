@@ -1,0 +1,42 @@
+{
+  "observedAtUTC": "2026-11-28T20:45\u201320:47Z (approximate tool-call window)",
+  "scope": "Read-only systemctl list/show and journalctl for task-owned units",
+  "activeTaskUnits": [],
+  "retainedFailedUnits": "Historical failed runs remain loaded; not restarted or cleared",
+  "completedFinalStudio": {
+    "unit": "blackboard-integration-bbd35b2.service",
+    "journalLocalTimezone": "Europe/Rome UTC+01",
+    "startedUTC": "2026-11-28T20:13:18Z",
+    "finishedUTC": "2026-11-28T20:30:36Z",
+    "wall": "17min 17.233s",
+    "outerExitEvidence": "final-studio-bbd35b2/outer.log",
+    "note": "Successful transient unit unloads; no absent-unit default status used as proof"
+  },
+  "retainedSupervisors": [
+    {
+      "name": "legacy-matrix-04",
+      "activeState": "failed",
+      "result": "exit-code",
+      "exit": 1,
+      "runtimeMax": "90min",
+      "killMode": "control-group"
+    },
+    {
+      "name": "portable",
+      "activeState": "failed",
+      "result": "exit-code",
+      "exit": 1,
+      "runtimeMax": "30min",
+      "killMode": "control-group"
+    },
+    {
+      "name": "stale-repeat",
+      "activeState": "failed",
+      "result": "exit-code",
+      "exit": 1,
+      "runtimeMax": "60min",
+      "killMode": "control-group"
+    }
+  ],
+  "interpretation": "Completed failed supervisors agree with retained legacy failures, not deadline termination."
+}

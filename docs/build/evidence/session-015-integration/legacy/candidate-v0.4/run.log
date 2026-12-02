@@ -1,0 +1,110 @@
+== 1. a turn with a clear decision -> proposed items (dashed in the page: see section 9)
+PASS state.json: dec-1, task-1, src-1 proposed, author model, model morrow
+PASS each item has quote (in the turn), fromMessage (the user line), createdAt; task column todo; source url
+PASS state.json rev 1 after the first write; no temp files left
+PASS GET /state returns items and extracting:false
+PASS metrics: extract event (3 proposed) and an ok model_call for role extract
+PASS structured: true -> request carried response_format
+PASS extraction never sent to the chat model fakes
+PASS structured: false -> no response_format (role marker in the prompt), item still proposed
+== 2. extraction never delays the chat reply (extract fake answers after 4 s)
+PASS chat reply done in < 2.5 s although extraction takes > 4 s (1550 ms)
+PASS right after the reply: assistant line written, no item yet, /state says extracting
+PASS a second chat turn is not blocked either (1512 ms)
+PASS the proposal arrives afterwards (extraction runs queued, one at a time)
+== 3. malformed extractor output writes nothing and is logged
+PASS malformed: no state.json written
+PASS malformed: extract_error reason malformed in metrics.jsonl
+PASS malformed: existing state.json unchanged byte for byte
+== 4. a proposal whose quote is not in the turn is dropped
+PASS badquote: only task-1 written (the decision with the invented quote is dropped)
+PASS badquote: extract_drop reason quote logged
+PASS quote match normalises whitespace and case (fake quotes the sentence verbatim)
+== 5. never more than 3 proposals per turn
+PASS many: 5 items violate the closed schema (maxItems 3) -> nothing written (fail closed)
+PASS many: extract_error reason schema, '5 items, at most 3'
+PASS maxItems 2 in the config: 3 valid items -> 2 written, 1 dropped as maxItems
+PASS no extract event in this run ever proposed more than 3
+== 6. near-duplicates are dropped (of state.json and within the batch); rejected items do not block
+PASS dupes: only the first of 'X' / 'X!' (capitals) / 'the <dec-1 title>' is written (dec-2)
+PASS dupes: two extract_drop duplicate events (one of dec-1, one within the batch)
+PASS hand-edited fields survive the write (_notes, item note), rev bumped 3 -> 4
+PASS ids continue after hand-added ones (task-7 exists -> the next task is task-8)
+PASS a near-duplicate of a REJECTED item is not blocked (proposed again as dec-3)
+== 7. c confirms, r rejects (POST /answer {itemId, decision}): recorded with time and author
+PASS confirm: 200, status confirmed, decidedAt, decidedBy user
+PASS confirm: rev bumped, system line 'dec-3 confirmed: ...', decide metric with author model
+PASS reject task-8 (word 'reject'): status rejected, decidedBy user
+PASS deciding again -> 409; unknown id -> 404; bad decision -> 400
+PASS a hand-added proposal (author user) can be decided too
+== 8. broken hand edit of state.json: reported, never overwritten
+PASS broken state.json: file unchanged, extract_error reason state
+PASS broken state.json: /state reports stateError, chat still works, decide -> 409
+== 9. everyNTurns 2: extraction on every second complete reply only
+PASS everyNTurns 2: no extract call after reply 1
+PASS everyNTurns 2: extract call after reply 2 (dec-1 = turn two)
+== 10. the extract role follows the v0.3 rules (pins, local->cloud block, stall)
+PASS local extract candidate down: fallback to frontier blocked (logged, system line), frontier not asked to extract
+PASS blocked: nothing written, extract_error reason model
+PASS the chat reply itself was unaffected
+PASS allowCloudFallback on extract: frontier extracts, item records model frontier
+PASS /model extract frontier pins the role
+PASS pinned extract: frontier answered although morrow-x is up
+PASS extract stall (stallMs 1000): stall metric role extract, extract_error reason stall, nothing written
+PASS extract stall did not delay the chat reply (1366 ms)
+== 11. consent for map/kanban: counts proposed + confirmed, not rejected; no pane without an answer
+PASS 1 decision, threshold 2: no question
+PASS 2 decisions (proposed): controller asks for the map after the extraction
+PASS no map pane before the answer
+PASS y -> map pane, answer count = 2 decisions (the rule's metric)
+PASS 2 tasks: kanban asked
+PASS n recorded with count 2 (tasks, not messages)
+PASS 3 tasks after no at 2: not asked yet
+PASS 4 tasks (doubled): asked again
+PASS rejected items are not counted (/rules: tasks 2 after rejecting 2 of 4)
+PASS /rules no longer says 'not built yet' for map/kanban
+== 12. page: dashed proposals, c/r keys, buttons, toggle, pickup without reload (headless Chrome)
+== v04
+PASS map pane shown (consented), no kanban pane yet (no answer)
+PASS proposal dec-2: dashed lavender border, "model · morrow", not outlined before it has focus  ({"style":"dashed","color":"rgb(195, 177, 225)","meta":"dec-2 · model · morrow · proposed","selected":false})
+PASS confirmed dec-1: solid mint border  ({"style":"solid","color":"rgb(168, 230, 207)","meta":"dec-1 · model · morrow · confirmed · confirmed by you 10-17 09:02","selected":false})
+PASS rejected dec-3 hidden; pane bar toggle "rejected: 1 (show)"
+PASS toggle shows dec-3 with a solid rose border  ({"style":"solid","color":"rgb(244, 166, 184)","meta":"dec-3 · model · morrow · rejected · rejected by you 10-17 09:03","selected":false})
+PASS toggle hides it again
+PASS non-empty input: c and r stay text, nothing decided
+PASS empty input: c is text and decides nothing
+PASS ArrowDown from the empty input focuses the proposal dec-2, which is then outlined
+PASS c on the focused card confirms it (state.json: confirmed, decidedAt, decidedBy user)  ({"id":"dec-2","kind":"decision","text":"write the letter in German","status":"confirmed","author":"model","model":"morrow","quote":"Decision: write the letter in German.","fromMessage":"m-x1","createdAt":"2026-10-17T09:01:00.000Z","decidedAt":"2026-11-28T19:41:06.388Z","decidedBy":"user"})
+PASS confirmed card turns solid mint, focus stays on the card  ({"style":"solid","color":"rgb(168, 230, 207)","meta":"dec-2 · model · morrow · confirmed · confirmed by you 11-28 19:41","selected":false})
+PASS Escape on a card returns focus to the chat input
+PASS after one message a dashed dec-4 appears and the kanban question asks, without a reload  (1905 ms)
+PASS page loaded once (pickup without navigation)
+PASS kanban question counts proposed + confirmed tasks (3)
+PASS y adds the kanban pane; tasks in columns (task-1 in done)
+PASS hand-added task-1 (author user) is solid and says "you"  ({"style":"solid","color":"rgb(168, 230, 207)","meta":"task-1 · you (file edit) · confirmed","selected":false})
+PASS empty input: r is text and decides nothing
+PASS ArrowDown from the empty input focuses and outlines the newest proposal (task-3)  (task-3)
+PASS r on the focused card rejects it (rejected, decidedBy user) and it is hidden
+PASS ArrowDown on a focused card moves focus to the next card  (task-2)
+PASS Tab from the input reaches the task-2 card, and the focused card is highlighted  (11 Tab presses)
+PASS c on a focused card confirms that card
+PASS reject button works
+PASS map shows decisions as a chain (connector between cards)
+PASS decisions are system lines in the chat
+PASS hand edit of state.json shows without any action: solid, "you", in doing  ({"style":"solid","color":"rgb(168, 230, 207)","meta":"task-9 · you (file edit) · confirmed","selected":false})
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v04) all passed
+PASS contrast-check.js still passes with the item styles
+== 13. demo v0.4 starts within 30 s and shows a proposal after one message (ports +200, dir .pilot-demo-verify04)
+   up after 1 s
+PASS demo serves /state within 30 s
+PASS demo state: map pane shown, dec-2 proposed, nothing pending
+   proposal after 2452 ms
+PASS demo: one message -> dashed dec-4 + task-3 proposed, kanban question pending
+PASS demo printed URL and try-this lines
+PASS Ctrl+C on the demo leaves no processes on its ports
+
+ALL v0.4 CHECKS PASSED

@@ -1,0 +1,117 @@
+== 1. a dir without chats.json behaves as before (one chat, main = transcript.jsonl)
+PASS /state: chats.exists false, one chat (main, transcript.jsonl), its transcript is transcript.jsonl
+PASS items in /state carry no chat field while there is one chat
+PASS a turn in main: the lines go to transcript.jsonl, no chats.json and no chats/ appear
+PASS the item proposed from main has no fromChat (missing = main; state.json keys as before)
+PASS an unknown chat: GET /state?chat=nope -> 404, POST /chat with it -> 404, nothing written
+PASS a path as chat id (../transcript) -> 404
+PASS /chats says one chat so far and how to start another
+== 2. the first new chat creates chats.json (main first, transcript.jsonl untouched) and chats/<id>.jsonl
+PASS /chat new -> chat c-xxxxxx; chats.json {rev 1, chats: [main (transcript.jsonl), c-…]}; chats/<id>.jsonl exists, empty
+PASS metrics: chat_new {chat, file, from main, created: chats.json}
+PASS a second /chat new while that chat is still empty reuses it (no pile of empty chats)
+PASS the turn is in chats/<id>.jsonl (user + assistant), transcript.jsonl is byte for byte what it was
+PASS the model saw only this chat's history ("1 messages in context")
+PASS the shared board: the task records fromChat c-bc254c and a fromMessage that is in chats/c-bc254c.jsonl
+PASS /state?chat=c-bc254c: that chat's 2 lines; /state (main): 117 lines; items carry chat (c-bc254c for the new task, main for the others)
+PASS the title role (morrow) named it after the first reply: chat_rename by model, "call the pharmacy about"
+PASS the turn event carries chat and project-wide counts (lines of all chats)
+PASS a chat you named is never renamed by the title role (title "mine", no chat_rename by model for it)
+== 3. the controller counts every chat; its lines go to the chat of the turn; the question shows everywhere
+LEGACY GUARD: no listener on 4910
+PASS 4 messages over two chats (2 + 2) reach the index threshold 4: the question is asked
+PASS the question line is in chats/c-277cb0.jsonl (the chat of the turn), not in transcript.jsonl
+PASS /state of main has the open question as pendingLine {chat c-277cb0} (the page shows it in every chat)
+PASS /rules counts all chats: messages 4 / 4
+PASS answered y from main: pane added, the system line goes to main (where you answered)
+PASS /chat new [title]: named by you at once (chat_new with title, by user)
+PASS no title role in this config: the title role is not called (no model_call role title)
+== 4. rename, archive (nothing deleted), unarchive; hand edits; a broken chats.json; path safety
+PASS /chat rename letter (in main): titleBy user, chat_rename {by user, was <first sentence>}
+PASS a hand edit of a title shows as named by "you (file edit)"
+PASS /chat archive second (from main): archived true, hidden from /chats, chats/c-277cb0.jsonl unchanged on disk
+PASS /chats all lists it as archived; its lines still count (messages 4 in /rules)
+PASS /chat archive in the chat you are in names the chat to go to (the most recent one left)
+PASS main cannot be archived
+PASS /chat unarchive second: back in the list (archived removed); metrics chat_archive {archived false}
+PASS nothing was ever removed from chats/ (files only added)
+PASS a hand-added entry whose file is not chats/<id>.jsonl, or whose id is a path, is ignored (not listed, 404)
+PASS a broken chats.json: fileErrors names it, the list is the last good version, /chat new refuses, the file is untouched
+PASS a turn in a chat still works while chats.json is broken (last good list)
+PASS fixed by hand: no fileErrors
+== 5. SSE: chats/<id>.jsonl and chats.json changes reach another client; chat_switch
+PASS SSE: change {file chats/c-277cb0.jsonl, rev = its line count} for a hand edit; change {file chats.json} for a rename
+PASS POST /metric chat_switch {from, to, how}: logged with the turn; an unknown chat or from = to -> 400
+PASS an index jump to a message in another chat is logged with its chat
+== 6. the demo fixture: /why cites the chat file and line, every source resolves; /stats over all chats
+LEGACY GUARD: no listener on 4910
+     from message m-f203 by you at 2026-10-17T10:03:20.000Z  [chats/c-invoices.jsonl:1 m-f203]
+     from chat c-invoices "invoices" (chats/c-invoices.jsonl, line 1)  [state.json:242 items task-9; chats.json:22 chats c-invoices; chats/c-invoices.jsonl:1 m-f203]
+PASS /why task-9: from message m-f203 [chats/c-invoices.jsonl:1 m-f203]; from chat c-invoices "invoices" [chats.json:N chats c-invoices]
+PASS /why task-4 (older, no fromChat): the message is cited in transcript.jsonl, and the item names no chat
+PASS /why index: the rule counts messages in all 4 chats; the pane lists the chat you are in
+PASS /why kanban: the turns since are counted over all chats
+   CITES OK 302 in 26 explanations
+PASS every source /why cites resolves (why-cites.js: chats/<id>.jsonl lines, chats.json entries, links into other chats)
+PASS /stats: five verdict lines, then a chats block (measured): 4 chats (1 archived), the chat events; equal to npm run stats
+PASS /stats quiet and usefulness count the messages of every chat (transcript lines of all chats: 117 + 11)
+PASS every item of the v0.12 fixture uses only keys of the schema copy (fromChat included)
+== 7. page (headless Chrome): sidebar, new chat, shared board, chat tags, /why links, two tabs, Alt+S, drawer
+== v12
+PASS the sidebar is open (the project has chats.json): three chats, most recent first; the archived one is not listed  (c-hospital,c-invoices,main)
+PASS main is the current chat at / (aria-current), the title bar says "· letter", the tab title too
+PASS who named each chat: the first sentence (no name yet), model · morrow, you  (first message · 4 msg | model · morrow · 4 msg | you · 88 msg)
+PASS the archived chat sits behind "archived: 1 (show)"
+PASS the shared kanban: tasks from three chats  (task-4,task-5,task-7,task-8,task-9,task-11 | task-3,task-10 | task-1,task-2)
+PASS each card names its chat: task-9 "chat · invoices", task-10 and task-11 the hospital chat, task-4 "chat · letter"  (chat · invoices / chat · The hospital sent the d… / chat · letter)
+PASS 1280 px: the sidebar is its own column left of the bench; the kanban keeps three columns side by side; no horizontal scroll  ({"navRight":232,"benchLeft":240,"kb":421,"cols":[153,153,153],"h":false})
+PASS a click on "invoices": the URL says ?chat=c-invoices, the log is that chat (its lines only), it is marked current
+PASS the board stays the same (it belongs to the project, not the chat)
+PASS metrics.jsonl: chat_switch {from main, to c-invoices, how sidebar}
+PASS "+ new chat": a new chat c-xxxxxx, the URL follows, the log is empty but for the command, chats.json lists it (main stays first)  (c-892155)
+PASS the new chat is at the top of the list and current ("new chat", no messages)
+PASS the task from the new chat appears on the shared kanban, dashed (proposed), tagged with the new chat  (1156 ms)
+PASS state.json: task-12 records fromChat (the new chat) and fromMessage (a line of chats/<id>.jsonl)
+PASS the model saw only this chat: "1 messages in context"
+PASS after the first reply the title role names it: "call the pharmacy about", model · morrow
+PASS transcript.jsonl (main) is untouched byte for byte by everything in the other chats
+PASS the tag on task-9 opens c-invoices and marks the message it came from
+PASS Back returns to the chat before (the log follows the URL)
+PASS /why task-9 cites chats/c-invoices.jsonl and its line, and names the chat  (proposed by model morrow at 2026-10-17T10:03:50.000Z (extraction, candidate morrow, model id fake-morrow) [metrics.jsonl:218 item_write task-9; metrics.jsonl:219 extract] / from message m-f203 by you at 2026-10-17T10:03:20.000Z [chats/c-invoices.jsonl:1 m-f203] show m-f203 / from chat c-invoices "invoices" (chats/c-invoices.jsonl, line 1) [state.json:242 items task-9; chats.json:22 chats c-invoices; chats/c-invoices.jsonl:1 m-f203] show m-f203 / quote "Task: sort the pharmacy receipts by date." is in that message [state.json:242 items task-9; chats/c-invoices.jsonl:1 m-f203] show m-f203)
+PASS its "show m-…" opens c-invoices at that message
+PASS a second tab at ?chat=c-hospital shows that chat (its own log), marked current there
+PASS a task sent in tab 1 (the new chat) appears on the board in tab 2, which stays in c-hospital  (994 ms)
+PASS the list in tab 2 follows by SSE: the new chat is first there (most recent activity) with its name
+PASS a reload keeps tab 2 in c-hospital
+PASS tab 1 is still in the new chat (each tab has its own chat)
+PASS an open question asked in c-hospital shows in the new chat too, with its y/n/x buttons and "asked in chat …"
+PASS n from the empty input answers it here: removals.index "no", the system line goes to this chat (not to main, not to c-hospital)
+PASS Alt+S from the empty input focuses the current chat in the sidebar
+PASS ↓ moves to the next chat, Escape returns to the input  (c-hospital)
+PASS Alt+S with text in the input does nothing (focus and text stay)
+PASS /chat rename pharmacy: chats.json title, named by you (chat_rename by user)
+PASS /chat archive: hidden from the list, you are taken to the most recent chat left, chats/<id>.jsonl still there unchanged
+PASS "archived: 2 (show)" lists both archived chats
+PASS /chat unarchive pharmacy: back in the list
+FAIL 820 px: the sidebar is a closed drawer, the ☰ button in the title bar opens it; no horizontal scroll
+PASS ☰ opens the drawer over the page (fixed), no horizontal scroll  ({"open":true,"fixed":true,"w":288,"h":false})
+PASS a chat picked in the drawer opens and the drawer closes
+PASS Alt+S opens the drawer and focuses the current chat; Escape closes it again
+PASS light mode: the current chat keeps its marker (lavender edge on the bar colour)
+PASS nothing was deleted: every chat file of the fixture is still there, main byte for byte
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+1 BROWSER CHECK(S) FAILED
+FAIL browser checks (v12) all passed
+PASS contrast-check.js passes, with the sidebar pairs (both themes)
+== 8. demo v0.12 within 30 s (ports +300, dir .pilot-demo-verify12)
+   up after 1 s
+PASS demo serves within 30 s: 4 chats (3 listed, 1 archived), tasks from 3 chats on the board, chats/ seeded
+PASS demo: a new chat and a task in it land on the shared board with fromChat
+PASS try lines: the sidebar, + new chat with a Task, the chat tag, a second tab, Alt+S, the drawer
+PASS Ctrl+C on the demo leaves no processes on its ports
+error: Could not access 'HEAD'
+FAIL make-fixture-v12.js is deterministic; its main transcript is the v0.11 one byte for byte; the v0.11 fixture is untouched
+
+2 v0.12 CHECK(S) FAILED

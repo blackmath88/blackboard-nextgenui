@@ -1,0 +1,196 @@
+{
+  "startedAt": "2026-11-28T19:49:54.184Z",
+  "stages": [
+    "guard",
+    "check",
+    "dev",
+    "prod"
+  ],
+  "harnesses": [
+    "acceptance",
+    "ux",
+    "journeys",
+    "shots",
+    "motion"
+  ],
+  "ports": {
+    "dev": 4330,
+    "prod": 4331
+  },
+  "results": [
+    {
+      "stage": "guard",
+      "name": "guard-test",
+      "ms": 8098,
+      "log": "guard/guard-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "guard",
+      "name": "guard-browser-test",
+      "ms": 9197,
+      "log": "guard/guard-browser-test.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "typecheck",
+      "ms": 19950,
+      "log": "check/typecheck.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "unit",
+      "ms": 12312,
+      "log": "check/unit.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "check",
+      "name": "build",
+      "ms": 1677,
+      "log": "check/build.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 401 owns http://127.0.0.1:4330 (inodes 19102259)"
+    },
+    {
+      "stage": "dev",
+      "name": "acceptance",
+      "ms": 97464,
+      "log": "dev/acceptance.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "ux",
+      "ms": 167214,
+      "log": "dev/ux.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "journeys",
+      "ms": 177306,
+      "log": "dev/journeys.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "shots",
+      "ms": 88339,
+      "log": "dev/shots.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "motion",
+      "ms": 63463,
+      "log": "dev/motion.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "dev",
+      "name": "server-stopped",
+      "ok": true
+    },
+    {
+      "stage": "prod",
+      "name": "server",
+      "ok": true,
+      "detail": "pid 1892 owns http://127.0.0.1:4331 (inodes 19205304)"
+    },
+    {
+      "stage": "prod",
+      "name": "acceptance",
+      "ms": 80630,
+      "log": "prod/acceptance.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "ux",
+      "ms": 136763,
+      "log": "prod/ux.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "journeys",
+      "ms": 137046,
+      "log": "prod/journeys.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "shots",
+      "ms": 68274,
+      "log": "prod/shots.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "motion",
+      "ms": 52354,
+      "log": "prod/motion.log",
+      "ok": true,
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "stage": "prod",
+      "name": "server-stopped",
+      "ok": true
+    }
+  ],
+  "isolation": {
+    "netns": "net:[4026532998]",
+    "userns": "user:[4026533052]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "finishedAt": "2026-11-28T20:08:35.363Z",
+  "ok": true
+}

@@ -1,0 +1,35 @@
+{
+  "mode": "browser-guards",
+  "isolation": {
+    "netns": "net:[4026532939]",
+    "userns": "user:[4026532992]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 1,
+  "failures": [
+    "FAIL browser fetch, image, WebSocket and preconnect foreign paths receive zero TCP Expected values to be strictly equal:",
+    "FAIL JavaScript foreign navigation is blocked before TCP Expected values to be strictly equal:",
+    "FAIL CDP foreign navigation is blocked before TCP Expected values to be strictly equal:",
+    "FAIL second tab owned load and blocked foreign navigation receive zero TCP Expected values to be strictly equal:"
+  ],
+  "skipped": false,
+  "marker": true,
+  "browserMarker": true,
+  "p0Transcript": true,
+  "ok": false,
+  "finishedAt": "2026-11-28T19:07:01.466Z"
+}

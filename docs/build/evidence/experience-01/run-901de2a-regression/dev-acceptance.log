@@ -1,0 +1,84 @@
+PASS  architecture: options pane composed
+PASS  architecture: reply references workspace objects
+PASS  selection does not start a turn
+PASS  compare: new pane focused
+PASS  compare: reply names both options
+PASS  investigate diagram node
+PASS  ask why on a decision
+PASS  weight edit re-ranks the matrix locally
+PASS  weight change explained as a flipped recommendation
+PASS  card move is local
+PASS  reassess plan after move
+PASS  assumption edit recalculates locally — Reserve 70k CHF → Reserve −40k CHF
+PASS  assumption edit makes no turn
+PASS  interpretive copy follows the state (overdrawn warning, no stale advice) — Überzeichnet
+PASS  implications cite the human value
+PASS  later turn still uses the edit
+PASS  promote: reply table becomes a pane with a chart
+PASS  promote makes no turn
+PASS  overview lists the human edit
+PASS  split shows pinned pane beside focus
+PASS  split fits the viewport — 1440
+PASS  source relevance
+PASS  artifact: storage, host DOM and network blocked — Speicher: gesperrt · Host-DOM: gesperrt · Netzwerk: gesperrt
+PASS  artifact event becomes pending context, no turn
+PASS  rogue frame cannot inject an event — Simulator-Szenario: 12 WochenVerwerfenIm Gespräch aufgreifen
+PASS  host cannot read artifact document (opaque origin) — null
+PASS  artifact context reaches the reply
+PASS  artifact state survives remount (host replays last accepted state) — weeks=12 buddy=false
+PASS  learning plan composed (calculator + timeline + board + resources)
+PASS  learning hours recalculate locally
+PASS  learning implications use the edited hours
+PASS  learning reassessment warns about the dependency
+PASS  replay: novel question composed via model contract
+PASS  keyboard selection reaches the context tray
+PASS  replay pane weights flip the recommendation
+PASS  out-of-catalogue representation refused in the UI, workspace kept
+PASS  reload keeps state byte-identical
+PASS  reload keeps human budget edit
+PASS  reload keeps moved card
+PASS  reload keeps pins
+PASS  reopened conversation keeps its focused pane — Szenarien
+PASS  reopened budget shows the edit
+PASS  phone: selecting on the Blackboard shows a selection bar with actions
+PASS  phone: the matrix compares options in a narrow grid with pinned totals
+PASS  phone: the options pane has no sideways scroll — []
+PASS  phone: scrolled to the matrix, its verdict, pinned option names and totals are on screen together — {"names":[{"text":"Ereignisprotokoll","seen":true},{"text":"CRDT-Dokument","seen":true},{"text":"Direkte Aufrufe","seen":true}],"totals":[{"text":"39","seen":true},{"text":"44","seen":true},{"text":"25","seen":true}],"verdict":[{"text":"Vorn","seen":true},{"text":"CRDT-Dokument","seen":true},{"text":"44 von 55 Punkten","seen":true}]}
+PASS  phone: the diagram reads as a layered outline
+PASS  phone: the diagram pane has no sideways scroll — []
+PASS  phone: choosing a node shows its details and connections under the graph overview
+PASS  no horizontal overflow at 390 px — {"split":1440,"phoneChat":390,"phoneBoard":390,"phoneMatrix":[],"phoneDiagram":[]}
+PASS  no horizontal overflow at 1024 px
+PASS  artifact network attempt refused by CSP (console evidence) — 6 CSP refusals
+PASS  "/" focuses the composer
+PASS  Shift+Enter adds a line without sending
+PASS  composer grows with multiline text — 60 px
+PASS  streaming starts with a thinking state
+PASS  streamed text never shows raw markdown markers — Der Kern ist eine Frage der Autorität: Wer darf den gemeinsamen Zustand veränder
+PASS  streamed references show labels, never raw ids
+PASS  Esc stops the answer, keeps the text, leaves the Blackboard untouched
+PASS  retry replaces the stopped answer (one question, one answer)
+PASS  copy puts readable text on the clipboard — Der Kern ist eine Frage der **Autorität**: Wer darf den geme
+PASS  copy confirms in place
+PASS  hovering a chat reference marks the Blackboard object
+PASS  hovering a Blackboard object marks its chat reference
+PASS  ArrowUp edits the last question
+PASS  Esc cancels editing
+PASS  scrolling up during a stream holds the reading position — scrollTop 0
+PASS  a jump-to-latest control appears while away
+PASS  jump returns to the end
+PASS  reduced motion collapses animations and transitions — {"body":"0.001s","tab":"0.001s"}
+PASS  no page errors
+PASS  axe: no violations in any scanned state
+
+72 passed, 0 failed → /evidence/dev/acceptance
+axe: {
+  empty: 'clean',
+  architecture: 'clean',
+  budget: 'clean',
+  research: 'clean',
+  learning: 'clean',
+  'phone-architecture': 'clean',
+  'dark-architecture': 'clean',
+  interaction: 'clean'
+}

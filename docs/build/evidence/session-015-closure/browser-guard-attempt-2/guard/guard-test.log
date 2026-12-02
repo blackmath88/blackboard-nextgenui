@@ -1,0 +1,39 @@
+✔ isolation proof rejects the host namespace ids (2.82611ms)
+✔ environment allow-list rejects inherited proxy, NODE_OPTIONS, PILOT_*, BLACKBOARD_UNIBAS (0.751918ms)
+✔ browser allow-lists: owned origin and ws://127.0.0.1:<port> only (0.871438ms)
+✖ launch options: port-scoped resolver rule, no duplicate --disable-features, API navigation allow-list (2.361182ms)
+✔ missing proof refuses before anything is contacted (1.029215ms)
+✔ positive control: owned server starts on a free port and reports ready (325.216522ms)
+✔ occupied port: collision-specific refusal (exit 23) and the occupant receives zero connections (318.731863ms)
+✔ owned server: valid proof passes; wrong URL, token, file mode and foreign listeners are refused with zero contact (415.617456ms)
+✔ dead child and replaced listener are refused; the replacement receives zero connections (315.206025ms)
+✔ all three harness entrypoints refuse (exit 3) without proof, before any browser launch (1851.371762ms)
+✔ owned server refuses to run without an IPC channel (265.66043ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3694.296306
+
+✖ failing tests:
+
+test at scripts/verify/guard.test.mjs:90:1
+✖ launch options: port-scoped resolver rule, no duplicate --disable-features, API navigation allow-list (2.361182ms)
+  AssertionError [ERR_ASSERTION]: blob:http://127.0.0.1:4330/x
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///work/pilot/foldkit-workbench/scripts/verify/guard.test.mjs:99:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

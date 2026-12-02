@@ -1,0 +1,17 @@
+PASS owned CDP and browser navigation succeed
+FAIL browser fetch, image, WebSocket and preconnect foreign paths receive zero TCP Expected values to be strictly equal:
+
+'tcp\n' !== ''
+
+FAIL JavaScript foreign navigation is blocked before TCP Expected values to be strictly equal:
+
+'tcp\n' !== ''
+
+FAIL CDP foreign navigation is blocked before TCP Expected values to be strictly equal:
+
+'tcp\n' !== ''
+
+FAIL second tab owned load and blocked foreign navigation receive zero TCP Expected values to be strictly equal:
+
+'tcp\n' !== ''
+

@@ -1,0 +1,19 @@
+✔ isolation proof rejects the host namespace ids (2.240509ms)
+✔ environment allow-list rejects inherited proxy, NODE_OPTIONS, PILOT_*, BLACKBOARD_UNIBAS (0.706452ms)
+✔ browser allow-lists: owned origin and ws://127.0.0.1:<port> only (0.774372ms)
+✔ launch options: host-only resolver rule (not a port firewall), no duplicate --disable-features, API navigation allow-list (0.97337ms)
+✔ missing proof refuses before anything is contacted (1.024111ms)
+✔ positive control: owned server starts on a free port and reports ready (415.964641ms)
+✔ occupied port: collision-specific refusal (exit 23) and the occupant receives zero connections (313.739507ms)
+✔ owned server: valid proof passes; wrong URL, token, file mode and foreign listeners are refused with zero contact (570.15862ms)
+✔ dead child and replaced listener are refused; the replacement receives zero connections (347.416138ms)
+✔ all six harness entrypoints refuse (exit 3) without proof, before any browser launch (4531.015805ms)
+✔ owned server refuses to run without an IPC channel (331.155096ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6695.859915

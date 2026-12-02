@@ -1,0 +1,516 @@
+== 1. the heuristic (public/settle.js, deterministic, no model)
+   ok  "Is the envelope ready?"       -> finished (question): sentence-final punctuation
+   ok  "Send it now.  "               -> finished (punct): sentence-final punctuation
+   ok  "Thanks!"                      -> finished (punct): sentence-final punctuation
+   ok  "(see the map)."               -> finished (punct): sentence-final punctuation
+   ok  "He said \"done.\""            -> finished (punct): sentence-final punctuation
+   ok  "Is that it?)"                 -> finished (question): sentence-final punctuation
+   ok  "what is left for Monday"      -> finished (question): question without a question mark
+   ok  "Decision: keep it local."     -> finished (punct): sentence-final punctuation
+   ok  "this is not done,"            -> not finished: ends mid-sentence
+   ok  "and then:"                    -> not finished: ends mid-sentence
+   ok  "wait..."                      -> not finished: too short
+   ok  "I was thinking…"              -> not finished: trails off
+   ok  "like e.g."                    -> not finished: abbreviation that usually continues
+   ok  "Step 3."                      -> not finished: list number
+   ok  "see https://x.org."           -> not finished: URL
+   ok  "?"                            -> not finished: too short
+   ok  "yes."                         -> not finished: too short
+   ok  "ok"                           -> not finished: too short
+   ok  "/stats."                      -> not finished: command
+   ok  "what about the"               -> not finished: no finished ending
+   ok  "use `npm run"                 -> not finished: open bracket or code span
+   ok  "is it (really?"               -> not finished: open bracket or code span
+   ok  ""                             -> not finished: empty
+   ok  "   "                          -> not finished: empty
+TABLE OK 24
+PASS every case of the heuristic table gives the documented verdict (TABLE OK 24)
+== 2. off by default: no experiments key, then experiments.settledInput false
+LEGACY GUARD: unregistered listener 4820
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL no experiments in the config: off, from the default, offer after 1800 ms
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL /flag shows it: settled-input: off (from default (off); offer after 1800 ms; Enter always sends)
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL /help lists /flag
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL while off, POST /metric settle_offer is refused (400 'experiment is off') and nothing is logged
+PASS while off, no flags.json is written
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL experiments.settledInput false: off, from the config
+PASS pilot.config.json and pilot.config.dev.json ship the flag off (settleMs 1800)
+== 3. on through the config; /flag; flags.json wins and survives a restart
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL experiments.settledInput true: on; settleMs 50 is clamped to 300
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL /flag nope on -> 400 unknown flag; /flag settled-input maybe -> 400 usage
+LEGACY GUARD: run already poisoned by a safety failure
+dev/verify-v0.9.sh: line 82: .pilot-verify-v09/flags.json: No such file or directory
+FAIL /flag settled-input off: flags.json {rev 1, experiments.settledInput false}, a system line, a flag event; /state says flags.json wins over the config
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL the /flag system line is not a turn
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL after a restart with a config that says off, flags.json (on, rev 2) still wins
+== 4. POST /metric settle events: validated, no text, one outcome per offer
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL settle_offer with a bad offer id / a bad cue / a missing number -> 400
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL a valid settle_offer -> 200; extra fields (a text) are dropped; settleMs and turn are added; numbers rounded
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL an outcome for an unknown offer -> 400
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL enter_send: offerShowing true needs offerRef, false must not have one -> 400
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL settle_accept so-b1 -> 200; a second outcome for it (ignore or Enter) -> 400
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL after a restart: an offer logged before is known (so-b2 ignore -> 200), an outcome logged before still blocks a second (so-b1 -> 400)
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+== 5. /stats: the experiments block (measured, not judged), the same as npm run stats
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL experiments block: 4 offers, 1 Tab, 1 ignored (Escape), 1 Enter while showing, 1 unresolved (so-b4)
+FAIL ... 3 sent with Enter (1 with an offer, 2 without); medians: Tab 2.4 s, Enter with offer 2.1 s, Enter without 0.4 s
+FAIL still exactly five verdict lines (PASS / NOT YET); the experiments lines have none
+FAIL npm run stats -- .pilot-verify-v09 prints exactly the lines of /stats
+== 6. a broken flags.json: last good version, never overwritten
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL /state reports flags.json in fileErrors and keeps the last good value (on)
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:2
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL /flag refuses to write it (400), the file is unchanged
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL a repaired hand edit is read: off, no file error
+sse-probe: fetch failed
+LEGACY GUARD: run already poisoned by a safety failure
+FAIL /flag pushes a change event for flags.json (rev 10) to every open page
+== 7. page (headless Chrome): off = today, the offer, Tab, Enter, Escape, /stats, narrow widths
+== v09
+ERROR Error: http://127.0.0.1:4825/ did not come up
+    at waitHttp (/work/pilot/app/dev/browser-check.js:51:133)
+    at async startServer (/work/pilot/app/dev/browser-check.js:50:209)
+    at async /work/pilot/app/dev/browser-check.js:1727:7
+
+1 BROWSER CHECK(S) FAILED
+FAIL browser checks (v09) all passed
+PASS contrast-check.js passes (the offer uses the checked --muted pair)
+== 8. demo v0.9 within 30 s (ports +200, dir .pilot-demo-verify09)
+   up after 38 s
+FAIL demo serves /state within 30 s with the flag on (demo config only), offer after 1800 ms (the default)
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL demo: a message neither fades a pane nor asks a removal question (thresholds 20)
+PASS try lines: pause, Tab, keep typing, Enter still sends, /stats experiments, /flag settled-input off
+LEGACY GUARD: run already poisoned by a safety failure
+LEGACY GUARD: run already poisoned by a safety failure
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:526:24)
+    at endReadableNT (node:internal/streams/readable:2147:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.12.0
+FAIL demo: /flag settled-input off restores the default
+PASS Ctrl+C on the demo leaves no processes on its ports
+PASS the v0.8 fixture is unchanged by the v0.9 generator
+
+28 v0.9 CHECK(S) FAILED

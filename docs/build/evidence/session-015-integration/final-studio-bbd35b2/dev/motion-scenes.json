@@ -1,0 +1,1872 @@
+[
+  {
+    "name": "01-stream-and-arrival",
+    "title": "Antwort streamt, Blackboard entsteht (1440 px)",
+    "frames": [
+      {
+        "file": "frame-0001.jpg",
+        "t": 0
+      },
+      {
+        "file": "frame-0002.jpg",
+        "t": 72
+      },
+      {
+        "file": "frame-0003.jpg",
+        "t": 144
+      },
+      {
+        "file": "frame-0004.jpg",
+        "t": 353
+      },
+      {
+        "file": "frame-0005.jpg",
+        "t": 431
+      },
+      {
+        "file": "frame-0006.jpg",
+        "t": 517
+      },
+      {
+        "file": "frame-0007.jpg",
+        "t": 621
+      },
+      {
+        "file": "frame-0008.jpg",
+        "t": 697
+      },
+      {
+        "file": "frame-0009.jpg",
+        "t": 768
+      },
+      {
+        "file": "frame-0010.jpg",
+        "t": 830
+      },
+      {
+        "file": "frame-0011.jpg",
+        "t": 924
+      },
+      {
+        "file": "frame-0012.jpg",
+        "t": 986
+      },
+      {
+        "file": "frame-0013.jpg",
+        "t": 1071
+      },
+      {
+        "file": "frame-0014.jpg",
+        "t": 1157
+      },
+      {
+        "file": "frame-0015.jpg",
+        "t": 1236
+      },
+      {
+        "file": "frame-0016.jpg",
+        "t": 1316
+      },
+      {
+        "file": "frame-0017.jpg",
+        "t": 1380
+      },
+      {
+        "file": "frame-0018.jpg",
+        "t": 1455
+      },
+      {
+        "file": "frame-0019.jpg",
+        "t": 1531
+      },
+      {
+        "file": "frame-0020.jpg",
+        "t": 1604
+      },
+      {
+        "file": "frame-0021.jpg",
+        "t": 1679
+      },
+      {
+        "file": "frame-0022.jpg",
+        "t": 1755
+      },
+      {
+        "file": "frame-0023.jpg",
+        "t": 1826
+      },
+      {
+        "file": "frame-0024.jpg",
+        "t": 1904
+      },
+      {
+        "file": "frame-0025.jpg",
+        "t": 1978
+      },
+      {
+        "file": "frame-0026.jpg",
+        "t": 2054
+      },
+      {
+        "file": "frame-0027.jpg",
+        "t": 2130
+      },
+      {
+        "file": "frame-0028.jpg",
+        "t": 2213
+      },
+      {
+        "file": "frame-0029.jpg",
+        "t": 2289
+      },
+      {
+        "file": "frame-0030.jpg",
+        "t": 2363
+      },
+      {
+        "file": "frame-0031.jpg",
+        "t": 2423
+      },
+      {
+        "file": "frame-0032.jpg",
+        "t": 2500
+      },
+      {
+        "file": "frame-0033.jpg",
+        "t": 2577
+      },
+      {
+        "file": "frame-0034.jpg",
+        "t": 2642
+      },
+      {
+        "file": "frame-0035.jpg",
+        "t": 2715
+      },
+      {
+        "file": "frame-0036.jpg",
+        "t": 2797
+      },
+      {
+        "file": "frame-0037.jpg",
+        "t": 2871
+      },
+      {
+        "file": "frame-0038.jpg",
+        "t": 2942
+      },
+      {
+        "file": "frame-0039.jpg",
+        "t": 3014
+      },
+      {
+        "file": "frame-0040.jpg",
+        "t": 3088
+      },
+      {
+        "file": "frame-0041.jpg",
+        "t": 3164
+      },
+      {
+        "file": "frame-0042.jpg",
+        "t": 3242
+      },
+      {
+        "file": "frame-0043.jpg",
+        "t": 3321
+      },
+      {
+        "file": "frame-0044.jpg",
+        "t": 3397
+      },
+      {
+        "file": "frame-0045.jpg",
+        "t": 3474
+      },
+      {
+        "file": "frame-0046.jpg",
+        "t": 3551
+      },
+      {
+        "file": "frame-0047.jpg",
+        "t": 3631
+      },
+      {
+        "file": "frame-0048.jpg",
+        "t": 3720
+      },
+      {
+        "file": "frame-0049.jpg",
+        "t": 3817
+      },
+      {
+        "file": "frame-0050.jpg",
+        "t": 3885
+      },
+      {
+        "file": "frame-0051.jpg",
+        "t": 3957
+      },
+      {
+        "file": "frame-0052.jpg",
+        "t": 4059
+      },
+      {
+        "file": "frame-0053.jpg",
+        "t": 4121
+      },
+      {
+        "file": "frame-0054.jpg",
+        "t": 4199
+      },
+      {
+        "file": "frame-0055.jpg",
+        "t": 4276
+      },
+      {
+        "file": "frame-0056.jpg",
+        "t": 4351
+      },
+      {
+        "file": "frame-0057.jpg",
+        "t": 4434
+      },
+      {
+        "file": "frame-0058.jpg",
+        "t": 4500
+      },
+      {
+        "file": "frame-0059.jpg",
+        "t": 4576
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "name": "02-selection-and-correspondence",
+    "title": "Auswahl, Hover-Verkn\u00fcpfung, Diagramm-Details (1440 px)",
+    "frames": [
+      {
+        "file": "frame-0001.jpg",
+        "t": 0
+      },
+      {
+        "file": "frame-0002.jpg",
+        "t": 67
+      },
+      {
+        "file": "frame-0003.jpg",
+        "t": 131
+      },
+      {
+        "file": "frame-0004.jpg",
+        "t": 374
+      },
+      {
+        "file": "frame-0005.jpg",
+        "t": 466
+      },
+      {
+        "file": "frame-0006.jpg",
+        "t": 534
+      },
+      {
+        "file": "frame-0007.jpg",
+        "t": 622
+      },
+      {
+        "file": "frame-0008.jpg",
+        "t": 684
+      },
+      {
+        "file": "frame-0009.jpg",
+        "t": 761
+      },
+      {
+        "file": "frame-0010.jpg",
+        "t": 832
+      },
+      {
+        "file": "frame-0011.jpg",
+        "t": 909
+      },
+      {
+        "file": "frame-0012.jpg",
+        "t": 981
+      },
+      {
+        "file": "frame-0013.jpg",
+        "t": 1055
+      },
+      {
+        "file": "frame-0014.jpg",
+        "t": 1130
+      },
+      {
+        "file": "frame-0015.jpg",
+        "t": 1204
+      },
+      {
+        "file": "frame-0016.jpg",
+        "t": 1280
+      },
+      {
+        "file": "frame-0017.jpg",
+        "t": 1362
+      },
+      {
+        "file": "frame-0018.jpg",
+        "t": 1433
+      },
+      {
+        "file": "frame-0019.jpg",
+        "t": 1507
+      },
+      {
+        "file": "frame-0020.jpg",
+        "t": 1585
+      },
+      {
+        "file": "frame-0021.jpg",
+        "t": 1659
+      },
+      {
+        "file": "frame-0022.jpg",
+        "t": 1744
+      },
+      {
+        "file": "frame-0023.jpg",
+        "t": 1834
+      },
+      {
+        "file": "frame-0024.jpg",
+        "t": 1903
+      },
+      {
+        "file": "frame-0025.jpg",
+        "t": 1968
+      },
+      {
+        "file": "frame-0026.jpg",
+        "t": 2050
+      },
+      {
+        "file": "frame-0027.jpg",
+        "t": 2125
+      },
+      {
+        "file": "frame-0028.jpg",
+        "t": 2208
+      },
+      {
+        "file": "frame-0029.jpg",
+        "t": 2271
+      },
+      {
+        "file": "frame-0030.jpg",
+        "t": 2350
+      },
+      {
+        "file": "frame-0031.jpg",
+        "t": 2446
+      },
+      {
+        "file": "frame-0032.jpg",
+        "t": 2534
+      },
+      {
+        "file": "frame-0033.jpg",
+        "t": 2611
+      },
+      {
+        "file": "frame-0034.jpg",
+        "t": 2706
+      },
+      {
+        "file": "frame-0035.jpg",
+        "t": 2766
+      },
+      {
+        "file": "frame-0036.jpg",
+        "t": 2842
+      },
+      {
+        "file": "frame-0037.jpg",
+        "t": 2936
+      },
+      {
+        "file": "frame-0038.jpg",
+        "t": 3001
+      },
+      {
+        "file": "frame-0039.jpg",
+        "t": 3087
+      },
+      {
+        "file": "frame-0040.jpg",
+        "t": 3153
+      },
+      {
+        "file": "frame-0041.jpg",
+        "t": 3218
+      },
+      {
+        "file": "frame-0042.jpg",
+        "t": 3282
+      },
+      {
+        "file": "frame-0043.jpg",
+        "t": 3345
+      },
+      {
+        "file": "frame-0044.jpg",
+        "t": 3418
+      },
+      {
+        "file": "frame-0045.jpg",
+        "t": 3490
+      },
+      {
+        "file": "frame-0046.jpg",
+        "t": 3562
+      },
+      {
+        "file": "frame-0047.jpg",
+        "t": 3636
+      },
+      {
+        "file": "frame-0048.jpg",
+        "t": 3712
+      },
+      {
+        "file": "frame-0049.jpg",
+        "t": 3787
+      },
+      {
+        "file": "frame-0050.jpg",
+        "t": 3864
+      },
+      {
+        "file": "frame-0051.jpg",
+        "t": 3941
+      },
+      {
+        "file": "frame-0052.jpg",
+        "t": 4021
+      },
+      {
+        "file": "frame-0053.jpg",
+        "t": 4085
+      },
+      {
+        "file": "frame-0054.jpg",
+        "t": 4154
+      },
+      {
+        "file": "frame-0055.jpg",
+        "t": 4258
+      },
+      {
+        "file": "frame-0056.jpg",
+        "t": 4320
+      },
+      {
+        "file": "frame-0057.jpg",
+        "t": 4400
+      },
+      {
+        "file": "frame-0058.jpg",
+        "t": 4469
+      },
+      {
+        "file": "frame-0059.jpg",
+        "t": 4740
+      },
+      {
+        "file": "frame-0060.jpg",
+        "t": 4811
+      },
+      {
+        "file": "frame-0061.jpg",
+        "t": 4882
+      },
+      {
+        "file": "frame-0062.jpg",
+        "t": 5461
+      },
+      {
+        "file": "frame-0063.jpg",
+        "t": 5524
+      },
+      {
+        "file": "frame-0064.jpg",
+        "t": 5602
+      },
+      {
+        "file": "frame-0065.jpg",
+        "t": 5670
+      },
+      {
+        "file": "frame-0066.jpg",
+        "t": 6039
+      },
+      {
+        "file": "frame-0067.jpg",
+        "t": 6124
+      },
+      {
+        "file": "frame-0068.jpg",
+        "t": 6215
+      },
+      {
+        "file": "frame-0069.jpg",
+        "t": 6294
+      },
+      {
+        "file": "frame-0070.jpg",
+        "t": 6365
+      },
+      {
+        "file": "frame-0071.jpg",
+        "t": 6430
+      },
+      {
+        "file": "frame-0072.jpg",
+        "t": 6561
+      },
+      {
+        "file": "frame-0073.jpg",
+        "t": 6636
+      },
+      {
+        "file": "frame-0074.jpg",
+        "t": 6712
+      },
+      {
+        "file": "frame-0075.jpg",
+        "t": 6781
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "name": "03-live-recalculation",
+    "title": "Annahme ziehen: Zahlen, Balken und Hinweise rechnen lokal mit (1440 px)",
+    "frames": [
+      {
+        "file": "frame-0001.jpg",
+        "t": 0
+      },
+      {
+        "file": "frame-0002.jpg",
+        "t": 75
+      },
+      {
+        "file": "frame-0003.jpg",
+        "t": 155
+      },
+      {
+        "file": "frame-0004.jpg",
+        "t": 236
+      },
+      {
+        "file": "frame-0005.jpg",
+        "t": 374
+      },
+      {
+        "file": "frame-0006.jpg",
+        "t": 443
+      },
+      {
+        "file": "frame-0007.jpg",
+        "t": 530
+      },
+      {
+        "file": "frame-0008.jpg",
+        "t": 592
+      },
+      {
+        "file": "frame-0009.jpg",
+        "t": 672
+      },
+      {
+        "file": "frame-0010.jpg",
+        "t": 760
+      },
+      {
+        "file": "frame-0011.jpg",
+        "t": 822
+      },
+      {
+        "file": "frame-0012.jpg",
+        "t": 898
+      },
+      {
+        "file": "frame-0013.jpg",
+        "t": 974
+      },
+      {
+        "file": "frame-0014.jpg",
+        "t": 1040
+      },
+      {
+        "file": "frame-0015.jpg",
+        "t": 1113
+      },
+      {
+        "file": "frame-0016.jpg",
+        "t": 1185
+      },
+      {
+        "file": "frame-0017.jpg",
+        "t": 1266
+      },
+      {
+        "file": "frame-0018.jpg",
+        "t": 1330
+      },
+      {
+        "file": "frame-0019.jpg",
+        "t": 1431
+      },
+      {
+        "file": "frame-0020.jpg",
+        "t": 1507
+      },
+      {
+        "file": "frame-0021.jpg",
+        "t": 1577
+      },
+      {
+        "file": "frame-0022.jpg",
+        "t": 1679
+      },
+      {
+        "file": "frame-0023.jpg",
+        "t": 1790
+      },
+      {
+        "file": "frame-0024.jpg",
+        "t": 1880
+      },
+      {
+        "file": "frame-0025.jpg",
+        "t": 1943
+      },
+      {
+        "file": "frame-0026.jpg",
+        "t": 2044
+      },
+      {
+        "file": "frame-0027.jpg",
+        "t": 2168
+      },
+      {
+        "file": "frame-0028.jpg",
+        "t": 2237
+      },
+      {
+        "file": "frame-0029.jpg",
+        "t": 2346
+      },
+      {
+        "file": "frame-0030.jpg",
+        "t": 2426
+      },
+      {
+        "file": "frame-0031.jpg",
+        "t": 2496
+      },
+      {
+        "file": "frame-0032.jpg",
+        "t": 2585
+      },
+      {
+        "file": "frame-0033.jpg",
+        "t": 2691
+      },
+      {
+        "file": "frame-0034.jpg",
+        "t": 2783
+      },
+      {
+        "file": "frame-0035.jpg",
+        "t": 2866
+      },
+      {
+        "file": "frame-0036.jpg",
+        "t": 2936
+      },
+      {
+        "file": "frame-0037.jpg",
+        "t": 3003
+      },
+      {
+        "file": "frame-0038.jpg",
+        "t": 3079
+      },
+      {
+        "file": "frame-0039.jpg",
+        "t": 3172
+      },
+      {
+        "file": "frame-0040.jpg",
+        "t": 3255
+      },
+      {
+        "file": "frame-0041.jpg",
+        "t": 3337
+      },
+      {
+        "file": "frame-0042.jpg",
+        "t": 3410
+      },
+      {
+        "file": "frame-0043.jpg",
+        "t": 3500
+      },
+      {
+        "file": "frame-0044.jpg",
+        "t": 3583
+      },
+      {
+        "file": "frame-0045.jpg",
+        "t": 3664
+      },
+      {
+        "file": "frame-0046.jpg",
+        "t": 3746
+      },
+      {
+        "file": "frame-0047.jpg",
+        "t": 3826
+      },
+      {
+        "file": "frame-0048.jpg",
+        "t": 3905
+      },
+      {
+        "file": "frame-0049.jpg",
+        "t": 3987
+      },
+      {
+        "file": "frame-0050.jpg",
+        "t": 4071
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "name": "03b-revision-transition",
+    "title": "Karte verschieben, Plan neu bewerten: neue Fassung mit markierten \u00c4nderungen (1440 px)",
+    "frames": [
+      {
+        "file": "frame-0001.jpg",
+        "t": 0
+      },
+      {
+        "file": "frame-0002.jpg",
+        "t": 89
+      },
+      {
+        "file": "frame-0003.jpg",
+        "t": 360
+      },
+      {
+        "file": "frame-0004.jpg",
+        "t": 467
+      },
+      {
+        "file": "frame-0005.jpg",
+        "t": 549
+      },
+      {
+        "file": "frame-0006.jpg",
+        "t": 618
+      },
+      {
+        "file": "frame-0007.jpg",
+        "t": 684
+      },
+      {
+        "file": "frame-0008.jpg",
+        "t": 746
+      },
+      {
+        "file": "frame-0009.jpg",
+        "t": 818
+      },
+      {
+        "file": "frame-0010.jpg",
+        "t": 882
+      },
+      {
+        "file": "frame-0011.jpg",
+        "t": 943
+      },
+      {
+        "file": "frame-0012.jpg",
+        "t": 1029
+      },
+      {
+        "file": "frame-0013.jpg",
+        "t": 1108
+      },
+      {
+        "file": "frame-0014.jpg",
+        "t": 1185
+      },
+      {
+        "file": "frame-0015.jpg",
+        "t": 1260
+      },
+      {
+        "file": "frame-0016.jpg",
+        "t": 1332
+      },
+      {
+        "file": "frame-0017.jpg",
+        "t": 1407
+      },
+      {
+        "file": "frame-0018.jpg",
+        "t": 1493
+      },
+      {
+        "file": "frame-0019.jpg",
+        "t": 1573
+      },
+      {
+        "file": "frame-0020.jpg",
+        "t": 1636
+      },
+      {
+        "file": "frame-0021.jpg",
+        "t": 1715
+      },
+      {
+        "file": "frame-0022.jpg",
+        "t": 1792
+      },
+      {
+        "file": "frame-0023.jpg",
+        "t": 1868
+      },
+      {
+        "file": "frame-0024.jpg",
+        "t": 1945
+      },
+      {
+        "file": "frame-0025.jpg",
+        "t": 2033
+      },
+      {
+        "file": "frame-0026.jpg",
+        "t": 2107
+      },
+      {
+        "file": "frame-0027.jpg",
+        "t": 2191
+      },
+      {
+        "file": "frame-0028.jpg",
+        "t": 2291
+      },
+      {
+        "file": "frame-0029.jpg",
+        "t": 2377
+      },
+      {
+        "file": "frame-0030.jpg",
+        "t": 2455
+      },
+      {
+        "file": "frame-0031.jpg",
+        "t": 2533
+      },
+      {
+        "file": "frame-0032.jpg",
+        "t": 2613
+      },
+      {
+        "file": "frame-0033.jpg",
+        "t": 2688
+      },
+      {
+        "file": "frame-0034.jpg",
+        "t": 2767
+      },
+      {
+        "file": "frame-0035.jpg",
+        "t": 2846
+      },
+      {
+        "file": "frame-0036.jpg",
+        "t": 2924
+      },
+      {
+        "file": "frame-0037.jpg",
+        "t": 2999
+      },
+      {
+        "file": "frame-0038.jpg",
+        "t": 3070
+      },
+      {
+        "file": "frame-0039.jpg",
+        "t": 3146
+      },
+      {
+        "file": "frame-0040.jpg",
+        "t": 3219
+      },
+      {
+        "file": "frame-0041.jpg",
+        "t": 3292
+      },
+      {
+        "file": "frame-0042.jpg",
+        "t": 3363
+      },
+      {
+        "file": "frame-0043.jpg",
+        "t": 3434
+      },
+      {
+        "file": "frame-0044.jpg",
+        "t": 3521
+      },
+      {
+        "file": "frame-0045.jpg",
+        "t": 3601
+      },
+      {
+        "file": "frame-0046.jpg",
+        "t": 3663
+      },
+      {
+        "file": "frame-0047.jpg",
+        "t": 3737
+      },
+      {
+        "file": "frame-0048.jpg",
+        "t": 3810
+      },
+      {
+        "file": "frame-0049.jpg",
+        "t": 3896
+      },
+      {
+        "file": "frame-0050.jpg",
+        "t": 3987
+      },
+      {
+        "file": "frame-0051.jpg",
+        "t": 4062
+      },
+      {
+        "file": "frame-0052.jpg",
+        "t": 4149
+      },
+      {
+        "file": "frame-0053.jpg",
+        "t": 4219
+      },
+      {
+        "file": "frame-0054.jpg",
+        "t": 4292
+      },
+      {
+        "file": "frame-0055.jpg",
+        "t": 4357
+      },
+      {
+        "file": "frame-0056.jpg",
+        "t": 4440
+      },
+      {
+        "file": "frame-0057.jpg",
+        "t": 4527
+      },
+      {
+        "file": "frame-0058.jpg",
+        "t": 4597
+      },
+      {
+        "file": "frame-0059.jpg",
+        "t": 4682
+      },
+      {
+        "file": "frame-0060.jpg",
+        "t": 4771
+      },
+      {
+        "file": "frame-0061.jpg",
+        "t": 4832
+      },
+      {
+        "file": "frame-0062.jpg",
+        "t": 4920
+      },
+      {
+        "file": "frame-0063.jpg",
+        "t": 5004
+      },
+      {
+        "file": "frame-0064.jpg",
+        "t": 5093
+      },
+      {
+        "file": "frame-0065.jpg",
+        "t": 5172
+      },
+      {
+        "file": "frame-0066.jpg",
+        "t": 5256
+      },
+      {
+        "file": "frame-0067.jpg",
+        "t": 5325
+      },
+      {
+        "file": "frame-0068.jpg",
+        "t": 5402
+      },
+      {
+        "file": "frame-0069.jpg",
+        "t": 5464
+      },
+      {
+        "file": "frame-0070.jpg",
+        "t": 5540
+      },
+      {
+        "file": "frame-0071.jpg",
+        "t": 5622
+      },
+      {
+        "file": "frame-0072.jpg",
+        "t": 5704
+      },
+      {
+        "file": "frame-0073.jpg",
+        "t": 5801
+      },
+      {
+        "file": "frame-0074.jpg",
+        "t": 5876
+      },
+      {
+        "file": "frame-0075.jpg",
+        "t": 5947
+      },
+      {
+        "file": "frame-0076.jpg",
+        "t": 6017
+      },
+      {
+        "file": "frame-0077.jpg",
+        "t": 6098
+      },
+      {
+        "file": "frame-0078.jpg",
+        "t": 6160
+      },
+      {
+        "file": "frame-0079.jpg",
+        "t": 6239
+      },
+      {
+        "file": "frame-0080.jpg",
+        "t": 6310
+      },
+      {
+        "file": "frame-0081.jpg",
+        "t": 6371
+      },
+      {
+        "file": "frame-0082.jpg",
+        "t": 6451
+      },
+      {
+        "file": "frame-0083.jpg",
+        "t": 6765
+      },
+      {
+        "file": "frame-0084.jpg",
+        "t": 6836
+      },
+      {
+        "file": "frame-0085.jpg",
+        "t": 6933
+      },
+      {
+        "file": "frame-0086.jpg",
+        "t": 7021
+      },
+      {
+        "file": "frame-0087.jpg",
+        "t": 7091
+      },
+      {
+        "file": "frame-0088.jpg",
+        "t": 7156
+      },
+      {
+        "file": "frame-0089.jpg",
+        "t": 7235
+      },
+      {
+        "file": "frame-0090.jpg",
+        "t": 7340
+      },
+      {
+        "file": "frame-0091.jpg",
+        "t": 7432
+      },
+      {
+        "file": "frame-0092.jpg",
+        "t": 7525
+      },
+      {
+        "file": "frame-0093.jpg",
+        "t": 7604
+      },
+      {
+        "file": "frame-0094.jpg",
+        "t": 7670
+      },
+      {
+        "file": "frame-0095.jpg",
+        "t": 7744
+      },
+      {
+        "file": "frame-0096.jpg",
+        "t": 7808
+      },
+      {
+        "file": "frame-0097.jpg",
+        "t": 7875
+      },
+      {
+        "file": "frame-0098.jpg",
+        "t": 7941
+      },
+      {
+        "file": "frame-0099.jpg",
+        "t": 8006
+      },
+      {
+        "file": "frame-0100.jpg",
+        "t": 8078
+      },
+      {
+        "file": "frame-0101.jpg",
+        "t": 8158
+      },
+      {
+        "file": "frame-0102.jpg",
+        "t": 8243
+      },
+      {
+        "file": "frame-0103.jpg",
+        "t": 8326
+      },
+      {
+        "file": "frame-0104.jpg",
+        "t": 8428
+      },
+      {
+        "file": "frame-0105.jpg",
+        "t": 8540
+      },
+      {
+        "file": "frame-0106.jpg",
+        "t": 8637
+      },
+      {
+        "file": "frame-0107.jpg",
+        "t": 8719
+      },
+      {
+        "file": "frame-0108.jpg",
+        "t": 8799
+      },
+      {
+        "file": "frame-0109.jpg",
+        "t": 8902
+      },
+      {
+        "file": "frame-0110.jpg",
+        "t": 8973
+      },
+      {
+        "file": "frame-0111.jpg",
+        "t": 9034
+      },
+      {
+        "file": "frame-0112.jpg",
+        "t": 9102
+      },
+      {
+        "file": "frame-0113.jpg",
+        "t": 9176
+      },
+      {
+        "file": "frame-0114.jpg",
+        "t": 9249
+      },
+      {
+        "file": "frame-0115.jpg",
+        "t": 9317
+      },
+      {
+        "file": "frame-0116.jpg",
+        "t": 9399
+      },
+      {
+        "file": "frame-0117.jpg",
+        "t": 9480
+      },
+      {
+        "file": "frame-0118.jpg",
+        "t": 9541
+      },
+      {
+        "file": "frame-0119.jpg",
+        "t": 9619
+      },
+      {
+        "file": "frame-0120.jpg",
+        "t": 9684
+      },
+      {
+        "file": "frame-0121.jpg",
+        "t": 9749
+      },
+      {
+        "file": "frame-0122.jpg",
+        "t": 9828
+      },
+      {
+        "file": "frame-0123.jpg",
+        "t": 9906
+      },
+      {
+        "file": "frame-0124.jpg",
+        "t": 9968
+      },
+      {
+        "file": "frame-0125.jpg",
+        "t": 10029
+      },
+      {
+        "file": "frame-0126.jpg",
+        "t": 10091
+      },
+      {
+        "file": "frame-0127.jpg",
+        "t": 10155
+      },
+      {
+        "file": "frame-0128.jpg",
+        "t": 10218
+      },
+      {
+        "file": "frame-0129.jpg",
+        "t": 10280
+      },
+      {
+        "file": "frame-0130.jpg",
+        "t": 10356
+      },
+      {
+        "file": "frame-0131.jpg",
+        "t": 10418
+      },
+      {
+        "file": "frame-0132.jpg",
+        "t": 10478
+      },
+      {
+        "file": "frame-0133.jpg",
+        "t": 10545
+      },
+      {
+        "file": "frame-0134.jpg",
+        "t": 10625
+      },
+      {
+        "file": "frame-0135.jpg",
+        "t": 10703
+      },
+      {
+        "file": "frame-0136.jpg",
+        "t": 10780
+      },
+      {
+        "file": "frame-0137.jpg",
+        "t": 10858
+      },
+      {
+        "file": "frame-0138.jpg",
+        "t": 10934
+      },
+      {
+        "file": "frame-0139.jpg",
+        "t": 10997
+      },
+      {
+        "file": "frame-0140.jpg",
+        "t": 11088
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "name": "04-phone-switch",
+    "title": "Telefon: Chat und Blackboard wechseln, Auswahl-Leiste (390 px)",
+    "frames": [
+      {
+        "file": "frame-0001.jpg",
+        "t": 0
+      },
+      {
+        "file": "frame-0002.jpg",
+        "t": 62
+      },
+      {
+        "file": "frame-0003.jpg",
+        "t": 352
+      },
+      {
+        "file": "frame-0004.jpg",
+        "t": 416
+      },
+      {
+        "file": "frame-0005.jpg",
+        "t": 477
+      },
+      {
+        "file": "frame-0006.jpg",
+        "t": 548
+      },
+      {
+        "file": "frame-0007.jpg",
+        "t": 620
+      },
+      {
+        "file": "frame-0008.jpg",
+        "t": 682
+      },
+      {
+        "file": "frame-0009.jpg",
+        "t": 751
+      },
+      {
+        "file": "frame-0010.jpg",
+        "t": 821
+      },
+      {
+        "file": "frame-0011.jpg",
+        "t": 894
+      },
+      {
+        "file": "frame-0012.jpg",
+        "t": 965
+      },
+      {
+        "file": "frame-0013.jpg",
+        "t": 1031
+      },
+      {
+        "file": "frame-0014.jpg",
+        "t": 1100
+      },
+      {
+        "file": "frame-0015.jpg",
+        "t": 1170
+      },
+      {
+        "file": "frame-0016.jpg",
+        "t": 1231
+      },
+      {
+        "file": "frame-0017.jpg",
+        "t": 1300
+      },
+      {
+        "file": "frame-0018.jpg",
+        "t": 1368
+      },
+      {
+        "file": "frame-0019.jpg",
+        "t": 1431
+      },
+      {
+        "file": "frame-0020.jpg",
+        "t": 1500
+      },
+      {
+        "file": "frame-0021.jpg",
+        "t": 1579
+      },
+      {
+        "file": "frame-0022.jpg",
+        "t": 1655
+      },
+      {
+        "file": "frame-0023.jpg",
+        "t": 1721
+      },
+      {
+        "file": "frame-0024.jpg",
+        "t": 1797
+      },
+      {
+        "file": "frame-0025.jpg",
+        "t": 1867
+      },
+      {
+        "file": "frame-0026.jpg",
+        "t": 1933
+      },
+      {
+        "file": "frame-0027.jpg",
+        "t": 1999
+      },
+      {
+        "file": "frame-0028.jpg",
+        "t": 2066
+      },
+      {
+        "file": "frame-0029.jpg",
+        "t": 2148
+      },
+      {
+        "file": "frame-0030.jpg",
+        "t": 2222
+      },
+      {
+        "file": "frame-0031.jpg",
+        "t": 2283
+      },
+      {
+        "file": "frame-0032.jpg",
+        "t": 2349
+      },
+      {
+        "file": "frame-0033.jpg",
+        "t": 2415
+      },
+      {
+        "file": "frame-0034.jpg",
+        "t": 2481
+      },
+      {
+        "file": "frame-0035.jpg",
+        "t": 2552
+      },
+      {
+        "file": "frame-0036.jpg",
+        "t": 2618
+      },
+      {
+        "file": "frame-0037.jpg",
+        "t": 2681
+      },
+      {
+        "file": "frame-0038.jpg",
+        "t": 2748
+      },
+      {
+        "file": "frame-0039.jpg",
+        "t": 2827
+      },
+      {
+        "file": "frame-0040.jpg",
+        "t": 2897
+      },
+      {
+        "file": "frame-0041.jpg",
+        "t": 2967
+      },
+      {
+        "file": "frame-0042.jpg",
+        "t": 3033
+      },
+      {
+        "file": "frame-0043.jpg",
+        "t": 3099
+      },
+      {
+        "file": "frame-0044.jpg",
+        "t": 3165
+      },
+      {
+        "file": "frame-0045.jpg",
+        "t": 3235
+      },
+      {
+        "file": "frame-0046.jpg",
+        "t": 3301
+      },
+      {
+        "file": "frame-0047.jpg",
+        "t": 3366
+      },
+      {
+        "file": "frame-0048.jpg",
+        "t": 3435
+      },
+      {
+        "file": "frame-0049.jpg",
+        "t": 3500
+      },
+      {
+        "file": "frame-0050.jpg",
+        "t": 3571
+      },
+      {
+        "file": "frame-0051.jpg",
+        "t": 3633
+      },
+      {
+        "file": "frame-0052.jpg",
+        "t": 3713
+      },
+      {
+        "file": "frame-0053.jpg",
+        "t": 3800
+      },
+      {
+        "file": "frame-0054.jpg",
+        "t": 3863
+      },
+      {
+        "file": "frame-0055.jpg",
+        "t": 3930
+      },
+      {
+        "file": "frame-0056.jpg",
+        "t": 3998
+      },
+      {
+        "file": "frame-0057.jpg",
+        "t": 4339
+      },
+      {
+        "file": "frame-0058.jpg",
+        "t": 4402
+      },
+      {
+        "file": "frame-0059.jpg",
+        "t": 4469
+      },
+      {
+        "file": "frame-0060.jpg",
+        "t": 4534
+      },
+      {
+        "file": "frame-0061.jpg",
+        "t": 4598
+      },
+      {
+        "file": "frame-0062.jpg",
+        "t": 4668
+      },
+      {
+        "file": "frame-0063.jpg",
+        "t": 4967
+      },
+      {
+        "file": "frame-0064.jpg",
+        "t": 5029
+      },
+      {
+        "file": "frame-0065.jpg",
+        "t": 5094
+      },
+      {
+        "file": "frame-0066.jpg",
+        "t": 5742
+      },
+      {
+        "file": "frame-0067.jpg",
+        "t": 5808
+      },
+      {
+        "file": "frame-0068.jpg",
+        "t": 5871
+      },
+      {
+        "file": "frame-0069.jpg",
+        "t": 5935
+      }
+    ],
+    "width": 390
+  },
+  {
+    "name": "05-dark-stop-retry",
+    "title": "Dunkel: Anhalten mit Esc, neu generieren (1440 px)",
+    "frames": [
+      {
+        "file": "frame-0001.jpg",
+        "t": 0
+      },
+      {
+        "file": "frame-0002.jpg",
+        "t": 65
+      },
+      {
+        "file": "frame-0003.jpg",
+        "t": 147
+      },
+      {
+        "file": "frame-0004.jpg",
+        "t": 378
+      },
+      {
+        "file": "frame-0005.jpg",
+        "t": 457
+      },
+      {
+        "file": "frame-0006.jpg",
+        "t": 538
+      },
+      {
+        "file": "frame-0007.jpg",
+        "t": 614
+      },
+      {
+        "file": "frame-0008.jpg",
+        "t": 690
+      },
+      {
+        "file": "frame-0009.jpg",
+        "t": 763
+      },
+      {
+        "file": "frame-0010.jpg",
+        "t": 825
+      },
+      {
+        "file": "frame-0011.jpg",
+        "t": 898
+      },
+      {
+        "file": "frame-0012.jpg",
+        "t": 973
+      },
+      {
+        "file": "frame-0013.jpg",
+        "t": 1052
+      },
+      {
+        "file": "frame-0014.jpg",
+        "t": 1131
+      },
+      {
+        "file": "frame-0015.jpg",
+        "t": 1204
+      },
+      {
+        "file": "frame-0016.jpg",
+        "t": 1270
+      },
+      {
+        "file": "frame-0017.jpg",
+        "t": 1355
+      },
+      {
+        "file": "frame-0018.jpg",
+        "t": 1422
+      },
+      {
+        "file": "frame-0019.jpg",
+        "t": 1500
+      },
+      {
+        "file": "frame-0020.jpg",
+        "t": 1575
+      },
+      {
+        "file": "frame-0021.jpg",
+        "t": 1652
+      },
+      {
+        "file": "frame-0022.jpg",
+        "t": 1745
+      },
+      {
+        "file": "frame-0023.jpg",
+        "t": 1820
+      },
+      {
+        "file": "frame-0024.jpg",
+        "t": 1889
+      },
+      {
+        "file": "frame-0025.jpg",
+        "t": 2464
+      },
+      {
+        "file": "frame-0026.jpg",
+        "t": 2550
+      },
+      {
+        "file": "frame-0027.jpg",
+        "t": 2628
+      },
+      {
+        "file": "frame-0028.jpg",
+        "t": 2712
+      },
+      {
+        "file": "frame-0029.jpg",
+        "t": 2790
+      },
+      {
+        "file": "frame-0030.jpg",
+        "t": 2864
+      },
+      {
+        "file": "frame-0031.jpg",
+        "t": 2940
+      },
+      {
+        "file": "frame-0032.jpg",
+        "t": 3013
+      },
+      {
+        "file": "frame-0033.jpg",
+        "t": 3088
+      },
+      {
+        "file": "frame-0034.jpg",
+        "t": 3160
+      },
+      {
+        "file": "frame-0035.jpg",
+        "t": 3233
+      },
+      {
+        "file": "frame-0036.jpg",
+        "t": 3307
+      },
+      {
+        "file": "frame-0037.jpg",
+        "t": 3382
+      },
+      {
+        "file": "frame-0038.jpg",
+        "t": 3456
+      },
+      {
+        "file": "frame-0039.jpg",
+        "t": 3531
+      },
+      {
+        "file": "frame-0040.jpg",
+        "t": 3613
+      },
+      {
+        "file": "frame-0041.jpg",
+        "t": 3678
+      },
+      {
+        "file": "frame-0042.jpg",
+        "t": 3760
+      },
+      {
+        "file": "frame-0043.jpg",
+        "t": 3833
+      },
+      {
+        "file": "frame-0044.jpg",
+        "t": 3909
+      },
+      {
+        "file": "frame-0045.jpg",
+        "t": 3980
+      },
+      {
+        "file": "frame-0046.jpg",
+        "t": 4052
+      },
+      {
+        "file": "frame-0047.jpg",
+        "t": 4126
+      },
+      {
+        "file": "frame-0048.jpg",
+        "t": 4225
+      },
+      {
+        "file": "frame-0049.jpg",
+        "t": 4313
+      },
+      {
+        "file": "frame-0050.jpg",
+        "t": 4376
+      },
+      {
+        "file": "frame-0051.jpg",
+        "t": 4437
+      },
+      {
+        "file": "frame-0052.jpg",
+        "t": 4505
+      },
+      {
+        "file": "frame-0053.jpg",
+        "t": 4580
+      },
+      {
+        "file": "frame-0054.jpg",
+        "t": 4660
+      },
+      {
+        "file": "frame-0055.jpg",
+        "t": 4724
+      },
+      {
+        "file": "frame-0056.jpg",
+        "t": 4795
+      },
+      {
+        "file": "frame-0057.jpg",
+        "t": 4867
+      },
+      {
+        "file": "frame-0058.jpg",
+        "t": 4948
+      },
+      {
+        "file": "frame-0059.jpg",
+        "t": 5048
+      },
+      {
+        "file": "frame-0060.jpg",
+        "t": 5126
+      },
+      {
+        "file": "frame-0061.jpg",
+        "t": 5197
+      },
+      {
+        "file": "frame-0062.jpg",
+        "t": 5262
+      },
+      {
+        "file": "frame-0063.jpg",
+        "t": 5327
+      },
+      {
+        "file": "frame-0064.jpg",
+        "t": 5388
+      }
+    ],
+    "width": 1440
+  }
+]

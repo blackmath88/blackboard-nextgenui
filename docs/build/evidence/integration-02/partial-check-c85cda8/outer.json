@@ -1,0 +1,12 @@
+{
+  "revision": "c85cda8b0e0fd95f42595d50fcc8e1f11724d63a",
+  "legacyBaseline": null,
+  "mode": "studio",
+  "runnerArgs": [
+    "--stages",
+    "check"
+  ],
+  "exit": 0,
+  "sourceReceipt": "/tmp/bb-export-evidence.5i23x0hi.source.json",
+  "finishedAt": "2026-11-29T08:21:51.786925+00:00"
+}

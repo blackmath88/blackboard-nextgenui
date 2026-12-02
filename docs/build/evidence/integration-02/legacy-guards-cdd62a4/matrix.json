@@ -1,0 +1,76 @@
+[
+  {
+    "case": "guards",
+    "revision": "cdd62a4",
+    "exit": 0,
+    "log": "/tmp/blackboard-int02-legacy-guards-cdd/guards.log",
+    "evidence": "/tmp/bb-export-evidence.iu2dwtoj",
+    "summary": {
+      "mode": "guards",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 68,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-29T09:11:58.434Z"
+    }
+  },
+  {
+    "case": "browser-guards",
+    "revision": "cdd62a4",
+    "exit": 0,
+    "log": "/tmp/blackboard-int02-legacy-guards-cdd/browser-guards.log",
+    "evidence": "/tmp/bb-export-evidence.6oj1ypcn",
+    "summary": {
+      "mode": "browser-guards",
+      "isolation": {
+        "netns": "net:[4026532872]",
+        "userns": "user:[4026532926]",
+        "interfaces": [
+          "lo"
+        ],
+        "routes": {
+          "v4": [],
+          "v6": [
+            "lo",
+            "lo",
+            "lo"
+          ]
+        }
+      },
+      "exit": 0,
+      "signal": null,
+      "timedOut": false,
+      "fatal": null,
+      "passes": 6,
+      "failures": [],
+      "skipped": false,
+      "marker": true,
+      "browserMarker": true,
+      "p0Transcript": true,
+      "ok": true,
+      "finishedAt": "2026-11-29T09:12:07.767Z"
+    }
+  }
+]

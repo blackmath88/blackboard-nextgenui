@@ -1,0 +1,80 @@
+{
+  "mode": "v0.9-portable",
+  "isolation": {
+    "netns": "net:[4026532872]",
+    "userns": "user:[4026532926]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP",
+    "portability": {
+      "testPath": "/work/pilot/app/dev/verify-v0.9.sh",
+      "before": "86b5bedd0f712b1ed7155ce4bb44941d8775756084eb84cacd2bedd3f6fe59d5",
+      "after": "161799bb8f72aaed32331af6959c21af7071c5444ed646e6f846a59fc067c87c",
+      "clauses": [
+        {
+          "original": "git diff --quiet -- demo/fixtures/v0.8",
+          "replacement": "/usr/bin/node /work/pilot/foldkit-workbench/scripts/verify/legacy-fixture.cjs demo/fixtures/v0.8"
+        }
+      ],
+      "baseline": {
+        "demo/fixtures/v0.8": {
+          "demo.json": {
+            "sha256": "55ead719c1a75b1ccd1541c4c8ae36b102b00ffa6e433124b77a621d92ef00a1",
+            "executable": false
+          },
+          "metrics.jsonl": {
+            "sha256": "4e3a4dba145ac55d31e5463f3661f3c76d9215cd75806fff4145db51dbc93f70",
+            "executable": false
+          },
+          "modules.json": {
+            "sha256": "e1cfd5e343ca9268b9f16976953310d0612b07c8b3b07ff3af32772dad70413c",
+            "executable": false
+          },
+          "pilot.config.json": {
+            "sha256": "7ce4e769dbd17a3eb5e973d2b3a8da95eba2b8192fd0373a7a97040bd0a7dfaf",
+            "executable": false
+          },
+          "rules.json": {
+            "sha256": "75b790ba5924efd681f3b53f6c916dbccf5aa2425f7d67a6612edf8c50b5534d",
+            "executable": false
+          },
+          "state.json": {
+            "sha256": "0edfbafa04fe48b6b946bc3afdb893166ad0cfe62dcce56a8b89de08f1534194",
+            "executable": false
+          },
+          "transcript.jsonl": {
+            "sha256": "c3cd3a934695284a5c01eee6c77eb55d7849cf5d7bd99b9d435d6295120854d6",
+            "executable": false
+          }
+        }
+      },
+      "scope": "complete file set, SHA256 and owner-executable bits; no Git index semantics"
+    }
+  },
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 63,
+  "failures": [],
+  "skipped": false,
+  "marker": true,
+  "browserMarker": true,
+  "p0Transcript": true,
+  "ok": true,
+  "finishedAt": "2026-11-28T20:29:29.997Z"
+}

@@ -1,0 +1,68 @@
+PASS relative-path fake script registers its canonical role
+PASS normal startup withdraws its intent and the full proof carries the intent generation
+PASS owned fixture HTTP succeeds
+PASS forged token refuses before TCP
+PASS wrong role refuses before TCP
+PASS dead PID refuses before TCP
+PASS PID start time mismatch refuses before TCP
+PASS replaced socket inode refuses before TCP
+PASS missing proof refuses before TCP
+PASS owned curl positive control succeeds
+PASS mixed Unix transport and resolver overrides are refused
+PASS expected stopped fake is normal refusal without fatal sentinel
+PASS legitimate restart gets a new verified generation
+PASS delayed initial publication: verified intent denies with zero TCP, full proof then authorises
+PASS delayed restart over an old proof: deny with zero TCP and no fatal, then a new verified generation
+PASS pending intent expired is fatal before TCP
+PASS pending intent extended deadline is fatal before TCP
+PASS pending intent forged token is fatal before TCP
+PASS pending intent wrong role is fatal before TCP
+PASS pending intent wrong role with matching script is fatal before TCP
+PASS pending intent chrome role is fatal before TCP
+PASS pending intent dead PID is fatal before TCP
+PASS pending intent wrong live PID is fatal before TCP
+PASS pending intent PID start time mismatch is fatal before TCP
+PASS pending intent wrong port is fatal before TCP
+PASS pending intent wrong namespace is fatal before TCP
+PASS pending intent bad generation is fatal before TCP
+PASS pending intent wrong kind is fatal before TCP
+PASS pending intent truncated JSON is fatal before TCP
+PASS pending intent non-object JSON is fatal before TCP
+PASS pending intent forged token corrupted then gate released: producer fatal, no full proof
+PASS pending intent wrong port corrupted then gate released: producer fatal, no full proof
+PASS pending intent wrong role corrupted then gate released: producer fatal, no full proof
+PASS pending intent wrong role with matching script corrupted then gate released: producer fatal, no full proof
+PASS pending intent wrong namespace corrupted then gate released: producer fatal, no full proof
+PASS pending intent extended deadline corrupted then gate released: producer fatal, no full proof
+PASS pending intent expired corrupted then gate released: producer fatal, no full proof
+PASS foreign listener under a verified intent is fatal with zero TCP; the failed listen then removes its intent
+PASS an existing intent, live or dead owner, is never reclaimed: later starters and clients fail closed
+PASS fetch refuses unregistered listener before TCP
+PASS socket positional refuses unregistered listener before TCP
+PASS socket object refuses unregistered listener before TCP
+PASS socket normalized array refuses unregistered listener before TCP
+PASS TLS refuses unregistered listener before TCP
+PASS WebSocket refuses unregistered listener before TCP
+PASS curl refuses --config
+PASS curl refuses -K
+PASS curl refuses --proxy
+PASS curl refuses --resolve
+PASS curl refuses --connect-to
+PASS curl refuses --unix-socket
+PASS curl refuses -L
+PASS curl refuses unregistered listener before TCP
+PASS occupied app port fails closed with zero TCP
+PASS occupied fake port fails closed with zero TCP
+PASS occupied CDP port fails closed with zero TCP
+PASS proxy forwards only an owned positive target
+PASS proxy flushes SSE headers and closes an interrupted upstream stream
+PASS proxy refuses forged target proof before target TCP
+PASS proxy refuses replaced target socket before target TCP
+PASS proxy refuses dead target PID before target TCP
+PASS proxy refuses foreign replacement target with zero TCP
+PASS proxy refuses a model fixture role even with valid ownership
+PASS proxy refuses CONNECT tunnel with zero target TCP
+PASS proxy refuses WebSocket upgrade with zero target TCP
+PASS external and Unix endpoints refused before connection
+PASS bad CDP target rejected before WebSocket
+PASS missing runner proof blocks preload

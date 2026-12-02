@@ -1,0 +1,14 @@
+{
+  "revision": "901de2a07f738d2aef2c25c1ced513c0d77446a9",
+  "legacyBaseline": null,
+  "mode": "studio",
+  "runnerArgs": [
+    "--stages",
+    "check,dev,prod",
+    "--harness",
+    "acceptance,ux,journeys"
+  ],
+  "exit": 1,
+  "sourceReceipt": "/tmp/bb-export-evidence.ur3obrzg.source.json",
+  "finishedAt": "2026-11-29T21:32:05.013200+00:00"
+}

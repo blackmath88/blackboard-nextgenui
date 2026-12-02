@@ -1,0 +1,7 @@
+01-stream-and-arrival: 61 frames over 4501 ms
+02-selection-and-correspondence: 76 frames over 6875 ms
+03-live-recalculation: 50 frames over 3792 ms
+03b-revision-transition: 146 frames over 10985 ms
+04-phone-switch: 71 frames over 5899 ms
+05-dark-stop-retry: 65 frames over 5291 ms
+→ /evidence/prod/motion/index.html

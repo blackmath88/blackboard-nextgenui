@@ -1,0 +1,68 @@
+== 1. explicit /model pins the role (no fallback), persists, shows in status
+PASS /model chat morrow answers ok and says pinned
+PASS state: chat active=morrow, pinned=true
+PASS roles.json holds the pin
+PASS pin survives a restart
+PASS pinned + morrow down: failure is a system line, no reply from frontier
+PASS pinned: no fallback metric, frontier never called
+== 2. /model chat auto restores the policy from the first candidate; cloud->local fallback allowed
+PASS /model chat auto unpins
+PASS state: chat active=frontier (first candidate), pinned=false
+PASS auto: frontier (cloud) down -> morrow (local) answers
+PASS metrics: fallback frontier -> morrow logged
+== 3. local -> cloud fallback blocked without allowCloudFallback
+PASS blocked: system line 'fallback to frontier blocked: morrow is local'
+PASS blocked line carries kind=blocked
+PASS blocked: frontier never called
+PASS blocked: no assistant line, then 'chat failed: morrow'
+PASS metrics: fallback_blocked {from morrow, to frontier}
+PASS missing 'local' counts as non-local: still blocked
+== 4. local -> cloud allowed with allowCloudFallback: true
+PASS allowCloudFallback: frontier answers
+PASS allowCloudFallback: fallback logged, nothing blocked
+== 5. stall after the first token (stallMs 1000 in a temp config, frontier stalls after 3 tokens)
+   took 1552 ms; streamed: [fake:frontier] Noted. Let 
+[reply stalled: frontier: no new token for 1000 ms; kept the partial reply, no fallback]
+PASS stall aborts within stallMs + 1.5 s (no hang)
+PASS partial text kept as an assistant line from frontier
+PASS system line: reply stalled, kind=stall
+PASS metrics: stall event logged with stallMs 1000
+PASS a stall after the first token never falls back (morrow not called)
+PASS same stallMs 1000: a steady reply (40 ms/token, ~1.5 s in total) is not cut
+== 6. consent keys only on an empty input; pin in the status bar; palette (headless Chrome)
+== v03
+PASS status bar without a pin shows no "(pinned)"  (chat: frontier · extract: morrow · title: none)
+PASS status bar shows chat: morrow (pinned) after /model chat morrow  (chat: morrow (pinned) · extract: morrow · title: none)
+PASS status bar after /model chat auto: chat: frontier, not pinned  (chat: frontier · extract: morrow · title: none)
+PASS question pending with buttons
+PASS non-empty input: y/n/a/x stay text  ("hello ynax")
+PASS non-empty input: no answer sent, question still pending
+PASS input with only a space is not empty: y stays text  (" y")
+PASS empty input: n answers the question
+PASS modules.json records answer no
+PASS asked again after the count doubled
+PASS button works while the input has text; draft kept  ("my draft")
+PASS dark: page background #1e1f2b, status bar lavender  ({"bg":"rgb(30, 31, 43)","sprite":"rgb(154, 151, 176)","attr":"var(--px-d)","status":"rgb(195, 177, 225)"})
+PASS sprite fill comes from a CSS variable and resolves to the palette (dark --px-d = muted)  (var(--px-d) -> rgb(154, 151, 176))
+PASS light (OS preference): base #f4f5fa, sprite recoloured (--px-d = lavender)  ({"bg":"rgb(244, 245, 250)","sprite":"rgb(195, 177, 225)","attr":"var(--px-d)","status":"rgb(195, 177, 225)"})
+PASS /theme dark overrides the light preference  ({"bg":"rgb(30, 31, 43)","sprite":"rgb(154, 151, 176)","attr":"var(--px-d)","status":"rgb(195, 177, 225)"} theme=dark | /theme dark / theme: dark)
+PASS /theme is handled in the page, not sent to the server
+PASS /theme auto follows the OS again (light)  ({"bg":"rgb(244, 245, 250)","sprite":"rgb(195, 177, 225)","attr":"var(--px-d)","status":"rgb(195, 177, 225)"})
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v03) all passed
+== 7. contrast (WCAG AA) for every text/background pair, both themes
+   pairs and rules passed: 66
+PASS contrast-check.js passes
+== 8. demo starts and serves /state within 30 s (ports shifted +200, dir .pilot-demo-verify)
+   up after 1 s
+PASS demo serves /state within 30 s
+PASS demo state: chat pinned to morrow, index question pending, seeded transcript
+PASS demo printed URL and try-this lines
+PASS Ctrl+C on the demo leaves no processes on its ports
+PASS demo did not touch .pilot-demo/ or .pilot/
+PASS unknown demo version lists the available ones and exits non-zero
+
+ALL v0.3 CHECKS PASSED

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "owned CDP and browser navigation succeed",
+    "ok": true
+  },
+  {
+    "name": "browser fetch, image, WebSocket and preconnect foreign paths receive zero TCP",
+    "ok": false,
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'tcp\\n' !== ''\n\n    at zero (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:8:23)\n    at file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:32:328\n    at async check (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:9:34)\n    at async file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:31:2"
+  },
+  {
+    "name": "JavaScript foreign navigation is blocked before TCP",
+    "ok": false,
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'tcp\\n' !== ''\n\n    at zero (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:8:23)\n    at file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:34:204\n    at async check (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:9:34)\n    at async file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:34:2"
+  },
+  {
+    "name": "CDP foreign navigation is blocked before TCP",
+    "ok": false,
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'tcp\\n' !== ''\n\n    at zero (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:8:23)\n    at file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:35:150\n    at async check (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:9:34)\n    at async file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:35:2"
+  },
+  {
+    "name": "second tab owned load and blocked foreign navigation receive zero TCP",
+    "ok": false,
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'tcp\\n' !== ''\n\n    at zero (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:8:23)\n    at file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:39:360\n    at async check (file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:9:34)\n    at async file:///work/pilot/foldkit-workbench/scripts/verify/legacy-browser-negative.mjs:36:2"
+  }
+]

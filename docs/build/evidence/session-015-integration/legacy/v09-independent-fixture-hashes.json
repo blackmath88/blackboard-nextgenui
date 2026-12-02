@@ -1,0 +1,54 @@
+[
+  {
+    "label": "baseline",
+    "source": "/tmp/bb-integration-baseline-v0-9-src.oGF8q7",
+    "evidence": "/tmp/bb-integration-baseline-v0-9-evidence.IUW0v5",
+    "method": "Compare captured pre-run source SHA256 and complete post-run fixture file set; no Git metadata mounted",
+    "files": 7,
+    "unchanged": true,
+    "expected": {
+      "pilot/app/demo/fixtures/v0.8/demo.json": "55ead719c1a75b1ccd1541c4c8ae36b102b00ffa6e433124b77a621d92ef00a1",
+      "pilot/app/demo/fixtures/v0.8/metrics.jsonl": "4e3a4dba145ac55d31e5463f3661f3c76d9215cd75806fff4145db51dbc93f70",
+      "pilot/app/demo/fixtures/v0.8/modules.json": "e1cfd5e343ca9268b9f16976953310d0612b07c8b3b07ff3af32772dad70413c",
+      "pilot/app/demo/fixtures/v0.8/pilot.config.json": "7ce4e769dbd17a3eb5e973d2b3a8da95eba2b8192fd0373a7a97040bd0a7dfaf",
+      "pilot/app/demo/fixtures/v0.8/rules.json": "75b790ba5924efd681f3b53f6c916dbccf5aa2425f7d67a6612edf8c50b5534d",
+      "pilot/app/demo/fixtures/v0.8/state.json": "0edfbafa04fe48b6b946bc3afdb893166ad0cfe62dcce56a8b89de08f1534194",
+      "pilot/app/demo/fixtures/v0.8/transcript.jsonl": "c3cd3a934695284a5c01eee6c77eb55d7849cf5d7bd99b9d435d6295120854d6"
+    },
+    "actual": {
+      "pilot/app/demo/fixtures/v0.8/transcript.jsonl": "c3cd3a934695284a5c01eee6c77eb55d7849cf5d7bd99b9d435d6295120854d6",
+      "pilot/app/demo/fixtures/v0.8/state.json": "0edfbafa04fe48b6b946bc3afdb893166ad0cfe62dcce56a8b89de08f1534194",
+      "pilot/app/demo/fixtures/v0.8/rules.json": "75b790ba5924efd681f3b53f6c916dbccf5aa2425f7d67a6612edf8c50b5534d",
+      "pilot/app/demo/fixtures/v0.8/pilot.config.json": "7ce4e769dbd17a3eb5e973d2b3a8da95eba2b8192fd0373a7a97040bd0a7dfaf",
+      "pilot/app/demo/fixtures/v0.8/modules.json": "e1cfd5e343ca9268b9f16976953310d0612b07c8b3b07ff3af32772dad70413c",
+      "pilot/app/demo/fixtures/v0.8/metrics.jsonl": "4e3a4dba145ac55d31e5463f3661f3c76d9215cd75806fff4145db51dbc93f70",
+      "pilot/app/demo/fixtures/v0.8/demo.json": "55ead719c1a75b1ccd1541c4c8ae36b102b00ffa6e433124b77a621d92ef00a1"
+    }
+  },
+  {
+    "label": "candidate",
+    "source": "/tmp/bb-integration-candidate-v0-9-src.dHNGBg",
+    "evidence": "/tmp/bb-integration-candidate-v0-9-evidence.Xbh66a",
+    "method": "Compare captured pre-run source SHA256 and complete post-run fixture file set; no Git metadata mounted",
+    "files": 7,
+    "unchanged": true,
+    "expected": {
+      "pilot/app/demo/fixtures/v0.8/demo.json": "55ead719c1a75b1ccd1541c4c8ae36b102b00ffa6e433124b77a621d92ef00a1",
+      "pilot/app/demo/fixtures/v0.8/metrics.jsonl": "4e3a4dba145ac55d31e5463f3661f3c76d9215cd75806fff4145db51dbc93f70",
+      "pilot/app/demo/fixtures/v0.8/modules.json": "e1cfd5e343ca9268b9f16976953310d0612b07c8b3b07ff3af32772dad70413c",
+      "pilot/app/demo/fixtures/v0.8/pilot.config.json": "7ce4e769dbd17a3eb5e973d2b3a8da95eba2b8192fd0373a7a97040bd0a7dfaf",
+      "pilot/app/demo/fixtures/v0.8/rules.json": "75b790ba5924efd681f3b53f6c916dbccf5aa2425f7d67a6612edf8c50b5534d",
+      "pilot/app/demo/fixtures/v0.8/state.json": "0edfbafa04fe48b6b946bc3afdb893166ad0cfe62dcce56a8b89de08f1534194",
+      "pilot/app/demo/fixtures/v0.8/transcript.jsonl": "c3cd3a934695284a5c01eee6c77eb55d7849cf5d7bd99b9d435d6295120854d6"
+    },
+    "actual": {
+      "pilot/app/demo/fixtures/v0.8/transcript.jsonl": "c3cd3a934695284a5c01eee6c77eb55d7849cf5d7bd99b9d435d6295120854d6",
+      "pilot/app/demo/fixtures/v0.8/state.json": "0edfbafa04fe48b6b946bc3afdb893166ad0cfe62dcce56a8b89de08f1534194",
+      "pilot/app/demo/fixtures/v0.8/rules.json": "75b790ba5924efd681f3b53f6c916dbccf5aa2425f7d67a6612edf8c50b5534d",
+      "pilot/app/demo/fixtures/v0.8/pilot.config.json": "7ce4e769dbd17a3eb5e973d2b3a8da95eba2b8192fd0373a7a97040bd0a7dfaf",
+      "pilot/app/demo/fixtures/v0.8/modules.json": "e1cfd5e343ca9268b9f16976953310d0612b07c8b3b07ff3af32772dad70413c",
+      "pilot/app/demo/fixtures/v0.8/metrics.jsonl": "4e3a4dba145ac55d31e5463f3661f3c76d9215cd75806fff4145db51dbc93f70",
+      "pilot/app/demo/fixtures/v0.8/demo.json": "55ead719c1a75b1ccd1541c4c8ae36b102b00ffa6e433124b77a621d92ef00a1"
+    }
+  }
+]

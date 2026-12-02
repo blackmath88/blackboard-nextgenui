@@ -1,0 +1,40 @@
+{
+  "mode": "v0.12",
+  "isolation": {
+    "netns": "net:[4026532872]",
+    "userns": "user:[4026532926]",
+    "interfaces": [
+      "lo"
+    ],
+    "routes": {
+      "v4": [],
+      "v6": [
+        "lo",
+        "lo",
+        "lo"
+      ]
+    }
+  },
+  "overlay": {
+    "path": "/work/pilot/app/dev/browser-check.js",
+    "before": "d17a5fe36d7bbbd0545651038c0f24a9ad2e0f0f47338d1259d79fb682e83088",
+    "after": "546205521e4f5d37f5a8851880b8944e2a5b48fb659f7ad2f972211efd3b4f10",
+    "changes": "ownership-gated CDP; guarded browser requests; test-only same-origin CSP"
+  },
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "fatal": null,
+  "passes": 94,
+  "failures": [
+    "FAIL 820 px: the sidebar is a closed drawer, the ☰ button in the title bar opens it; no horizontal scroll",
+    "FAIL browser checks (v12) all passed",
+    "FAIL make-fixture-v12.js is deterministic; its main transcript is the v0.11 one byte for byte; the v0.11 fixture is untouched"
+  ],
+  "skipped": false,
+  "marker": false,
+  "browserMarker": false,
+  "p0Transcript": true,
+  "ok": false,
+  "finishedAt": "2026-11-28T20:05:14.175Z"
+}

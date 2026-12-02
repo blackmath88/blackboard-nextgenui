@@ -1,0 +1,6 @@
+{"url":"http://127.0.0.1:5903/fetch","error":"LEGACY GUARD: unregistered listener 5903"}
+{"url":"http://127.0.0.1:5903/image","error":"LEGACY GUARD: run already poisoned by a safety failure"}
+{"url":"http://127.0.0.1:5903/javascript","error":"LEGACY GUARD: unregistered listener 5903"}
+{"url":"http://127.0.0.1:5903/api","error":"LEGACY GUARD: unregistered listener 5903"}
+{"url":"http://127.0.0.1:5903/second-tab","error":"LEGACY GUARD: unregistered listener 5903"}
+{"url":"http://127.0.0.1:4747/events","error":"LEGACY GUARD: no listener on 4747"}

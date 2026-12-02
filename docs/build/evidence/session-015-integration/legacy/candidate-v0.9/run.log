@@ -1,0 +1,245 @@
+== 1. the heuristic (public/settle.js, deterministic, no model)
+   ok  "Is the envelope ready?"       -> finished (question): sentence-final punctuation
+   ok  "Send it now.  "               -> finished (punct): sentence-final punctuation
+   ok  "Thanks!"                      -> finished (punct): sentence-final punctuation
+   ok  "(see the map)."               -> finished (punct): sentence-final punctuation
+   ok  "He said \"done.\""            -> finished (punct): sentence-final punctuation
+   ok  "Is that it?)"                 -> finished (question): sentence-final punctuation
+   ok  "what is left for Monday"      -> finished (question): question without a question mark
+   ok  "Decision: keep it local."     -> finished (punct): sentence-final punctuation
+   ok  "this is not done,"            -> not finished: ends mid-sentence
+   ok  "and then:"                    -> not finished: ends mid-sentence
+   ok  "wait..."                      -> not finished: too short
+   ok  "I was thinking…"              -> not finished: trails off
+   ok  "like e.g."                    -> not finished: abbreviation that usually continues
+   ok  "Step 3."                      -> not finished: list number
+   ok  "see https://x.org."           -> not finished: URL
+   ok  "?"                            -> not finished: too short
+   ok  "yes."                         -> not finished: too short
+   ok  "ok"                           -> not finished: too short
+   ok  "/stats."                      -> not finished: command
+   ok  "what about the"               -> not finished: no finished ending
+   ok  "use `npm run"                 -> not finished: open bracket or code span
+   ok  "is it (really?"               -> not finished: open bracket or code span
+   ok  ""                             -> not finished: empty
+   ok  "   "                          -> not finished: empty
+TABLE OK 24
+PASS every case of the heuristic table gives the documented verdict (TABLE OK 24)
+== 2. off by default: no experiments key, then experiments.settledInput false
+LEGACY GUARD: no listener on 4820
+PASS no experiments in the config: off, from the default, offer after 1800 ms
+PASS /flag shows it: settled-input: off (from default (off); offer after 1800 ms; Enter always sends)
+PASS /help lists /flag
+PASS while off, POST /metric settle_offer is refused (400 'experiment is off') and nothing is logged
+PASS while off, no flags.json is written
+LEGACY GUARD: no listener on 4820
+PASS experiments.settledInput false: off, from the config
+PASS pilot.config.json and pilot.config.dev.json ship the flag off (settleMs 1800)
+== 3. on through the config; /flag; flags.json wins and survives a restart
+LEGACY GUARD: no listener on 4820
+PASS experiments.settledInput true: on; settleMs 50 is clamped to 300
+PASS /flag nope on -> 400 unknown flag; /flag settled-input maybe -> 400 usage
+PASS /flag settled-input off: flags.json {rev 1, experiments.settledInput false}, a system line, a flag event; /state says flags.json wins over the config
+PASS the /flag system line is not a turn
+LEGACY GUARD: no listener on 4820
+PASS after a restart with a config that says off, flags.json (on, rev 2) still wins
+== 4. POST /metric settle events: validated, no text, one outcome per offer
+PASS settle_offer with a bad offer id / a bad cue / a missing number -> 400
+PASS a valid settle_offer -> 200; extra fields (a text) are dropped; settleMs and turn are added; numbers rounded
+PASS an outcome for an unknown offer -> 400
+PASS enter_send: offerShowing true needs offerRef, false must not have one -> 400
+PASS settle_accept so-b1 -> 200; a second outcome for it (ignore or Enter) -> 400
+PASS after a restart: an offer logged before is known (so-b2 ignore -> 200), an outcome logged before still blocks a second (so-b1 -> 400)
+== 5. /stats: the experiments block (measured, not judged), the same as npm run stats
+   experiments (measured, not judged; D9: Enter stays the default)
+     settled input
+                        settled-input: on in flags.json; switched 2 times with /flag
+                        4 offers "send?": 1 accepted with Tab, 1 ignored (0 kept typing, 1 Escape), 1 sent with Enter while showing, 1 unresolved
+                        3 sent with Enter: 1 while an offer showed, 2 without one; 4 sends in all while the flag was on
+                        last keystroke to send (median, n): Tab 2.4 s (1), Enter with offer 2.1 s (1), Enter without 0.4 s (2)
+                        pause before the offer: 1800 ms
+   Work session: activity with no gap over 30 min. Hour of work: sum of gaps of at most 30 min between messages. Times in UTC.
+PASS experiments block: 4 offers, 1 Tab, 1 ignored (Escape), 1 Enter while showing, 1 unresolved (so-b4)
+PASS ... 3 sent with Enter (1 with an offer, 2 without); medians: Tab 2.4 s, Enter with offer 2.1 s, Enter without 0.4 s
+PASS still exactly five verdict lines (PASS / NOT YET); the experiments lines have none
+PASS npm run stats -- .pilot-verify-v09 prints exactly the lines of /stats
+== 6. a broken flags.json: last good version, never overwritten
+PASS /state reports flags.json in fileErrors and keeps the last good value (on)
+PASS /flag refuses to write it (400), the file is unchanged
+PASS a repaired hand edit is read: off, no file error
+PASS /flag pushes a change event for flags.json (rev 10) to every open page
+== 7. page (headless Chrome): off = today, the offer, Tab, Enter, Escape, /stats, narrow widths
+== v09
+PASS flag off (config default): no offer element, the old placeholder
+PASS off: a finished sentence and a long pause show no offer
+PASS off: Tab moves focus out of the input as before (into a pane)  (why)
+PASS off: Enter sends; no settle event and no enter_send logged
+PASS /flag settled-input on: kept in flags.json; the offer element exists, hidden; the placeholder names Tab
+PASS a pause shorter than T (400 ms) shows no offer
+PASS after T the quiet offer appears ("send? (Tab to send, keep typing to ignore)", 188 ms after the check)
+PASS settle_offer logged with cue question, length and word count, never the text  ({"ts":"2026-11-28T19:54:58.303Z","event":"settle_offer","cue":"question","chars":19,"words":5,"sinceKeyMs":401,"offer":"so-mx0txhex0","settleMs":400,"turn":38})
+PASS nothing is sent without a key (1.5 s with the offer showing)
+PASS Tab sends while the offer shows (settle_accept with the offer id, time since the last keystroke), focus stays in the input
+PASS Tab-to-send is not a pane touch
+PASS an unfinished line ("…,") gets no offer
+PASS keep typing: the offer goes at once and settle_ignore (typed) is logged
+PASS Enter while an offer shows sends (enter_send offerShowing true, that offer)
+PASS Enter before any offer sends at once (enter_send offerShowing false, no offer)
+PASS Escape drops the offer (settle_ignore escape), the text stays
+PASS without an offer Tab moves focus as before, flag on
+PASS a command gets no offer
+PASS /stats: an experiments block with offers, Tab, ignored, Enter with and without an offer, times  (                     settled-input: on in flags.json; switched 1 time with /flag |                      4 offers "send?": 1 accepted with Tab, 2 ignored (1 kept typing, 1 Escape), 1 sent with Enter while showing, 0 unresolved |                      2 sent with Enter: 1 while an offer showed, 1 without one; 3 sends in all while the flag was on |                      last keystroke to send (median, n): Tab 1.9 s (1), Enter with offer 0.4 s (1), Enter without 0.0 s (1) |                      pause before the offer: 400 ms | Work session: activity with no gap over 30 min. Hour of work: sum of gaps of at most 30 min between messages. Times in UTC.)
+PASS /stats still has exactly five verdict lines (experiments are not judged)
+PASS a command is not an enter_send
+PASS every offer has at most one outcome
+PASS 800 px: the offer is on screen, the input keeps room, no horizontal scroll  ({"hscroll":false,"right":756,"w":800,"input":391})
+PASS 390 px: the offer is on screen, the input keeps room, no horizontal scroll  ({"hscroll":false,"right":346,"w":390,"input":215})
+PASS /flag settled-input off: the offer element is gone, no offer after a pause, the old placeholder
+PASS off is kept across a reload (flags.json)
+PASS no uncaught page errors
+PASS page made no request outside its own server
+
+ALL BROWSER CHECKS PASSED
+PASS browser checks (v09) all passed
+PASS contrast-check.js passes (the offer uses the checked --muted pair)
+== 8. demo v0.9 within 30 s (ports +200, dir .pilot-demo-verify09)
+   up after 1 s
+PASS demo serves /state within 30 s with the flag on (demo config only), offer after 1800 ms (the default)
+PASS demo: a message neither fades a pane nor asks a removal question (thresholds 20)
+PASS try lines: pause, Tab, keep typing, Enter still sends, /stats experiments, /flag settled-input off
+PASS demo: /flag settled-input off restores the default
+PASS Ctrl+C on the demo leaves no processes on its ports
+warning: Not a git repository. Use --no-index to compare two paths outside a working tree
+usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]
+
+Diff output format options
+    -p, --patch           generate patch
+    -s, --no-patch        suppress diff output
+    -u                    generate patch
+    -U, --unified[=<n>]   generate diffs with <n> lines context
+    -W, --[no-]function-context
+                          generate diffs with <n> lines context
+    --raw                 generate the diff in raw format
+    --patch-with-raw      synonym for '-p --raw'
+    --patch-with-stat     synonym for '-p --stat'
+    --numstat             machine friendly --stat
+    --shortstat           output only the last line of --stat
+    -X, --dirstat[=<param1>,<param2>...]
+                          output the distribution of relative amount of changes for each sub-directory
+    --cumulative          synonym for --dirstat=cumulative
+    --dirstat-by-file[=<param1>,<param2>...]
+                          synonym for --dirstat=files,<param1>,<param2>...
+    --check               warn if changes introduce conflict markers or whitespace errors
+    --summary             condensed summary such as creations, renames and mode changes
+    --name-only           show only names of changed files
+    --name-status         show only names and status of changed files
+    --stat[=<width>[,<name-width>[,<count>]]]
+                          generate diffstat
+    --stat-width <width>  generate diffstat with a given width
+    --stat-name-width <width>
+                          generate diffstat with a given name width
+    --stat-graph-width <width>
+                          generate diffstat with a given graph width
+    --stat-count <count>  generate diffstat with limited lines
+    --[no-]compact-summary
+                          generate compact summary in diffstat
+    --binary              output a binary diff that can be applied
+    --[no-]full-index     show full pre- and post-image object names on the "index" lines
+    --[no-]color[=<when>] show colored diff
+    --ws-error-highlight <kind>
+                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff
+    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat
+    --[no-]abbrev[=<n>]   use <n> digits to display object names
+    --src-prefix <prefix> show the given source prefix instead of "a/"
+    --dst-prefix <prefix> show the given destination prefix instead of "b/"
+    --line-prefix <prefix>
+                          prepend an additional prefix to every line of output
+    --no-prefix           do not show any source or destination prefix
+    --default-prefix      use default prefixes a/ and b/
+    --inter-hunk-context <n>
+                          show context between diff hunks up to the specified number of lines
+    --output-indicator-new <char>
+                          specify the character to indicate a new line instead of '+'
+    --output-indicator-old <char>
+                          specify the character to indicate an old line instead of '-'
+    --output-indicator-context <char>
+                          specify the character to indicate a context instead of ' '
+
+Diff rename options
+    -B, --break-rewrites[=<n>[/<m>]]
+                          break complete rewrite changes into pairs of delete and create
+    -M, --find-renames[=<n>]
+                          detect renames
+    -D, --irreversible-delete
+                          omit the preimage for deletes
+    -C, --find-copies[=<n>]
+                          detect copies
+    --[no-]find-copies-harder
+                          use unmodified files as source to find copies
+    --no-renames          disable rename detection
+    --[no-]rename-empty   use empty blobs as rename source
+    --[no-]follow         continue listing the history of a file beyond renames
+    -l <n>                limit to cheap rename/copy detection if the number of rename/copy targets exceeds this value
+
+Diff algorithm options
+    --minimal             produce the smallest possible diff
+    -w, --ignore-all-space
+                          ignore whitespace when comparing lines
+    -b, --ignore-space-change
+                          ignore changes in amount of whitespace
+    --ignore-space-at-eol ignore changes in whitespace at EOL
+    --ignore-cr-at-eol    ignore carrier-return at the end of line
+    --ignore-blank-lines  ignore changes whose lines are all blank
+    -I, --[no-]ignore-matching-lines <regex>
+                          ignore changes whose all lines match <regex>
+    --[no-]indent-heuristic
+                          heuristic to shift diff hunk boundaries for easy reading
+    --patience            generate diff using the "patience diff" algorithm
+    --histogram           generate diff using the "histogram diff" algorithm
+    --diff-algorithm <algorithm>
+                          choose a diff algorithm
+    --anchored <text>     generate diff using the "anchored diff" algorithm
+    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words
+    --word-diff-regex <regex>
+                          use <regex> to decide what a word is
+    --color-words[=<regex>]
+                          equivalent to --word-diff=color --word-diff-regex=<regex>
+    --[no-]color-moved[=<mode>]
+                          moved lines of code are colored differently
+    --[no-]color-moved-ws <mode>
+                          how white spaces are ignored in --color-moved
+
+Other diff options
+    --[no-]relative[=<prefix>]
+                          when run from subdir, exclude changes outside and show relative paths
+    -a, --[no-]text       treat all files as text
+    -R                    swap two inputs, reverse the diff
+    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise
+    --[no-]quiet          disable all output of the program
+    --[no-]ext-diff       allow an external diff helper to be executed
+    --[no-]textconv       run external text conversion filters when comparing binary files
+    --ignore-submodules[=<when>]
+                          ignore changes to submodules in the diff generation
+    --submodule[=<format>]
+                          specify how differences in submodules are shown
+    --ita-invisible-in-index
+                          hide 'git add -N' entries from the index
+    --ita-visible-in-index
+                          treat 'git add -N' entries as real in the index
+    -S <string>           look for differences that change the number of occurrences of the specified string
+    -G <regex>            look for differences that change the number of occurrences of the specified regex
+    --pickaxe-all         show all changes in the changeset with -S or -G
+    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression
+    -O <file>             control the order in which files appear in the output
+    --rotate-to <path>    show the change in the specified path first
+    --skip-to <path>      skip the output to the specified path
+    --find-object <object-id>
+                          look for differences that change the number of occurrences of the specified object
+    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]
+                          select files by diff type
+    --max-depth <depth>   maximum tree depth to recurse
+    --output <file>       output to a specific file
+
+FAIL the v0.8 fixture is unchanged by the v0.9 generator
+
+1 v0.9 CHECK(S) FAILED

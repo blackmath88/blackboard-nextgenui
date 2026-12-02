@@ -1,0 +1,10 @@
+Disposable source: /tmp/bb-integration-mobile-src.WD5AW5
+Evidence: /tmp/bb-integration-mobile-evidence.hbMTso
+PASS  guard/guard-test
+PASS  guard/guard-browser-test
+PASS  check/typecheck
+FAIL  check/unit
+PASS  check/build
+PASS  prod/server — pid 396 owns http://127.0.0.1:4331 (inodes 19009845)
+PASS  prod/acceptance
+FAIL  prod/ux
