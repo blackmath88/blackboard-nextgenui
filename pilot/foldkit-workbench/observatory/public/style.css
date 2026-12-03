@@ -356,3 +356,9 @@ summary {
 .actions button:focus-visible {
   outline-offset: 3px;
 }
+
+.evaluation-lab table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.evaluation-lab th,.evaluation-lab td{text-align:left;padding:.52rem .28rem;border-bottom:1px solid var(--line)}
+.evaluation-lab th:first-child,.evaluation-lab td:first-child{padding-left:0}
+.evaluation-lab h4{margin:1.2rem 0 .3rem}.evaluation-history{display:flex;gap:.5rem;margin-top:.9rem}
+@media(max-width:850px){.evaluation-lab table{font-size:.83rem}}

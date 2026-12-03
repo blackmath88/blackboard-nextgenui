@@ -49,3 +49,10 @@ For an independent Node consumer, run `npm pack` inside `observatory/provider`. 
 The fixture profile was exercised on macOS at 1440 × 900 and 390 × 844. The first pass established the transcript and composer hierarchy. The second compared the manual and Aurora identities and added the upstream signal to the selected conversation. The third corrected mobile header overflow and checked keyboard resizing, focus mode, reduced motion, the evaluation journey and an axe scan. Screenshots show synthetic content.
 
 [Conversation](evidence/conversation.png) · [Aurora inspector](evidence/inspector.png) · [Mobile evaluation](evidence/mobile.png) · [Day 3 learning record](day-03.md)
+
+
+### Foldkit experiment panel
+
+Open Studio → Evaluation and run the fixture suite twice. The table compares each case with the preceding run by name. Previous run and Next run browse the current session's history. A dash marks the first observation. Each displayed change is the difference between two local timings. The experiment controls are disabled in live mode.
+
+The private server owns the existing session, origin checks, CSRF token and evaluation history. Its response includes structured case measurements alongside the existing result strings. The embedded Foldkit runtime receives those measurements and emits a fixture-run intent through schema-checked ports. The host handles the HTTP request. The build step uses the workbench's pinned Rolldown version to produce one same-origin browser module. `npm run observatory` builds the panel before startup. `npm run test:observatory` builds it and exercises the port round trip, history navigation and live-profile controls.

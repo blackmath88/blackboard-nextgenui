@@ -124,10 +124,43 @@ function render() {
   );
   panel();
 }
+let evaluationPanel, evaluationImport;
+function experimentSnapshot() {
+  return {
+    enabled: session.mode === "fixture",
+    busy,
+    history: session.history.map(({ at, cases, results }) => ({
+      at,
+      cases: cases ?? [],
+      legacy: cases ? [] : (results ?? []),
+    })),
+  };
+}
+async function syncExperiment() {
+  const slot = $("experiments");
+  slot.hidden = view !== "Evaluation";
+  if (slot.hidden) return;
+  try {
+    if (!evaluationPanel) {
+      evaluationImport ??= import("/evaluation.js");
+      const { mountEvaluation } = await evaluationImport;
+      if (view !== "Evaluation") return;
+      evaluationPanel ??= mountEvaluation($("experiment-runtime"), experimentSnapshot(), () =>
+        task(evaluate),
+      );
+    }
+    evaluationPanel.refresh(experimentSnapshot());
+  } catch {
+    evaluationImport = undefined;
+    $("experiment-runtime").textContent =
+      "The experiment panel could not load. Reopen Evaluation to try again.";
+  }
+}
 function panel() {
   for (const b of $("views").children)
     b.setAttribute("aria-current", String(b.textContent === view));
-  const p = $("panel");
+  syncExperiment();
+  const p = $("standard-panel");
   p.replaceChildren();
   const last = room()?.last,
     m = last?.metrics;
@@ -213,17 +246,7 @@ function panel() {
       Classification: last?.inspector.messages.at(-1)?.classification,
     });
   } else if (view === "Evaluation") {
-    h("Synthetic cases");
-    note(
-      "Runs in fresh fixture conversations. Timings cover provider execution and schema validation.",
-    );
-    const run = button("Run fixture suite", () => task(evaluate));
-    run.disabled = busy || session.mode !== "fixture";
-    p.append(run);
-    for (const run of session.history.slice().reverse()) {
-      h(new Date(run.at).toLocaleTimeString());
-      for (const item of run.results) p.append(el("p", item));
-    }
+    return;
   } else {
     const concepts = {
       OAuth: "Delegates access to Graph through a scoped access token.",

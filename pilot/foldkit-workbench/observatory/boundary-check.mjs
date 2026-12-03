@@ -1,6 +1,6 @@
 import http from "node:http";
 import assert from "node:assert/strict";
-const origin = "http://127.0.0.1:4327";
+const origin = "http://127.0.0.1:" + (process.env.OBSERVATORY_PORT ?? 4327);
 async function session() {
   const r = await fetch(origin + "/session");
   const b = await r.json();
