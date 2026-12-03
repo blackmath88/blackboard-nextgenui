@@ -16,6 +16,7 @@ const settings = mode === "live" ? liveSettings(process.env) : null;
 const sessions = new Map();
 const assets = new Map([
   ["/", ["index.html", "text/html"]],
+  ["/evaluation.js", ["generated/evaluation.js", "text/javascript"]],
   ["/app.js", ["app.js", "text/javascript"]],
   ["/style.css", ["style.css", "text/css"]],
   ["/identities.css", ["identities.css", "text/css"]],

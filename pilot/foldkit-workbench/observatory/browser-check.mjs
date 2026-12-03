@@ -16,7 +16,7 @@ try {
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("http://127.0.0.1:4327");
+  await page.goto("http://127.0.0.1:" + (process.env.OBSERVATORY_PORT ?? 4327));
   await page.getByText("Explain OAuth in three sentences", { exact: true }).click();
   await page.getByRole("button", { name: "Send ↑" }).click();
   await page.getByText("Authentication establishes who signed in.", { exact: false }).waitFor();
@@ -33,8 +33,15 @@ try {
   await page.locator("#inspect").click();
   await page.getByRole("button", { name: "Evaluation", exact: true }).click();
   await page.getByRole("button", { name: "Run fixture suite" }).click();
-  await page.getByText("Streaming · Pass", { exact: false }).waitFor();
-  assert.equal(await page.locator("#panel p").filter({ hasText: "· Pass ·" }).count(), 6);
+  await page.getByRole("rowheader", { name: "Streaming" }).waitFor();
+  assert.equal(await page.getByRole("cell", { name: "Pass", exact: true }).count(), 6);
+  await page.getByRole("button", { name: "Run fixture suite" }).click();
+  await page.getByRole("heading", { name: "Run 2 of 2" }).waitFor();
+  await page.getByRole("button", { name: "Previous run" }).click();
+  await page.getByRole("heading", { name: "Run 1 of 2" }).waitFor();
+  await page.getByRole("button", { name: "Next run" }).click();
+  await page.getByRole("heading", { name: "Run 2 of 2" }).waitFor();
+  if (out) await page.screenshot({ path: out + "/experiments.png" });
   await page.selectOption("#theme", "manual");
   // CSP permits local scripts only. Playwright evaluation runs the checker in the page.
   await page.evaluate(await readFile(require.resolve("axe-core/axe.min.js"), "utf8"));

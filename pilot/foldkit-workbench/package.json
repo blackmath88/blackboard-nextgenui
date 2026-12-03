@@ -14,9 +14,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm run test && npm run build",
+    "preobservatory": "node observatory/build-panel.mjs",
     "observatory": "node observatory/server.mjs",
-    "test:observatory": "node --test observatory/provider.test.mjs",
-    "typecheck:observatory": "tsc --noEmit --allowImportingTsExtensions --target esnext --module nodenext --strict --skipLibCheck observatory/provider/index.ts"
+    "test:observatory": "node --test observatory/provider.test.mjs observatory/panel.test.mjs",
+    "typecheck:observatory": "tsc --noEmit --allowImportingTsExtensions --target esnext --module nodenext --strict --skipLibCheck observatory/provider/index.ts",
+    "pretest:observatory": "node observatory/build-panel.mjs"
   },
   "dependencies": {
     "@azure/msal-node": "^7.2.4",
@@ -34,7 +36,8 @@
     "playwright-core": "1.65.1",
     "typescript": "^5.9.3",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "rolldown": "1.3.4"
   },
   "optionalDependencies": {
     "@azure/msal-node-extensions": "^5.6.4"
