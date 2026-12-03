@@ -1,0 +1,244 @@
+.studio,
+.theme-preview {
+  --canvas: #f5f5f7;
+  --surface: #fff;
+  --raised: #fff;
+  --rail: #ececef;
+  --soft: #f1f2f5;
+  --ink: #1d1d1f;
+  --ink2: #424754;
+  --muted: #545b68;
+  --line: #d6d9df;
+  --accent: #0071e3;
+  --accent-ink: #005aa9;
+  --on-accent: white;
+  --active: #dceafb;
+  --success: #176149;
+  --success-bg: #e0efe8;
+  --working: #624590;
+  --working-bg: #ece5f8;
+  --radius: 6px;
+  --card: 9px;
+  color-scheme: light;
+}
+.theme-decision-jam {
+  --canvas: #faf9f5;
+  --rail: #efeeea;
+  --soft: #f4f3ef;
+  --ink: #1b1c1a;
+  --ink2: #41423e;
+  --muted: #5b5b55;
+  --line: #dbdad5;
+  --accent: #2a14b4;
+  --accent-ink: #2a14b4;
+  --active: #e3dfff;
+  --working: #331e93;
+  --working-bg: #eae4ff;
+  --radius: 8px;
+  --card: 16px;
+}
+.theme-aurora {
+  color-scheme: dark;
+  --canvas: #07090d;
+  --surface: #0f1318;
+  --raised: #171d26;
+  --rail: #10151c;
+  --soft: #202935;
+  --ink: #f3f5f7;
+  --ink2: #c4d0dc;
+  --muted: #a7b6c6;
+  --line: #353e4e;
+  --accent: #3dd6c6;
+  --accent-ink: #80e8dc;
+  --on-accent: #062522;
+  --active: #173937;
+  --success: #94e6ca;
+  --success-bg: #193c33;
+  --working: #c4b7ff;
+  --working-bg: #312944;
+  --radius: 5px;
+  --card: 8px;
+}
+.theme-pixel-lab {
+  --canvas: #fafafa;
+  --ink: #09090b;
+  --rail: #f0f5f3;
+  --soft: #eef3f2;
+  --accent: #047857;
+  --accent-ink: #056746;
+  --active: #def4e9;
+  --line: #cfdad6;
+  --radius: 3px;
+  --card: 5px;
+}
+.theme-takt {
+  --canvas: #fafbfc;
+  --ink: #252832;
+  --rail: #f4f5f8;
+  --soft: #f4f3f9;
+  --accent: #5146bf;
+  --accent-ink: #483caa;
+  --active: #e8e6fc;
+  --line: #dddee8;
+  --radius: 9px;
+  --card: 13px;
+}
+.theme-japanese-sunset {
+  color-scheme: dark;
+  --canvas: #0c090f;
+  --surface: rgba(19, 16, 22, 0.68);
+  --raised: rgba(19, 16, 22, 0.78);
+  --rail: rgba(19, 16, 22, 0.76);
+  --soft: #352738;
+  --ink: #f2edf0;
+  --ink2: #eee2e9;
+  --muted: #e1d3dd;
+  --line: rgba(205, 184, 200, 0.18);
+  --accent: #e46c9c;
+  --accent-ink: #ffc8dd;
+  --on-accent: #210e18;
+  --active: #57263f;
+  --success: #c9ebd7;
+  --success-bg: #283e35;
+  --working: #f0d6ff;
+  --working-bg: #48324f;
+  --radius: 2px;
+  --card: 2px;
+}
+.theme-japanese-sunset.studio,
+.theme-preview.theme-japanese-sunset {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(23, 11, 30, 0.6),
+      rgba(31, 13, 29, 0.36) 52%,
+      rgba(23, 11, 30, 0.49)
+    ),
+    radial-gradient(
+      ellipse at 63% 40%,
+      transparent 24%,
+      rgba(12, 7, 19, 0.35) 83%
+    ),
+    url('/art/sunset.svg') center center/cover fixed,
+    var(--canvas);
+}
+.theme-japanese-sunset .canvas {
+  background: rgba(19, 16, 22, 0.2);
+}
+.theme-japanese-sunset .inspector {
+  background: rgba(19, 16, 22, 0.88);
+}
+.theme-japanese-sunset .list-head,
+.theme-japanese-sunset .task-row {
+  background: rgba(19, 16, 22, 0.54);
+}
+.theme-japanese-sunset .task-row.selected,
+.theme-japanese-sunset .plate-caption {
+  background: var(--raised);
+}
+.theme-japanese-sunset .project-header,
+.theme-japanese-sunset .section-heading {
+  text-shadow: 0 1px 3px #210c20;
+}
+.theme-japanese-sunset .popup,
+.theme-japanese-sunset .dialog-panel {
+  background: #211923;
+}
+.theme-japanese-sunset .theme-select select,
+.theme-aurora .theme-select select {
+  background-color: transparent;
+}
+.theme-japanese-sunset .theme-select option {
+  background: #211923;
+}
+.theme-japanese-sunset .progress-track i:not(.filled) {
+  background: #705a70;
+}
+.theme-aurora .canvas,
+.theme-preview.theme-aurora {
+  background:
+    radial-gradient(ellipse at 20% 20%, #173d3e88, transparent 43%),
+    radial-gradient(ellipse at 80% 75%, #3f326477, transparent 56%),
+    radial-gradient(#aabbcc19 0.7px, transparent 0.8px) 0 0/5px 5px,
+    var(--canvas);
+}
+.theme-aurora .toolbar-actions {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.theme-pixel-lab .project-mark {
+  background: #e3f6fd;
+  box-shadow: 4px 4px #efe7ff;
+}
+.theme-pixel-lab .project-header {
+  position: relative;
+}
+.theme-pixel-lab .project-header:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 84px;
+  height: 76px;
+  background: url('/art/pixel.svg') center/contain no-repeat;
+  pointer-events: none;
+}
+.theme-pixel-lab .plate {
+  box-shadow: 3px 3px #e4d9f3;
+}
+.theme-pixel-lab .rail {
+  background-image: linear-gradient(
+    90deg,
+    #e3f6fd 33%,
+    #efe7ff 33% 66%,
+    #fde9f3 66%
+  );
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+}
+.theme-takt .task-list {
+  display: grid;
+  gap: 10px;
+}
+.theme-takt .task-row {
+  min-height: 64px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.theme-takt .task-section {
+  border: 0;
+}
+.theme-takt .list-head {
+  background: transparent;
+}
+.theme-takt .project-mark {
+  border-radius: 50%;
+  color: var(--accent-ink);
+  background: var(--active);
+}
+.theme-decision-jam .source-preview,
+.theme-decision-jam .plate {
+  border-radius: 16px;
+}
+.theme-decision-jam .next {
+  background: var(--active);
+  border-radius: 16px;
+  padding: 15px;
+  border: 0;
+}
+.theme-decision-jam .next h3 {
+  color: var(--accent-ink);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .theme-japanese-sunset.studio {
+    background: var(--canvas);
+    --surface: #211b24;
+    --rail: #211a23;
+    --raised: #2a212b;
+  }
+  .theme-japanese-sunset .task-row,
+  .theme-japanese-sunset .inspector {
+    background: #211a23;
+  }
+}
