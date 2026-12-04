@@ -77,7 +77,7 @@ function view({ snapshot, offset }: Model, h: HtmlBuilder<Msg>) {
     [],
     [
       snapshot.enabled
-        ? "Each case runs in a fresh synthetic conversation. Compare duration with the preceding run."
+        ? "Each case runs in a fresh synthetic conversation against fixture replies, so results measure the adapter, not Copilot. Compare duration with the preceding run."
         : "Evaluation is available in the offline fixture profile.",
     ],
   );

@@ -72,6 +72,9 @@ function render() {
     session.mode === "fixture"
       ? "Microsoft 365 Copilot / Offline fixture"
       : "Microsoft 365 Copilot / Business tenant";
+  // Fixture replies are deterministic local text, so the composer must not claim to reach Copilot.
+  document.querySelector('label[for="prompt"]').textContent =
+    session.mode === "fixture" ? "Message the offline fixture" : "Message Copilot";
   $("rooms").replaceChildren(
     ...session.rooms.map((r) =>
       selectButton(r.title, r.key === active, () => {
