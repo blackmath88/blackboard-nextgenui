@@ -213,7 +213,7 @@ const server = http.createServer(async (req, res) => {
       const result = await execute(s.provider.chat(room.id, b.text, b.context), signal);
       s.lastLatency = result.metrics.httpMs;
       if (!room.messages.length) room.title = b.text.slice(0, 55);
-      room.messages.push({ role: "You", text: b.text }, { role: "Copilot", text: result.reply });
+      room.messages.push({ role: "You", text: b.text }, { role: mode === "fixture" ? "Fixture (not Copilot)" : "Copilot", text: result.reply });
       room.last = {
         metrics: result.metrics,
         inspector: result.inspector,
