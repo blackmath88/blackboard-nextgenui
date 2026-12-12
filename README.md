@@ -8,6 +8,8 @@ Start with **`index.html`**, the overview.
 
 **[Blackboard Surround · 16](research/surround-16/README.md)** is the current interaction reference. The original standalone HTML, design notes, morphology atlas and Foldkit assessment live together there.
 
+[Teenage Wasteboard](pilot/teenage-wasteboard/README.md) is the Foldkit implementation mission for the full five-turn Surround experience. [Parallel workstreams](pilot/teenage-wasteboard/T3.md) · [#27](https://github.com/blackmath88/blackboard-nextgenui/issues/27)
+
 ## Folder map
 
 ```
