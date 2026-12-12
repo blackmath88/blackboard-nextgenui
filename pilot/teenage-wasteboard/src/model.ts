@@ -1,181 +1,198 @@
-import { Schema as S, Effect } from 'effect'
-import { Command } from 'foldkit'
-import { defineMessageUnion } from 'foldkit/message'
+// S2·A · Foldkit init/update/commands/subscriptions for the Model + Message union in src/app.ts.
+// The engine State is the truth; this file only routes Messages to src/engine and runs side effects as Commands.
+// Ids come from `model.seq` (deterministic, never used to choose output). Nothing reads a turn index.
+import { Effect, Queue, Result, Schema as S, Stream } from 'effect'
+import { Command, Subscription } from 'foldkit'
+import { modifyFields } from 'foldkit/struct'
 import type { Return } from 'foldkit/update'
-import { Store, Turn, Name, empty, criteria, key, move, taskList, lane, type Board } from './domain.ts'
-import { prompts, request, respond } from './provider/fixture.ts'
-export const Model = S.Struct({
-  data: Store,
-  history: S.Number,
-  focus: S.Number,
-  why: S.Number,
-  draft: S.String,
-  pending: S.NullOr(Turn),
-  revision: S.Number,
-  drag: S.Number,
-  notice: S.String,
+import data from '../fixtures/learning-platform.json' with { type: 'json' }
+import { ChatEntry, Message, Model, type Ticket } from './app.ts'
+import type { Id } from './contract/atoms.ts'
+import type { State } from './contract/state.ts'
+import { Packet } from './contract/turn.ts'
+import * as Engine from './engine/index.ts'
+import { mockLayer } from './provider/mock.ts'
+import { Provider } from './provider/service.ts'
+import { restore as restoreState, serialize } from './store/index.ts'
+
+export { Message, Model } from './app.ts'
+
+export const STORAGE_KEY = 'blackboard.teenage-wasteboard.v2'
+type UpdateReturn = Return<Model, Message>
+
+// ── PERSISTENCE (envelope: serialized store state + chat + seq; restore validates schema/invariants only) ──
+const Envelope = S.Struct({ state: S.String, chat: S.Array(ChatEntry), seq: S.Number })
+const encodeEnvelope = (model: Model): string => JSON.stringify({ state: serialize(model.state), chat: model.chat, seq: model.seq })
+
+const decodeEnvelope = (raw: string | null): { state: State; chat: ReadonlyArray<ChatEntry>; seq: number } | null => {
+  if (raw === null) return null
+  try {
+    const env = S.decodeUnknownSync(Envelope)(JSON.parse(raw))
+    const state = restoreState(env.state)
+    return state === null ? null : { state, chat: env.chat, seq: env.seq }
+  } catch {
+    return null
+  }
+}
+
+// ── INIT ──
+const fresh = (state: State, reducedMotion: boolean): Model => ({
+  state, chat: [], pending: null, draft: '', seq: 0,
+  ui: { focus: [], why: null, lifting: null, tab: 'chat', notice: '', reducedMotion },
 })
-export type Model = typeof Model.Type
-export const start = (data: Store): Model => ({
-  data,
-  history: 0,
-  focus: -1,
-  why: -1,
-  draft: '',
-  pending: null,
-  revision: 0,
-  drag: -1,
-  notice: '',
+
+/** Boot from storage when it restores, else from the fixture. `now` and the media flag are read at the edge (main.ts). */
+export const init = (stored: string | null, reducedMotion: boolean, now: string): UpdateReturn => {
+  const restored = decodeEnvelope(stored)
+  return restored === null
+    ? { model: fresh(Engine.boot(data, now), reducedMotion) }
+    : { model: { ...fresh(restored.state, reducedMotion), chat: restored.chat, seq: restored.seq } }
+}
+
+// ── COMMANDS ──
+export const RequestReply = Command.define('RequestReply', {
+  args: { packet: Packet },
+  messages: [Message.GotReply, Message.ProviderFailed],
+  execute: ({ packet }) =>
+    Effect.gen(function* () {
+      const provider = yield* Provider
+      const raw = yield* provider.reply(packet)
+      return Message.GotReply({ requestId: packet.requestId, raw })
+    }).pipe(
+      Effect.provide(mockLayer),
+      Effect.catch((e) => Effect.succeed(Message.ProviderFailed({ requestId: packet.requestId, reason: String(e?.message ?? e) }))),
+    ),
 })
-export const M = defineMessageUnion({
-  Weight: { index: S.Number, value: S.Number },
-  Pick: { name: Name },
-  Delay: { value: S.Number },
-  Accept: { training: S.Boolean },
-  Tag: { text: S.String },
-  Move: { id: S.Number, col: S.Number },
-  Drag: { id: S.Number },
-  Sharing: {},
-  Reset: {},
-  Why: { id: S.Number },
-  Focus: { id: S.Number },
-  History: { turn: S.Number },
-  Draft: { text: S.String },
-  Send: {},
-  Land: { revision: S.Number },
-  Stop: {},
-  Saved: {},
-  Failed: {},
-  Jump: { turn: S.Number },
-})
-export type Msg = typeof M.Type
-const save = Command.define('SaveBoard', {
+
+export const SaveBoard = Command.define('SaveBoard', {
   args: { value: S.String },
-  messages: [M.Saved, M.Failed],
+  messages: [Message.Saved, Message.SaveFailed],
   execute: ({ value }) =>
     Effect.sync(() => {
       try {
-        localStorage.setItem(key, value)
-        return M.Saved()
+        localStorage.setItem(STORAGE_KEY, value)
+        return Message.Saved()
       } catch {
-        return M.Failed()
+        return Message.SaveFailed()
       }
     }),
 })
-const lift = Command.define('Lift', {
-  args: { revision: S.Number },
-  messages: [M.Land],
-  execute: ({ revision }) =>
-    Effect.gen(function* () {
-      yield* Effect.sleep(1300)
-      return M.Land({ revision })
-    }),
+
+// ── SUBSCRIPTIONS ──
+export const subscriptions = Subscription.make<Model, Message>()((entry) => ({
+  reducedMotion: entry({}, {
+    modelToDependencies: () => ({}),
+    dependenciesToStream: () =>
+      Stream.callback<Message>((queue) =>
+        Effect.sync(() => {
+          if (typeof matchMedia !== 'function') return
+          const mq = matchMedia('(prefers-reduced-motion: reduce)')
+          mq.addEventListener('change', (e) => Queue.offerUnsafe(queue, Message.ChangedReducedMotion({ reduced: e.matches })))
+        })),
+  }),
+}))
+
+// ── UPDATE ──
+// Event time for human actions and replies. NOTE: Messages carry no time (src/app.ts); the newest event time keeps
+// the log monotone and deterministic. See contract gap in the S2 report.
+const clock = (model: Model): string => model.state.events.at(-1)?.at ?? ''
+
+const withState = (model: Model, state: State): Model => modifyFields(model, { state: () => state })
+const notice = (model: Model, text: string): Model => modifyFields(model, { ui: (ui) => ({ ...ui, notice: text }) })
+const save = (model: Model): UpdateReturn => ({ model, commands: [SaveBoard({ value: encodeEnvelope(model) })] })
+
+/** Apply one engine step; a refusal becomes a notice and leaves the board unchanged. */
+const commit = (model: Model, step: Engine.Step): UpdateReturn =>
+  Result.isSuccess(step) ? save(notice(withState(model, step.success), '')) : { model: notice(model, step.failure) }
+
+const entry = (id: string, from: ChatEntry['from'], text: string, at: string, rest: Partial<ChatEntry> = {}): ChatEntry => ({
+  id, from, text, at, packet: null, outcome: null, rejection: null, views: [], suggestions: [], ...rest,
 })
-const scroll = Command.define('Scroll', {
-  args: { turn: S.Number },
-  messages: [M.Saved],
-  execute: ({ turn }) =>
-    Effect.gen(function* () {
-      yield* Effect.sleep(50)
-      const el = document.getElementById('turn-' + turn)
-      if (turn && el) {
-        el.focus({ preventScroll: true })
-        el.scrollIntoView({ block: 'center' })
-      } else {
-        const box = document.querySelector('.scroll')
-        box?.scrollTo({ top: box.scrollHeight })
-      }
-      return M.Saved()
-    }),
-})
-type R = Return<Model, Msg>
-export const update = (m: Model, msg: Msg): R => {
-  const { data } = m,
-    b = data.board,
-    step = data.turns.length
-  const stay = { model: m }
-  const commit = (next: Model): R => ({ model: next, commands: [save({ value: JSON.stringify(next.data) })] })
-  const edit = (patch: Partial<Board>, k: string, value: string): R =>
-    m.history || m.pending
-      ? stay
-      : commit({
-          ...m,
-          drag: -1,
-          data: { ...data, changes: { ...data.changes, [k]: value }, board: { ...b, ...patch } },
-        })
-  return M.match(msg, {
-    Reset: () => commit({ ...start(empty), revision: m.revision + 1 }),
-    Saved: () => stay,
-    Failed: () => ({ model: { ...m, notice: 'Storage unavailable · changes are temporary' } }),
-    Sharing: () =>
-      m.pending ? stay : commit({ ...m, notice: '', data: { ...data, sharing: !data.sharing } }),
-    Draft: ({ text }) => ({ model: { ...m, draft: text } }),
-    Drag: ({ id }) => ({ model: { ...m, drag: id } }),
-    Move: ({ id, col }) => {
-      const i = id < 0 ? m.drag : id
-      const next = move(b, i, col)
-      return next === b ? stay : edit(next, 'task', 'Moved “' + taskList(b)[i] + '” to ' + lane[col])
+
+const send = (model: Model, question: string): UpdateReturn => {
+  const text = question.trim()
+  if (text === '' || model.pending !== null) return { model }
+  const n = model.seq + 1
+  const ids = { requestId: `rq-${n}`, messageId: `msg-${n}-q`, replyId: `msg-${n}-a` }
+  const recent = model.chat.filter((c) => c.from !== 'system').map((c) => ({ from: c.from === 'human' ? 'human' as const : 'model' as const, text: c.text }))
+  const now = clock(model)
+  const sent = Engine.send(model.state, text, ids, recent, now)
+  const next = modifyFields(model, {
+    state: () => sent.state,
+    chat: (chat) => [...chat, entry(ids.messageId, 'human', text, now, { packet: sent.packet })],
+    pending: () => sent.ticket,
+    draft: () => '',
+    seq: () => n,
+    ui: (ui) => ({ ...ui, notice: '', why: null }),
+  })
+  return { model: next, commands: [RequestReply({ packet: sent.packet })] }
+}
+
+const gotReply = (model: Model, ticket: Ticket, raw: unknown): UpdateReturn => {
+  const now = clock(model)
+  const done = Engine.receive(model.state, ticket, raw, now)
+  const o = done.outcome
+  const views: ReadonlyArray<Id> = o.kind === 'applied' ? o.views : []
+  const line = entry(ticket.replyId, 'model', done.reply?.reply ?? '', now, {
+    outcome: o.kind,
+    rejection: o.kind === 'rejected' ? `${o.rejection}: ${o.detail}` : null,
+    views: [...views],
+    suggestions: done.reply ? [...done.reply.suggestions] : [],
+  })
+  const next = modifyFields(model, {
+    state: () => done.state,
+    chat: (chat) => (o.kind === 'dropped' ? chat : [...chat, line]),
+    pending: () => null,
+    ui: (ui) => ({ ...ui, lifting: ui.reducedMotion ? null : (views[0] ?? null) }),
+  })
+  return save(next)
+}
+
+export const update = (model: Model, message: Message): UpdateReturn => {
+  const now = clock(model)
+  const s = model.state
+  return Message.match(message, {
+    ChangedDraft: ({ text }) => ({ model: modifyFields(model, { draft: () => text }) }),
+    Sent: () => send(model, model.draft),
+    PickedSuggestion: ({ text }) => send(model, text),
+    Cancelled: () =>
+      model.pending === null ? { model } : save(modifyFields(model, {
+        state: () => Engine.cancel(s),
+        pending: () => null,
+        chat: (chat) => [...chat, entry(`${model.pending!.replyId}-x`, 'system', 'Cancelled', now, { outcome: 'dropped' })],
+      })),
+    GotReply: ({ requestId, raw }) =>
+      model.pending === null || model.pending.requestId !== requestId ? { model } : gotReply(model, model.pending, raw),
+    ProviderFailed: ({ requestId, reason }) =>
+      model.pending === null || model.pending.requestId !== requestId ? { model } : save(modifyFields(model, {
+        state: () => Engine.cancel(s),
+        pending: () => null,
+        chat: (chat) => [...chat, entry(model.pending!.replyId, 'system', '', now, { outcome: 'rejected', rejection: `provider: ${reason}` })],
+      })),
+    SetAssumption: ({ assumption, value }) => commit(model, Engine.setAssumption(s, assumption, value, now)),
+    Selected: ({ entity }) => commit(model, Engine.select(s, entity, now)),
+    AcceptedDecision: ({ decision }) => commit(model, Engine.acceptDecision(s, decision, now)),
+    WithdrewDecision: ({ decision }) => commit(model, Engine.withdrawDecision(s, decision, now)),
+    AcceptedFact: ({ fact }) => commit(model, Engine.acceptFact(s, fact, now)),
+    RejectedFact: ({ fact }) => commit(model, Engine.rejectFact(s, fact, now)),
+    MovedTask: ({ task, status }) => commit(model, Engine.moveTask(s, task, status, now)),
+    AdoptedProject: () => commit(model, Engine.adoptProject(s, now)),
+    OpenedScenario: ({ entity }) => commit(model, Engine.openScenario(s, entity, now)),
+    DiscardedScenario: () => commit(model, Engine.discardScenario(s, now)),
+    AdoptedScenario: () => commit(model, Engine.adoptScenario(s, now)),
+    Undo: () => commit(model, Engine.undo(s, now)),
+    ToggledSharing: () => commit(model, Engine.toggleSharing(s)),
+    Reset: () => save(fresh(Engine.boot(data, now), model.ui.reducedMotion)),
+    Focused: ({ ids }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, focus: [...ids] }) }) }),
+    ToggledWhy: ({ view }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, why: ui.why === view ? null : view }) }) }),
+    ToggledCompact: ({ view }) => {
+      const v = s.views.find((x) => x.id === view)
+      return v ? commit(model, Engine.compactView(s, view, !v.compact, now)) : { model }
     },
-    Pick: ({ name }) => edit({ selected: name }, 'platform', 'Selected ' + name),
-    Weight: ({ index, value }) =>
-      !Number.isInteger(index) || !criteria[index] || !Number.isInteger(value * 2) || value < 0 || value > 3
-        ? stay
-        : edit(
-            { weights: b.weights.map((v, i) => (i === index ? value : v)) },
-            'w' + index,
-            criteria[index] + ' weight ×' + value.toFixed(1),
-          ),
-    Delay: ({ value }) =>
-      !Number.isInteger(value) || value < 0 || value > 8
-        ? stay
-        : edit({ delay: value }, 'shift', 'Pilot +' + value + ' wks'),
-    Accept: ({ training }) => {
-      const k = training ? 'training' : 'early'
-      return edit(
-        { [k]: !b[k] },
-        k,
-        (b[k] ? 'Withdrew ' : 'Accepted ') + (training ? 'parallel training' : 'early migration'),
-      )
-    },
-    Tag: ({ text }) => edit({}, 'item', text),
-    Why: ({ id }) => ({ model: { ...m, why: m.why === id ? -1 : id, focus: m.why === id ? -1 : id } }),
-    Focus: ({ id }) => ({ model: { ...m, focus: m.focus === id ? -1 : id, why: -1 } }),
-    History: ({ turn }) =>
-      m.pending || !Number.isInteger(turn) || turn < 0 || turn > step
-        ? stay
-        : { model: { ...m, history: turn, focus: -1, why: -1 } },
-    Jump: ({ turn }) => ({ model: { ...m, focus: -1, why: -1 }, commands: [scroll({ turn })] }),
-    Stop: () => ({ model: { ...m, pending: null, revision: m.revision + 1 } }),
-    Send: () => {
-      if (m.pending || m.history || step >= prompts.length) return stay
-      const q = m.draft.trim() || prompts[step]!
-      if (step && !data.sharing)
-        return { model: { ...m, notice: 'This guided turn needs board context. No request sent.' } }
-      const board = {
-        ...b,
-        selected: step === 1 ? (b.selected ?? 'Lumen') : b.selected,
-        project: step === 4 ? b.selected : b.project,
-      }
-      const packet = request({ ...data, board }, q, [
-        ...Object.values(data.changes),
-        ...(step === 1 && !b.selected ? ['Default example · Lumen'] : []),
-      ])
-      const pending = { q, board, chips: packet.chips ?? [], answer: respond(packet) }
-      const revision = m.revision + 1
-      return {
-        model: { ...m, pending, revision, focus: -1, why: -1, notice: '' },
-        commands: [lift({ revision }), scroll({ turn: 0 })],
-      }
-    },
-    Land: ({ revision }) => {
-      if (!m.pending || m.revision !== revision) return stay
-      const next = {
-        ...m,
-        pending: null,
-        draft: '',
-        data: { ...data, changes: {}, board: m.pending.board, turns: [...data.turns, m.pending] },
-      }
-      return { model: next, commands: [save({ value: JSON.stringify(next.data) }), scroll({ turn: 0 })] }
-    },
+    Landed: ({ view }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, lifting: ui.lifting === view ? null : ui.lifting }) }) }),
+    SwitchedTab: ({ tab }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, tab }) }) }),
+    ChangedReducedMotion: ({ reduced }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, reducedMotion: reduced, lifting: reduced ? null : ui.lifting }) }) }),
+    Saved: () => ({ model }),
+    SaveFailed: () => ({ model: notice(model, 'Storage unavailable · changes are temporary') }),
   })
 }

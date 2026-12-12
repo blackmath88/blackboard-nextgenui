@@ -46,7 +46,7 @@ export const vendorPilot = (s: State): [State, Id] => {
 
 export const event = (s: State, e: Partial<Event> & Pick<Event, 'type' | 'actor' | 'subjects'>): State => ({
   ...s, revision: s.revision + 1,
-  events: [...s.events, { id: `lg-${n++}`, baseRevision: s.revision, at: NOW, fromMessage: null, note: '', ...e }],
+  events: [...s.events, { id: `lg-${n++}`, baseRevision: s.revision, at: NOW, fromMessage: null, note: '', payload: '', ...e }],
 })
 export const view = (s: State, v: Partial<View> & Pick<View, 'id' | 'specimen' | 'refs'>): State => ({
   ...s, views: [...s.views, { compact: false, pinned: false, revision: 1, bornIn: 'm-2', history: [], ...v }],

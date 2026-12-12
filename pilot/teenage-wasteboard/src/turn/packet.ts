@@ -3,6 +3,7 @@
 import type { Atom } from '../contract/atoms.ts'
 import type { State } from '../contract/state.ts'
 import type { Packet } from '../contract/turn.ts'
+import { taskStatusOf, taskStatusText } from '../compute/status.ts'
 
 export const PACKET_MAX_BYTES = 6000
 const RECENT_MAX = 6
@@ -38,7 +39,7 @@ export const packetAtom = (a: Atom, state: State): PacketAtom => {
     }
     case 'task':
       // measure = the measure its duration comes from via the selected option (`durationFrom`), else null
-      return { ...base, label: a.title, subject: a.subject, status: a.status, measure: a.durationFrom, dependsOn: [...a.dependsOn] }
+      return { ...base, label: a.title, subject: a.subject, status: taskStatusText(taskStatusOf(state, a)), measure: a.durationFrom, dependsOn: [...a.dependsOn] }
     case 'relation':
       return { ...base, label: a.type, subject: a.from, dependsOn: [a.to] }
     case 'assumption':
@@ -79,6 +80,9 @@ export const buildBoard = (state: State): Board => {
   const hot = new Set<string>([
     ...state.focus, ...graph,
     ...[state.accepted.selected, open?.patch.selected ?? null].filter((x): x is string => x !== null),
+    // project work whose status the human tracks: adopted, recorded, previewed and drafted tasks
+    ...(state.accepted.project?.tasks ?? []), ...Object.keys(state.accepted.taskStatus), ...(open?.tasks ?? []),
+    ...Object.values(state.atoms).filter((a) => a._tag === 'task' && a.origin === 'draft').map((a) => a.id),
   ])
   const atoms = Object.values(state.atoms).map((a) => packetAtom(a, state))
     .map((a, i) => ({ a, i, t: tier(a, hot, graph) })).sort((x, y) => x.t - y.t || x.i - y.i).map((x) => x.a)
@@ -97,23 +101,57 @@ export const buildBoard = (state: State): Board => {
   }
 }
 
+// Section budgets (bytes, JSON-encoded) applied before the global trim; the final hard check guarantees ≤ PACKET_MAX_BYTES.
+const HUMAN_BUDGET = 900
+const VIEWS_BUDGET = 1500
+
+type View = Board['views'][number]
+/** Drop order for views: compact first, then oldest (lowest id); pinned last. */
+const viewDropOrder = (state: State, views: ReadonlyArray<View>): View[] => {
+  const meta = new Map(state.views.map((v, i) => [v.id, { v, i }]))
+  const rank = (x: View) => { const m = meta.get(x.id); return (m?.v.pinned ? 2 : 0) + (m?.v.compact ? 0 : 1) }
+  return [...views].sort((a, b) => rank(a) - rank(b) || (meta.get(a.id)?.i ?? 0) - (meta.get(b.id)?.i ?? 0))
+}
+const dropView = (state: State, board: Board): Board => {
+  const victim = viewDropOrder(state, board.views)[0]!
+  return { ...board, views: board.views.filter((v) => v.id !== victim.id), omitted: [...board.omitted, victim.id] }
+}
+const dropAtom = (board: Board): Board => {
+  const dropped = board.atoms[board.atoms.length - 1]!
+  return { ...board, atoms: board.atoms.slice(0, -1), omitted: [dropped.id, ...board.omitted] }
+}
+
 export const buildPacket = (
   state: State, question: string, recent: ReadonlyArray<ChatLine>, ids: { readonly requestId: string; readonly messageId: string },
 ): Packet => {
   const lines = recent.filter((l) => state.sharing || l.from === 'human').slice(-RECENT_MAX).map((l) => clip(l.text, RECENT_LINE_MAX))
   const head = { requestId: ids.requestId, messageId: ids.messageId, question: clip(question, QUESTION_MAX), sharing: state.sharing }
+  const over = (p: Packet) => bytes(p) > PACKET_MAX_BYTES
   if (!state.sharing) {
     let packet: Packet = { ...head, recent: lines }
-    while (bytes(packet) > PACKET_MAX_BYTES && packet.recent.length > 0) packet = { ...packet, recent: packet.recent.slice(1) }
-    return packet
+    while (over(packet) && packet.recent.length > 0) packet = { ...packet, recent: packet.recent.slice(1) }
+    return finalCheck(packet)
   }
-  let packet: Packet = { ...head, recent: lines, board: buildBoard(state) }
-  while (bytes(packet) > PACKET_MAX_BYTES && packet.recent.length > 0) packet = { ...packet, recent: packet.recent.slice(1) }
-  let board = packet.board!
-  while (bytes(packet) > PACKET_MAX_BYTES && board.atoms.length > 0) {
-    const dropped = board.atoms[board.atoms.length - 1]!
-    board = { ...board, atoms: board.atoms.slice(0, -1), omitted: [dropped.id, ...board.omitted] }
-    packet = { ...packet, board }
-  }
-  return packet
+  let board = buildBoard(state)
+  // Section budgets: host lines (oldest first), then views (compact/oldest first, listed in `omitted`).
+  while (bytes(board.recentHuman) > HUMAN_BUDGET && board.recentHuman.length > 0) board = { ...board, recentHuman: board.recentHuman.slice(1) }
+  while (bytes(board.views) > VIEWS_BUDGET && board.views.length > 0) board = dropView(state, board)
+  let packet: Packet = { ...head, recent: lines, board }
+  // Global trim: chat lines → atoms (lowest tier first) → remaining views → host lines.
+  while (over(packet) && packet.recent.length > 0) packet = { ...packet, recent: packet.recent.slice(1) }
+  while (over(packet) && board.atoms.length > 0) packet = { ...packet, board: (board = dropAtom(board)) }
+  while (over(packet) && board.views.length > 0) packet = { ...packet, board: (board = dropView(state, board)) }
+  while (over(packet) && board.recentHuman.length > 0) packet = { ...packet, board: (board = { ...board, recentHuman: board.recentHuman.slice(1) }) }
+  return finalCheck(packet)
+}
+
+/** Hard size check before sending: if sections alone could not fit, shrink focus, omitted, then the question. */
+const finalCheck = (packet: Packet): Packet => {
+  let p = packet
+  const over = () => bytes(p) > PACKET_MAX_BYTES
+  if (over() && p.board) p = { ...p, board: { ...p.board, focus: [] } }
+  while (over() && p.board && p.board.omitted.length > 0) p = { ...p, board: { ...p.board, omitted: p.board.omitted.slice(0, Math.floor(p.board.omitted.length / 2)) } }
+  while (over() && p.question.length > 0) p = { ...p, question: p.question.slice(0, Math.floor(p.question.length / 2)) }
+  if (over()) throw new Error(`packet exceeds ${PACKET_MAX_BYTES} bytes after trimming`)
+  return p
 }

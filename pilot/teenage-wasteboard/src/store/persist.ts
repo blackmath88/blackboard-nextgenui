@@ -3,7 +3,7 @@ import { Option, Schema as S } from 'effect'
 import type { Atom, AtomKind } from '../contract/atoms.ts'
 import { State } from '../contract/state.ts'
 import { LOG_PREFIX, PREFIX, SCENARIO_PREFIX, VIEW_PREFIX, splitId } from './ids.ts'
-import { MODEL_TYPES } from './events.ts'
+import { MODEL_TYPES, parsePayload } from './events.ts'
 
 export const serialize = (state: State): string => JSON.stringify(state)
 
@@ -38,6 +38,9 @@ export const invariantError = (s: State): string | null => {
     if (!counterOk(e.id, LOG_PREFIX)) return `event ${e.id}: counter`
     if (e.actor === 'model' && !MODEL_TYPES.has(e.type)) return `model-authored ${e.type} in log`
     if (e.type === 'loaded' && e.actor !== 'system') return 'loaded by non-system actor'
+    const p = parsePayload(e.payload)
+    if (p === null) return `event ${e.id}: malformed payload`
+    if (p.undoes !== undefined && !eventIds.has(p.undoes)) return `event ${e.id}: undoes an unknown or later event`
   }
   if (s.revision !== s.events.length) return 'revision ≠ events.length'
   // Accepted layer: every ref exists.

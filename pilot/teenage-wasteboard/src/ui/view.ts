@@ -1,762 +1,451 @@
-import type { HtmlBuilder, Document } from 'foldkit/html'
-import { M, type Model, type Msg } from '../model.ts'
+// S2 · View on atoms. Renders `Model` (src/app.ts) through the pure projections in src/project/. Placement comes from
+// the specimen, the why from the host (why.ts), never from reply prose or a turn number.
+import { Option } from 'effect'
+import type { Document, HtmlBuilder } from 'foldkit/html'
+import { Message, type ChatEntry, type Model } from '../app.ts'
+import type { Id } from '../contract/atoms.ts'
+import type { State, View } from '../contract/state.ts'
+import { eventLine } from '../store/index.ts'
+import { labelOf, why } from '../why/why.ts'
+import { draftedProject } from '../engine/index.ts'
 import {
-  facts,
-  criteria,
-  forms,
-  titles,
-  source,
-  lane,
-  taskList,
-  taskSource,
-  ranked,
-  plan,
-  type Board,
-  type Turn,
-} from '../domain.ts'
-import { prompts } from '../provider/fixture.ts'
-type H = HtmlBuilder<Msg>
-const segments = {
-  a: [4, 0, 12, 3.6],
-  d: [4, 32.4, 12, 3.6],
-  g: [4, 16.2, 12, 3.6],
-  f: [0, 3, 3.6, 13.4],
-  b: [16.4, 3, 3.6, 13.4],
-  e: [0, 19.6, 3.6, 13.4],
-  c: [16.4, 19.6, 3.6, 13.4],
-}
-const digits = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg']
+  COLOR, LANES, NAME, layout, linkify, openScenario, project, related, sideOf, summary, titleOf,
+  type BarData, type ComparisonData, type DecisionsData, type EvidenceData, type FactData, type LaneData, type ProposalData,
+  type ScheduleData, type Side, type Slot, type SummaryData, type TasksData, type TimelineData, type ViewData,
+} from '../project/index.ts'
 
-const matrix = (m: Board, h: H) => {
-  const c = h.Class,
-    a = h.Attribute
-  const score = (n: number) =>
-    h.svg(
-      [
-        a('class', 'seg7'),
-        h.Style({ '--h': '18px' }),
-        a('viewBox', '-3 -1 ' + (String(n).length * 27 + 2) + ' 38'),
-      ],
-      Array.from(String(n), (ch, i) =>
-        h.g(
-          [a('transform', 'translate(' + i * 27 + ',0) skewX(-6)')],
-          [
-            ...Object.entries(segments).map(([k, r]) =>
-              h.rect(
-                [
-                  a('x', String(r[0])),
-                  a('y', String(r[1])),
-                  a('width', String(r[2])),
-                  a('height', String(r[3])),
-                  a('rx', '1.4'),
-                  a('class', digits[+ch]!.includes(k) ? 'on' : ''),
-                ],
-                [],
-              ),
-            ),
-            h.circle([a('cx', '22.6'), a('cy', '34'), a('r', '1.9')], []),
-          ],
-        ),
-      ),
-    )
-  const order = ranked(m)
-  const rows = order.slice().sort((x, y) => x.name.localeCompare(y.name))
-  return h.div(
-    [c('face full')],
-    [
-      h.div(
-        [c('wts')],
-        criteria.map((k, i) =>
-          h.div(
-            [],
-            [
-              h.span([c('lg')], [k + ' ', h.b([], ['×' + m.weights[i]!.toFixed(1)])]),
-              h.div(
-                [
-                  c('hf'),
-                  h.Style({
-                    '--c': 'var(--navy)',
-                    '--v': String(m.weights[i] === 1 ? 0.33 : m.weights[i]! / 3),
-                  }),
-                ],
-                [
-                  h.span([c('groove')], []),
-                  h.span([c('fcap')], []),
-                  h.input([
-                    h.Type('range'),
-                    h.Min('0'),
-                    h.Max('3'),
-                    h.Step('0.5'),
-                    h.Value(String(m.weights[i])),
-                    h.AriaLabel(k),
-                    h.Style({
-                      position: 'absolute',
-                      inset: '0',
-                      width: '100%',
-                      margin: '0',
-                      opacity: '0',
-                    }),
-                    h.OnInput((v) => M.Weight({ index: i, value: Number(v) })),
-                  ]),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      h.div(
-        [c('mhead')],
-        [
-          ...['', 'PLATFORM', ...criteria].map((x) => h.span([], [x])),
-          h.span([h.Style({ 'text-align': 'right' })], ['SCORE']),
-        ],
-      ),
-      h.div(
-        [c('mrows')],
-        rows.map((row) => {
-          const pos = order.indexOf(row)
-          return h.button(
-            [
-              c('mrow' + (pos === 0 ? ' lead' : '') + (row.name === m.selected ? ' sel' : '')),
-              h.Style({ top: pos * 50 + 'px' }),
-              h.OnClick(M.Pick({ name: row.name })),
-              h.AriaLabel(row.name + ' ' + row.value),
-              h.AriaPressed(String(row.name === m.selected)),
-            ],
-            [
-              h.span([c('rk')], [String(pos + 1)]),
-              h.span([], [row.name]),
-              ...row.scores.map((v) =>
-                h.span(
-                  [c('dots')],
-                  Array.from({ length: 5 }, (_, i) => h.i([c(i < v ? 'on' : '')], [])),
-                ),
-              ),
-              h.span([h.Style({ 'text-align': 'right' })], [score(row.value)]),
-            ],
-          )
-        }),
-      ),
-    ],
-  )
+type H = HtmlBuilder<Message>
+type Ctx = { readonly state: State; readonly model: Model; readonly hot: ReadonlySet<Id> }
+
+// ── small parts ──
+const SEG: Record<string, readonly [number, number, number, number]> = {
+  a: [4, 0, 12, 3.6], d: [4, 32.4, 12, 3.6], g: [4, 16.2, 12, 3.6], f: [0, 3, 3.6, 13.4], b: [16.4, 3, 3.6, 13.4], e: [0, 19.6, 3.6, 13.4], c: [16.4, 19.6, 3.6, 13.4],
 }
-const colors = ['#91979d', 'var(--navy)', 'var(--ochre)', 'var(--ochre)', 'var(--ink)', 'var(--orange)']
-const reasons = [
-  ['Keep the current decision visible across turns.', 'The full transcript and rejected alternatives.'],
-  [
-    'Compare four weighted criteria on the same five-point scale.',
-    'Real bids, price verification and procurement terms.',
-  ],
-  ['Keep opposing reports side by side.', 'Independent verification of either claim.'],
-  [
-    'Test dependencies against the 14 September 2027 deadline.',
-    'Holidays, resource constraints and approval delays.',
-  ],
-  ['Separate proposals from decisions you have accepted.', 'The cost of delivering overlapping work.'],
-  [
-    'Turn agreed work into traceable, movable tasks.',
-    'Owners and assignments. No external tasks are created.',
-  ],
-]
-const no = (n: number) => '#0' + n
-const percent = (w: number) => (100 * w) / 36 + '%'
-function face(h: H, b: Board, id: number, stage: number, compact = false) {
-  const c = h.Class,
-    n = b.selected ?? 'Lumen',
-    f = facts[n],
-    p = plan(b),
-    order = ranked(b)
-  const choice = Number(b.training) + Number(b.early)
-  const title = 'Learning platform · ' + (b.project ?? b.selected ?? 'Shortlist')
-  const other = b.project && b.selected !== b.project
-  const toggle = (i: number) => h.OnClick(M.Focus({ id: i }))
-  if (compact) {
-    return h.div(
-      [c('face compact')],
-      id === 1
-        ? [
-            h.div(
-              [c('strip')],
-              order.map((x) =>
-                h.button(
-                  [
-                    c('pill' + (x.name === b.selected ? ' sel' : '')),
-                    h.OnClick(M.Pick({ name: x.name })),
-                    h.AriaPressed(String(b.selected === x.name)),
-                  ],
-                  [x.name, h.b([], [String(x.value)])],
-                ),
-              ),
-            ),
-          ]
-        : [
-            h.button(
-              [c('plain proj'), toggle(id)],
-              id === 0
-                ? [
-                    h.div([c('ttl')], [title]),
-                    h.div([c('meta')], [other ? 'Preview · ' + n : 'Go-live ' + p.date + ' · 9 tasks']),
-                  ]
-                : [
-                    id === 2
-                      ? n + ' · 2 risks · 1 conflict on ' + f.risk
-                      : choice + ' of 2 proposals accepted',
-                  ],
-            ),
-          ],
-    )
+const segments = (h: H, digits: ReadonlyArray<string>, label: string) =>
+  h.svg([h.Attribute('class', 'seg7'), h.Attribute('role', 'img'), h.AriaLabel(label), h.Style({ '--h': '18px' }), h.Attribute('viewBox', `-3 -1 ${digits.length * 27 + 2} 38`)],
+    digits.map((on, i) => h.g([h.Attribute('transform', `translate(${i * 27},0) skewX(-6)`)], [
+      ...Object.entries(SEG).map(([k, r]) => h.rect([h.Attribute('x', String(r[0])), h.Attribute('y', String(r[1])), h.Attribute('width', String(r[2])), h.Attribute('height', String(r[3])), h.Attribute('rx', '1.4'), h.Attribute('class', on.includes(k) ? 'on' : '')])),
+    ])))
+const dots = (h: H, n: number, of = 5) => h.span([h.Class('dots')], Array.from({ length: of }, (_, i) => h.i([h.Class(i < n ? 'on' : '')])))
+const hotIf = (ctx: Ctx, ids: ReadonlyArray<Id>) => (ids.some((x) => ctx.hot.has(x)) ? ' lit' : '')
+const focusOn = (ids: ReadonlyArray<Id>) => Message.Focused({ ids: [...ids] })
+const pct = (w: number, span: number) => `${(100 * w) / span}%`
+const msgNo = (model: Model, messageId: string | null): string => {
+  if (!messageId) return ''
+  const humans = model.chat.filter((e) => e.from === 'human')
+  let i = humans.findIndex((e) => e.id === messageId)
+  if (i < 0) {
+    const at = model.chat.findIndex((e) => e.id === messageId)
+    i = at < 0 ? -1 : model.chat.slice(0, at).filter((e) => e.from === 'human').length - 1
   }
-  if (id === 1) return matrix(b, h)
-  if (id === 0) {
-    const lines = [
-      'Compare Harbor, Kiln and Lumen for the new learning platform.',
-      order[0]!.name + ' leads at ' + order[0]!.value + ' points.',
-      ...(b.selected ? ['Selected ' + n + '.'] : []),
-      ...(stage >= 2 ? ['Check ' + f.risk + ' against the university report.'] : []),
-      ...(stage >= 3 ? ['Go-live ' + p.date + ' · ' + p.summary + '.'] : []),
-      ...(stage >= 4 ? [choice + ' of 2 proposals accepted.'] : []),
-      ...(other ? ['Exploring ' + n + '. Tasks stay with ' + b.project + '.'] : []),
-    ]
-    return h.div(
-      [c('face full sum')],
-      [
-        h.ul(
-          [],
-          lines.map((line, i) => h.li([], [h.span([c('lg')], ['0' + (i + 1)]), h.span([], [line])])),
-        ),
-      ],
-    )
-  }
-  if (id === 2)
-    return h.div(
-      [c('face full')],
-      [
-        h.div(
-          [c('ev')],
-          [f.pro, f.con].map((list, i) =>
-            h.div(
-              [],
-              [
-                h.h4([], [i ? 'AGAINST' : 'FOR']),
-                ...list.map((t) => h.div([c('card ' + (i ? 'neg' : 'pos'))], [t])),
-              ],
-            ),
-          ),
-        ),
-        h.button(
-          [c('conf plain'), h.OnClick(M.Tag({ text: n + ' · ' + f.conflict.join(' vs ') }))],
-          [
-            h.span([c('tag')], ['CONFLICT']),
-            ...f.conflict.map((t, i) => h.span([c('card')], [h.small([], [i ? 'UNIVERSITY' : 'VENDOR']), t])),
-          ],
-        ),
-      ],
-    )
-  if (id === 3) {
-    const offsets = [0, p.pilot, p.migration, p.training, p.launch],
-      durations = [6, 6, p.duration, 4, 0]
-    return h.div(
-      [c('face full')],
-      [
-        h.div(
-          [c('gw')],
-          [
-            ...['MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT'].map((mo, i) =>
-              h.span([c('mo'), h.Style({ left: percent(i * 4.36) })], [mo]),
-            ),
-            ...['Procurement', 'Pilot', 'Migration', 'Training', 'Go-live'].map((label, i) =>
-              h.div(
-                [c('grow')],
-                [
-                  h.span([c('gl')], [label]),
-                  h.span(
-                    [
-                      c(i === 4 ? 'ms' + (p.margin < 0 ? ' late' : '') : 'bar2' + (i === 1 ? ' flex' : '')),
-                      h.Style({
-                        left: percent(offsets[i]!),
-                        width: i === 4 ? '14px' : percent(durations[i]!),
-                      }),
-                    ],
-                    [],
-                  ),
-                  ...(i === 1
-                    ? [
-                        h.input([
-                          c('pilot'),
-                          h.AriaLabel('Pilot delay in weeks'),
-                          h.Type('range'),
-                          h.Min('0'),
-                          h.Max('8'),
-                          h.Step('1'),
-                          h.Value(String(b.delay)),
-                          h.OnInput((v) => M.Delay({ value: Number(v) })),
-                        ]),
-                      ]
-                    : []),
-                  ...(stage >= 4 && (i === 2 || i === 3)
-                    ? [
-                        h.span(
-                          [
-                            c('bar2 ghost'),
-                            h.Style({
-                              left: percent(
-                                offsets[i]! + ((i === 2 ? b.early : b.training) ? 1 : -1) * (i === 2 ? 2 : 3),
-                              ),
-                              width: percent(durations[i]!),
-                            }),
-                          ],
-                          [],
-                        ),
-                      ]
-                    : []),
-                ],
-              ),
-            ),
-            h.div([c('sem'), h.Style({ left: percent(p.deadline) })], [h.span([], ['14 SEP'])]),
-          ],
-        ),
-        h.div(
-          [c('gro')],
-          [
-            h.div([], [h.div([c('lg')], ['GO-LIVE · ' + n]), h.div([c('big')], [p.date])]),
-            h.span([c('mg' + (p.margin < 0 ? ' late' : ''))], [p.summary.toUpperCase()]),
-          ],
-        ),
-        ...(stage >= 4
-          ? [
-              h.div(
-                [c('props')],
-                ['Parallel training', 'Early migration'].map((label, i) => {
-                  const ok = i ? b.early : b.training
-                  return h.div(
-                    [c('prop')],
-                    [
-                      h.div(
-                        [],
-                        [
-                          label,
-                          h.small(
-                            [],
-                            [
-                              ok
-                                ? 'ACCEPTED · APPLIED TO PLAN'
-                                : 'SAVES ' + (3 - i) + ' WKS · PROPOSED IN #04',
-                            ],
-                          ),
-                        ],
-                      ),
-                      h.button(
-                        [
-                          c('btn sm' + (ok ? '' : ' dark')),
-                          h.AriaLabel((ok ? 'Undo ' : 'Accept ') + label),
-                          h.OnClick(M.Accept({ training: i === 0 })),
-                        ],
-                        [h.span([], [ok ? 'Undo' : 'Accept'])],
-                      ),
-                    ],
-                  )
-                }),
-              ),
-            ]
-          : []),
-      ],
-    )
-  }
-  if (id === 4)
-    return h.div(
-      [c('face full')],
-      [
-        h.div(
-          [c('decision')],
-          [
-            h.button([toggle(1)], [n]),
-            h.button([toggle(2)], [f.risk]),
-            h.button([toggle(3)], ['Pilot +' + b.delay + ' wks']),
-            ...['Parallel training', 'Early migration'].map((label, i) =>
-              h.button(
-                [toggle(3), c((i ? b.early : b.training) ? 'agreed' : 'proposed')],
-                [label, h.small([], [(i ? b.early : b.training) ? 'ACCEPTED' : 'PROPOSAL'])],
-              ),
-            ),
-            h.button([toggle(3)], ['Launch · ' + p.date]),
-          ],
-        ),
-      ],
-    )
-  return h.div(
-    [c('face full')],
-    [
-      ...(other ? [h.p([c('preview')], ['Previewing ' + n + ' · ' + b.project + ' tasks preserved'])] : []),
-      h.div(
-        [c('kb')],
-        lane.map((l, col) => {
-          const ids = b.columns.flatMap((v, i) => (v === col ? [i] : []))
-          return h.section(
-            [c('kc'), h.AllowDrop(), h.OnDrop(M.Move({ id: -1, col }))],
-            [
-              h.h4([], [l.toUpperCase(), h.span([], [String(ids.length)])]),
-              ...ids.map((id) =>
-                h.div(
-                  [
-                    c('kcard'),
-                    h.Draggable(true),
-                    h.OnDragStart(M.Drag({ id })),
-                    h.OnDragEnd(M.Drag({ id: -1 })),
-                  ],
-                  [
-                    taskList(b)[id]!,
-                    h.small(
-                      [],
-                      [
-                        h.button(
-                          [c('plain'), h.OnClick(M.Jump({ turn: taskSource[id]! }))],
-                          [no(taskSource[id]!)],
-                        ),
-                        '— owner',
-                      ],
-                    ),
-                    h.select(
-                      [
-                        h.AriaLabel('Move ' + taskList(b)[id]),
-                        h.OnChange((v) => M.Move({ id, col: Number(v) })),
-                      ],
-                      lane.map((label, k) => h.option([h.Value(String(k)), h.Selected(k === col)], [label])),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          )
-        }),
-      ),
-    ],
-  )
+  return i < 0 ? '' : `#${String(i + 1).padStart(2, '0')}`
 }
-export function view(m: Model, h: H): Document {
-  const c = h.Class,
-    a = h.Attribute,
-    turns = m.data.turns,
-    stage = m.history || turns.length,
-    b = m.history ? turns[stage - 1]!.board : m.data.board
-  const panel = (id: number) => {
-    const why = m.why === id,
-      focused = m.focus === id,
-      compact =
-        !focused &&
-        ((id === 1 && stage > 1) || (id === 2 && stage > 2) || ((id === 0 || id === 4) && stage === 5))
-    const title = titles[id]! + (id === 2 ? ' · ' + b.selected : id === 5 ? ' · ' + b.project : '')
-    const turn = source[id]!
-    return h.keyed('section')(
-      forms[id]!,
-      [
-        c('po on ' + forms[id] + (why ? ' flip' : '') + (focused ? ' focused' : '')),
-        a('data-face', compact ? 'compact' : 'full'),
-        h.Style({ '--c': colors[id]! }),
-        h.AriaLabel(title),
-      ],
-      [
-        h.div(
-          [c('poh')],
-          [
-            h.span([c('dot')], []),
-            h.button(
-              [c('nm plain'), h.AriaPressed(String(focused)), h.OnClick(M.Focus({ id }))],
-              [title.toUpperCase()],
-            ),
-            h.button([c('from'), h.AriaLabel('Go to turn ' + turn), h.OnClick(M.Jump({ turn }))], [no(turn)]),
-            h.button(
-              [c('mini'), h.AriaLabel('Why ' + title), h.AriaPressed(String(why)), h.OnClick(M.Why({ id }))],
-              ['?'],
-            ),
-          ],
-        ),
-        h.div(
-          [c('pob'), ...(why || m.history || m.pending ? [a('inert', '')] : [])],
-          [face(h, b, id, stage, compact)],
-        ),
-        ...(why
-          ? [
-              h.div(
-                [c('why')],
-                [
-                  h.span([c('k')], ['SOURCE · ' + no(turn)]),
-                  turns[turn - 1]!.q,
-                  h.span([c('k')], ['WHY THIS FORM']),
-                  reasons[id]![0]!,
-                  h.span([c('k')], ['LEFT OUT']),
-                  reasons[id]![1]!,
-                  h.span([c('k')], ['DATA']),
-                  'Local exercise · fictional institutions and claims',
-                ],
-              ),
-            ]
-          : []),
-      ],
-    )
+
+// ── faces: comparison ──
+const comparisonFull = (h: H, ctx: Ctx, d: ComparisonData) => {
+  const order = d.rows
+  const rows = [...order].sort((x, y) => x.label.localeCompare(y.label))
+  return h.div([h.Class('face full')], [
+    h.div([h.Class('wts')], d.weights.map((w) => h.div([], [
+      h.span([h.Class('lg')], [`${w.label} `, h.b([], [`×${w.value.toFixed(1)}`])]),
+      h.div([h.Class('hf'), h.Style({ '--c': 'var(--navy)', '--v': String((w.value - w.min) / (w.max - w.min || 1)) })], [
+        h.span([h.Class('groove')]), h.span([h.Class('fcap')]),
+        h.input([h.Type('range'), h.Min(String(w.min)), h.Max(String(w.max)), h.Step(String(w.step)), h.Value(String(w.value)), h.AriaLabel(w.label),
+          h.Style({ position: 'absolute', inset: '0', width: '100%', margin: '0', opacity: '0' }),
+          h.OnInput((v) => Message.SetAssumption({ assumption: w.assumption, value: Number(v) }))]),
+      ]),
+    ]))),
+    h.div([h.Class('mhead')], [...['', 'OPTION', ...d.criteria.map((c) => c.label)].map((x) => h.span([], [x])), h.span([h.Style({ 'text-align': 'right' })], ['SCORE'])]),
+    h.div([h.Class('mrows'), h.Style({ height: `${order.length * 50 - 6}px` })], rows.map((r) => {
+      const toPreview = previews(ctx.state, r.entity)
+      return h.keyed('button')(r.entity, [
+        h.Class(`mrow${r.lead ? ' lead' : ''}${r.selected ? ' sel' : ''}${r.preview?.selected ? ' pre' : ''}${hotIf(ctx, [r.entity])}`),
+        h.Style({ top: `${(r.rank - 1) * 50}px` }),
+        h.OnClick(toPreview ? Message.OpenedScenario({ entity: r.entity }) : Message.Selected({ entity: r.entity })),
+        h.OnFocus(focusOn([r.entity])),
+        h.AriaLabel(`${toPreview ? 'Preview ' : ''}${r.label} ${r.value}`), h.AriaPressed(String(r.selected)),
+      ], [
+        h.span([h.Class('rk')], [String(r.rank)]),
+        h.span([], [r.label, ...(r.preview ? [h.small([h.Class('pvtag')], [` PREVIEW ${r.preview.value}`])] : [])]),
+        ...d.criteria.map((c) => dots(h, r.scores.find((s) => s.criterion === c.id)?.value ?? 0)),
+        h.span([h.Style({ 'text-align': 'right' })], [segments(h, r.digits, String(r.value))]),
+      ])
+    })),
+    previewBar(h, ctx, d),
+  ])
+}
+// Once there is a plan for the selected option, choosing another option opens a preview instead of reselecting.
+const hasPlan = (s: State) => s.accepted.project !== null || Object.values(s.atoms).some((a) => a._tag === 'task' && a.origin === 'draft')
+const previews = (s: State, entity: Id) => hasPlan(s) && s.accepted.selected !== null && entity !== s.accepted.selected && openScenario(s) === undefined
+// Deliberate "Preview <option>" control (a reply can never open a scenario; only this human control does).
+const previewBar = (h: H, ctx: Ctx, d: ComparisonData) => {
+  const sel = ctx.state.accepted.selected
+  if (sel === null || openScenario(ctx.state) !== undefined) return h.empty
+  return h.div([h.Class('pvbar')], [h.span([h.Class('lg')], ['PREVIEW']), ...d.rows.filter((r) => r.entity !== sel).map((r) =>
+    h.button([h.Class('chip'), h.AriaLabel(`Preview ${r.label}`), h.OnClick(Message.OpenedScenario({ entity: r.entity }))], [`${r.label} beside ${labelOf(ctx.state, sel)}`]))])
+}
+const comparisonCompact = (h: H, ctx: Ctx, d: ComparisonData) =>
+  h.div([h.Class('face compact')], [h.div([h.Class('strip')], d.rows.map((r) => {
+    const toPreview = previews(ctx.state, r.entity)
+    return h.button([
+      h.Class(`pill${r.selected ? ' sel' : ''}${hotIf(ctx, [r.entity])}`), h.AriaPressed(String(r.selected)),
+      h.AriaLabel(`${toPreview ? 'Preview ' : ''}${r.label} ${r.value}`),
+      h.OnClick(toPreview ? Message.OpenedScenario({ entity: r.entity }) : Message.Selected({ entity: r.entity })),
+    ], [h.span([h.Class('rk')], [String(r.rank)]), r.label, segments(h, r.digits, String(r.value))])
+  }))])
+
+// ── faces: evidence ──
+const claimCard = (h: H, ctx: Ctx, c: EvidenceData['pro'][number], cls: string) =>
+  h.button([h.Class(`card plain ${cls}${hotIf(ctx, [c.id])}`), h.OnClick(focusOn([c.id, ...(c.contradicts ? [c.contradicts] : [])])), h.Title(`Source: ${c.source}`)], [c.text])
+const evidenceFull = (h: H, ctx: Ctx, d: EvidenceData) =>
+  h.div([h.Class('face full')], [
+    h.div([h.Class('ev')], [
+      h.div([], [h.h4([], ['FOR']), ...d.pro.map((c) => claimCard(h, ctx, c, 'pos'))]),
+      h.div([], [h.h4([], ['AGAINST']), ...d.con.map((c) => claimCard(h, ctx, c, 'neg'))]),
+    ]),
+    ...d.conflicts.map((cf) => h.button([h.Class(`conf plain${hotIf(ctx, [cf.a.id, cf.b.id])}`), h.AriaLabel(`Conflict on ${cf.point}`), h.OnClick(focusOn([cf.a.id, cf.b.id]))], [
+      h.span([h.Class('tag')], [`CONFLICT · ${cf.point.toUpperCase()}`]),
+      ...[cf.a, cf.b].map((c) => h.span([h.Class('card')], [h.small([], [c.source.toUpperCase()]), c.text])),
+    ])),
+    ...(d.proposed.length ? [h.div([h.Class('pfacts')], d.proposed.map((c) => h.div([h.Class('lg')], [`PROPOSED · ${c.text} · ${c.source}`])))] : []),
+  ])
+const evidenceCompact = (h: H, ctx: Ctx, d: EvidenceData) =>
+  h.div([h.Class('face compact')], [h.button([h.Class(`plain proj${hotIf(ctx, d.conflicts.flatMap((c) => [c.a.id, c.b.id]))}`), h.OnClick(focusOn(d.conflicts.flatMap((c) => [c.a.id, c.b.id])))], [
+    h.span([h.Class('evd')], [...d.con.map(() => h.i([])), ...d.conflicts.map(() => h.i([h.Class('c')]))]),
+    `${d.subjectLabel}: ${d.con.length} risks · ${d.conflicts.length} conflict${d.conflicts.length === 1 ? '' : 's'}${d.conflicts[0] ? ` on ${d.conflicts[0].point}` : ''}`,
+  ])])
+
+// ── faces: timeline ──
+const gantt = (h: H, ctx: Ctx, d: TimelineData, s: ScheduleData, opts: { readonly live: boolean; readonly label?: string; readonly ghosts?: ReadonlyArray<ProposalData> }) => {
+  const span = d.spanWeeks
+  const row = (b: BarData) => {
+    const flex = opts.live && d.flexible?.task === b.task ? d.flexible : null
+    const ghost = opts.ghosts?.find((p) => p.task === b.task && p.ghost && !p.accepted)
+    return h.keyed('div')(b.task, [h.Class(`grow${hotIf(ctx, b.ids)}`)], [
+      h.button([h.Class('gl plain'), h.OnClick(focusOn(b.ids))], [b.label]),
+      h.span([h.Class(`bar2${b.flexible ? ' flex' : ''}${b.critical ? ' crit' : ''}${opts.live ? '' : ' pv'}`), h.Style({ left: pct(b.startWeek, span), width: pct(b.durationWeeks, span) }), h.Title(`${b.label}: weeks ${b.startWeek}–${b.endWeek}`)],
+        flex ? [h.i([h.Class('handle')])] : []),
+      ...(ghost?.ghost ? [h.span([h.Class('bar2 ghost'), h.Style({ left: pct(ghost.ghost.startWeek, span), width: pct(ghost.ghost.endWeek - ghost.ghost.startWeek, span) })])] : []),
+      ...(flex ? [h.input([
+        h.Class('shift'), h.AriaLabel(`${flex.label} in weeks`), h.Type('range'), h.Min(String(flex.min)), h.Max(String(flex.max)), h.Step(String(flex.step)), h.Value(String(flex.value)),
+        // The thumb sits on the bar centre at every value: the input spans (max − min) weeks starting at the bar centre.
+        h.Style({ left: `calc(${pct(flex.baseStartWeek + flex.min + flex.durationWeeks / 2, span)} - 8px)`, width: `calc(${pct(flex.max - flex.min, span)} + 16px)` }),
+        h.OnInput((v) => Message.SetAssumption({ assumption: flex.assumption, value: Number(v) })),
+      ])] : []),
+    ])
   }
-  const side = (ids: number[], dir: string) =>
-    h.div(
-      [c('side ' + dir)],
-      ids.filter((i) => source[i]! <= stage && (!ids.includes(m.focus) || m.focus === i)).map(panel),
-    )
-  const exchange = (t: Turn, i: number) => {
-    const id = i + 1,
-      pending = m.pending === t
-    return [
-      h.div(
-        [c('turn u'), h.Id('turn-' + id), a('tabindex', '-1')],
-        [
-          h.div([c('gut')], [h.span([c('no')], [no(id)])]),
-          h.div(
-            [c('uwrap')],
-            [
-              h.div(
-                [c('uctx')],
-                t.chips.map((x) => h.span([], [x])),
-              ),
-              h.div([c('ub')], [t.q]),
-            ],
-          ),
-        ],
-      ),
-      h.div(
-        [c('turn a')],
-        [
-          h.div([c('gut')], [h.span([c('mk' + (pending ? ' live' : ''))], [])]),
-          h.div(
-            [c('body')],
-            [
-              ...t.answer.split('\n\n').map((x) => h.p([], [x])),
-              pending
-                ? h.div(
-                    [c('slip')],
-                    [
-                      h.div([c('sh')], [titles[id]!, 'BUILDING']),
-                      h.div([c('scan')], []),
-                      h.div([c('pv'), a('inert', '')], [face(h, t.board, id, id)]),
-                    ],
-                  )
-                : h.button(
-                    [c('slip token'), h.OnClick(M.Focus({ id }))],
-                    [
-                      h.span(
-                        [c('tk')],
-                        [
-                          h.i([h.Style({ background: colors[id]! })], []),
-                          titles[id]!,
-                          h.small([], [id < 4 ? 'ON THE BOARD · RIGHT' : 'ON THE BOARD · LEFT']),
-                        ],
-                      ),
-                    ],
-                  ),
-            ],
-          ),
-        ],
-      ),
-    ]
+  const chart = h.div([h.Class(`gw${opts.live ? '' : ' preview'}`)], [
+    ...d.months.map((m) => h.span([h.Class('mo'), h.Style({ left: pct(m.week, span) })], [m.label])),
+    ...s.bars.map(row),
+    h.div([h.Class('grow')], [h.span([h.Class('gl')], ['Go-live']), h.span([h.Class(`ms${s.late ? ' late' : ''}`), h.Style({ left: pct(s.launch.week, span) })])]),
+    h.div([h.Class('sem'), h.Style({ left: pct(s.deadline.week, span) })], [h.span([], [s.deadline.label])]),
+  ])
+  return opts.label ? h.div([h.Class('pvwrap')], [h.div([h.Class('pvlabel')], [opts.label]), chart]) : chart
+}
+const factRow = (h: H, f: FactData) =>
+  h.div([h.Class('prop fact')], [
+    h.div([], [f.text, h.small([], [`PROPOSED FACT · ${f.source.toUpperCase()}${f.supersedes ? ` · KEEPS ${f.supersedes.text.toUpperCase()}` : ''}`])]),
+    h.span([h.Class('acts')], [
+      h.button([h.Class('btn sm'), h.AriaLabel(`Reject fact ${f.text}`), h.OnClick(Message.RejectedFact({ fact: f.id }))], [h.span([], ['Reject'])]),
+      h.button([h.Class('btn sm dark'), h.AriaLabel(`Accept fact ${f.text}`), h.OnClick(Message.AcceptedFact({ fact: f.id }))], [h.span([], ['Accept'])]),
+    ]),
+  ])
+const deltaText = (p: ProposalData) =>
+  [p.deltaWeeks !== null ? `${p.effect === 'duration' ? 'DURATION' : 'START'} ${p.deltaWeeks > 0 ? '+' : ''}${p.deltaWeeks} WKS` : null,
+    p.launchDeltaDays !== null && p.launchIfToggled ? `${p.accepted ? 'WITHOUT IT' : 'IF ACCEPTED'}: GO-LIVE ${p.launchIfToggled.toUpperCase()}` : null].filter(Boolean).join(' · ')
+const proposalRow = (h: H, model: Model, p: ProposalData, where: string) =>
+  h.keyed('div')(p.decision, [h.Class(`prop${p.accepted ? ' ok' : ''}`)], [
+    h.div([], [p.label, h.small([], [`${p.accepted ? 'ACCEPTED · APPLIED TO PLAN' : `PROPOSED${p.fromMessage ? ` IN ${msgNo(model, p.fromMessage) || 'REPLY'}` : ''}`} · ${deltaText(p)}`])]),
+    h.button([h.Class(`btn sm${p.accepted ? '' : ' dark'}`), h.AriaLabel(`${p.accepted ? 'Withdraw' : 'Accept'} ${p.label}${where}`),
+      h.OnClick(p.accepted ? Message.WithdrewDecision({ decision: p.decision }) : Message.AcceptedDecision({ decision: p.decision }))], [h.span([], [p.accepted ? 'Withdraw' : 'Accept'])]),
+  ])
+const timelineFull = (h: H, ctx: Ctx, d: TimelineData) => {
+  const a = d.accepted
+  if ('undefined' in a) return h.div([h.Class('face full')], [h.p([h.Class('lg')], [`NOT COMPUTED · ${a.undefined.toUpperCase()}`])])
+  const pv = d.preview
+  return h.div([h.Class('face full')], [
+    gantt(h, ctx, d, a, { live: true, ghosts: d.proposals }),
+    h.div([h.Class('gro')], [
+      h.div([], [h.div([h.Class('lg')], [`GO-LIVE · ${d.subjectLabel.toUpperCase()}`]), h.div([h.Class('big')], [a.launch.label])]),
+      ...(pv && !('undefined' in pv.schedule) ? [h.div([h.Class('pvd')], [h.div([h.Class('lg')], [`PREVIEW · ${pv.label.toUpperCase()}`]), h.div([h.Class('big')], [pv.schedule.launch.label])])] : []),
+      h.span([h.Class(`mg${a.late ? ' late' : ''}`)], [`${a.marginText} · ${a.deadline.name}`.toUpperCase()]),
+    ]),
+    ...(pv ? ['undefined' in pv.schedule ? h.p([h.Class('lg')], [`PREVIEW · ${pv.label.toUpperCase()} · NOT COMPUTED`]) : gantt(h, ctx, d, pv.schedule, { live: false, label: `PREVIEW · ${pv.label.toUpperCase()} · ${pv.schedule.marginText.toUpperCase()}` })] : []),
+    ...(d.proposals.length || d.proposedFacts.length ? [h.div([h.Class('props')], [...d.proposals.map((p) => proposalRow(h, ctx.model, p, '')), ...d.proposedFacts.map((f) => factRow(h, f))])] : []),
+  ])
+}
+const timelineCompact = (h: H, d: TimelineData) =>
+  h.div([h.Class('face compact')], [h.div([h.Class('plain proj')], 'undefined' in d.accepted ? ['Schedule not computed'] : [
+    h.div([h.Class('ttl')], [`Go-live ${d.accepted.launch.label}`]), h.div([h.Class('meta')], [d.accepted.marginText]),
+  ])])
+
+// ── faces: decisions ──
+const decisionsFull = (h: H, ctx: Ctx, d: DecisionsData) =>
+  h.div([h.Class('face full')], [
+    h.div([h.Class('decision')], [
+      ...d.context.map((c) => h.button([h.Class(hotIf(ctx, [c.id]).trim()), h.OnClick(focusOn([c.id]))], [c.label])),
+      ...d.items.map((p) => h.keyed('div')(p.decision, [h.Class(p.accepted ? 'agreed' : 'proposed')], [
+        h.span([], [p.label]), h.small([], [`${p.accepted ? 'ACCEPTED' : 'PROPOSAL'} · ${deltaText(p)}`]),
+        h.button([h.Class('btn sm'), h.AriaLabel(`${p.accepted ? 'Withdraw' : 'Accept'} ${p.label} on the decision map`),
+          h.OnClick(p.accepted ? Message.WithdrewDecision({ decision: p.decision }) : Message.AcceptedDecision({ decision: p.decision }))], [h.span([], [p.accepted ? 'Withdraw' : 'Accept'])]),
+      ])),
+    ]),
+    ...(d.proposedFacts.length ? [h.div([h.Class('props')], d.proposedFacts.map((f) => factRow(h, f)))] : []),
+  ])
+const decisionsCompact = (h: H, d: DecisionsData) =>
+  h.div([h.Class('face compact')], [h.div([h.Class('plain proj')], [
+    h.span([h.Class('evd')], d.items.map((p) => h.i([h.Class(p.accepted ? '' : 'o')]))),
+    `${d.items.length} decisions · ${d.acceptedCount} of ${d.proposalCount} proposals accepted`,
+  ])])
+
+// ── faces: tasks ──
+const laneView = (h: H, ctx: Ctx, l: LaneData, live: boolean) =>
+  h.section([h.Class('kc')], [
+    h.h4([], [l.label, h.span([], [String(l.cards.length)])]),
+    ...l.cards.map((t) => {
+      const idx = LANES.findIndex((x) => x.status === l.status)
+      return h.keyed('div')(t.id, [
+        h.Class(`kcard${hotIf(ctx, [t.id])}`), h.Tabindex(0), h.AriaLabel(`Task ${t.title}, ${l.label}`),
+        ...(live ? [h.OnKeyDownPreventDefault((key) => {
+          const to = key === 'ArrowRight' ? LANES[idx + 1] : key === 'ArrowLeft' ? LANES[idx - 1] : undefined
+          return to ? Option.some(Message.MovedTask({ task: t.id, status: to.status })) : Option.none()
+        })] : []),
+      ], [
+        t.title,
+        h.small([], [msgNo(ctx.model, t.fromMessage) || '··', t.provenance === 'accepted' ? '— owner' : t.provenance.toUpperCase()]),
+        ...(live ? [h.select([h.AriaLabel(`Move ${t.title}`), h.OnChange((v) => Message.MovedTask({ task: t.id, status: v as 'todo' | 'doing' | 'done' }))],
+          LANES.map((x) => h.option([h.Value(x.status), h.Selected(x.status === l.status)], [x.label])))] : []),
+      ])
+    }),
+  ])
+const tasksFull = (h: H, ctx: Ctx, d: TasksData) =>
+  h.div([h.Class('face full')], [
+    ...(!d.adopted && draftedProject(ctx.state) !== null ? [h.div([h.Class('adopt')], [h.span([h.Class('lg')], [`DRAFT · ${d.total} TASKS FOR ${d.subjectLabel.toUpperCase()}`]), h.button([h.Class('btn sm dark'), h.OnClick(Message.AdoptedProject())], [h.span([], ['Adopt project'])])])] : []),
+    h.div([h.Class('kb')], d.lanes.map((l) => laneView(h, ctx, l, true))),
+    ...(d.preview ? [
+      h.p([h.Class('preview')], [`PREVIEW · ${d.preview.subjectLabel} · ${d.subjectLabel} tasks unchanged`]),
+      h.div([h.Class('kb pv')], d.preview.lanes.map((l) => laneView(h, ctx, l, false))),
+    ] : []),
+  ])
+const tasksCompact = (h: H, d: TasksData) =>
+  h.div([h.Class('face compact')], [h.div([h.Class('plain proj')], [h.div([h.Class('ttl')], [`${d.subjectLabel} · ${d.total} tasks`]), h.div([h.Class('meta')], [d.lanes.map((l) => `${l.cards.length} ${l.label}`).join(' · ')])])])
+
+// ── faces: summary ──
+const summaryFull = (h: H, ctx: Ctx, d: SummaryData) =>
+  h.div([h.Class('face full sum')], [h.ul([], d.lines.map((l) => h.li([h.Class(`${l.preview ? 'pvline' : ''}${hotIf(ctx, l.ids)}`)], [
+    h.span([h.Class('t')], [msgNo(ctx.model, l.from) || '··']), h.button([h.Class('plain'), h.OnClick(focusOn(l.ids))], [l.text]),
+  ])))])
+const summaryCompact = (h: H, d: SummaryData) =>
+  h.div([h.Class('face compact')], [h.div([h.Class('plain proj')], [h.div([h.Class('lg')], [d.subjectLabel ? 'PROJECT' : 'SHORTLIST']), h.div([h.Class('ttl')], [d.subjectLabel ?? d.title]), h.div([h.Class('meta')], [d.meta])])])
+
+const face = (h: H, ctx: Ctx, d: ViewData, compact: boolean) => {
+  switch (d.kind) {
+    case 'comparison': return compact ? comparisonCompact(h, ctx, d) : comparisonFull(h, ctx, d)
+    case 'evidence': return compact ? evidenceCompact(h, ctx, d) : evidenceFull(h, ctx, d)
+    case 'timeline': return compact ? timelineCompact(h, d) : timelineFull(h, ctx, d)
+    case 'decisions': return compact ? decisionsCompact(h, d) : decisionsFull(h, ctx, d)
+    case 'tasks': return compact ? tasksCompact(h, d) : tasksFull(h, ctx, d)
+    case 'summary': return compact ? summaryCompact(h, d) : summaryFull(h, ctx, d)
   }
-  const changes = [
-    ...Object.values(m.data.changes),
-    ...(stage === 1 && !b.selected ? ['Default example · Lumen'] : []),
-  ]
-  const visible = [...turns.slice(0, stage), ...(m.pending ? [m.pending] : [])]
-  const live = h.OnClick(M.History({ turn: 0 }))
+}
+
+// ── board panels ──
+const whySheet = (h: H, ctx: Ctx, view: View) => {
+  const w = why(ctx.state, view.id)
+  const from = ctx.model.chat.find((e) => e.id === view.bornIn)
+  const asked = from ? ctx.model.chat[ctx.model.chat.indexOf(from) - 1] : undefined
+  return h.div([h.Class('why'), h.Role('region'), h.AriaLabel(`Why ${NAME[view.specimen]}`)], [
+    h.span([h.Class('k')], ['ORIGIN']),
+    h.span([], [`${msgNo(ctx.model, view.bornIn) || 'reply'} · `, ...(asked?.from === 'human' ? [h.q([], [asked.text])] : [view.bornIn])]),
+    h.span([h.Class('k')], ['WHY SHOWN · HOST-COMPUTED']),
+    ...w.shown.map((l) => h.div([h.Class('wl')], [l.text])),
+    h.span([h.Class('k')], ['NOT SHOWN']),
+    ...(w.notShown.length ? w.notShown.map((l) => h.div([h.Class('wl')], [l.text])) : [h.div([], ['Nothing of this kind is left out.'])]),
+  ])
+}
+const panel = (h: H, ctx: Ctx, slot: Slot) => {
+  const { view, compact } = slot
+  const m = ctx.model
+  const d = project(ctx.state, view)
+  const flip = m.ui.why === view.id
+  const lifting = m.ui.lifting === view.id
+  const title = titleOf(ctx.state, view)
+  return h.keyed('section')(view.id, [
+    h.Class(`po on ${view.specimen}${flip ? ' flip' : ''}${lifting ? (m.ui.reducedMotion ? ' placed' : ' lift') : ''}`),
+    h.Attribute('data-face', compact ? 'compact' : 'full'), h.Attribute('data-view', view.id), h.Attribute('data-specimen', view.specimen),
+    h.Style({ '--c': COLOR[view.specimen] }), h.AriaLabel(title),
+    ...(lifting ? [h.OnAnimationEnd(Message.Landed({ view: view.id }))] : []),
+  ], [
+    h.div([h.Class('poh')], [
+      h.span([h.Class('dot')]),
+      h.button([h.Class('nm plain'), h.AriaLabel(`${compact ? 'Expand' : 'Compact'} ${title}`), h.AriaExpanded(!compact), h.OnClick(Message.ToggledCompact({ view: view.id }))], [title.toUpperCase()]),
+      h.span([h.Class('from')], [msgNo(m, view.bornIn) || '··']),
+      h.button([h.Class('mini'), h.AriaLabel(`Why ${title}`), h.AriaPressed(String(flip)), h.OnClick(Message.ToggledWhy({ view: view.id }))], ['?']),
+    ]),
+    h.div([h.Class('pob'), ...(flip ? [h.Inert(true)] : [])], [face(h, ctx, d, compact)]),
+    ...(flip ? [whySheet(h, ctx, view)] : []),
+  ])
+}
+// The host's living summary: memory, not a placed view; compact once a left view is full.
+const memory = (h: H, ctx: Ctx, compact: boolean) => {
+  const d = summary(ctx.state, null)
+  return h.keyed('section')('memory', [h.Class('po on summary memory'), h.Attribute('data-face', compact ? 'compact' : 'full'), h.Style({ '--c': COLOR.summary }), h.AriaLabel('Living summary')], [
+    h.div([h.Class('poh')], [h.span([h.Class('dot')]), h.span([h.Class('nm')], ['LIVING SUMMARY']), h.span([h.Class('from')], ['HOST'])]),
+    h.div([h.Class('pob')], [face(h, ctx, d, compact)]),
+  ])
+}
+const side = (h: H, ctx: Ctx, slots: ReadonlyArray<Slot>, dir: Side) => {
+  const mine = slots.filter((s) => s.side === dir)
+  const showMemory = dir === 'left' && (ctx.state.views.length > 0 || ctx.model.chat.some((e) => e.from === 'model'))
+  return h.div([h.Class(`side ${dir}`)], [
+    ...(showMemory ? [memory(h, ctx, mine.some((s) => !s.compact))] : []),
+    ...mine.map((s) => panel(h, ctx, s)),
+  ])
+}
+
+// ── chat ──
+const prose = (h: H, ctx: Ctx, text: string) =>
+  text.split('\n\n').map((para) => h.p([], linkify(ctx.state, para).map((seg) => typeof seg === 'string' ? seg
+    : h.button([h.Class(`ent plain${hotIf(ctx, seg.ids)}`), h.OnClick(focusOn(seg.ids)), h.OnMouseEnter(focusOn(seg.ids))], [seg.text]))))
+const inline = (h: H, ctx: Ctx, viewId: Id) => {
+  const view = ctx.state.views.find((v) => v.id === viewId)
+  if (!view) return h.div([h.Class('slip token gone')], [h.span([h.Class('tk')], ['View no longer on the board'])])
+  const where = sideOf(view.specimen)
+  if (ctx.model.ui.lifting === viewId && !ctx.model.ui.reducedMotion) {
+    return h.div([h.Class('slip')], [
+      h.div([h.Class('sh')], [h.b([], [NAME[view.specimen].toUpperCase()]), `LIFTING · ${where.toUpperCase()}`]),
+      h.div([h.Class('scan')]),
+      h.div([h.Class('pv'), h.Inert(true)], [face(h, ctx, project(ctx.state, view), false)]),
+    ])
+  }
+  return h.button([h.Class('slip token'), h.AriaLabel(`${NAME[view.specimen]} on the board, ${where}`), h.OnClick(focusOn(view.refs.slice(0, 1)))], [
+    h.span([h.Class('tk')], [h.i([h.Style({ background: COLOR[view.specimen] })]), `↗ ${NAME[view.specimen].toUpperCase()}`, h.small([], [`ON THE BOARD · ${where.toUpperCase()}`])]),
+  ])
+}
+const packetView = (h: H, e: ChatEntry) => {
+  const p = e.packet
+  if (!p) return h.empty
+  const b = p.board
+  const lines = b
+    ? [`Board revision ${b.revision} · ${b.atoms.length} facts${b.omitted.length ? ` (${b.omitted.length} omitted)` : ''} · ${b.views.length} views`,
+      ...(b.recentHuman.length ? [`Your changes: ${b.recentHuman.join(' · ')}`] : []),
+      `Selected: ${b.accepted.selected ?? 'none'}${b.scenario ? ` · preview ${b.scenario.label}` : ''}`, `Focus: ${b.focus.join(', ') || 'none'}`]
+    : ['Board context off: no facts, ids, changes or derived values were sent.']
+  return h.details([h.Class('saw')], [
+    h.summary([], ['What the model saw']),
+    h.div([h.Class('lg')], [`QUESTION · ${p.question}`]),
+    ...lines.map((l) => h.div([], [l])),
+    ...(p.recent.length ? [h.div([h.Class('lg')], [`RECENT CHAT · ${p.recent.length} LINES`])] : []),
+  ])
+}
+const entry = (h: H, ctx: Ctx, e: ChatEntry, humanNo: number) => {
+  if (e.from === 'human') {
+    const chips = e.packet?.board?.recentHuman ?? []
+    return h.keyed('div')(e.id, [h.Class('turn u'), h.Id(`turn-${e.id}`), h.Tabindex(-1)], [
+      h.div([h.Class('gut')], [h.span([h.Class('no')], [`#${String(humanNo).padStart(2, '0')}`])]),
+      h.div([h.Class('uwrap')], [h.div([h.Class('uctx')], chips.map((x) => h.span([], [x]))), h.div([h.Class('ub')], [e.text]), packetView(h, e)]),
+    ])
+  }
+  if (e.from === 'system' || e.outcome === 'rejected' || e.outcome === 'dropped') {
+    const text = e.outcome === 'rejected' ? `Reply refused: ${e.rejection ?? 'checks failed'} — board unchanged`
+      : e.outcome === 'dropped' ? `Reply dropped — board unchanged` : e.text
+    return h.keyed('div')(e.id, [h.Class('turn sys'), h.Role('status')], [h.div([h.Class('gut')]), h.div([h.Class('sysline')], [text])])
+  }
+  return h.keyed('div')(e.id, [h.Class('turn a')], [
+    h.div([h.Class('gut')], [h.span([h.Class('mk')])]),
+    h.div([h.Class('body')], [...prose(h, ctx, e.text), ...e.views.map((v) => inline(h, ctx, v))]),
+  ])
+}
+const thread = (h: H, ctx: Ctx) => {
+  const m = ctx.model
+  if (m.chat.length === 0 && !m.pending) {
+    return [h.div([h.Class('hello')], [h.span([h.Class('mk')]), h.h2([], ['What are we working on?']), h.p([], ['Ask a question below, or pick a suggestion.'])])]
+  }
+  let n = 0
+  const out = m.chat.map((e) => entry(h, ctx, e, e.from === 'human' ? ++n : n))
+  if (m.pending) out.push(h.keyed('div')(`pending-${m.pending.requestId}`, [h.Class('turn a'), h.AriaBusy(true)], [
+    h.div([h.Class('gut')], [h.span([h.Class('mk live')])]),
+    h.div([h.Class('body')], [h.div([h.Class('slip')], [h.div([h.Class('sh')], [h.b([], ['THINKING']), 'MOCK PROVIDER']), h.div([h.Class('scan')])])]),
+  ]))
+  return out
+}
+// Your changes since the last question (what the next packet will carry as recent human events).
+const recentHumanLines = (m: Model): string[] => {
+  const last = [...m.chat].reverse().find((e) => e.from === 'human' && e.packet?.board)
+  const since = last?.packet?.board?.revision ?? 0
+  return m.state.events.slice(since).filter((e) => e.actor === 'human' && e.type !== 'focus' && e.type !== 'view-compacted' && e.type !== 'undo')
+    .slice(-4).map(eventLine).filter((x) => x.length > 0)
+}
+
+const dock = (h: H, ctx: Ctx) => {
+  const m = ctx.model, s = ctx.state
+  const lastModel = [...m.chat].reverse().find((e) => e.from === 'model')
+  const sugs = m.pending ? [] : (lastModel?.suggestions ?? (m.chat.length === 0 ? ['What are our options for a new learning platform?'] : []))
+  const changes = s.sharing ? recentHumanLines(m) : []
+  return h.div([h.Class('dock')], [h.div([h.Class('in')], [
+    ...(sugs.length ? [h.div([h.Class('sugs')], sugs.map((t) => h.button([h.Class('sug'), h.OnClick(Message.PickedSuggestion({ text: t }))], [t])))] : []),
+    h.form([h.Class('composer'), h.OnSubmit(Message.Sent())], [
+      h.div([h.Class('ctx')], changes.length ? [h.span([h.Class('lab')], ['NEXT']), ...changes.map((x) => h.span([h.Class('cx')], [x]))] : []),
+      h.input([h.AriaLabel('Question'), h.Placeholder('Ask, or point at something on the board'), h.Value(m.draft), h.Disabled(m.pending !== null), h.OnInput((text) => Message.ChangedDraft({ text }))]),
+      h.div([h.Class('crow')], [
+        h.button([h.Type('button'), h.Class('chip'), h.AriaPressed(String(s.sharing)), h.OnClick(Message.ToggledSharing())], [h.i([h.Class('d')]), s.sharing ? 'Board context' : 'Board context off']),
+        h.button([h.Type('button'), h.Class('chip'), h.AriaLabel('Undo last change'), h.OnClick(Message.Undo())], ['↶ Undo']),
+        h.span([h.Class('sp')]),
+        m.pending
+          ? h.button([h.Type('button'), h.Class('send stop'), h.AriaLabel('Stop'), h.OnClick(Message.Cancelled())], ['■'])
+          : h.button([h.Type('submit'), h.Class(`send${m.draft.trim() ? ' ready' : ''}`), h.AriaLabel('Send')], ['↑']),
+      ]),
+    ]),
+    h.div([h.Class('fine'), h.Role('status')], [m.ui.notice || 'Local demo · mock provider · fictional data']),
+  ])])
+}
+const scenarioBar = (h: H, s: State) => {
+  const sc = openScenario(s)
+  if (!sc) return h.empty
+  const accepted = s.accepted.selected ? labelOf(s, s.accepted.selected) : 'nothing selected'
+  return h.div([h.Class('scbar'), h.Role('status')], [
+    h.span([h.Class('lg')], ['PREVIEW']), h.span([], [`${sc.label} beside accepted ${accepted} — accepted dates and tasks unchanged`]),
+    h.button([h.Class('btn sm'), h.OnClick(Message.DiscardedScenario())], [h.span([], ['Discard'])]),
+    h.button([h.Class('btn sm dark'), h.OnClick(Message.AdoptedScenario())], [h.span([], [`Adopt ${sc.label}`])]),
+  ])
+}
+const announce = (h: H, ctx: Ctx) => {
+  const v = ctx.state.views.find((x) => x.id === ctx.model.ui.lifting)
+  return h.div([h.Class('sr'), h.AriaLive('polite')], v ? [`${NAME[v.specimen]} placed on the board, ${sideOf(v.specimen)}`] : [])
+}
+
+export function view(model: Model, h: H): Document {
+  const state = model.state
+  const ctx: Ctx = { state, model, hot: related(state, model.ui.focus) }
+  const slots = layout(state)
+  const present = new Set(state.views.map((v) => v.specimen))
+  const steps: ReadonlyArray<readonly [string, string]> = [['comparison', 'OPTIONS'], ['evidence', 'EVIDENCE'], ['timeline', 'TIMING'], ['decisions', 'RECOVERY'], ['tasks', 'PROJECT']]
+  const title = summary(state, null).title
   return {
     title: 'Teenage Wasteboard · Blackboard',
     lang: 'en',
-    body: h.div(
-      [],
-      [
-        h.header(
-          [c('bar')],
-          [
-            h.span([], [h.b([], ['PANEL 01']), ' / TEENAGE WASTEBOARD']),
-            h.span(
-              [c('ladder')],
-              ['OPTIONS', 'EVIDENCE', 'TIMING', 'RECOVERY', 'PROJECT'].map((x, i) =>
-                h.span([c(stage === i + 1 ? 'cur' : stage > i ? 'on' : '')], [h.i([], []), x]),
-              ),
-            ),
-            h.div(
-              [c('ctl')],
-              [
-                h.div(
-                  [c('views')],
-                  [
-                    'BOARD ',
-                    ...turns.map((_, i) =>
-                      h.button(
-                        [
-                          h.AriaLabel('Snapshot ' + (i + 1)),
-                          h.AriaPressed(String(m.history === i + 1)),
-                          h.OnClick(M.History({ turn: i + 1 })),
-                        ],
-                        [String(i + 1)],
-                      ),
-                    ),
-                    h.button([live, h.AriaPressed(String(!m.history))], ['LIVE']),
-                  ],
-                ),
-                h.button([c('btn sm'), h.OnClick(M.Reset())], [h.span([], ['Start over'])]),
-              ],
-            ),
-          ],
-        ),
-        h.main(
-          [],
-          [
-            h.section(
-              [c('chat')],
-              [
-                h.div(
-                  [c('screen')],
-                  [
-                    h.div(
-                      [c('shdr')],
-                      [
-                        h.span([c('lcd')], [m.pending ? 'LIFT' : 'READY']),
-                        h.span([c('ttl')], [stage ? 'New learning platform' : 'New conversation']),
-                        h.span(
-                          [c('onboard')],
-                          [
-                            h.span(
-                              [c('pips')],
-                              colors
-                                .slice(0, stage ? stage + 1 : 0)
-                                .map((x) => h.i([h.Style({ background: x })], [])),
-                            ),
-                            (stage ? stage + 1 : 0) + ' ON BOARD',
-                          ],
-                        ),
-                      ],
-                    ),
-                    h.div(
-                      [c('scroll')],
-                      [
-                        h.div(
-                          [c('thread')],
-                          visible.length
-                            ? visible.flatMap(exchange)
-                            : [
-                                h.div(
-                                  [c('hello')],
-                                  [
-                                    h.span([c('mk')], []),
-                                    h.h2([], ['What are we working on?']),
-                                    h.p(
-                                      [],
-                                      [
-                                        'Choose a learning platform and plan its rollout. Start with the question below.',
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
-                        ),
-                      ],
-                    ),
-                    h.div(
-                      [c('dock')],
-                      [
-                        h.div(
-                          [c('in')],
-                          [
-                            ...(m.history
-                              ? [h.button([c('sug'), live], ['Viewing ' + no(stage) + ' · Return to live'])]
-                              : [
-                                  ...(stage < 5 && !m.pending
-                                    ? [
-                                        h.div(
-                                          [c('sugs')],
-                                          [
-                                            h.button(
-                                              [c('sug'), h.OnClick(M.Send())],
-                                              [
-                                                m.draft
-                                                  ? 'Continue guided turn ' + (stage + 1)
-                                                  : prompts[stage]!,
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ]
-                                    : []),
-                                  h.form(
-                                    [c('composer'), h.OnSubmit(M.Send())],
-                                    [
-                                      h.div(
-                                        [c('ctx')],
-                                        m.data.sharing && changes.length
-                                          ? [
-                                              h.span([c('lab')], ['NEXT']),
-                                              ...changes.map((x) => h.span([c('cx')], [x])),
-                                            ]
-                                          : [],
-                                      ),
-                                      h.input([
-                                        h.AriaLabel('Guided question'),
-                                        h.Placeholder(
-                                          stage === 5
-                                            ? 'Five turns complete · Explore the board'
-                                            : 'Ask, or point at something on the board',
-                                        ),
-                                        h.Value(m.draft),
-                                        h.Disabled(stage === 5 || !!m.pending),
-                                        h.OnInput((text) => M.Draft({ text })),
-                                      ]),
-                                      h.div(
-                                        [c('crow')],
-                                        [
-                                          h.button(
-                                            [
-                                              h.Type('button'),
-                                              c('chip'),
-                                              h.AriaPressed(String(m.data.sharing)),
-                                              h.OnClick(M.Sharing()),
-                                            ],
-                                            [h.i([c('d')], []), 'Board context'],
-                                          ),
-                                          h.span([c('sp')], []),
-                                          m.pending
-                                            ? h.button(
-                                                [
-                                                  h.Type('button'),
-                                                  c('send stop'),
-                                                  h.AriaLabel('Stop'),
-                                                  h.OnClick(M.Stop()),
-                                                ],
-                                                ['■'],
-                                              )
-                                            : h.button(
-                                                [
-                                                  h.Type('submit'),
-                                                  c('send' + (stage < 5 ? ' ready' : '')),
-                                                  h.AriaLabel('Send'),
-                                                  h.Disabled(stage === 5),
-                                                ],
-                                                ['↑'],
-                                              ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ]),
-                            h.div(
-                              [c('fine'), a('role', 'status')],
-                              [m.notice || 'Local demo · Five scripted answers · Fictional data'],
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            h.div([c('board')], [side([0, 5, 4], 'left'), side([1, 2, 3], 'right')]),
-          ],
-        ),
-      ],
-    ),
+    body: h.div([], [
+      h.header([h.Class('bar')], [
+        h.span([], [h.b([], ['PANEL 01']), ' / TEENAGE WASTEBOARD']),
+        h.span([h.Class('ladder')], steps.map(([sp, label]) => h.span([h.Class(present.has(sp as View['specimen']) ? 'on' : '')], [h.i([]), label]))),
+        h.div([h.Class('ctl')], [h.button([h.Class('btn sm'), h.OnClick(Message.Reset())], [h.span([], ['Start over'])])]),
+      ]),
+      h.div([h.Class('tabs'), h.Role('tablist')], (['chat', 'board'] as const).map((t) =>
+        h.button([h.Role('tab'), h.AriaSelected(model.ui.tab === t), h.OnClick(Message.SwitchedTab({ tab: t }))], [t === 'chat' ? 'Chat' : `Board · ${state.views.length}`]))),
+      h.main([h.Attribute('data-tab', model.ui.tab)], [
+        h.section([h.Class('chat')], [h.div([h.Class('screen')], [
+          h.div([h.Class('shdr')], [
+            h.span([h.Class('lcd')], [model.pending ? 'THINK' : 'READY']),
+            h.span([h.Class('ttl')], [model.chat.length ? title : 'New conversation']),
+            h.span([h.Class('onboard')], [h.span([h.Class('pips')], slots.map((s) => h.i([h.Style({ background: COLOR[s.view.specimen] })]))), `${slots.length} ON BOARD`]),
+          ]),
+          scenarioBar(h, state),
+          h.div([h.Class('scroll')], [h.div([h.Class('thread')], thread(h, ctx))]),
+          dock(h, ctx),
+        ])]),
+        h.div([h.Class('board')], [side(h, ctx, slots, 'left'), side(h, ctx, slots, 'right')]),
+        announce(h, ctx),
+      ]),
+    ]),
   }
 }

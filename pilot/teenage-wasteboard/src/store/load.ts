@@ -122,7 +122,7 @@ export const load = (data: unknown, now: string): State => {
   const [eid, s2] = mint(s, LOG_PREFIX)
   const loaded: Event = {
     id: eid, actor: 'system', type: 'loaded', baseRevision: 0, subjects: [], at: now, fromMessage: null,
-    note: `Loaded ${Object.keys(atoms).length} facts`,
+    note: `Loaded ${Object.keys(atoms).length} facts`, payload: '',
   }
   return { ...s2, atoms, accepted: { ...s2.accepted, bindings }, events: [loaded], revision: 1 }
 }

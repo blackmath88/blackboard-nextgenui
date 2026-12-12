@@ -46,25 +46,47 @@ export const UNDOABLE: ReadonlySet<Event['type']> = new Set([
 ])
 const HISTORY_MAX = 5
 
-// ── Event note = host-written line + optional machine payload (inverse data for undo). ──
-// Contract gap: Event has no payload field, so the payload rides in `note` after a fixed marker.
-const MARK = ' ⟦'
+// ── Event `note` = host-written display line (never parsed). `payload` = host-only JSON (inverse data for undo),
+// written only here from validated inputs; never derived from model text.
 export type Payload = {
   undoes?: string; prevBinding?: { key: string; id: Id | null }; prevValue?: number | null; prevStatus?: TaskStatus | null
   prevSelected?: Id | null; prevRefs?: Id[]; prevSpecimen?: Specimen; successorOf?: Id; facts?: { id: Id; status: Status }[]
   removed?: Id[]
 }
-export const eventLine = (e: Event): string => (e.note.includes(MARK) ? e.note.slice(0, e.note.indexOf(MARK)) : e.note)
-export const eventPayload = (e: Event): Payload => {
-  const i = e.note.indexOf(MARK)
-  if (i < 0 || !e.note.endsWith('⟧')) return {}
+export const eventLine = (e: Event): string => e.note
+const ID = /^[a-z]{2}-[0-9]{1,5}$/
+const isId = (x: unknown): x is Id => typeof x === 'string' && ID.test(x)
+const STATUSES = new Set(['proposed', 'accepted', 'rejected', 'superseded'])
+const TASK_STATUSES = new Set(['todo', 'doing', 'done'])
+const SPECIMENS = new Set(['summary', 'comparison', 'evidence', 'timeline', 'decisions', 'tasks'])
+const nullOr = (x: unknown, ok: (y: unknown) => boolean) => x === null || ok(x)
+/** Strict shape check of a payload string. `''` = empty payload. Returns null when malformed. */
+export const parsePayload = (raw: string): Payload | null => {
+  if (raw === '') return {}
+  let p: unknown
   try {
-    return JSON.parse(e.note.slice(i + MARK.length, -1)) as Payload
+    p = JSON.parse(raw)
   } catch {
-    return {}
+    return null
   }
+  if (typeof p !== 'object' || p === null || Array.isArray(p)) return null
+  const checks: Record<string, (v: unknown) => boolean> = {
+    undoes: (v) => typeof v === 'string' && v.length > 0,
+    prevBinding: (v) => typeof v === 'object' && v !== null && typeof (v as { key?: unknown }).key === 'string' && nullOr((v as { id?: unknown }).id, isId) && Object.keys(v).length === 2,
+    prevValue: (v) => nullOr(v, (y) => typeof y === 'number' && Number.isFinite(y)),
+    prevStatus: (v) => nullOr(v, (y) => TASK_STATUSES.has(y as string)),
+    prevSelected: (v) => nullOr(v, isId),
+    prevRefs: (v) => Array.isArray(v) && v.every(isId),
+    prevSpecimen: (v) => SPECIMENS.has(v as string),
+    successorOf: isId,
+    facts: (v) => Array.isArray(v) && v.every((f) => typeof f === 'object' && f !== null && isId(f.id) && STATUSES.has(f.status) && Object.keys(f).length === 2),
+    removed: (v) => Array.isArray(v) && v.every(isId),
+  }
+  for (const [k, v] of Object.entries(p)) if (!checks[k] || !checks[k]!(v)) return null
+  return p as Payload
 }
-const note = (line: string, p: Payload): string => (Object.keys(p).length ? `${line}${MARK}${JSON.stringify(p)}⟧` : line)
+export const eventPayload = (e: Event): Payload => parsePayload(e.payload) ?? {}
+const payloadString = (p: Payload): string => (Object.keys(p).length ? JSON.stringify(p) : '')
 
 type R = Result.Result<State, string>
 const fail = (msg: string): R => Result.fail(msg)
@@ -394,7 +416,7 @@ export const applyEvent = (state: State, input: EventInput): R => {
   const [id, s1] = mint(out.state, LOG_PREFIX)
   const event: Event = {
     id, actor: input.actor, type, baseRevision: state.revision, subjects: out.subjects, at: input.at,
-    fromMessage: input.fromMessage ?? null, note: note(input.line ?? out.line, payload),
+    fromMessage: input.fromMessage ?? null, note: input.line ?? out.line, payload: payloadString(payload),
   }
   const events = [...s1.events, event]
   return Result.succeed({ ...s1, events, revision: events.length })

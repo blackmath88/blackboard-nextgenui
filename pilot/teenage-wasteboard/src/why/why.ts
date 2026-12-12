@@ -7,6 +7,7 @@ import { assumptionValue, atomsOf, byId, effective, scenarioOnlyIds } from '../c
 import { coveredScores, isScheduleTask } from '../compute/legal.ts'
 import { isSchedule, schedule } from '../compute/schedule.ts'
 import { scores, weights } from '../compute/score.ts'
+import { taskStatusOf, taskStatusText } from '../compute/status.ts'
 
 export interface Line {
   readonly text: string
@@ -80,7 +81,7 @@ const factLine = (state: State, a: Atom): Line => {
       return line(`${KIND_WORD.assumption} ${a.label}: ${human ?? a.proposed} ${a.unit} — ${human === undefined ? 'default, not set by you' : 'set by you'}`, [a.id])
     }
     case 'task':
-      return line(`${KIND_WORD.task} ${a.title} · ${a.status} — source ${NOT_RECORDED}`, [a.id])
+      return line(`${KIND_WORD.task} ${a.title} · ${taskStatusText(taskStatusOf(state, a))} — source ${NOT_RECORDED}`, [a.id])
     default:
       return line(`${KIND_WORD[a._tag]} ${labelOf(state, a.id)} — source ${NOT_RECORDED}`, [a.id])
   }
@@ -151,24 +152,55 @@ const omitReason = (state: State, a: Atom, scenarioOnly: ReadonlySet<string>): s
   return 'not referenced by this view'
 }
 
+/** The accepted score quantities and weight assumptions a score computation reads. */
+const scoreInputs = (state: State, entity: Id, criteria: ReadonlyArray<Id>): { quantities: Id[]; weights: Id[] } => ({
+  quantities: atomsOf(state, 'quantity')
+    .filter((q) => q.subject === entity && q.measure === 'score' && q.criterion !== null && q.status === 'accepted' && criteria.includes(q.criterion))
+    .map((q) => q.id),
+  weights: atomsOf(state, 'assumption').filter((a) => a.subject !== null && criteria.includes(a.subject)).map((a) => a.id),
+})
+
+/** Score inputs the comparison does not display: listed under notShown so the shown score is fully accounted for. */
+const scoreInputsNotShown = (state: State, view: View, shown: Set<string>): Line[] => {
+  if (view.specimen !== 'comparison') return []
+  const covered = coveredScores(state, view.refs)
+  const ents = new Set(covered.map((q) => q.subject))
+  const out: Line[] = []
+  for (const sc of scores(state).filter((x) => ents.has(x.entity))) {
+    const { quantities } = scoreInputs(state, sc.entity, sc.criteria)
+    for (const q of quantities.filter((id) => !shown.has(id))) {
+      const a = state.atoms[q] as A<'quantity'>
+      out.push(line(`${KIND_WORD.quantity} ${labelOf(state, q)}: ${a.value} ${a.unit} — counted in the score ${sc.value} shown for ${labelOf(state, sc.entity)}, not displayed in this view`, [q, sc.entity, ...(a.criterion ? [a.criterion] : [])]))
+    }
+  }
+  return out
+}
+
 const derivedLines = (state: State, view: View, shown: Set<string>): Line[] => {
   const out: Line[] = []
   if (view.specimen === 'comparison') {
     const covered = coveredScores(state, view.refs)
     const ents = new Set(covered.map((q) => q.subject))
-    const crits = [...new Set(covered.map((q) => q.criterion).filter((c): c is Id => c !== null))]
+    const shownScores = scores(state).filter((x) => ents.has(x.entity))
+    // Weights are inputs of every shown score: list one per criterion any shown score uses (in view or not).
+    const inView = new Set(covered.map((q) => q.criterion).filter((c): c is Id => c !== null))
+    const used = [...new Set(shownScores.flatMap((x) => x.criteria))].sort(byId)
     const w = weights(state)
     const eff = effective(state, 'accepted')
-    for (const c of crits) {
+    for (const c of used) {
       const a = atomsOf(state, 'assumption').find((x) => x.subject === c)
+      const where = inView.has(c) ? '' : ' (criterion not in this view)'
       out.push(a
-        ? line(`Weight ${labelOf(state, c)} ×${assumptionValue(eff, a)} — ${state.accepted.assumptions[a.id] === undefined ? 'default, not set by you' : 'set by you'}`, [a.id, c])
-        : line(`Weight ${labelOf(state, c)}: ${NOT_RECORDED} (counted as ×${w[c] ?? 1})`, [c]))
+        ? line(`Weight ${labelOf(state, c)} ×${assumptionValue(eff, a)}${where} — ${state.accepted.assumptions[a.id] === undefined ? 'default, not set by you' : 'set by you'}`, [a.id, c])
+        : line(`Weight ${labelOf(state, c)}: ${NOT_RECORDED} (counted as ×${w[c] ?? 1})${where}`, [c]))
     }
-    for (const s of scores(state).filter((x) => ents.has(x.entity))) {
-      const qs = covered.filter((q) => q.subject === s.entity)
-      out.push(line(`Score ${labelOf(state, s.entity)} ${s.value} = 20 × weighted mean of ${qs.length} criterion scores`, [s.entity, ...qs.map((q) => q.id)]))
-      for (const c of crits) if (!qs.some((q) => q.criterion === c)) out.push(line(`${labelOf(state, s.entity)} · ${labelOf(state, c)}: score ${NOT_RECORDED}`, [s.entity, c]))
+    for (const sc of shownScores) {
+      const inputs = scoreInputs(state, sc.entity, sc.criteria)
+      const outside = sc.criteria.filter((c) => !inView.has(c))
+      out.push(line(`Score ${labelOf(state, sc.entity)} ${sc.value} = 20 × weighted mean of ${sc.criteria.length} criterion scores` +
+        (outside.length ? ` (${outside.length} of them not in this view: ${outside.map((c) => labelOf(state, c)).join(', ')})` : ''),
+        [sc.entity, ...inputs.quantities, ...inputs.weights, ...sc.criteria]))
+      for (const c of inView) if (!sc.criteria.includes(c)) out.push(line(`${labelOf(state, sc.entity)} · ${labelOf(state, c)}: score ${NOT_RECORDED}`, [sc.entity, c]))
     }
   }
   if (view.specimen === 'timeline') {
@@ -241,8 +273,9 @@ export const why = (state: State, viewId: string): Why => {
 
   // 5 · not shown: atoms of a kind legal for this specimen that the view omits, with the reason
   const scenarioOnly = scenarioOnlyIds(state)
-  const omitted = candidates(state, view).filter((a) => !shown.has(a.id))
-  const notShown: Line[] = []
+  const notShown: Line[] = scoreInputsNotShown(state, view, shown)
+  const listed = new Set(notShown.flatMap((l) => l.cites.slice(0, 1)))
+  const omitted = candidates(state, view).filter((a) => !shown.has(a.id) && !listed.has(a.id))
   const omittedByKind = new Map<Atom['_tag'], Atom[]>()
   for (const a of omitted) omittedByKind.set(a._tag, [...(omittedByKind.get(a._tag) ?? []), a])
   for (const [kind, list] of omittedByKind) {

@@ -7,6 +7,7 @@ import { decodeReply, type Legality, type Rejection, type Reply } from '../contr
 import type { EventInput } from './ports.ts'
 
 export const DURATION_MEASURE = 'duration'
+export const QUOTE_MIN = 3
 const LOCAL = /^([ptfv])#([0-9]{1,2})$/
 
 export interface CheckContext {
@@ -116,7 +117,9 @@ export const checkReply = (raw: unknown, state: State, inFlight: State['inFlight
   if (idProblem) return fail('unknown-id', idProblem)
 
   // 5 (computed early, reported in order) · quote rule: question first, then the reply prose
-  const inQuestion = r.factProposals.map((f) => norm(ctx.question).includes(norm(f.quote)))
+  // A quote that normalises to fewer than QUOTE_MIN chars matches everything: it never counts as found.
+  const quoteOk = r.factProposals.map((f) => norm(f.quote).length >= QUOTE_MIN)
+  const inQuestion = r.factProposals.map((f, i) => quoteOk[i] === true && norm(ctx.question).includes(norm(f.quote)))
   const facts = r.factProposals.map((f, i) => factAtom(f, i, state, ctx, inQuestion[i] === true))
   const decisions = r.proposals.map((p, i) => proposalAtom(p, i, ctx))
   const titles = r.projectDraft ? r.projectDraft.titles.map((t, i) => titleAtom(t, i, r.projectDraft!.subject, ctx)) : []
@@ -129,8 +132,10 @@ export const checkReply = (raw: unknown, state: State, inFlight: State['inFlight
   }
 
   // 5 · quote rule
-  for (const [i, f] of r.factProposals.entries())
+  for (const [i, f] of r.factProposals.entries()) {
+    if (!quoteOk[i]) return fail('quote', `quote of fact ${i} is empty or shorter than ${QUOTE_MIN} characters`)
     if (!inQuestion[i] && !norm(r.reply).includes(norm(f.quote))) return fail('quote', `quote of fact ${i} is not in the question or the reply`)
+  }
 
   // Events to append (actor model), local refs still reply-local.
   const base = { actor: 'model' as const, at: ctx.at, fromMessage: ctx.replyId }

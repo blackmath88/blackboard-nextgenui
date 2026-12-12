@@ -49,7 +49,19 @@ button.conf,
   position: relative;
   flex: 1;
   min-height: 0;
+}
+/* inline birth → board: the panel travels in from the chat side once (model.ui.lifting) */
+.po.lift {
   animation: land 0.62s var(--ease);
+}
+/* reduced motion: no travel; a 1 ms fade still ends so the host learns it landed */
+.po.placed {
+  animation: placed 1ms linear !important;
+}
+@keyframes placed {
+  from {
+    opacity: 0.99;
+  }
 }
 @keyframes land {
   from {
@@ -108,7 +120,7 @@ button.conf,
 .grow:focus-within .flex {
   outline: 2px solid #2f6fe4;
 }
-.grow input.pilot {
+.grow input.shift {
   position: absolute;
   top: 0;
   left: 25%;
@@ -336,6 +348,277 @@ button.conf,
   .wts .lg {
     letter-spacing: 0;
     font-size: 8px;
+  }
+}
+/* ── S2 additions (views on atoms) ── */
+.plain {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ent.plain {
+  border-bottom: 1px dotted var(--tx3);
+  display: inline;
+}
+.ent:hover {
+  background: var(--hl);
+  outline: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.tabs {
+  display: none;
+}
+.scbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--hl);
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--rule);
+}
+.scbar > span:nth-child(2) {
+  flex: 1;
+}
+.scbar .lg {
+  color: var(--orange);
+  font: 700 9px var(--mono);
+  letter-spacing: 0.18em;
+}
+.turn.sys {
+  padding-top: 0;
+}
+.sysline {
+  font: 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--tx3);
+  padding: 2px 0 10px;
+}
+details.saw {
+  margin-top: 6px;
+  font: 10.5px/1.5 var(--mono);
+  color: var(--tx3);
+  text-align: right;
+}
+details.saw[open] {
+  text-align: left;
+  background: var(--fill);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+details.saw summary {
+  cursor: pointer;
+  letter-spacing: 0.08em;
+}
+details.saw .lg {
+  font-size: 9px;
+}
+.poh .from {
+  display: inline-grid;
+  place-items: center;
+}
+.po.memory .poh .from {
+  background: none;
+}
+.bar2.flex .handle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.grow input.shift {
+  left: 0;
+  width: 30%;
+  transform: none;
+}
+.grow .gl.plain {
+  text-align: left;
+  font-size: 12px;
+}
+.gw.preview {
+  margin-top: 22px;
+}
+.gw.preview .bar2 {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+.gw.preview .ms {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.pvwrap {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--plate-3);
+}
+.pvlabel {
+  font: 8.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--orange);
+}
+.gro .pvd {
+  opacity: 0.7;
+}
+.pvbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+.pvbar .chip {
+  height: 24px;
+  font-size: 11.5px;
+  background: #fff;
+  box-shadow: var(--edge);
+}
+.prop .acts {
+  display: flex;
+  gap: 4px;
+}
+.prop.fact {
+  background: #fffbea;
+}
+.pvtag {
+  font: 8px var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--orange);
+}
+.mrow.pre {
+  box-shadow: 0 0 0 2px var(--orange), inset 0 0 0 999px #fff8e6;
+}
+/* linked highlight by atom id: one quiet marker, no frames around whole rows */
+.ent.lit,
+.sum li.lit .plain,
+.grow.lit .gl,
+.card.lit,
+.conf.lit .card,
+.kcard.lit {
+  background: var(--hl);
+}
+.mrow.lit,
+.pill.lit {
+  box-shadow: var(--edge), inset 3px 0 0 var(--orange);
+}
+.mrow.sel.lit,
+.pill.sel.lit {
+  box-shadow: 0 0 0 2px var(--orange), inset 3px 0 0 var(--orange);
+}
+/* the thread stays anchored at the latest reply (no scroll command needed) */
+.scroll {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.scroll > .thread {
+  margin-bottom: auto;
+}
+.sum li.pvline {
+  color: var(--orange);
+}
+.sum li .plain {
+  text-align: left;
+}
+.card.plain {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.evd {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.evd i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.evd i.c {
+  background: var(--orange);
+}
+.evd i.o {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+.proj {
+  display: block;
+  text-align: left;
+}
+.decision > div {
+  grid-column: auto;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  border: 1px dashed grey;
+  background: #fff;
+}
+.decision > div.agreed {
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid transparent;
+}
+.decision > div button {
+  grid-column: auto;
+  justify-self: start;
+  box-shadow: none;
+  padding: 0;
+}
+.adopt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.kb {
+  height: auto;
+  min-height: 160px;
+}
+.kb.pv {
+  opacity: 0.75;
+}
+.why .wl {
+  margin: 0 0 4px;
+}
+@media (max-width: 540px) {
+  .tabs {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 8px;
+  }
+  .tabs button {
+    border: 0;
+    border-radius: 14px;
+    padding: 6px 14px;
+    font: 11px var(--mono);
+    letter-spacing: 0.1em;
+    background: var(--plate-2);
+    color: var(--ink);
+  }
+  .tabs button[aria-selected='true'] {
+    background: var(--orange);
+  }
+  main[data-tab='chat'] .board,
+  main[data-tab='board'] .chat {
+    display: none;
+  }
+  .scbar {
+    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {

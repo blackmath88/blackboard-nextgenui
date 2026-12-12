@@ -45,7 +45,10 @@ export const EventType = S.Literals([
 ])
 export const Event = S.Struct({
   id: S.String, actor: Actor, type: EventType, baseRevision: S.Number, subjects: S.Array(Id),
-  at: S.String, fromMessage: S.NullOr(S.String), note: S.String,
+  at: S.String, fromMessage: S.NullOr(S.String), note: S.String, // note: display text only, never parsed
+  // Host-only machine data (inverse values for undo, minted ids). Written by the store from validated inputs;
+  // never derived from model text; never shown.
+  payload: S.String,
 })
 export type Event = typeof Event.Type
 

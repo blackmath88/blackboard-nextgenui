@@ -33,7 +33,7 @@ export const applyEvent = (s: State, e: EventInput): State => {
   const id = `lg-${s.events.length + 1}`
   let next: State = {
     ...s, revision: s.revision + 1,
-    events: [...s.events, { id, actor: e.actor, type: e.type, baseRevision: s.revision, subjects: [...e.subjects], at: e.at, fromMessage: e.fromMessage, note: e.note }],
+    events: [...s.events, { id, actor: e.actor, type: e.type, baseRevision: s.revision, subjects: [...e.subjects], at: e.at, fromMessage: e.fromMessage, note: e.note, payload: '' }],
   }
   if (e.atoms) next = { ...next, atoms: { ...next.atoms, ...Object.fromEntries(e.atoms.map((a) => [a.id, a])) } }
   if (e.actor !== 'model' && e.type === 'selected') next = { ...next, accepted: { ...next.accepted, selected: e.subjects[0] ?? null } }

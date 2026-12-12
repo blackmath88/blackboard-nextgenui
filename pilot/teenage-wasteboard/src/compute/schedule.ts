@@ -49,6 +49,19 @@ export const bindingKeyFor = (task: Task, selected: Id | null): string | null =>
   task.durationFrom === null ? task.id : selected === null ? null : `${task.id}@${selected}`
 
 /**
+ * The binding key a `duration` decision rebinds: `<task>` for fixed tasks, `<task>@<option>` for `durationFrom` tasks,
+ * where the option is the subject of its `basedOn` quantity. A decision never applies to another option's binding.
+ */
+export const decisionBindingKey = (state: State, d: Decision): string | null => {
+  const c = d.consequence
+  if (!c || c.effect !== 'duration' || !c.basedOn) return null
+  const t = state.atoms[c.task]
+  const q = state.atoms[c.basedOn]
+  if (t?._tag !== 'task' || q?._tag !== 'quantity') return null
+  return t.durationFrom === null ? t.id : `${t.id}@${q.subject}`
+}
+
+/**
  * The quantity id that gives a task its duration in this layer, or a reason it has none. Durations come ONLY from
  * bindings (accepted ⊕ scenario patch); an accepted `duration` decision in effect rebinds to its `basedOn`
  * (idempotent if the store already rewrote the binding). Facts are never looked up by subject/measure here.
@@ -57,9 +70,8 @@ export const durationQuantity = (state: State, task: Task, eff: Effective): Id |
   const key = bindingKeyFor(task, eff.selected)
   if (key === null) return { undefined: `no option selected: ${task.title} takes its duration from the selected option` }
   let bound = eff.bindings[key]
-  for (const d of decisionsInEffect(state, eff)) {
-    if (d.consequence?.task === task.id && d.consequence.effect === 'duration' && d.consequence.basedOn) bound = d.consequence.basedOn
-  }
+  for (const d of decisionsInEffect(state, eff)) if (decisionBindingKey(state, d) === key) bound = d.consequence!.basedOn!
+
   return bound ?? { undefined: `no duration bound for ${task.title}` }
 }
 
