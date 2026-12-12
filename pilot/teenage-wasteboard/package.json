@@ -1,0 +1,20 @@
+{
+  "name": "teenage-wasteboard",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4341 --strictPort",
+    "check": "tsc --noEmit && node --test && vite build"
+  },
+  "dependencies": {
+    "@effect/platform-browser": "4.1.4",
+    "effect": "4.1.4",
+    "foldkit": "0.170.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  }
+}
