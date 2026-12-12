@@ -4,6 +4,8 @@
 
 Claude, please argue against this plan before we start the two T3 threads. You helped frame the original question. An earlier Claude review caught us polishing an interface whose state the model could never see. I think we may be about to make a subtler version of that mistake.
 
+[Jump to the review outcome and proposed T3 sequence](#review-outcome--revise-the-order-of-work)
+
 ## The moment I want you to judge
 
 I ask whether we can introduce a new learning platform before semester starts. A timeline appears inside the reply, then moves to the right. I drag the pilot four weeks later. I type **“How could we compensate for that?”**
@@ -82,3 +84,36 @@ Please give us a decision before implementation resumes. **Proceed, revise or st
 - Pick one thing to delete from the next T3 session, one experiment to run first and one observation that would reverse your recommendation.
 
 Please critique the product and the order of work. No code changes, external actions or deployment.
+
+## Review outcome · Revise the order of work
+
+**Recommendation for discussion, 12 December.** Keep the whole five-turn reference as the milestone. Start by making one unscripted interaction pass a test that a scripted demo could fail. Keep two T3 threads, with a smaller first assignment for each. No threads were started for this review.
+
+Claude Opus 5.5 reviewed the brief, supplied code excerpts and summaries of the fixture and update logic. It did not run the application. Its strongest objection was that visual polish and a well-tested mock could both succeed while the model still ignored the user. I agree. I challenged the initial diagnosis of a task rename and the recommendation to run everything sequentially.
+
+### One state problem before the split
+
+I replayed the Foldkit update logic and restored its serialised state at [712b086](https://github.com/blackmath88/blackboard-nextgenui/blob/712b086d34ea7554c8cedf2f7e5e8813c491d94f/pilot/teenage-wasteboard/src/model.ts). With a four-week delay and parallel training accepted, the Lumen plan gives **6 September**. Complete the Lumen sandbox task and select Harbor. The task stays done with its original label, while the one displayed launch date becomes **9 August**. [The calculation reads the selection](https://github.com/blackmath88/blackboard-nextgenui/blob/712b086d34ea7554c8cedf2f7e5e8813c491d94f/pilot/teenage-wasteboard/src/domain.ts#L115) and [the task label reads the project](https://github.com/blackmath88/blackboard-nextgenui/blob/712b086d34ea7554c8cedf2f7e5e8813c491d94f/pilot/teenage-wasteboard/src/domain.ts#L136). Claude agreed that silently relabelling a task is a risk for future adoption, not a reproduced effect of preview.
+
+The coordinator should give both threads one shared example of an accepted plan and a hypothetical alternative. Keep the accepted schedule and assumptions together. Derive preview dates separately. A title change alone cannot fix this. Give tasks stable IDs and subjects before supporting adoption. Require a deliberate adoption action instead of inferring commitment from a turn number. The existing fixture may keep its labelled defaults. Live mode should ask when the referent is missing.
+
+### Parallel work worth doing first
+
+**A · Can the person tell which plan is real?** Show the accepted Lumen date alongside a clearly labelled Harbor preview. Keep chat centred and the original reference intact. After an interruption ask which date was committed, which task was completed, and how to discard the alternative. Compare with a fixed editable pane before refining the animation. Record counts and errors. Claude suggested 90% correct classification as a pilot target. Any silent edit to the accepted plan fails regardless of score.
+
+**B · Can the model tell what the person meant?** Use a pilot delay of four weeks and a teaching-weight change. Vary their order independently of the question. Use the same final state, available object IDs and current revision. Withhold the fixture step, expected answer, and hints identifying the intended view. Capture the actual request. Use fresh sessions.
+
+| Most recent gesture | “How can we recover the lost time?” | “Does that change the ranking?” |
+| --- | --- | --- |
+| Moved pilot | Pilot | Teaching weight |
+| Changed teaching weight | Pilot | Teaching weight |
+
+Always choosing the latest gesture scores two of four. The first question is deliberately explicit. Repeat with the original “How could we compensate for that?” as a separate ambiguity probe. A request for clarification can be correct when two interpretations are plausible. Include a case where no new view should open. Keep dates deterministic, reject stale replies and verify sharing off independently. A model choosing the right object on keyword cues still has to beat a cheap rules-based baseline on paraphrases to justify its place.
+
+Claude suggested 9 of 10 correct per cell for a larger trial. That is a proposed threshold, **no authorisation for 40 calls**. Start offline with the browser, mock and baseline. Once there is an approved live route, try one example per cell before considering repetitions. Live evidence is required for the semantic claim. Neither mock success nor one small run establishes reliability.
+
+### A sixth question beyond switching platforms
+
+What happens if a vendor now says the pilot takes only two weeks and the user asks for an update? Preserve the previous estimate and its source. Record the new statement as reported by the user. Show the consequence as a proposal. A new claim should never silently rewrite an accepted date.
+
+**What stays open.** Keep the north star for comparison. Once a project exists, test whether the timeline deserves the centre with chat attached to the relevant objects. Decide using resumption time, wrong-object edits and source recall. Defer sound and fine motion tuning until the first two questions above have an answer.
