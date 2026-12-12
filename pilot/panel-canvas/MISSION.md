@@ -33,7 +33,24 @@ The vision ("What if we could start with a question and gradually grow the softw
 | The same university scenario, scripted | `research/generative-ui-01/lab/src/generator/scripted.ts` |
 | Chat stream, markdown, persistence | `pilot/foldkit-workbench/src/workbench/{chat-stream,chat-markdown,persistence}.ts` |
 | Deterministic scoring and scheduling | `score()`, `ranking()`, `schedule()` inside `11-blackboard.html` / `13-blackboard-canvas.html` |
-| PANEL tokens, parts and components in Foldkit | `foldkit-teenage-wasteland/foldkit/src/panel/`. Prefer branch `panel/port-all` if it is pushed and green, else `main`. Copy the files you need into `src/panel/` and cite the SHA in `src/panel/SOURCE.md` |
+| PANEL tokens, parts and components in Foldkit | `foldkit-teenage-wasteland` branch **`panel/tiers` @ 898e8c9** (verified: 334 tests, 78/78 routes). Read its **`docs/missions/HANDOFF-tiers.md` → "What Blackboard can copy now"** first. Copy the whole `foldkit/src/panel/` tree into `src/panel/`, as that handoff requires, and cite the SHA in `src/panel/SOURCE.md` |
+
+**Update 2026-12-12 · reuse the PANEL Blackboard set, don't rebuild it.** `panel/tiers` already ships these as verified components:
+- split seam: `SplitSeam.split`
+- canvas camera + minimap: `Camera.canvas`, `CameraGeometry`
+- gantt: `Gantt.control`
+- graph/map with list fallback: `Graph.control`
+- weighted comparison: `Comparison.render`
+- conversation column: `Conversation.render`
+- form frame / why / origin: `FormFrame.render`, `Why.render`, `Origin.render`
+- announcer and focus engines
+
+It also has a composed reference in `surfaces/workbench/`. This changes the build plan:
+- **S3 shrinks:** compose these components. The new work is the **morph**: one object, forms as layout functions over persistent atoms, keyed animation.
+- **S5 shrinks:** it becomes a parity check against the latest blackboard HTML, not a skin build.
+- **Use the freed time for S4** (pins as live satellites, versions, persistence) and for a **second scenario**. Use different content, to prove that the form choice follows the content shape (the primitives list in `docs/rationale/13-blackboard-canvas.rationale-v2.json`).
+
+If a needed component is missing or wrong, copy and adapt it locally and log it. Never edit the PANEL repo from this run.
 
 ## 1 · Owner decisions for this run
 
