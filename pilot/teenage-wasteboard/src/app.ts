@@ -1,0 +1,79 @@
+// S2 · The UI-facing Model and Messages. Shared contract between `src/model.ts` (update/commands) and `src/ui/**`
+// (view). Main thread owns this file. The engine State is the truth; everything else here is presentation state.
+import { Schema as S } from 'effect'
+import { defineMessageUnion } from 'foldkit/message'
+import { Id } from './contract/atoms.ts'
+import { State } from './contract/state.ts'
+import { Packet } from './contract/turn.ts'
+
+export const Ticket = S.Struct({
+  requestId: S.String, messageId: S.String, replyId: S.String, question: S.String, sentAt: S.String,
+})
+export type Ticket = typeof Ticket.Type
+
+// One chat line. A model entry shows `text` = the reply prose only (never as a why). `views` = ids of views the
+// reply placed or updated (inline birth happens in that entry; the board placement follows from the specimen).
+export const ChatEntry = S.Struct({
+  id: S.String,
+  from: S.Literals(['human', 'model', 'system']),
+  text: S.String,
+  at: S.String,
+  packet: S.NullOr(Packet), // on human entries: exactly what the provider received ("what the model saw")
+  outcome: S.NullOr(S.Literals(['applied', 'rejected', 'dropped'])),
+  rejection: S.NullOr(S.String), // host rejection reason for a refused reply (board unchanged)
+  views: S.Array(Id),
+  suggestions: S.Array(S.String),
+})
+export type ChatEntry = typeof ChatEntry.Type
+
+export const Model = S.Struct({
+  state: State,
+  chat: S.Array(ChatEntry),
+  pending: S.NullOr(Ticket),
+  draft: S.String,
+  seq: S.Number, // host counter for request/message ids (deterministic; not a turn index, never used to choose output)
+  ui: S.Struct({
+    focus: S.Array(Id), // linked highlight / selection by atom id (UI state; not a store event)
+    why: S.NullOr(Id), // view id whose "?" sheet is open
+    lifting: S.NullOr(Id), // view id currently travelling from its inline birth to the board
+    tab: S.Literals(['chat', 'board']), // narrow widths only
+    notice: S.String,
+    reducedMotion: S.Boolean,
+  }),
+})
+export type Model = typeof Model.Type
+
+export const Message = defineMessageUnion({
+  // chat
+  ChangedDraft: { text: S.String },
+  Sent: {},
+  PickedSuggestion: { text: S.String },
+  Cancelled: {},
+  GotReply: { requestId: S.String, raw: S.Unknown },
+  ProviderFailed: { requestId: S.String, reason: S.String },
+  // human commitments and edits (each becomes one store event, actor human)
+  SetAssumption: { assumption: Id, value: S.Number },
+  Selected: { entity: S.NullOr(Id) },
+  AcceptedDecision: { decision: Id },
+  WithdrewDecision: { decision: Id },
+  AcceptedFact: { fact: Id },
+  RejectedFact: { fact: Id },
+  MovedTask: { task: Id, status: S.Literals(['todo', 'doing', 'done']) },
+  AdoptedProject: {},
+  OpenedScenario: { entity: Id },
+  DiscardedScenario: {},
+  AdoptedScenario: {},
+  Undo: {},
+  ToggledSharing: {},
+  Reset: {},
+  // presentation
+  Focused: { ids: S.Array(Id) },
+  ToggledWhy: { view: Id },
+  ToggledCompact: { view: Id },
+  Landed: { view: Id },
+  SwitchedTab: { tab: S.Literals(['chat', 'board']) },
+  ChangedReducedMotion: { reduced: S.Boolean },
+  Saved: {},
+  SaveFailed: {},
+})
+export type Message = typeof Message.Type
