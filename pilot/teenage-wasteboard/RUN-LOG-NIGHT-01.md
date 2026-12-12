@@ -1,0 +1,28 @@
+# RUN LOG · NIGHT-01 · Teenage Wasteboard engine
+
+Brief: `NIGHT-01.md`. Branch `teenage-wasteboard/night-01` (worktree `/home/nuc/projects/bb-wasteboard-night-01`, from origin @ a90b5be).
+
+START **2026-12-13T00:11:41+01:00**. Stop building **03:41** (3:30). Wrap-up done by **04:01** (3:50). Hard end 04:11.
+`LIVE_ROUTE: NONE` → no live calls; mock transport only. S5 is out.
+
+## Setup (00:12–00:20)
+- `npm ci --ignore-scripts && npm run check`: exit 0 · node --test **6/6 pass** · tsc 0 · vite build OK.
+- `python tests/browser.py` (Playwright from an existing venv outside the repo): turns 1–5 landed, widths 1920/1440/1280/390 OK.
+- North star blob verified `bc6717730b9edcff9d96654a7ce85c0deff0035b`. References in `judge/ref/` (git-ignored via the pilot's `.gitignore`): turn1–5, turn3-midlift, w1280, w390 at 1440×900; 0 console errors. Ref path = clicking the first suggestion each turn.
+- `FOLDKIT.md` was in neither this pilot nor `pilot/foldkit-workbench`; copied from `foldkit-teenage-wasteland` @ panel/tiers (same foldkit 0.170.0).
+- `codex exec` available (used in previous missions).
+
+## Slices
+| Slice | Start | End | Elapsed at start | Verdict | Commit |
+|---|---|---|---|---|---|
+| setup | 00:11 | 00:14 | 0:00 | green | — |
+| C0 · contract | 00:14 | 00:21 | 0:03 | r0 REVISE (4 blocking: quantity lifecycle, reply-local refs, schedule bindings/anchors, stale vs captured revision) → fixed; r1 REVISE (2: per-option bindings, strict unions/excess props) → fixed; loop closed | (C0 commit) |
+| S1 · engine core (3 children) | 00:22 | | 0:11 | | |
+
+## Decisions
+1. **15 days, not 14.** The north star prints "30 Aug, 14 days before semester start"; 30 Aug → 14 Sep 2027 is 15 days. The brief fixes the expected values (15 early / 13 late) and says derive everything from one deadline; the host computes 15. Parity table notes the copy difference.
+2. **Worktree** instead of switching an existing checkout: three local clones exist and two have other branches checked out; a new worktree from the clean clone avoids touching anyone's state.
+3. **S1 started in parallel with the C0 re-judge (r1).** The r0 blockers were fixed at contract level; r1 findings, if any, go to the S1 children as deltas. Saves ~10 min.
+4. **Durations are sourced quantities + explicit `accepted.bindings`** (self-found + r0 #1/#3): the vendor sixth question needs the old 6-week pilot estimate to be a fact that can be superseded without rebinding the schedule; only an accepted `duration` decision rebinds.
+5. **Stale = host-captured revision** (`State.inFlight`), never the provider's claimed basis (r0 #4); sharing off ⇒ `basis.revision` null and prose/clarify only.
+6. **Timeline without a selected option ⇒ clarify** (no hidden default option; the old code defaulted to Lumen).
