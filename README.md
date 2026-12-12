@@ -6,6 +6,8 @@ Chat became the default interface for working with language models. It is good f
 
 Start with **`index.html`**, the overview.
 
+**[Blackboard Surround · 16](research/surround-16/README.md)** is the current interaction reference. The original standalone HTML, design notes, morphology atlas and Foldkit assessment live together there.
+
 ## Folder map
 
 ```
