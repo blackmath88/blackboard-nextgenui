@@ -2,7 +2,7 @@
 
 **Milestone 01 · Run the complete Surround 16 experience in Foldkit.**
 
-[Tracking issue #27](https://github.com/blackmath88/blackboard-nextgenui/issues/27) · [Original HTML](../../research/surround-16/16-blackboard-surround.html) · [Design](../../research/surround-16/DESIGN.md) · [Morphologies](../../research/surround-16/MORPHOLOGY.md) · [Engine audit](../../research/surround-16/ENGINE.md) · [Parallel execution](T3.md)
+[Design review for Claude](CLAUDE-REVIEW.md) · [Tracking issue #27](https://github.com/blackmath88/blackboard-nextgenui/issues/27) · [Original HTML](../../research/surround-16/16-blackboard-surround.html) · [Design](../../research/surround-16/DESIGN.md) · [Morphologies](../../research/surround-16/MORPHOLOGY.md) · [Engine audit](../../research/surround-16/ENGINE.md) · [Parallel execution](T3.md)
 
 Begin with a question and finish with a working project. The conversation keeps its place in the centre. The left side remembers the work. The right side holds the instruments for exploring it. Keep the original reading measure, generous empty space, restrained colour, small legends, faders, segment scores, dot display and optional sound. Let the eye follow each answer onto the board.
 
