@@ -2,6 +2,10 @@
 
 Blackboard’s private, single-operator conversation profile. From `pilot/foldkit-workbench`, install with `npm ci` and run `npm run observatory` on Node 24 LTS or later with native TypeScript stripping. Open http://127.0.0.1:4327 on the Mac. The default profile uses synthetic identity, transport and deterministic replies. No Microsoft registration is needed to explore it.
 
+## Microsoft 365 Copilot in Pi
+
+From the workbench, run `node observatory/pi/run.mjs fixture` to exercise the opt-in provider in the installed Pi runtime. The [Pi trial runbook](pi/STATUS.md) contains live sign-in steps, the behavioral acceptance criteria and the latest results.
+
 ## Business-tenant commissioning
 
 1. In Microsoft Entra admin center, switch to the authorised business directory. Register an application for **Accounts in this organizational directory only**. Record its Application (client) ID and Directory (tenant) ID locally. Under Users, record the licensed operator’s Object ID in that same directory.

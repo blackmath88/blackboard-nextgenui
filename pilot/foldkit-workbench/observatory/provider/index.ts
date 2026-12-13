@@ -36,6 +36,7 @@ const Message = Schema.Struct({
 const Conversation = Schema.Struct({
   id: Schema.NonEmptyString,
   state: Schema.optional(Schema.String),
+  status: Schema.optional(Schema.String),
   turnCount: Schema.optional(Schema.Number),
   messages: Schema.optional(Schema.Array(Message)),
 });
@@ -45,17 +46,20 @@ export class CopilotFailure extends Data.TaggedError("CopilotFailure")<{
   status?: number;
   retries?: number;
 }> {}
+type SnapshotObserver = (text: string, bytesRead: number, origin: "current" | "unpaired" | "other", turnCount?: number) => void;
 export type Config = {
   token: () => Promise<string>;
   transport: typeof fetch;
   timeZone: string;
+  requireRequestEcho?: boolean;
+  onStreamFrame?: (state?: string, status?: string) => void | Promise<void>;
 };
 function request(
   config: Config,
   route: string,
-  body: unknown,
+  body: { message?: { text: string }; locationHint?: { timeZone: string }; additionalContext?: { text: string }[] },
   expectedId?: string,
-  onSnapshot?: (text: string) => void,
+  onSnapshot?: SnapshotObserver,
 ) {
   return Effect.tryPromise({
     try: async (signal) => {
@@ -65,6 +69,7 @@ function request(
       const start = performance.now();
       let retries = 0;
       for (;;) {
+        signal.throwIfAborted();
         const response = await config.transport(
           "https://graph.microsoft.com/beta/copilot/conversations" + route,
           {
@@ -86,44 +91,60 @@ function request(
           retries++;
           await response.body?.cancel();
           await new Promise<void>((resolve, reject) => {
-            const timer = setTimeout(resolve, Number(delay) * 1000);
-            signal.addEventListener(
-              "abort",
-              () => {
-                clearTimeout(timer);
-                reject(signal.reason);
-              },
-              { once: true },
-            );
+            signal.throwIfAborted();
+            const abort = () => {
+              clearTimeout(timer);
+              reject(signal.reason);
+            };
+            const timer = setTimeout(() => {
+              signal.removeEventListener("abort", abort);
+              resolve();
+            }, Number(delay) * 1000);
+            signal.addEventListener("abort", abort, { once: true });
           });
           continue;
         }
-        if (!response.ok) {
+        // Both chat endpoints return 200 for a completed response. In particular,
+        // a 202 or 206 body must never be interpreted as a completed tool action.
+        if (!response.ok || (expectedId !== undefined && response.status !== 200)) {
           await response.body?.cancel();
           throw new CopilotFailure({ kind: "http", status: response.status, retries });
         }
         try {
           const snapshot = onSnapshot
-            ? (raw: unknown) => {
+            ? async (raw: unknown, bytesRead: number) => {
                 const c = decode(raw);
                 if (c.id !== expectedId) throw Error();
+                await config.onStreamFrame?.(c.state, c.status);
+                signal.throwIfAborted();
                 const message = c.messages?.at(-1);
-                if (message?.text) onSnapshot(message.text);
+                if (message?.text) {
+                  const preceding = c.messages?.at(-2);
+                  const origin = !preceding ? "unpaired" : preceding.text === body.message?.text ? "current" : "other";
+                  onSnapshot(message.text, bytesRead, origin, c.turnCount);
+                }
               }
             : undefined;
           const payload = await readPayload(response, snapshot);
           const httpMs = Number((performance.now() - start).toFixed(2));
           const c = decode(payload.raw);
+          // The documented create response uses "status"; chat uses "state".
+          if (c.state !== undefined && c.status !== undefined && c.state !== c.status) throw Error();
+          const state = c.state ?? c.status ?? null;
+          // Graph IDs are opaque, but must identify a single nonempty URL segment.
+          if (!c.id.trim() || c.id === "." || c.id === "..") throw Error();
           const messages = c.messages ?? [];
           if (expectedId && (c.id !== expectedId || messages.length < 2)) throw Error();
           const reply = messages.at(-1);
           const previous = messages.at(-2);
+          if (expectedId && config.requireRequestEcho && previous?.text !== body.message?.text)
+            throw Error("Unmatched response turn");
           const interval =
             Date.parse(reply?.createdDateTime ?? "") - Date.parse(previous?.createdDateTime ?? "");
           return {
             id: c.id,
             reply: reply?.text ?? "",
-            state: c.state ?? null,
+            state,
             turns: c.turnCount ?? null,
             metrics: {
               httpMs,
@@ -137,7 +158,7 @@ function request(
               attributions: reply?.attributions?.length ?? null,
             },
             inspector: {
-              state: c.state ?? null,
+              state,
               turnCount: c.turnCount ?? null,
               messages: messages.map((m) => ({
                 createdDateTime: m.createdDateTime ?? null,
@@ -165,7 +186,7 @@ export function makeProvider(config: Config) {
   return {
     capabilities,
     create: () => request(config, "", {}),
-    chat: (id: string, text: string, context?: string, onSnapshot?: (text: string) => void) =>
+    chat: (id: string, text: string, context?: string, onSnapshot?: SnapshotObserver) =>
       request(
         config,
         "/" + encodeURIComponent(id) + (onSnapshot ? "/chatOverStream" : "/chat"),

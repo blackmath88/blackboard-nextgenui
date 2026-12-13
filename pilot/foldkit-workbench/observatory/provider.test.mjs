@@ -74,14 +74,32 @@ test("fixture outcomes and streaming capability are explicit", async () => {
   assert.match(r.results.at(-1), /fixture SSE/);
 });
 test("invalid directory configuration fails closed", () => assert.throws(() => liveSettings({})));
-for (const issue of ["none", "state", "tenant", "account", "scope", "nonce"]) {
+test("Graph Explorer cannot be selected as the business app", () => {
+  assert.throws(() => liveSettings({
+    BUSINESS_TENANT_ID: "00000000-0000-4000-8000-000000000001",
+    BUSINESS_ACCOUNT_OBJECT_ID: "00000000-0000-4000-8000-000000000002",
+    COPILOT_CLIENT_ID: "DE8BC8B5-D9F9-48B1-A8AD-B748DA725064",
+  }), /business-app-required/);
+});
+test("sign-out clears the session cache even when MSAL cleanup fails", async () => {
+  let clears = 0;
+  const auth = identity({}, "http://127.0.0.1/callback", {
+    async clearCache() { throw Error("Synthetic cleanup failure"); },
+  }, {
+    async clear() { clears++; },
+  });
+  await assert.rejects(auth.clear(), /Synthetic cleanup failure/);
+  assert.equal(clears, 1);
+  assert.equal(auth.summary().authenticated, false);
+});
+for (const issue of ["none", "denied-consent", "state", "tenant", "account", "scope", "nonce", "empty-token", "empty-refresh", "cache-write"]) {
   test("authorization code flow validates " + issue, async () => {
     const settings = { tenant: "business", account: "owner", clientId: "client" };
     let request,
       exchanges = 0,
       cleared = false;
     const token = () => ({
-      accessToken: "synthetic",
+      accessToken: issue === "empty-token" ? "" : "synthetic",
       tenantId: issue === "tenant" ? "wrong" : "business",
       account: { localAccountId: issue === "account" ? "wrong" : "owner", username: "operator" },
       scopes: issue === "scope" ? [] : scopes,
@@ -96,28 +114,75 @@ for (const issue of ["none", "state", "tenant", "account", "scope", "nonce"]) {
         exchanges++;
         return token();
       },
-      acquireTokenSilent: () => token(),
+      acquireTokenSilent: () => issue === "empty-refresh" ? { ...token(), accessToken: " " } : token(),
       getTokenCache: () => ({ serialize: () => "" }),
       clearCache: () => {
         cleared = true;
       },
     };
-    const auth = identity(settings, "http://127.0.0.1/callback", client);
+    const cache = issue === "cache-write" ? {
+      async save() { throw Error("Synthetic cache failure"); },
+      async clear() {},
+    } : undefined;
+    const auth = identity(settings, "http://127.0.0.1/callback", client, cache);
     await auth.begin();
     assert.equal(request.codeChallengeMethod, "S256");
-    const finish = () => auth.finish("fixture", issue === "state" ? "mismatch" : request.state);
+    const finish = () => auth.finish(issue === "denied-consent" ? null : "fixture", issue === "state" ? "mismatch" : request.state);
     if (issue === "none") {
       await finish();
       assert.equal(await auth.token(), "synthetic");
       assert.equal(auth.summary().authenticated, true);
+    } else if (issue === "empty-refresh") {
+      await finish();
+      await assert.rejects(auth.token(), /Sign in again/);
+      assert.equal(auth.summary().authenticated, false);
     } else {
       await assert.rejects(finish);
       assert.equal(auth.summary().authenticated, false);
     }
-    if (issue === "state") assert.equal(exchanges, 0);
+    if (issue === "cache-write") await assert.rejects(auth.token(), /Sign in required/);
+    if (issue === "state" || issue === "denied-consent") assert.equal(exchanges, 0);
     await assert.rejects(finish);
     await auth.clear();
     assert.ok(cleared);
     assert.equal(auth.summary().authenticated, false);
   });
 }
+
+test("sign-out during a silent refresh discards the late credential and clears both caches", async () => {
+  const started = Promise.withResolvers();
+  const refresh = Promise.withResolvers();
+  let request, saved, msalEntry;
+  const credential = () => ({
+    accessToken: "synthetic", tenantId: "business", account: { localAccountId: "owner" },
+    scopes, idTokenClaims: { nonce: request.nonce },
+  });
+  const client = {
+    getAuthCodeUrl(options) { request = options; return "synthetic"; },
+    acquireTokenByCode: credential,
+    async acquireTokenSilent() {
+      started.resolve();
+      await refresh.promise;
+      msalEntry = "refreshed";
+      return credential();
+    },
+    getTokenCache: () => ({ serialize: () => "fixture" }),
+    clearCache() { msalEntry = undefined; },
+  };
+  const auth = identity({ tenant: "business", account: "owner" }, "http://127.0.0.1/callback", client, {
+    load() {}, save(value) { saved = value; }, clear() { saved = undefined; },
+  });
+  await auth.begin();
+  await auth.finish("fixture", request.state);
+  const pendingToken = auth.token();
+  await started.promise;
+  const cleanup = auth.clear();
+  assert.equal(auth.summary().authenticated, false);
+  refresh.resolve();
+  await assert.rejects(pendingToken);
+  await cleanup;
+  await assert.rejects(auth.token());
+  assert.equal(auth.summary().authenticated, false);
+  assert.equal(saved, undefined);
+  assert.equal(msalEntry, undefined);
+});
