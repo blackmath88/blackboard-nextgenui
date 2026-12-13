@@ -11,7 +11,7 @@ export const elapsedText = (elapsed: number): string => `${elapsed} s`
 // One plain-language line per host check (CONTRACT.md §5), written by the host.
 export const CHECKS: Record<Rejection, { readonly name: string; readonly plain: string }> = {
   decode: { name: 'Reply format', plain: 'The reply did not match the format the host accepts, so none of it could be read safely.' },
-  stale: { name: 'Board changed', plain: 'The board changed while the model was answering, so the reply was written for an older board.' },
+  stale: { name: 'Board version', plain: 'The reply did not match the board version for this question.' },
   'unknown-id': { name: 'Unknown item', plain: 'The reply pointed at something that is not on the board.' },
   'illegal-specimen': { name: 'Wrong view', plain: 'The reply asked for a view that cannot show the items it named.' },
   quote: { name: 'Quote not found', plain: 'The reply cited words that do not appear in your question or in its own text.' },

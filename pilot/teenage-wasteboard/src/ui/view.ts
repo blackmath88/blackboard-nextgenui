@@ -9,7 +9,7 @@ import { eventLine } from '../store/index.ts'
 import { labelOf, why } from '../why/why.ts'
 import { draftedProject } from '../engine/index.ts'
 import { LiftToBoard } from './lift.ts'
-import { FocusOnMount } from './focus.ts'
+import { FocusIfLost, FocusOnMount } from './focus.ts'
 import { COLS, OFF, ON, PITCH, ROWS, litDots } from './matrix.ts'
 import { elapsedText, failure, refusal, showElapsed } from '../project/live.ts'
 import {
@@ -503,16 +503,18 @@ const dock = (h: H, ctx: Ctx) => {
   const lastModel = [...m.chat].reverse().find((e) => e.from === 'model')
   const sugs = m.pending ? [] : (lastModel?.suggestions ?? (m.chat.length === 0 ? ['What are our options?'] : []))
   const changes = s.sharing ? recentHumanLines(m) : []
+  // The latest entry that ended a question (reply, refusal, failure or cancel); its id keys the field.
   const tail = m.chat.at(-1)
-  const afterCancel = m.pending === null && tail?.outcome === 'dropped' ? tail.id : null
+  const settled = m.pending === null && tail !== undefined && tail.from !== 'human' ? tail.id : null
   return h.div([h.Class('dock')], [h.div([h.Class('in')], [
     ...(sugs.length ? [h.div([h.Class('sugs')], sugs.map((t) => h.button([h.Class('sug'), h.OnClick(Message.PickedSuggestion({ text: t }))], [t])))] : []),
     h.form([h.Class('composer'), h.OnSubmit(Message.Sent())], [
       h.div([h.Class('ctx')], changes.length ? [h.span([h.Class('lab')], ['NEXT']), ...changes.map((x) => h.span([h.Class('cx')], [x]))] : []),
-      // After a cancel the field is re-created (new key) and takes focus back from the removed Cancel button.
-      h.keyed('input')(afterCancel ? `q-after-${afterCancel}` : 'q', [
+      // When a pending question ends the field is re-created (new key) and takes focus back only if focus was lost
+      // with the removed Cancel button; focus the user moved elsewhere stays where it is.
+      h.keyed('input')(settled ? `q-after-${settled}` : 'q', [
         h.AriaLabel('Question'), h.Placeholder('Ask, or point at something on the board'), h.Value(m.draft), h.Disabled(m.pending !== null),
-        h.OnInput((text) => Message.ChangedDraft({ text })), ...(afterCancel ? [h.OnMount(FocusOnMount())] : []),
+        h.OnInput((text) => Message.ChangedDraft({ text })), ...(settled ? [h.OnMount(FocusIfLost())] : []),
       ]),
       h.div([h.Class('crow')], [
         h.button([h.Type('button'), h.Class('chip'), h.AriaPressed(String(s.sharing)), h.OnClick(Message.ToggledSharing())], [h.i([h.Class('d')]), s.sharing ? 'Board context' : 'Board context off']),

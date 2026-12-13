@@ -381,6 +381,7 @@ with sync_playwright() as runtime:
     expect(refused).to_contain_text("CHECK · UNKNOWN ITEM")
     expect(refused).to_contain_text("not on the board")
     expect(refused.locator("p.nd")).to_have_text("Board unchanged")  # collapsed: no technical detail
+    expect(label("Question")).to_be_focused()  # sent with Enter, refused: focus did not fall to <body>, it is back in the field
     # storage holds the rejected turn: exactly one appended event, the matching reply-rejected audit line
     reply_id = page.evaluate("() => JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).chat.at(-1).id")
     page.wait_for_function("""([n, id]) => { const s = JSON.parse(JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).state)
@@ -459,10 +460,14 @@ with sync_playwright() as runtime:
     live("slow")
     answers = find(".turn.a").count()
     ask_text("What are our options?")
+    expect(page.get_by_role("button", name="Cancel question")).to_be_focused()
+    elsewhere = find(".comparison .nm")  # the user moves focus to the board while waiting
+    elsewhere.focus()
     expect(find(".slip.wait .el")).to_be_visible(timeout=9000)
     expect(find(".slip.wait")).to_have_count(0, timeout=5000)
     expect(find(".turn.a")).to_have_count(answers + 1)
-    print("Slow reply: elapsed shown, then applied")
+    expect(elsewhere).to_be_focused()  # the reply landed; focus the user moved stays on the board control
+    print("Slow reply: elapsed shown, then applied; focus moved to the board stays there")
 
     # Reduced motion from the first frame: placement + an announcement, no travel
     rm = browser.new_page(viewport={"width": 1440, "height": 900}, offline=True, reduced_motion="reduce")
