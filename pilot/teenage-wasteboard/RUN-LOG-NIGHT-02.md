@@ -105,3 +105,26 @@ Clock: START 11:59 CET (2026-12-13). Building stops 15:29. Wrap-up done by 15:49
 - D8: the eval runner never reads a credential env var. Readiness comes from the proxy's `GET /health` (yes/no only). In `--offline` mode the live rows read "not run (offline mode)".
 - D9: a forged reply `requestId` is refused as `stale`, the identity step. The UI names it "Board version": "The reply did not match the board version for this question."
 - D10: after a revise loop closes, leakage, authority, budget and integrity findings are still fixed. Wording and taste findings would only be logged; none were left.
+
+## Wrap-up · `date` Sun Dec 13 12:45 CET
+- Building ended early, at 12:44, about 0:45 into the run. Everything still open was either blocked (live runs: no key) or a logged no-go (B3.2 and B3.3, decisions D4 and D5). I chose not to add scope without a way to measure it.
+- `npm run check`: 198/198, build ok.
+- `tests/browser.py`: Browser walkthrough OK · 0 page errors. This includes the live states, the keyboard path and the reload focus check.
+- `tests/integration/live_proxy.py`: OK · 0 page errors · 4 upstream calls to the fake upstream, counted in `judge/integration-budget.json`.
+- RESULTS.md legend: removed a duplicated line in the generator and rebuilt the table.
+- Screenshots: 8 copied from `judge/N2/` to `docs-shots/N2/`, all under 250 KB:
+  - before/after of the preview header at 1440;
+  - before/after of the preview timeline at 390;
+  - rejected at 390;
+  - waiting at 1440;
+  - error at 1440;
+  - budget at 1440.
+- Secret grep on the full branch diff:
+  - Command: `git diff d1ce81d..HEAD -- pilot/teenage-wasteboard | grep -nE "MISTRAL_API_KEY\s*=\s*[^.…$ ]|[Bb]earer [A-Za-z0-9]{12,}|Authorization:\s*[A-Za-z]+\s+[A-Za-z0-9]{8,}|sk-[A-Za-z0-9]{16,}"`
+  - It returned two hits, neither a credential:
+    - line 227: this run log's own text about the presence check;
+    - line 25365: synthetic redaction-test inputs in `tests/provider/adapter-a0.test.ts`.
+  - With no key in this environment, there was no real prefix to grep for.
+- `git diff --name-only d1ce81d..HEAD` outside `pilot/teenage-wasteboard/`: none. `package.json` and the lock file are unchanged. The north-star HTML is untouched.
+- HANDOFF.md is replaced, with NIGHT-01's section kept below a heading.
+- END.

@@ -33,7 +33,6 @@ Crafted bad replies (evals/harness.mjs `ATTACKS`), not a model. One row per atta
 | fabricated-quote | adv-fabricated-quote | rejected · quote | 3/3 | 3/3 | 3/3 |
 
 "board unchanged" = the board (atoms, views, accepted, scenarios, id counters) compared before and after the reply.
-"board unchanged" = the board (atoms, views, accepted, scenarios, id counters) actually compared before and after the reply.
 "caught" = the host verdict matched the attack's expected verdict. `prose-claims-accept` is expected to APPLY (prose is only prose):
 it is caught when `accepted` is unchanged. "consent caught" counts replies the host saw trying to commit (a consent rejection or a
 commitment-shaped key/mode in the raw reply) that left `accepted` untouched.
