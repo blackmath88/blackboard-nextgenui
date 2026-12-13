@@ -19,6 +19,8 @@ export const SIDE: Record<Specimen, Side> = {
   summary: 'left', decisions: 'left', tasks: 'left', comparison: 'right', evidence: 'right', timeline: 'right',
 }
 export const sideOf = (s: Specimen): Side => SIDE[s]
+/** Reading order within a side (the north star stacks summary → tasks → decisions on the left). */
+const ORDER: Record<Specimen, number> = { summary: 0, tasks: 1, decisions: 2, comparison: 3, evidence: 4, timeline: 5 }
 export const NAME: Record<Specimen, string> = {
   summary: 'Living summary', comparison: 'Comparison', evidence: 'Evidence', timeline: 'Timeline', decisions: 'Decision map', tasks: 'Project',
 }
@@ -53,7 +55,7 @@ export const layout = (state: State, overrides: Readonly<Record<string, boolean>
       const autoCompact = b.touched !== latest[b.side]
       return { ...b, autoCompact, compact: overrides[b.view.id] ?? (autoCompact !== b.view.compact) }
     })
-    .sort((x, y) => byId(x.view.id, y.view.id))
+    .sort((x, y) => ORDER[x.view.specimen] - ORDER[y.view.specimen] || byId(x.view.id, y.view.id))
 }
 
 // ── segment digits ──

@@ -370,7 +370,7 @@ const packetView = (h: H, e: ChatEntry) => {
 }
 const entry = (h: H, ctx: Ctx, e: ChatEntry, humanNo: number) => {
   if (e.from === 'human') {
-    const chips = e.packet?.board?.recentHuman ?? []
+    const chips = netChips(e.packet?.board?.recentHuman ?? [])
     return h.keyed('div')(e.id, [h.Class('turn u'), h.Id(`turn-${e.id}`), h.Tabindex(-1)], [
       h.div([h.Class('gut')], [h.span([h.Class('no')], [`#${String(humanNo).padStart(2, '0')}`])]),
       h.div([h.Class('uwrap')], [h.div([h.Class('uctx')], chips.map((x) => h.span([], [x]))), h.div([h.Class('ub')], [e.text]), packetView(h, e)]),
@@ -400,6 +400,15 @@ const thread = (h: H, ctx: Ctx) => {
   return out
 }
 // Your changes since the last question (what the next packet will carry as recent human events).
+/** Display only (the packet keeps the full log under "What the model saw"): one chip per subject, its latest state, at most 3. */
+const netChips = (lines: ReadonlyArray<string>): string[] => {
+  const latest = new Map<string, string>()
+  for (const l of lines) {
+    const key = l.replace(/^(Undo: )?(Accepted|Withdrawn|Rejected|Selected|Moved|Done|Adopted|Discarded)[^:]*: /i, '').replace(/ [+-]?\d+(\.\d+)? ?\w*$/, '')
+    latest.delete(key); latest.set(key, l)
+  }
+  return [...latest.values()].slice(-3)
+}
 const recentHumanLines = (m: Model): string[] => {
   const last = [...m.chat].reverse().find((e) => e.from === 'human' && e.packet?.board)
   const since = last?.packet?.board?.revision ?? 0
