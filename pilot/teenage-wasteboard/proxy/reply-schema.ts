@@ -9,6 +9,10 @@ const ID = '^[a-z]{2}-[0-9]{1,5}$' // src/contract/atoms.ts Id
 const LOCAL = '^[ptf]#[0-9]{1,2}$' // src/contract/turn.ts LocalRef
 const ID_FIELDS = new Set(['subject', 'supersedes', 'task', 'target'])
 const REF_FIELDS = new Set(['refs', 'basedOn'])
+// Effect 4.1.4's toJsonSchemaDocument emits `minLength` one short when a string has both a min and a max check
+// (isMinLength(3) + isMaxLength(240) → minLength 2). The host's minima, from src/contract/turn.ts, restated here and
+// probed against the strict decoder in tests/provider/adapter-a0.test.ts, so a drift in either side fails a test.
+export const MIN_LENGTH: Readonly<Record<string, number>> = { text: 3, quote: 3, label: 3, sourceWho: 2, measure: 1, unit: 1 }
 
 type Json = { [k: string]: unknown }
 const isObj = (x: unknown): x is Json => typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -35,6 +39,7 @@ const close = (node: unknown): void => {
     for (const [k, v] of Object.entries(node.properties)) {
       if (ID_FIELDS.has(k)) pattern(v, ID)
       if (REF_FIELDS.has(k)) refPattern(v)
+      if (k in MIN_LENGTH && isObj(v) && v.type === 'string') v.minLength = MIN_LENGTH[k]
     }
   }
   for (const v of Object.values(node)) close(v)

@@ -83,3 +83,21 @@ test('redact(): any Authorization scheme, quoted or bare, header or JSON', () =>
     assert.ok(!/dXNlcjpw|abc123456789|rawvalue123|zzz9999/.test(out), out)
   }
 })
+
+test('provider schema minima match the strict decoder at the boundary (not just the generator twice)', async () => {
+  const { MIN_LENGTH } = await import('../../proxy/reply-schema.ts')
+  const fact = { kind: 'quantity', subject: 'en-1', point: 'p', text: 'abc', quote: 'abc', sourceWho: 'ab', supersedes: null, measure: 'm', value: 1, unit: 'u' }
+  const start = { effect: 'start', label: 'abc', task: 'ta-1', deltaWeeks: 1 }
+  const ok = (f: object, p: object) => decodeReply({ ...good, factProposals: [f], proposals: [p] })._tag === 'Success'
+  assert.ok(ok(fact, start))
+  for (const [field, min] of Object.entries(MIN_LENGTH)) {
+    const inFact = field in fact
+    const at = (n: number) => inFact ? ok({ ...fact, [field]: 'x'.repeat(n) }, start) : ok(fact, { ...start, [field]: 'x'.repeat(n) })
+    assert.equal(at(min), true, `${field} at ${min}`)
+    if (min > 0) assert.equal(at(min - 1), false, `${field} at ${min - 1}`)
+  }
+  const text = JSON.stringify(replySchemaJson())
+  for (const [field, min] of Object.entries(MIN_LENGTH)) {
+    for (const m of text.matchAll(new RegExp(`"${field}":\\{"type":"string","minLength":(\\d+)`, 'g'))) assert.equal(Number(m[1]), min, field)
+  }
+})

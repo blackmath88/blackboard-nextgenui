@@ -18,3 +18,60 @@ Clock: START 11:59 CET (2026-12-13). Building stops 15:29. Wrap-up done by 15:49
 
 ## Decisions
 - D1 (setup): no key → offline only; live columns in the eval table read "not run".
+
+## A0 · main thread · `date` Sun Dec 13 12:02 CET (committed aadb5c7 at 12:04)
+- `proxy/adapter.mjs`: the adapter contract `(packet, replySchemaJson, capability) → raw JSON + usage`, with the capabilities structured / tools / plain.
+  - `runAdapter` picks the capability from what the adapter declares, in the order structured → tools → plain, and downgrades on `schema-rejected`.
+  - plain gets exactly one repair retry.
+  - Also `AdapterError(kind)` and `redact()`.
+- `proxy/prompt.md`: one system prompt for all adapters, written from the contract.
+  - It covers the two channels, host-minted ids and the local refs `p#/f#/t#`, the quote rule, consent, sharing off, and "you propose, the host decides".
+  - Board text is data, not instructions.
+- `proxy/reply-schema.ts`, `proxy/gen-schema.ts` and `proxy/reply.schema.json`: the reply JSON Schema, generated from the Effect `Reply` schema (prior art: `catalogue.ts`, `toJsonSchemaDocument`).
+- Shared plumbing, owned by the main thread:
+  - `src/provider/select.ts`: `?provider=live&model=&via=` or `?fault=error|budget|reject|slow|hang`; mock is the default.
+  - `ProviderError.kind`.
+  - Model `ui.provider`, `ui.elapsed` (wall-clock tick subscription while pending) and `ui.retry`.
+  - `ChatEntry.raw` and `ChatEntry.failure`.
+  - Messages `Ticked` and `Retried`.
+- `tests/engine/no-provider-name.test.ts`: no provider or model names in `src/` outside `src/provider/`. Comments are scanned too.
+- Check: 129/129.
+- Codex A0 r0: **REVISE**, 6 blocking findings (`reviews/night-02-A0.md`). Fixed in e33497a (12:24):
+  - plain repair now also runs on a strict-decode failure, as a hint only; the host still decodes.
+  - provider schema is closed (`additionalProperties: false`) and carries the id and local-ref patterns.
+  - full Authorization redaction (any scheme, quoted or bare).
+  - fixed public error text per kind; diagnostics stay in the redacted log.
+  - `attempts` on terminal errors.
+  - footer label: fixed by Track B.
+  - 7 new tests.
+
+## Tracks A + B in parallel (subagents, foreground, disjoint files) · `date` Sun Dec 13 12:05 CET → 12:21
+- **Track A** (A1, A2, offline A3):
+  - `proxy/server.mjs`: 127.0.0.1:4350 only. CORS for :4341 only; a foreign Origin gets 403 before the budget is touched. Host check, 30 s timeout per /reply, client abort cancels upstream, body cap.
+  - `proxy/budget.mjs`: `judge/budget.json`, 400 calls / 1.5M tokens. Each call is reserved by an atomic tmp+rename write before sending. Corrupt file → refuse.
+  - Adapters `mistral` (structured → plain) and `openai-compat` (structured → tools → plain).
+  - `src/provider/live.ts` strips the envelope and maps error kinds.
+  - Eval harness: 9 frozen scenarios, 32 asks. Runs the real engine pipeline, a synthetic adversary (labelled, not a model) and record/replay. `tests/evals/replay.test.ts` replays per reply.
+  - Commit 2102174.
+- **Track B** (B1, B2, part of B3):
+  - Preview timeline labels were clipped by a CSS rule leak; renamed the class. Go-live header labels keep their width.
+  - Header overlap/clip assertion at all widths and in every live state.
+  - Live states: waiting (slit + cancel), slow (> 5 s elapsed), provider error (+ Retry on the newest only), rejected (plain-language check, raw reply in "What the model saw"), budget (no Retry).
+  - Board-unchanged assertions on the stored board and the DOM.
+  - Footer provider indicator.
+  - Decision map as a node graph, built from the north-star reference. The `panel/tiers` commit 898e8c9 is not in this clone or on origin, so there is no SHA to cite.
+  - Source-kind conflict labels.
+  - Commit 5ee47d6.
+- Integrated check: 173/173. Browser walkthrough OK, 0 page errors.
+- Secret grep per commit, pattern `MISTRAL_API_KEY\s*=\s*[^.…$ ]|[Bb]earer [A-Za-z0-9]{12,}|Authorization:\s*[A-Za-z]+\s+[A-Za-z0-9]{8,}`. Hits, all harmless:
+  - synthetic credentials in `tests/provider/adapter-a0.test.ts` (redaction test inputs);
+  - the presence check `typeof process.env.MISTRAL_API_KEY === 'string'` in `proxy/adapters/mistral.mjs`.
+  - No real value anywhere: there is no key in this environment.
+- 12:27: Track A asked for a forged `requestId` to be refused at the identity step, `stale` (CONTRACT §5.2), instead of `unknown-id`. Done in `src/engine/apply.ts`, a one-word change. The scenario expectation was updated and the matrix re-run. Commit 63e4b35. Pending judge.
+
+## Decisions
+- D2: the plain repair also fires on a strict-decode failure. The proxy imports the host's `decodeReply` as a hint only; the host decodes and checks again.
+- D3: provider errors leave the proxy with a fixed text per kind. The UI shows the kind's state; diagnostics stay in the redacted log.
+- D4: B3.2 (panel hovering over the chat) is not done. The surround assertion forbids overlapping the chat at ≥ 1280, and 390 uses tabs. Logged, not forced.
+- D5: B3.3 "PLATFORM" heading is not done. It needs a host-owned noun for options (a fixture or contract field). Conservative: no contract change tonight.
+- D6: Python Playwright venv in the scratch dir, outside the repo.

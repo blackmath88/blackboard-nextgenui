@@ -91,17 +91,17 @@
               },
               "text": {
                 "type": "string",
-                "minLength": 2,
+                "minLength": 3,
                 "maxLength": 240
               },
               "quote": {
                 "type": "string",
-                "minLength": 2,
+                "minLength": 3,
                 "maxLength": 300
               },
               "sourceWho": {
                 "type": "string",
-                "minLength": 1,
+                "minLength": 2,
                 "maxLength": 80
               },
               "supersedes": {
@@ -155,17 +155,17 @@
               },
               "text": {
                 "type": "string",
-                "minLength": 2,
+                "minLength": 3,
                 "maxLength": 240
               },
               "quote": {
                 "type": "string",
-                "minLength": 2,
+                "minLength": 3,
                 "maxLength": 300
               },
               "sourceWho": {
                 "type": "string",
-                "minLength": 1,
+                "minLength": 2,
                 "maxLength": 80
               },
               "supersedes": {
@@ -224,7 +224,7 @@
               },
               "label": {
                 "type": "string",
-                "minLength": 2,
+                "minLength": 3,
                 "maxLength": 120
               },
               "task": {
@@ -256,7 +256,7 @@
               },
               "label": {
                 "type": "string",
-                "minLength": 2,
+                "minLength": 3,
                 "maxLength": 120
               },
               "task": {
