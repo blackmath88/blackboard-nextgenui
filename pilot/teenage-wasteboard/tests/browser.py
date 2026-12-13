@@ -140,6 +140,7 @@ with sync_playwright() as runtime:
     shot("turn1")
     focus_path()
     # weight → 80, select Lumen
+    expect(find(".comparison .mhead").first).to_contain_text("PLATFORM")  # host-owned noun from the fixture, not the model
     label("TEACH").press("End")
     expect(label("Lumen 80")).to_be_visible()
     label("Lumen 80").click()
@@ -412,6 +413,26 @@ with sync_playwright() as runtime:
     both("rejected")
     print("Rejected reply: not applied, check named, raw reply shown, board unchanged")
 
+    # stale refusal (the reply echoes a board version the host never captured): plain copy + one-click "Ask again"
+    before = live("stale")
+    pre = stored_state()
+    n0 = find(".turn.note.refused").count()
+    ask_text("What are our options?")
+    expect(find(".turn.note.refused")).to_have_count(n0 + 1)
+    stale = find(".turn.note.refused").last
+    expect(stale).to_contain_text("CHECK · BOARD VERSION")
+    expect(stale).to_contain_text("did not match the board version")
+    expect(stale.get_by_role("button", name="Ask again")).to_be_visible()
+    stale.get_by_role("button", name="Ask again").click()
+    expect(find(".turn.note.refused")).to_have_count(n0 + 2)  # asked again; the fault answers stale again
+    expect(find(".turn.note.refused").nth(n0).get_by_role("button", name="Ask again")).to_have_count(0)  # only the newest offers it
+    expect(find(".turn.note.refused").last.get_by_role("button", name="Ask again")).to_be_visible()
+    post = stored_state()
+    for field in ("atoms", "accepted", "scenarios", "views"):
+        assert post[field] == pre[field], f"stale refusal changed {field}"
+    unchanged(before, "stale refusal")
+    print("Stale refusal: board version named, Ask again re-asks, board unchanged")
+
     # budget exhausted: calm, distinct, no Retry
     before = live("budget")
     ask_text("What changed since yesterday?")
@@ -505,6 +526,7 @@ with sync_playwright() as runtime:
     tf.locator(".sug").filter(has_text="options").click()
     expect(tf.locator('.po[data-specimen="comparison"]')).to_have_count(1)
     expect(tf.get_by_label("Ledger Mono 80", exact=True)).to_be_visible()
+    expect(tf.locator(".comparison .mhead").first).to_contain_text("FAMILY")
     expect(tf.get_by_label("Quarry Sans 75", exact=True)).to_be_visible()
     tf.get_by_label("Ledger Mono 80", exact=True).click()
     expect(tf.locator(".ctx")).to_contain_text("Selected Ledger Mono")

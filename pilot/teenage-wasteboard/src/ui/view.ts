@@ -59,7 +59,7 @@ const comparisonFull = (h: H, ctx: Ctx, d: ComparisonData) => {
           h.OnInput((v) => Message.SetAssumption({ assumption: w.assumption, value: Number(v) }))]),
       ]),
     ]))),
-    h.div([h.Class('mhead')], [...['', 'OPTION', ...d.criteria.map((c) => c.label)].map((x) => h.span([], [x])), h.span([h.Style({ 'text-align': 'right' })], ['SCORE'])]),
+    h.div([h.Class('mhead')], [...['', d.optionNoun.toUpperCase(), ...d.criteria.map((c) => c.label)].map((x) => h.span([], [x])), h.span([h.Style({ 'text-align': 'right' })], ['SCORE'])]),
     h.div([h.Class('mrows'), h.Style({ height: `${order.length * 50 - 6}px` })], rows.map((r) => {
       const toPreview = previews(ctx.state, r.entity)
       return h.keyed('button')(r.entity, [
@@ -430,6 +430,10 @@ const refused = (h: H, ctx: Ctx, e: ChatEntry) => {
   return note(h, e, 'refused', ['NOT APPLIED', `CHECK · ${r.name.toUpperCase()}`], [
     h.p([], [`The model's reply was not applied. ${r.plain}`]),
     h.p([h.Class('nd')], ['Board unchanged']),
+    // A version/identity refusal can simply be asked again against the board as it is now (newest entry only).
+    ...(r.check === 'stale' && ctx.model.chat.at(-1) === e && ctx.model.pending === null && ctx.model.ui.retry !== null
+      ? [h.div([h.Class('nact')], [h.button([h.Class('btn sm dark'), h.OnClick(Message.Retried())], [h.span([], ['Ask again'])])])]
+      : []),
     // Technical detail and the raw reply only inside the disclosure, in a capped frame that scrolls on its own, so the
     // plain outcome above stays in view when it opens.
     h.details([h.Class('saw raw')], [

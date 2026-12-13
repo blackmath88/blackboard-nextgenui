@@ -66,5 +66,8 @@ export const State = S.Struct({
   // this request and nothing changed since: stale = state.revision !== capturedRevision. Cancel clears it;
   // a late completion for any other requestId is dropped.
   inFlight: S.NullOr(S.Struct({ requestId: S.String, capturedRevision: S.Number, sharing: S.Boolean })),
+  // N2 · Host-owned UI nouns from the fixture (e.g. what an option is called: "Platform", "Family"). Display copy only:
+  // never in a packet, never written by a reply, never read by a computation. Absent in older saved boards.
+  labels: S.optionalKey(S.Struct({ option: S.String.check(S.isMinLength(1), S.isMaxLength(24)) })),
 })
 export type State = typeof State.Type

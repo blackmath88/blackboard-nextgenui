@@ -10,6 +10,7 @@ const FStatus = S.Literals(['proposed', 'accepted', 'rejected', 'superseded'])
 const list = <A extends S.Top>(item: A) => S.optionalKey(S.Array(item))
 
 export const Fixture = S.Struct({
+  optionNoun: S.optionalKey(S.String.check(S.isMinLength(1), S.isMaxLength(24))), // N2 · host copy for the option column
   entities: list(S.Struct({ key: S.String, label: S.String, role: S.String })),
   criteria: list(S.Struct({ key: S.String, label: S.String })),
   tasks: list(S.Struct({
@@ -124,5 +125,5 @@ export const load = (data: unknown, now: string): State => {
     id: eid, actor: 'system', type: 'loaded', baseRevision: 0, subjects: [], at: now, fromMessage: null,
     note: `Loaded ${Object.keys(atoms).length} facts`, payload: '',
   }
-  return { ...s2, atoms, accepted: { ...s2.accepted, bindings }, events: [loaded], revision: 1 }
+  return { ...s2, atoms, accepted: { ...s2.accepted, bindings }, events: [loaded], revision: 1, ...(fx.optionNoun ? { labels: { option: fx.optionNoun } } : {}) }
 }

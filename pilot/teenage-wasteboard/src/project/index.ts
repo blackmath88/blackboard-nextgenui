@@ -74,7 +74,7 @@ export interface RowData {
   readonly preview: { readonly value: number; readonly rank: number; readonly selected: boolean } | null
 }
 export interface ComparisonData {
-  readonly kind: 'comparison'; readonly weights: WeightData[]; readonly criteria: ReadonlyArray<{ readonly id: Id; readonly label: string }>
+  readonly kind: 'comparison'; readonly optionNoun: string; readonly weights: WeightData[]; readonly criteria: ReadonlyArray<{ readonly id: Id; readonly label: string }>
   readonly rows: RowData[]; readonly scenario: { readonly label: string; readonly selected: Id | null } | null
 }
 export const comparison = (state: State, view: View, sc: Scenario | undefined = openScenario(state)): ComparisonData => {
@@ -102,7 +102,7 @@ export const comparison = (state: State, view: View, sc: Scenario | undefined = 
       preview: pre && p >= 0 ? { value: pre[p]!.value, rank: p + 1, selected: previewSel === s.entity } : null,
     }
   })
-  return { kind: 'comparison', weights, criteria: crits.map((c) => ({ id: c.id, label: c.label })), rows, scenario: sc ? { label: sc.label, selected: sc.patch.selected } : null }
+  return { kind: 'comparison', optionNoun: state.labels?.option ?? 'Option', weights, criteria: crits.map((c) => ({ id: c.id, label: c.label })), rows, scenario: sc ? { label: sc.label, selected: sc.patch.selected } : null }
 }
 
 // ── evidence ──

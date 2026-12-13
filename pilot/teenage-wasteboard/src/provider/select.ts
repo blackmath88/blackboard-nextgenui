@@ -1,6 +1,6 @@
 // N2 · Which provider answers, chosen once at the edge from the URL. Default: mock.
 //   ?provider=live&model=<m>[&via=<adapter>]  → the local proxy (127.0.0.1:4350) with an explicit adapter + model
-//   ?fault=error|budget|reject|slow|hang       → the mock with an injected fault (browser tests of the live states)
+//   ?fault=error|budget|reject|stale|slow|hang → the mock with an injected fault (browser tests of the live states)
 // The engine and the UI get a ProviderShape and a display label only; they never see an adapter or model name.
 import { Effect } from 'effect'
 import type { Packet } from '../contract/turn.ts'
@@ -8,7 +8,7 @@ import { liveFor } from './live.ts'
 import { MockProvider, mockReply } from './mock.ts'
 import { ProviderError, type ProviderShape } from './service.ts'
 
-export const FAULTS = ['error', 'budget', 'reject', 'slow', 'hang'] as const
+export const FAULTS = ['error', 'budget', 'reject', 'stale', 'slow', 'hang'] as const
 export type Fault = (typeof FAULTS)[number]
 export const SLOW_MS = 7000
 
@@ -31,6 +31,11 @@ export const faulty = (fault: Fault): ProviderShape => ({
       case 'error': return Effect.fail(new ProviderError({ kind: 'unavailable', message: 'the provider did not answer' }))
       case 'budget': return Effect.fail(new ProviderError({ kind: 'budget', message: 'the live budget for this run is spent' }))
       case 'reject': return Effect.succeed(rejectable(packet))
+      // Echoes a board revision the host never captured: refused at the identity/stale step, board untouched.
+      case 'stale': {
+        const good = mockReply(packet)
+        return Effect.succeed({ ...good, basis: { revision: (good.basis.revision ?? 0) + 1000 } })
+      }
       case 'slow': return Effect.as(Effect.sleep(SLOW_MS), mockReply(packet))
       case 'hang': return Effect.never
     }

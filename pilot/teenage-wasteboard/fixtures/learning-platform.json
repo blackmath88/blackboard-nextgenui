@@ -1,5 +1,6 @@
 {
  "scenario": "learning-platform",
+ "optionNoun": "Platform",
  "title": "New learning platform",
  "note": "Facts only. Local keys; the host mints every id at load. Nothing here names a turn, a view or a reply.",
  "entities": [

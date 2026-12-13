@@ -187,7 +187,8 @@ const gotReply = (model: Model, ticket: Ticket, raw: unknown): UpdateReturn => {
     state: () => state,
     chat: (chat) => (o.kind === 'dropped' ? chat : [...chat, line]),
     pending: () => null,
-    ui: (ui) => ({ ...ui, lifting: ui.reducedMotion ? null : (views[0] ?? null), settled: ticket.requestId }),
+    // A `stale` refusal (board version / identity) is offered as a one-click re-ask against the current board.
+    ui: (ui) => ({ ...ui, lifting: ui.reducedMotion ? null : (views[0] ?? null), settled: ticket.requestId, retry: o.kind === 'rejected' && o.rejection === 'stale' ? ticket.question : null }),
   })
   return save(next)
 }

@@ -1,5 +1,6 @@
 {
  "scenario": "typeface-family",
+ "optionNoun": "Family",
  "title": "Choosing a typeface family",
  "note": "Second-domain smoke fixture. Facts only; local keys; the host mints ids.",
  "entities": [
