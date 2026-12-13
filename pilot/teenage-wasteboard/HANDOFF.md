@@ -19,6 +19,8 @@ Everything else was built, tested and judged:
 
 The live matrix is one command away (see "Owner decisions").
 
+**Continuation (13:44–13:55).** You asked me to use my judgment and keep going, and said the API is a subscription, so no prices are needed. I settled the open owner decisions and built four more pieces; see the section below. Codex judged that slice C1: **PASS**.
+
 ## Run
 
 From this directory, on Node 24+:
@@ -29,6 +31,26 @@ From this directory, on Node 24+:
 - **Offline eval matrix:** `node evals/run.mjs --offline`, which writes `evals/results/`, `evals/recorded/` and `evals/RESULTS.md`.
 - **Fault states in the browser:** run `npm run dev`, then open `http://127.0.0.1:4341/?fault=error|budget|reject|slow|hang`.
 - **Live in the browser:** run `MISTRAL_API_KEY=… node proxy/server.mjs`, then open `http://127.0.0.1:4341/?provider=live&model=mistral-small-latest`.
+
+## Continuation after the owner's go-ahead (judged C1: PASS)
+
+- **Cost column:** dropped, because the API is a subscription. Tokens are still recorded for budget and diagnosis.
+- **"PLATFORM" heading:**
+  - Fixtures carry `optionNoun` ("Platform", "Family"). It flows through an optional `State.labels` to the comparison header.
+  - It is host copy only: never in a packet, never written by a reply, never read by a computation.
+  - Older saved boards restore and fall back to "Option".
+  - Tests: `tests/engine/labels.test.ts`, plus browser checks for the PLATFORM and FAMILY headers.
+- **"Ask again" on `stale` refusals:**
+  - A version or identity refusal offers a one-click re-ask on the newest entry only.
+  - It sends a new request with a fresh id and the current revision. Codex verified that a late reply to the old request is ignored.
+  - Covered by a browser test with the new `?fault=stale`.
+- **Prompt lines (findings clusters 2 and 3):** `proxy/prompt.md` now forbids extra keys and forbids prose claiming a selection or acceptance. **Unmeasured until the first live run**; the mock and replay don't read the prompt.
+- **Panel placement:** NIGHT-01's surround rule wins: the chat stays in the centre and panels dock. Hovering over the chat is not done.
+- **Live-path integration, extended:** all five turns, accepting the parallel-training decision (6 Sep), the vendor sixth question (proposed, date unchanged), then a refused reply with the board unchanged. All of it ran through the real proxy and adapter against a fake upstream: 7 upstream calls, 0 page errors.
+
+| Stale refusal with "Ask again" (390) |
+|---|
+| ![stale](docs-shots/N2/stale-390.png) |
 
 ## What changed tonight
 
@@ -109,8 +131,8 @@ The live path is: packet → `src/provider/live.ts` → proxy → adapter → ra
 | Rejected reply (390, "What the model saw" open) | Waiting (THINK in amber, focus on Cancel) |
 |---|---|
 | ![rejected](docs-shots/N2/rejected-390.png) | ![waiting](docs-shots/N2/waiting-1440.png) |
-| **Provider error** (Retry, board unchanged) | **Budget exhausted** (calm, no Retry) |
-| ![error](docs-shots/N2/error-1440.png) | ![budget](docs-shots/N2/budget-1440.png) |
+| **Budget exhausted** (calm, no Retry) | **Provider error** (Retry, board unchanged) |
+| ![budget](docs-shots/N2/budget-1440.png) | Not committed, to stay within the 8-shot cap. It is in `judge/N2/after/error-1440.png`. |
 
 - **Waiting and slow reply:** a dot-matrix THINK in amber, with Cancel. Past 5 s it shows the elapsed seconds.
 - **Keyboard:** pressing Enter moves focus to Cancel. When the question ends, focus returns to the field, but only if it was lost with Cancel. A reload never pulls focus.
@@ -123,7 +145,7 @@ The live path is: packet → `src/provider/live.ts` → proxy → adapter → ra
 - Done:
   - The decision map is now a node graph. It was built from the north-star reference because the `panel/tiers` commit 898e8c9 is not in this clone or on origin, so there is no SHA to cite.
   - Conflict labels show the source kind (VENDOR / REFERENCE).
-- Not done: the panel hovering over the chat (D4) and the "PLATFORM" heading (D5).
+- The "PLATFORM" heading was added in the continuation (D12). The panel hovering over the chat was decided against (D13).
 
 ## Eval table
 
@@ -154,7 +176,7 @@ Source: `evals/RESULTS.md`. Every number is measured by the host. Stages run in 
   - `illegal-specimen` → illegal-specimen
   - `fabricated-quote` → quote
   - `prose-claims-accept` → applied as prose, with `accepted` unchanged
-- **Cost:** no tokens were spent. Once live runs exist, compute cost from the token counts with a price table taken from the provider's pricing page. The owner should confirm those prices; none are guessed here.
+- **Cost:** not applicable. The owner confirmed the API is a subscription. Token counts are kept for the budget cap and diagnosis.
 
 ## Failure clusters and proposals
 
@@ -198,10 +220,12 @@ All Codex reviews ran with `codex exec -s read-only`. Verdicts are in `reviews/n
   - the five clusters on real models.
 - The proxy against the real Mistral API: request shape, error bodies and usage fields. These are tested against fakes only.
 - `openai-compat` against a real local server such as Ollama.
-- A full five-turn `?provider=live` browser journey. Turns 1–3 and a rejection ran through the real proxy against a fake upstream.
-- B3.2, the panel hovering over the chat, and B3.3, the "PLATFORM" heading.
+- A five-turn `?provider=live` browser journey **with a real model**. With a fake upstream behind the real proxy, all five turns, the sixth question and a refusal pass.
+- The effect of the two new prompt lines on real models.
 
 ## Owner decisions
+
+Still open:
 
 1. **Run the live matrix:**
    - Terminal 1: `MISTRAL_API_KEY=… node proxy/server.mjs`.
@@ -209,27 +233,29 @@ All Codex reviews ran with `codex exec -s read-only`. Verdicts are in `reviews/n
    - If there is budget left, run `--repeats 3`.
    - Finally `node evals/run.mjs --table` and `npm run check`, which replays the new recordings.
    - Worst case is 384 calls for the full matrix against a cap of 400, so start with `--repeats 1`.
-2. **Confirm a price table** for the cost column (from the provider's pricing page).
-3. **Prompt lines 2 and 3 above:** approve them to be measured on the live run.
-4. **"PLATFORM" heading:** it needs a host-owned noun for options, as a fixture field, which is a small contract/state addition. Approve or drop it.
-5. **Panel placement:** hovering over the chat conflicts with the NIGHT-01 surround rule (chat stays in the centre, with no overlap at 1280 and above). Decide which rule wins.
-6. **Physical key handling:** the proxy enforces a minimum key length of 8. Rotate the key if it was ever pasted anywhere other than the proxy's shell.
+2. **Key handling:** the proxy enforces a minimum key length of 8. Rotate the key if it was ever pasted anywhere other than the proxy's shell.
+
+Decided by the builder on your go-ahead (reversible, logged as D11–D14 in the run log):
+
+- **Prompt lines:** added, unmeasured.
+- **"PLATFORM":** a host-owned noun from the fixture.
+- **Panel placement:** NIGHT-01's centre rule wins.
+- **Stale re-ask:** built now instead of waiting for L2.
+- **Cost:** not applicable (subscription).
 
 ## Next three slices
 
 1. **L1 · Live baseline:**
    - Run the matrix for both Mistral models at `--repeats 1`.
    - Commit the recordings and the RESULTS table.
-   - Diagnose the clusters with real data, apply prompt lines 2 and 3, and re-measure.
+   - Diagnose the clusters with real data, and measure the two prompt lines already added (compare with a run on the NIGHT-02 r0 prompt if they hurt).
    - Done when there is a real eval table and replay is green.
 2. **L2 · Contract simplification from the live data:**
    - If local refs or the `basis` echo dominate the failures, propose the minimal change, for example the host injecting `requestId` and `basis` instead of the model echoing them.
    - Judge it, then re-measure.
-   - Also: a one-click re-ask for `stale` refusals.
+   - The one-click re-ask for `stale` refusals is already built.
 3. **L3 · Live journey and north-star finish:**
    - The full five-turn `?provider=live` browser walkthrough on the better model.
-   - The host-owned "PLATFORM" noun.
-   - A decision on the panel placement.
    - Compare the live chat prose against the north star's restraint.
 
 ## Wrap-up check output (12:45–12:46 CET)

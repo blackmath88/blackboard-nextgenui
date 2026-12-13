@@ -128,3 +128,34 @@ Clock: START 11:59 CET (2026-12-13). Building stops 15:29. Wrap-up done by 15:49
 - `git diff --name-only d1ce81d..HEAD` outside `pilot/teenage-wasteboard/`: none. `package.json` and the lock file are unchanged. The north-star HTML is untouched.
 - HANDOFF.md is replaced, with NIGHT-01's section kept below a heading.
 - END.
+
+## Continuation · `date` Sun Dec 13 13:44 CET (the owner asked me to use my judgment and keep going)
+- Owner message: "its api with subscriptions so no prices needed; do best judgment and try to go on". The cost column is dropped; tokens are still recorded.
+- Live access re-checked: **no live key**, no `OPENAI_COMPAT_URL`, and no local model server on 11434 or 1234. Live results stay **not run**.
+- Owner decisions, settled by me (conservative choices) and logged here:
+  - D11: the prompt lines for clusters 2 and 3 are added to `proxy/prompt.md`: no extra keys, and no prose claiming a commitment.
+    - The brief requires prompt changes to be re-measured, and that needs a live run. They are marked "unmeasured until the first live run".
+    - The mock and replay are unaffected, because the prompt only reaches live adapters.
+  - D12: "PLATFORM" heading. Fixtures carry `optionNoun` ("Platform", "Family").
+    - It flows into an optional `State.labels`, then into the comparison header.
+    - It is host copy only: never in a packet, never written by a reply, never read by a computation.
+    - Older saved boards restore without it, and the header then reads "Option".
+    - This is an additive, optional state field, so it was judged (C1).
+  - D13: panel placement. NIGHT-01's surround rule wins: the chat stays in the centre and panels dock left and right. Hovering over the chat is not done.
+  - D14: next-slice item done early. A one-click "Ask again" on `stale` refusals.
+    - `ui.retry` is set only for a stale rejection, and only the newest entry offers it.
+    - It re-sends as a new request against the current board.
+    - Tested with the new `?fault=stale`.
+- Integration extended. Through the real proxy and a fake upstream: all five turns, accepting the parallel-training decision (6 Sep), the vendor sixth question (proposed, date unchanged), then a refused reply with the board unchanged. 7 upstream calls.
+- Check: 201/201. Browser walkthrough OK, 0 page errors, including stale + Ask again and the PLATFORM / FAMILY headers. Integration OK.
+- Commits: da57bc8, fe78bc7. Codex C1 judge running.
+- 13:51: Codex C1 **PASS**, no blocking findings (`reviews/night-02-C1.md`).
+  - Codex verified that "Ask again" mints a fresh request id and captures the current revision, and that a late reply to the old request is ignored.
+  - It also verified that a reply trying to write `labels` fails strict decode.
+- HANDOFF updated:
+  - the continuation section;
+  - owner decisions narrowed to "run the live matrix" and key handling;
+  - cost marked not applicable (subscription);
+  - next slices adjusted.
+- `docs-shots/N2/` holds 8 files: added `stale-390.png`, dropped `error-1440.png` (still in `judge/N2/after/`).
+- END (continuation).
