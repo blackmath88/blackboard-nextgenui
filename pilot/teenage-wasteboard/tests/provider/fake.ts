@@ -44,12 +44,13 @@ export const fakeUpstream = async (handlers: Handler[]) => {
 
 export const tempBudget = () => join(mkdtempSync(join(tmpdir(), 'tw-budget-')), 'budget.json')
 
-export const startProxy = async (o: { upstream: string; budgetPath?: string; caps?: { calls: number; tokens: number }; timeoutMs?: number; env?: Record<string, string | undefined> }) => {
+export const startProxy = async (o: { upstream: string; budgetPath?: string; caps?: { calls: number; tokens: number }; timeoutMs?: number; env?: Record<string, string | undefined>; maxTokens?: number }) => {
   const logs: string[] = []
   const budgetPath = o.budgetPath ?? tempBudget()
   const proxy = createProxy({
     port: 0, budgetPath, timeoutMs: o.timeoutMs ?? 5000,
     ...(o.caps ? { caps: o.caps } : {}),
+    ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}),
     env: o.env ?? { MISTRAL_API_KEY: FAKE_KEY },
     log: (l: string) => logs.push(l),
     adapterOptions: { mistral: { baseUrl: o.upstream }, 'openai-compat': { baseUrl: o.upstream } },

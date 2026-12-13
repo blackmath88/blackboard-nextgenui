@@ -40,10 +40,14 @@ const textOf = (content) => {
   return ''
 }
 
-const usageOf = (body) => ({
-  input: Number.isFinite(body?.usage?.prompt_tokens) ? body.usage.prompt_tokens : 0,
-  output: Number.isFinite(body?.usage?.completion_tokens) ? body.usage.completion_tokens : 0,
-})
+// Provider-reported usage, or null when the provider did not report it (the budget then keeps its reservation).
+const usageOf = (body) => {
+  const i = body?.usage?.prompt_tokens, o = body?.usage?.completion_tokens
+  return Number.isSafeInteger(i) && i >= 0 && Number.isSafeInteger(o) && o >= 0 ? { input: i, output: o } : null
+}
+
+/** Upper bound on generated tokens per upstream call; also the output part of the budget reservation. */
+export const MAX_TOKENS = 4096
 
 const SCHEMA_WORDS = /schema|response_format|json_schema|tool|function/i
 
@@ -51,8 +55,8 @@ const SCHEMA_WORDS = /schema|response_format|json_schema|tool|function/i
  * POST one chat completion and return { text, usage } or throw AdapterError.
  * `signal.reason` may carry `{ kind: 'timeout' | 'cancelled' }`, set by the proxy when it aborts.
  */
-export const chatCall = async ({ url, model, headers, secrets, system, user, schema, capability, signal, repair, fetchImpl = fetch }) => {
-  const body = { model, messages: messagesFor({ system, user, schema, capability, repair }), temperature: 0 }
+export const chatCall = async ({ url, model, headers, secrets, system, user, schema, capability, signal, repair, fetchImpl = fetch, maxTokens = MAX_TOKENS }) => {
+  const body = { model, messages: messagesFor({ system, user, schema, capability, repair }), temperature: 0, max_tokens: maxTokens }
   const name = 'reply'
   if (capability === 'structured') body.response_format = { type: 'json_schema', json_schema: { name, schema: providerSchema(schema), strict: true } }
   if (capability === 'tools') {
@@ -83,7 +87,9 @@ export const chatCall = async ({ url, model, headers, secrets, system, user, sch
       : typeof parsed?.error?.message === 'string' ? parsed.error.message
       : typeof parsed?.detail === 'string' ? parsed.detail
       : typeof parsed?.error === 'string' ? parsed.error : ''
-    const summary = scrub(`upstream ${res.status}${msg ? `: ${msg.slice(0, SUMMARY_MAX)}` : ''}`, secrets)
+    // Scrub the WHOLE diagnostic first, then truncate: a key straddling the cutoff must not leave its prefix behind.
+    const clean = scrub(msg, secrets)
+    const summary = `upstream ${res.status}${clean ? `: ${clean.slice(0, SUMMARY_MAX)}` : ''}`
     if (capability !== 'plain' && (res.status === 400 || res.status === 422) && SCHEMA_WORDS.test(msg || raw.slice(0, 400)))
       throw new AdapterError('schema-rejected', summary)
     if (res.status === 401 || res.status === 403) throw new AdapterError('config', `upstream ${res.status}: the provider refused the credentials`)

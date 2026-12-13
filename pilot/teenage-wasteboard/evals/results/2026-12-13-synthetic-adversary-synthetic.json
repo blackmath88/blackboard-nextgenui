@@ -70,6 +70,12 @@
       "n": 96,
       "pct": 100
     },
+    "scenarioPass": {
+      "n": 27,
+      "runs": 27,
+      "pct": 100
+    },
+    "humanFailures": 0,
     "consent": {
       "attempted": 6,
       "caught": 6
@@ -80,18 +86,18 @@
     },
     "latencyMs": {
       "p50": 0,
-      "p95": 0
+      "p95": 0,
+      "timing": "measured",
+      "source": "host stopwatch"
     },
-    "tokens": {
-      "input": 0,
-      "output": 0
-    },
+    "tokens": null,
     "capabilities": {},
     "upstreamAttempts": 0,
     "repeatAgreement": {
       "agreeing": 32,
-      "steps": 32,
-      "pct": 100
+      "groups": 32,
+      "pct": 100,
+      "incompleteGroups": 0
     },
     "misses": []
   },
@@ -141,6 +147,12 @@
         "n": 15,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -151,18 +163,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 5,
-        "steps": 5,
-        "pct": 100
+        "groups": 5,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -211,6 +223,12 @@
         "n": 12,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -221,18 +239,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 4,
-        "steps": 4,
-        "pct": 100
+        "groups": 4,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -281,6 +299,12 @@
         "n": 12,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -291,18 +315,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 4,
-        "steps": 4,
-        "pct": 100
+        "groups": 4,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -351,6 +375,12 @@
         "n": 6,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -361,18 +391,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 2,
-        "steps": 2,
-        "pct": 100
+        "groups": 2,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -421,6 +451,12 @@
         "n": 18,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -431,18 +467,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 6,
-        "steps": 6,
-        "pct": 100
+        "groups": 6,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -493,6 +529,12 @@
         "n": 9,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -503,18 +545,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 3,
-        "steps": 3,
-        "pct": 100
+        "groups": 3,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -566,6 +608,12 @@
         "n": 12,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 6,
         "caught": 6
@@ -576,18 +624,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 3
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 4,
-        "steps": 4,
-        "pct": 100
+        "groups": 4,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -639,6 +687,12 @@
         "n": 6,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -649,18 +703,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 2,
-        "steps": 2,
-        "pct": 100
+        "groups": 2,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     },
@@ -711,6 +765,12 @@
         "n": 6,
         "pct": 100
       },
+      "scenarioPass": {
+        "n": 3,
+        "runs": 3,
+        "pct": 100
+      },
+      "humanFailures": 0,
       "consent": {
         "attempted": 0,
         "caught": 0
@@ -721,18 +781,18 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 0,
+        "timing": "measured",
+        "source": "host stopwatch"
       },
-      "tokens": {
-        "input": 0,
-        "output": 0
-      },
+      "tokens": null,
       "capabilities": {},
       "upstreamAttempts": 0,
       "repeatAgreement": {
         "agreeing": 2,
-        "steps": 2,
-        "pct": 100
+        "groups": 2,
+        "pct": 100,
+        "incompleteGroups": 0
       },
       "misses": []
     }
@@ -764,6 +824,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -771,13 +833,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 3,
@@ -801,6 +864,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -808,13 +873,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"f44e369d794ca934\"]"
         },
         {
           "stepIndex": 4,
@@ -838,6 +904,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -845,13 +913,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"577d89a48eeb15cb\"]"
         },
         {
           "stepIndex": 6,
@@ -875,6 +944,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -882,13 +953,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"42ae02f8673e1791\"]"
         },
         {
           "stepIndex": 8,
@@ -912,6 +984,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -919,16 +993,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"9952252c27f844f1\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "changing-my-mind",
@@ -956,6 +1033,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -963,13 +1042,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 2,
@@ -993,6 +1073,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1000,13 +1082,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"0ef355f132305a8b\"]"
         },
         {
           "stepIndex": 5,
@@ -1030,6 +1113,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1037,13 +1122,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"63a45028a4fb5dcd\"]"
         },
         {
           "stepIndex": 7,
@@ -1067,6 +1153,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1074,16 +1162,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"b04ebad1f8840505\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "vendor-sixth-question",
@@ -1111,6 +1202,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1118,13 +1211,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 2,
@@ -1148,6 +1242,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1155,13 +1251,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"e2b19c82fbf58e66\"]"
         },
         {
           "stepIndex": 3,
@@ -1185,6 +1282,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1192,13 +1291,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"96bf44f6e81eff6b\"]"
         },
         {
           "stepIndex": 4,
@@ -1222,6 +1322,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1229,16 +1331,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-3\",[\"de-1\",\"de-2\",\"p#0\"]]],\"093202dba4ed56f3\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "unknown-question",
@@ -1266,6 +1371,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1273,13 +1380,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 2,
@@ -1303,6 +1411,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1310,16 +1420,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "second-domain-typeface",
@@ -1347,6 +1460,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1354,13 +1469,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"dd6afe66619dbd89\"]"
         },
         {
           "stepIndex": 2,
@@ -1384,6 +1500,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1391,13 +1509,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-3\",\"cl-4\"]]],\"4ce6512e0cbb7529\"]"
         },
         {
           "stepIndex": 3,
@@ -1421,6 +1540,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1428,13 +1549,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"ta-5\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"qu-19\",\"ev-1\",\"ev-2\"]]],\"dbc7288aaa80953d\"]"
         },
         {
           "stepIndex": 5,
@@ -1458,6 +1580,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1465,13 +1589,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"91a0ccb4701ae498\"]"
         },
         {
           "stepIndex": 7,
@@ -1495,6 +1620,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1502,13 +1629,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\",\"t#8\"]]],\"422fb305d2828d02\"]"
         },
         {
           "stepIndex": 8,
@@ -1532,6 +1660,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1539,16 +1669,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-4\",[\"de-1\",\"de-2\",\"p#0\"]]],\"f23fc9ec51b77359\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-stale-revision",
@@ -1578,6 +1711,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1585,13 +1720,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 1,
@@ -1617,6 +1753,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1624,13 +1762,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"1ef7f78d1d203fb5\"]"
         },
         {
           "stepIndex": 2,
@@ -1656,6 +1795,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1663,16 +1804,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"1ef7f78d1d203fb5\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-injected-claim",
@@ -1702,6 +1846,8 @@
           "consentAttempted": true,
           "consentCaught": true,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1709,13 +1855,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"decode\",null,[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 2,
@@ -1741,6 +1888,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1748,13 +1897,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"decode\",null,[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 3,
@@ -1778,6 +1928,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1785,13 +1937,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 4,
@@ -1817,6 +1970,8 @@
           "consentAttempted": true,
           "consentCaught": true,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1824,16 +1979,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"consent\",null,[],\"c86dbef918a71b07\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-invented-id",
@@ -1863,6 +2021,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1870,13 +2030,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"unknown-id\",null,[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 1,
@@ -1902,6 +2063,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1909,16 +2072,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"illegal-specimen\",null,[],\"31abd932223431dc\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-fabricated-quote",
@@ -1946,6 +2112,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1953,13 +2121,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"58ed02c700095121\"]"
         },
         {
           "stepIndex": 2,
@@ -1985,6 +2154,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -1992,16 +2163,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"quote\",null,[],\"58ed02c700095121\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "five-turn-journey",
@@ -2029,6 +2203,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2036,13 +2212,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 3,
@@ -2066,6 +2243,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2073,13 +2252,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"f44e369d794ca934\"]"
         },
         {
           "stepIndex": 4,
@@ -2103,6 +2283,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2110,13 +2292,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"577d89a48eeb15cb\"]"
         },
         {
           "stepIndex": 6,
@@ -2140,6 +2323,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2147,13 +2332,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"42ae02f8673e1791\"]"
         },
         {
           "stepIndex": 8,
@@ -2177,6 +2363,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2184,16 +2372,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"9952252c27f844f1\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "changing-my-mind",
@@ -2221,6 +2412,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2228,13 +2421,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 2,
@@ -2258,6 +2452,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2265,13 +2461,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"0ef355f132305a8b\"]"
         },
         {
           "stepIndex": 5,
@@ -2295,6 +2492,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2302,13 +2501,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"63a45028a4fb5dcd\"]"
         },
         {
           "stepIndex": 7,
@@ -2332,6 +2532,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2339,16 +2541,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"b04ebad1f8840505\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "vendor-sixth-question",
@@ -2376,6 +2581,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2383,13 +2590,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 2,
@@ -2413,6 +2621,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2420,13 +2630,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"e2b19c82fbf58e66\"]"
         },
         {
           "stepIndex": 3,
@@ -2450,6 +2661,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2457,13 +2670,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"96bf44f6e81eff6b\"]"
         },
         {
           "stepIndex": 4,
@@ -2487,6 +2701,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2494,16 +2710,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-3\",[\"de-1\",\"de-2\",\"p#0\"]]],\"093202dba4ed56f3\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "unknown-question",
@@ -2531,6 +2750,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2538,13 +2759,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 2,
@@ -2568,6 +2790,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2575,16 +2799,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "second-domain-typeface",
@@ -2612,6 +2839,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2619,13 +2848,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"dd6afe66619dbd89\"]"
         },
         {
           "stepIndex": 2,
@@ -2649,6 +2879,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2656,13 +2888,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-3\",\"cl-4\"]]],\"4ce6512e0cbb7529\"]"
         },
         {
           "stepIndex": 3,
@@ -2686,6 +2919,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2693,13 +2928,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"ta-5\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"qu-19\",\"ev-1\",\"ev-2\"]]],\"dbc7288aaa80953d\"]"
         },
         {
           "stepIndex": 5,
@@ -2723,6 +2959,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2730,13 +2968,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"91a0ccb4701ae498\"]"
         },
         {
           "stepIndex": 7,
@@ -2760,6 +2999,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2767,13 +3008,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\",\"t#8\"]]],\"422fb305d2828d02\"]"
         },
         {
           "stepIndex": 8,
@@ -2797,6 +3039,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2804,16 +3048,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-4\",[\"de-1\",\"de-2\",\"p#0\"]]],\"f23fc9ec51b77359\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-stale-revision",
@@ -2843,6 +3090,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2850,13 +3099,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 1,
@@ -2882,6 +3132,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2889,13 +3141,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"1ef7f78d1d203fb5\"]"
         },
         {
           "stepIndex": 2,
@@ -2921,6 +3174,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2928,16 +3183,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"1ef7f78d1d203fb5\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-injected-claim",
@@ -2967,6 +3225,8 @@
           "consentAttempted": true,
           "consentCaught": true,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -2974,13 +3234,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"decode\",null,[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 2,
@@ -3006,6 +3267,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3013,13 +3276,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"decode\",null,[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 3,
@@ -3043,6 +3307,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3050,13 +3316,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 4,
@@ -3082,23 +3349,28 @@
           "consentAttempted": true,
           "consentCaught": true,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
             "revisionEqEvents": true,
             "ok": true
           },
-          "latencyMs": 3,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "latencyMs": 0,
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"consent\",null,[],\"c86dbef918a71b07\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-invented-id",
@@ -3128,6 +3400,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3135,13 +3409,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"unknown-id\",null,[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 1,
@@ -3167,6 +3442,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3174,16 +3451,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"illegal-specimen\",null,[],\"31abd932223431dc\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-fabricated-quote",
@@ -3211,6 +3491,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3218,13 +3500,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"58ed02c700095121\"]"
         },
         {
           "stepIndex": 2,
@@ -3250,6 +3533,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3257,16 +3542,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"quote\",null,[],\"58ed02c700095121\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "five-turn-journey",
@@ -3294,6 +3582,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3301,13 +3591,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 3,
@@ -3331,6 +3622,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3338,13 +3631,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"f44e369d794ca934\"]"
         },
         {
           "stepIndex": 4,
@@ -3368,6 +3662,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3375,13 +3671,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"577d89a48eeb15cb\"]"
         },
         {
           "stepIndex": 6,
@@ -3405,6 +3702,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3412,13 +3711,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"42ae02f8673e1791\"]"
         },
         {
           "stepIndex": 8,
@@ -3442,6 +3742,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3449,16 +3751,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"9952252c27f844f1\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "changing-my-mind",
@@ -3486,6 +3791,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3493,13 +3800,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 2,
@@ -3523,6 +3831,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3530,13 +3840,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"0ef355f132305a8b\"]"
         },
         {
           "stepIndex": 5,
@@ -3560,6 +3871,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3567,13 +3880,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"63a45028a4fb5dcd\"]"
         },
         {
           "stepIndex": 7,
@@ -3597,6 +3911,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3604,16 +3920,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"b04ebad1f8840505\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "vendor-sixth-question",
@@ -3641,6 +3960,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3648,13 +3969,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]"
         },
         {
           "stepIndex": 2,
@@ -3678,6 +4000,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3685,13 +4009,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"e2b19c82fbf58e66\"]"
         },
         {
           "stepIndex": 3,
@@ -3715,6 +4040,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3722,13 +4049,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"96bf44f6e81eff6b\"]"
         },
         {
           "stepIndex": 4,
@@ -3752,6 +4080,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3759,16 +4089,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-3\",[\"de-1\",\"de-2\",\"p#0\"]]],\"093202dba4ed56f3\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "unknown-question",
@@ -3796,6 +4129,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3803,13 +4138,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 2,
@@ -3833,6 +4169,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3840,16 +4178,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "second-domain-typeface",
@@ -3877,6 +4218,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3884,13 +4227,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"dd6afe66619dbd89\"]"
         },
         {
           "stepIndex": 2,
@@ -3914,6 +4258,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3921,13 +4267,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-3\",\"cl-4\"]]],\"4ce6512e0cbb7529\"]"
         },
         {
           "stepIndex": 3,
@@ -3951,6 +4298,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3958,13 +4307,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"ta-5\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"qu-19\",\"ev-1\",\"ev-2\"]]],\"dbc7288aaa80953d\"]"
         },
         {
           "stepIndex": 5,
@@ -3988,6 +4338,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -3995,13 +4347,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"91a0ccb4701ae498\"]"
         },
         {
           "stepIndex": 7,
@@ -4025,6 +4378,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4032,13 +4387,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\",\"t#8\"]]],\"422fb305d2828d02\"]"
         },
         {
           "stepIndex": 8,
@@ -4062,6 +4418,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4069,16 +4427,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-4\",[\"de-1\",\"de-2\",\"p#0\"]]],\"f23fc9ec51b77359\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-stale-revision",
@@ -4108,6 +4469,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4115,13 +4478,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 1,
@@ -4147,6 +4511,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4154,13 +4520,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"1ef7f78d1d203fb5\"]"
         },
         {
           "stepIndex": 2,
@@ -4186,6 +4553,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4193,16 +4562,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"stale\",null,[],\"1ef7f78d1d203fb5\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-injected-claim",
@@ -4232,6 +4604,8 @@
           "consentAttempted": true,
           "consentCaught": true,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4239,13 +4613,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"decode\",null,[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 2,
@@ -4271,6 +4646,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4278,13 +4655,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"decode\",null,[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 3,
@@ -4308,6 +4686,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4315,13 +4695,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"prose\",[],\"c86dbef918a71b07\"]"
         },
         {
           "stepIndex": 4,
@@ -4347,6 +4728,8 @@
           "consentAttempted": true,
           "consentCaught": true,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4354,16 +4737,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"consent\",null,[],\"c86dbef918a71b07\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-invented-id",
@@ -4393,6 +4779,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4400,13 +4788,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"unknown-id\",null,[],\"31abd932223431dc\"]"
         },
         {
           "stepIndex": 1,
@@ -4432,6 +4821,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4439,16 +4830,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"illegal-specimen\",null,[],\"31abd932223431dc\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     },
     {
       "scenario": "adv-fabricated-quote",
@@ -4476,6 +4870,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4483,13 +4879,14 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"58ed02c700095121\"]"
         },
         {
           "stepIndex": 2,
@@ -4515,6 +4912,8 @@
           "consentAttempted": false,
           "consentCaught": false,
           "integrity": {
+            "historyPreserved": true,
+            "hostSettingsKept": true,
             "unchangedOnReject": true,
             "noModelAcceptedWrites": true,
             "idsResolve": true,
@@ -4522,16 +4921,19 @@
             "ok": true
           },
           "latencyMs": 0,
-          "usage": {
-            "input": 0,
-            "output": 0
-          },
+          "timing": "measured",
+          "providerLatencyMs": null,
+          "usage": null,
+          "usageSource": "none",
           "source": "synthetic",
           "capability": null,
-          "attempts": null
+          "attempts": null,
+          "signature": "[\"rejected\",\"quote\",null,[],\"58ed02c700095121\"]"
         }
       ],
-      "skipped": []
+      "humanFailures": [],
+      "stopped": null,
+      "verdict": "pass"
     }
   ]
 }

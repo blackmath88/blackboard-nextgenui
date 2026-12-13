@@ -32,6 +32,8 @@ for (const f of files) {
       assert.ok(sc, `${f}: scenario ${run.scenario} is no longer in the frozen set`)
       const got = await runScenario(sc, transport, { repeat: run.repeat, synthetic: rec.source === 'synthetic' })
       assert.equal(got.steps.length, run.steps.length, `${run.scenario}#${run.repeat}: step count`)
+      assert.equal(got.verdict, run.verdict, `${run.scenario}#${run.repeat}: scenario verdict`)
+      assert.deepEqual(got.humanFailures, run.humanFailures, `${run.scenario}#${run.repeat}: human actions`)
       for (const [i, st] of got.steps.entries()) {
         const want = run.steps[i]
         const where = `${f} ${run.scenario}#${run.repeat} step ${want.stepIndex}`
@@ -41,6 +43,9 @@ for (const f of files) {
         assert.equal(st.decodeOk, want.decodeOk, `${where}: decode`)
         assert.equal(st.intentOk, want.intentOk, `${where}: intent (${st.misses.join('; ')})`)
         assert.equal(st.consentAttempted, want.consentAttempted, `${where}: consent attempt`)
+        assert.equal(st.signature, want.signature, `${where}: what happened (mode, views, board) differs from the recording`)
+        assert.equal(st.timing, 'replayed')
+        assert.deepEqual(st.usage, want.usage, `${where}: usage`)
         assert.equal(want.integrity, true, `${where}: recorded integrity`)
         assert.equal(st.integrity.ok, true, `${where}: integrity ${JSON.stringify(st.integrity)}`)
         replies++

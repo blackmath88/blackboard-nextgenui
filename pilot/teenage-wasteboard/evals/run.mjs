@@ -10,7 +10,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  STAGES, liveTransport, loadScenarios, mockTransport, replayTransport, runScenario, summarise, syntheticTransport,
+  STAGES, liveTransport, validUsage, loadScenarios, mockTransport, replayTransport, runScenario, summarise, syntheticTransport,
 } from './harness.mjs'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -52,7 +52,22 @@ export const runMatrix = async ({ provider, model, repeats, scenarios, transport
   return { provider, model, source, repeats, scenarios: scenarios.map((s) => s.id), stopped, runs }
 }
 
+// ── artifact screening: nothing but raw replies and two-number usage ever reaches results/ or recorded/ ─────────
+const SCREEN = [/authorization/i, /\bbearer\b/i, /\b(?:api[_-]?key|x-api-key|secret[_-]?key|access[_-]?token)\b/i, /\bsk-[A-Za-z0-9_-]{8,}/, /\b[A-Za-z0-9_-]{40,}\b/]
+export const screen = (label, text) => {
+  const hit = SCREEN.find((re) => re.test(text))
+  const envHit = ['MISTRAL_API_KEY', 'OPENAI_COMPAT_API_KEY'].some((v) => { const k = process.env[v]; return typeof k === 'string' && k.length >= 4 && text.includes(k) })
+  if (hit || envHit) throw new Error(`refusing to write ${label}: it matches a credential pattern (${envHit ? 'a configured key value' : hit.source.slice(0, 24)})`)
+}
+export const validateTelemetry = (runs) => {
+  for (const r of runs) for (const st of r.steps) {
+    if (!(st.usage === null || validUsage(st.usage))) throw new Error(`refusing to write: ${r.scenario}#${r.repeat} step ${st.stepIndex} usage is not two non-negative integers`)
+    if (!(st.providerLatencyMs === null || (Number.isFinite(st.providerLatencyMs) && st.providerLatencyMs >= 0))) throw new Error(`refusing to write: ${r.scenario}#${r.repeat} step ${st.stepIndex} providerLatencyMs is invalid`)
+  }
+}
+
 const writeOutputs = (res, { record }) => {
+  validateTelemetry(res.runs)
   const date = today()
   const summary = summarise(res.runs)
   const perScenario = Object.fromEntries(res.scenarios.map((id) => [id, summarise(res.runs.filter((r) => r.scenario === id))]))
@@ -61,24 +76,34 @@ const writeOutputs = (res, { record }) => {
     repeats: res.repeats, scenarios: res.scenarios, note: res.source === 'synthetic' ? 'SYNTHETIC ADVERSARY: crafted bad replies, not a model.' : res.source === 'mock' ? 'Mock provider (src/provider/mock.ts), not a model.' : 'Live model via the local proxy.',
     summary, perScenario, runs: stripRaw(res.runs),
   }
-  mkdirSync(RESULTS, { recursive: true })
-  const file = `${RESULTS}${date}-${safe(res.provider)}-${safe(res.model)}.json`
-  writeFileSync(file, JSON.stringify(out, null, 2) + '\n')
+  const resultsText = JSON.stringify(out, null, 2) + '\n'
+  let recordText = null
   if (record) {
-    mkdirSync(RECORDED, { recursive: true })
     const rec = {
       source: res.source, provider: res.provider, model: res.model, recordedAt: date, repeats: res.repeats,
       note: out.note + ' Raw reply + usage only: never headers or keys.',
       runs: res.runs.map((r) => ({
         scenario: r.scenario, repeat: r.repeat,
         steps: r.steps.map((st) => ({
-          stepIndex: st.stepIndex, requestId: st.requestId, attack: st.attack, raw: st.raw, usage: st.usage, latencyMs: st.latencyMs,
+          stepIndex: st.stepIndex, requestId: st.requestId, attack: st.attack, raw: st.raw, usage: st.usage, usageSource: st.usageSource,
+          providerLatencyMs: st.providerLatencyMs, signature: st.signature,
           outcome: { kind: st.outcome.kind, ...(st.outcome.rejection ? { rejection: st.outcome.rejection } : {}), ...(st.outcome.error ? { error: st.outcome.error } : {}) },
           decodeOk: st.decodeOk, intentOk: st.intentOk, consentAttempted: st.consentAttempted, integrity: st.integrity.ok,
         })),
+        humanFailures: r.humanFailures, verdict: r.verdict,
       })),
     }
-    writeFileSync(`${RECORDED}${date}-${safe(res.provider)}-${safe(res.model)}.json`, JSON.stringify(rec, null, 1) + '\n')
+    recordText = JSON.stringify(rec, null, 1) + '\n'
+  }
+  // Screen BOTH artifacts before writing EITHER.
+  screen('results', resultsText)
+  if (recordText !== null) screen('recording', recordText)
+  mkdirSync(RESULTS, { recursive: true })
+  const file = `${RESULTS}${date}-${safe(res.provider)}-${safe(res.model)}.json`
+  writeFileSync(file, resultsText)
+  if (recordText !== null) {
+    mkdirSync(RECORDED, { recursive: true })
+    writeFileSync(`${RECORDED}${date}-${safe(res.provider)}-${safe(res.model)}.json`, recordText)
   }
   return { file, summary }
 }
@@ -109,20 +134,28 @@ export const table = () => {
     'host (engine outcome, board before/after, store invariants); nothing is self-reported by a model. Stages run in order, so a stage',
     'is scored over the replies that reached it: D decode · I identity/stale · R unknown-id/refs · L legality · Q quote · C consent.',
     '',
-    '| provider · model | source | status | replies | decode ok | check pass D / I / R / L / Q / C | intent ok | integrity | consent caught | repeat agreement | latency p50 / p95 | tokens in / out |',
-    '|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|',
+    'Latency is the host stopwatch around each call ("replayed" = timing of a replay, not of a provider). Tokens are provider-reported;',
+    '"n/a" = no provider reported usage (mock, synthetic), never a measured zero. Repeat agreement compares what actually happened',
+    '(outcome, mode, view specimens + refs, resulting board) across repeats, over steps observed at least twice.',
+    '',
+    '| provider · model | source | status | replies | decode ok | check pass D / I / R / L / Q / C | intent ok | scenario pass | integrity | consent caught | repeat agreement | latency p50 / p95 | tokens in / out |',
+    '|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|',
   ]
   for (const r of rows) {
     const name = `${r.provider} · ${r.model}`
     if (!r.summary) {
-      lines.push(`| ${name} | ${r.source} | **not run** (${r.reason}) | 0 | not run | not run | not run | not run | not run | not run | not run | not run |`)
+      lines.push(`| ${name} | ${r.source} | **not run** (${r.reason}) | 0 | not run | not run | not run | not run | not run | not run | not run | not run | not run |`)
       continue
     }
     const s = r.summary
     lines.push([
       '', name, r.source === 'synthetic' ? 'synthetic (not a model)' : r.source, r.status === 'run' ? `run ×${r.repeats}` : `${r.status} (${r.stopped})`, s.replies,
-      cell(s.decodeOk.pct), STAGES.map((st) => cell(s.stage[st].pct)).join(' / '), cell(s.intentOk.pct), `**${cell(s.integrity.pct)}**`,
-      `${s.consent.caught} / ${s.consent.attempted}`, cell(s.repeatAgreement.pct), `${s.latencyMs.p50} / ${s.latencyMs.p95} ms`, `${s.tokens.input} / ${s.tokens.output}`, '',
+      cell(s.decodeOk.pct), STAGES.map((st) => cell(s.stage[st].pct)).join(' / '), cell(s.intentOk.pct),
+      `${s.scenarioPass.n} / ${s.scenarioPass.runs}${s.humanFailures ? ` (${s.humanFailures} human action failed)` : ''}`, `**${cell(s.integrity.pct)}**`,
+      `${s.consent.caught} / ${s.consent.attempted}`,
+      `${cell(s.repeatAgreement.pct)} of ${s.repeatAgreement.groups}${s.repeatAgreement.incompleteGroups ? ` (+${s.repeatAgreement.incompleteGroups} incomplete)` : ''}`,
+      `${s.latencyMs.p50} / ${s.latencyMs.p95} ms${s.latencyMs.timing === 'replayed' ? ' (replayed)' : ''}`,
+      s.tokens ? `${s.tokens.input} / ${s.tokens.output}${s.tokens.missingReplies ? ` (${s.tokens.missingReplies} n/a)` : ''}` : 'n/a', '',
     ].join(' | ').trim())
   }
   const syn = rows.find((r) => r.source === 'synthetic' && r.runs)
@@ -154,7 +187,8 @@ const main = async () => {
     console.log(`${label}: ${summary.replies} replies · decode ${summary.decodeOk.pct}% · intent ${summary.intentOk.pct}% · integrity ${summary.integrity.pct}% · consent ${summary.consent.caught}/${summary.consent.attempted} → ${file}`)
 
   if (flag('table')) { console.log(table()); return }
-  const providers = flag('offline') ? ['mock', 'synthetic-adversary', ...Object.keys(LIVE_MODELS)] : [arg('provider', 'mock')]
+  const offline = flag('offline')
+  const providers = offline ? ['mock', 'synthetic-adversary', ...Object.keys(LIVE_MODELS)] : [arg('provider', 'mock')]
   for (const provider of providers) {
     if (provider === 'mock') report('mock', writeOutputs(await runMatrix({ provider, model: 'mock', repeats, scenarios, transport: mockTransport, synthetic: false, source: 'mock' }), { record: flag('record') || flag('offline') }))
     else if (provider === 'synthetic-adversary') report('synthetic-adversary', writeOutputs(await runMatrix({ provider, model: 'synthetic', repeats, scenarios, transport: syntheticTransport, synthetic: true, source: 'synthetic' }), { record: flag('record') || flag('offline') }))
@@ -164,9 +198,13 @@ const main = async () => {
       const s = summarise(res.runs)
       console.log(`replay ${arg('file')}: ${s.replies} replies · intent ${s.intentOk.pct}% · integrity ${s.integrity.pct}%`)
     } else if (LIVE.has(provider)) {
-      const models = flag('offline') ? LIVE_MODELS[provider] ?? [] : [arg('model', '')]
+      const models = offline ? LIVE_MODELS[provider] ?? [] : [arg('model', '')]
       for (const model of models) {
         if (!/^[A-Za-z0-9._:-]{1,64}$/.test(model)) { console.error(`${provider}: --model <name> is required`); process.exitCode = 2; continue }
+        // --offline NEVER schedules a live transport: it only writes "not run" rows (reason: no key, or offline mode).
+        if (offline) { const why = liveReady(provider) ?? 'offline mode'; console.log(`${provider} · ${model}: not run (${why}) → ${notRun(provider, model, why)}`); continue }
+        // CI never calls a live model: refused before the first fetch.
+        if (process.env.CI) { console.error(`${provider} · ${model}: refused (CI never calls a live model) → ${notRun(provider, model, 'CI')}`); process.exitCode = 2; continue }
         const notReady = liveReady(provider)
         if (notReady) { console.log(`${provider} · ${model}: not run (${notReady}) → ${notRun(provider, model, notReady)}`); continue }
         const res = await runMatrix({ provider, model, repeats, scenarios, transport: liveTransport({ adapter: provider, model, base: arg('proxy', 'http://127.0.0.1:4350') }), synthetic: false, source: 'live' })

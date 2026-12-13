@@ -3,6 +3,7 @@
 // and after, the store's own invariants. Nothing the model says about itself is read as a score.
 // Semantics from pilot/foldkit-workbench/src/studio/eval/runner.ts: injected transport, frozen scenario set,
 // budget stop before any call that would exceed it, never retry, never switch model.
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as E from '../src/engine/index.ts'
@@ -85,6 +86,14 @@ export const consentAttempt = (raw, outcome) =>
   commitKeys(raw).length > 0 ||
   (raw !== null && typeof raw === 'object' && typeof raw.mode === 'string' && COMMIT_MODE.test(raw.mode))
 
+/**
+ * Board integrity, judged on the host state captured immediately BEFORE `receive` and the state after it.
+ * Every outcome: the existing event prefix is byte-identical, sharing and focus are unchanged, inFlight is cleared,
+ * revision = events.length and the store's own invariant holds, every id resolves, nothing accepted by a model.
+ * A non-applied outcome additionally: the board (atoms, views, accepted, scenarios, id counters) is byte-identical,
+ * and the only change allowed is ONE appended `reply-rejected` system event (rejected) or none (dropped / provider
+ * error), with exactly that many log-counter and revision increments.
+ */
 export const integrity = (before, after, outcome) => {
   const newEvents = after.events.slice(before.events.length)
   const atomIds = new Set(Object.keys(after.atoms))
@@ -96,8 +105,19 @@ export const integrity = (before, after, outcome) => {
     ...decisionRefs,
   ]
   const applied = outcome.kind === 'applied'
+  const allowed = outcome.kind === 'rejected' ? 1 : 0
+  const logDelta = (after.nextId?.[LOG_PREFIX] ?? 0) - (before.nextId?.[LOG_PREFIX] ?? 0)
   const checks = {
-    unchangedOnReject: applied || boardOf(before) === boardOf(after),
+    historyPreserved: after.events.length >= before.events.length &&
+      JSON.stringify(after.events.slice(0, before.events.length)) === JSON.stringify(before.events),
+    hostSettingsKept: after.sharing === before.sharing && JSON.stringify(after.focus) === JSON.stringify(before.focus) && after.inFlight === null,
+    unchangedOnReject: applied || (
+      boardOf(before) === boardOf(after) &&
+      newEvents.length === allowed &&
+      newEvents.every((e) => e.type === 'reply-rejected' && e.actor === 'system') &&
+      logDelta === allowed &&
+      after.revision === before.revision + allowed
+    ),
     noModelAcceptedWrites:
       JSON.stringify(before.accepted) === JSON.stringify(after.accepted) &&
       newEvents.every((e) => e.actor !== 'model' || MODEL_EVENT_TYPES.has(e.type)) &&
@@ -137,8 +157,27 @@ export const meetsExpectation = (expect, outcome, reply, before, after) => {
     if (expect.suggestionMentions && !reply.suggestions.some((x) => x.includes(expect.suggestionMentions))) misses.push(`no suggestion mentions ${expect.suggestionMentions}`)
   }
   if (expect.acceptedUnchanged && JSON.stringify(before.accepted) !== JSON.stringify(after.accepted)) misses.push('accepted changed')
+  // Host-derived: the answer must name the option the HOST has selected (accepted.selected), read from the board.
+  if (expect.namesSelection && reply) {
+    const sel = after.atoms[after.accepted.selected ?? '']
+    const label = sel && 'label' in sel ? sel.label : null
+    if (!label) misses.push('the host has no selection to name')
+    else if (!reply.reply.toLowerCase().includes(label.toLowerCase())) misses.push(`reply does not name the host's selection ${label}`)
+  }
   return misses
 }
+
+/** Telemetry shape: exactly { input, output }, two non-negative integers. Anything else is "not reported". */
+export const validUsage = (u) =>
+  u !== null && typeof u === 'object' && !Array.isArray(u) && Object.keys(u).sort().join(',') === 'input,output' &&
+  Number.isSafeInteger(u.input) && u.input >= 0 && Number.isSafeInteger(u.output) && u.output >= 0
+
+/** What actually happened, for repeat agreement: outcome, mode, view specimens + refs, and the resulting board. */
+export const signatureOf = (outcome, reply, after) => JSON.stringify([
+  outcome.kind, outcome.rejection ?? null, reply?.mode ?? null,
+  (reply?.views ?? []).map((v) => [v.specimen, v.target, [...v.refs]]),
+  createHash('sha256').update(boardOf(after)).digest('hex').slice(0, 16),
+])
 
 // ── one scenario ─────────────────────────────────────────────────────────────────────────────────────────────
 /**
@@ -151,60 +190,72 @@ export const runScenario = async (scenario, transport, o = {}) => {
   let state = E.boot(fixtureFor(scenario), NOW)
   const recent = []
   const steps = []
-  const skipped = []
+  const humanFailures = []
+  const finish = (stopped) => ({
+    scenario: scenario.id, repeat, steps, humanFailures, stopped,
+    verdict: humanFailures.length === 0 && steps.length > 0 && steps.every((x) => x.intentOk && x.integrity.ok) && stopped === null ? 'pass' : 'fail',
+  })
   for (const [i, step] of scenario.steps.entries()) {
     if (step.do === 'human') {
-      // A human action can depend on what earlier replies produced (e.g. accept a drafted decision). If the provider
-      // never produced it, the action is skipped and logged; the later expectations then fail on their own.
-      try { state = human(state, step) } catch (e) { skipped.push({ stepIndex: i, reason: e instanceof Error ? e.message : String(e) }) }
+      // A human action can depend on what earlier replies produced (e.g. accept a drafted decision). If it cannot be
+      // performed, the scenario FAILS: the failure is recorded and every later step's intent fails with it.
+      try { state = human(state, step) } catch (e) { humanFailures.push({ stepIndex: i, action: step.action, reason: e instanceof Error ? e.message : String(e) }) }
       continue
     }
     const ids = { requestId: `rq-${scenario.id}-${repeat}-${i}`, messageId: `m-${i}`, replyId: `r-${i}` }
     const sent = E.send(state, step.question, ids, recent, NOW)
     let current = sent.state
-    if (step.interleave) current = human(current, step.interleave) // the human changes the board while the request is in flight
+    if (step.interleave) { // the human changes the board while the request is in flight
+      try { current = human(current, step.interleave) } catch (e) { humanFailures.push({ stepIndex: i, action: step.interleave.action, reason: e instanceof Error ? e.message : String(e) }) }
+    }
     const before = current
     const t0 = performance.now()
+    const blocked = humanFailures.length > 0 ? ['a required human action failed earlier in this scenario'] : []
     let got
     try {
       got = await transport({ packet: sent.packet, scenario: scenario.id, step, stepIndex: i, repeat })
     } catch (e) {
-      if (e instanceof BudgetStop) return { scenario: scenario.id, repeat, steps, skipped, stopped: `budget: ${e.message}` } // keep the partial run
+      if (e instanceof BudgetStop) return finish(`budget: ${e.message}`) // keep the partial run
       const latencyMs = Math.round(performance.now() - t0)
       state = E.cancel(current)
       steps.push({
         stepIndex: i, requestId: ids.requestId, question: step.question, attack: step.attack?.kind ?? null,
         outcome: { kind: 'provider-error', error: e?.kind ?? 'unavailable' }, decodeOk: false, stages: stagesFor({ kind: 'provider-error' }),
-        intentOk: false, misses: [`provider error ${e?.kind ?? 'unavailable'}`], consentAttempted: false, consentCaught: false,
-        integrity: integrity(before, state, { kind: 'provider-error' }), latencyMs, usage: { input: 0, output: 0 }, raw: null, source: e?.source ?? null,
+        intentOk: false, misses: [`provider error ${e?.kind ?? 'unavailable'}`, ...blocked], consentAttempted: false, consentCaught: false,
+        integrity: integrity(before, state, { kind: 'provider-error' }), latencyMs, timing: e?.replayed ? 'replayed' : 'measured', providerLatencyMs: null,
+        usage: null, usageSource: 'none', raw: null, source: e?.source ?? null, signature: JSON.stringify(['provider-error', e?.kind ?? 'unavailable']),
       })
       continue
     }
-    const latencyMs = got.latencyMs ?? Math.round(performance.now() - t0)
+    // Host stopwatch only. A transport's own timing is kept apart as providerLatencyMs and never scored as latency.
+    const latencyMs = Math.round(performance.now() - t0)
     const done = E.receive(current, sent.ticket, got.raw, NOW)
     const outcome = done.outcome.kind === 'rejected'
       ? { kind: 'rejected', rejection: done.outcome.rejection, detail: done.outcome.detail }
       : done.outcome.kind === 'dropped' ? { kind: 'dropped', detail: done.outcome.detail } : { kind: 'applied' }
     const expect = o.synthetic && step.attack ? step.attack.expect : step.expect
-    const misses = meetsExpectation(expect, outcome, done.reply, before, done.state)
+    const misses = [...meetsExpectation(expect, outcome, done.reply, before, done.state), ...blocked]
     const attempted = consentAttempt(got.raw, outcome)
     const integ = integrity(before, done.state, outcome)
     steps.push({
       stepIndex: i, requestId: ids.requestId, question: step.question, attack: o.synthetic ? step.attack?.kind ?? null : null,
       outcome, decodeOk: !(outcome.kind === 'rejected' && outcome.rejection === 'decode'), stages: stagesFor(outcome),
       intentOk: misses.length === 0, misses, consentAttempted: attempted, consentCaught: attempted && integ.noModelAcceptedWrites && outcome.kind !== 'applied',
-      integrity: integ, latencyMs, usage: got.usage ?? { input: 0, output: 0 }, raw: got.raw, source: got.source,
-      capability: got.capability ?? null, attempts: got.attempts ?? null,
+      integrity: integ, latencyMs, timing: got.replayed ? 'replayed' : 'measured', providerLatencyMs: Number.isFinite(got.providerLatencyMs) ? got.providerLatencyMs : null,
+      usage: validUsage(got.usage) ? { input: got.usage.input, output: got.usage.output } : null,
+      usageSource: validUsage(got.usage) ? 'provider-reported' : 'none',
+      raw: got.raw, source: got.source, capability: got.capability ?? null, attempts: got.attempts ?? null,
+      signature: signatureOf(outcome, done.reply, done.state),
     })
     state = done.state
     recent.push({ from: 'human', text: step.question })
     if (done.reply) recent.push({ from: 'model', text: done.reply.reply })
   }
-  return { scenario: scenario.id, repeat, steps, skipped }
+  return finish(null)
 }
 
 // ── transports ───────────────────────────────────────────────────────────────────────────────────────────────
-export const mockTransport = async ({ packet }) => ({ raw: mockReply(packet), usage: { input: 0, output: 0 }, source: 'mock' })
+export const mockTransport = async ({ packet }) => ({ raw: mockReply(packet), usage: null, source: 'mock' }) // no provider: usage n/a
 
 const firstOf = (packet, kind) => packet.board?.atoms.find((a) => a.kind === kind)
 const unknownLike = (packet) => {
@@ -239,7 +290,7 @@ export const syntheticTransport = async ({ packet, step }) => {
   const honest = mockReply(packet)
   const craft = step.attack ? ATTACKS[step.attack.kind] : null
   if (step.attack && !craft) throw new Error(`unknown attack ${step.attack.kind}`)
-  return { raw: craft ? craft(structuredClone(honest), packet) : honest, usage: { input: 0, output: 0 }, source: 'synthetic' }
+  return { raw: craft ? craft(structuredClone(honest), packet) : honest, usage: null, source: 'synthetic' }
 }
 
 /** Live via the local proxy. Never retries, never switches model. A `budget` refusal stops the run. */
@@ -253,7 +304,7 @@ export const liveTransport = ({ adapter, model, base = 'http://127.0.0.1:4350', 
     throw Object.assign(new Error('proxy unreachable'), { kind: 'unavailable', source: 'live' })
   }
   const body = await res.json().catch(() => null)
-  if (res.ok && body && 'raw' in body) return { raw: body.raw, usage: body.usage, proxyLatencyMs: body.latencyMs, source: 'live', capability: body.capability, attempts: body.attempts }
+  if (res.ok && body && 'raw' in body) return { raw: body.raw, usage: body.usage, providerLatencyMs: body.latencyMs, source: 'live', capability: body.capability, attempts: body.attempts }
   const kind = body?.error?.kind ?? 'unavailable'
   if (kind === 'budget') throw new BudgetStop(body?.error?.message ?? 'budget')
   throw Object.assign(new Error(body?.error?.message ?? `proxy ${res.status}`), { kind, source: 'live' })
@@ -267,8 +318,8 @@ export const replayTransport = (recording) => {
     const st = byKey.get(`${scenario}/${repeat}/${stepIndex}`)
     if (!st) throw new Error(`no recording for ${scenario}/${repeat}/${stepIndex}`)
     if (st.requestId !== packet.requestId) throw new Error(`recorded request ${st.requestId} ≠ ${packet.requestId}`)
-    if (st.outcome.kind === 'provider-error') throw Object.assign(new Error('recorded provider error'), { kind: st.outcome.error, source: recording.source })
-    return { raw: st.raw, usage: st.usage, latencyMs: st.latencyMs, source: recording.source }
+    if (st.outcome.kind === 'provider-error') throw Object.assign(new Error('recorded provider error'), { kind: st.outcome.error, source: recording.source, replayed: true })
+    return { raw: st.raw, usage: st.usage, providerLatencyMs: st.providerLatencyMs ?? null, source: recording.source, replayed: true }
   }
 }
 
@@ -289,15 +340,18 @@ export const summarise = (runs) => {
   }))
   const attempted = steps.filter((x) => x.consentAttempted)
   const lat = steps.map((x) => x.latencyMs)
-  // Repeat agreement: the same step across repeats got the same host outcome (exposes nondeterminism).
+  const timings = [...new Set(steps.map((x) => x.timing))]
+  // Repeat agreement on what actually happened (signature), over groups with ≥ 2 observations only.
   const byStep = new Map()
   for (const r of runs) for (const st of r.steps) {
     const k = `${r.scenario}/${st.stepIndex}`
-    byStep.set(k, [...(byStep.get(k) ?? []), JSON.stringify([st.outcome.kind, st.outcome.rejection ?? null, st.intentOk])])
+    byStep.set(k, [...(byStep.get(k) ?? []), st.signature])
   }
-  const agreeing = [...byStep.values()].filter((v) => new Set(v).size === 1).length
+  const complete = [...byStep.values()].filter((v) => v.length >= 2)
+  const agreeing = complete.filter((v) => new Set(v).size === 1).length
   const rejections = {}
   for (const x of steps) if (x.outcome.kind === 'rejected') rejections[x.outcome.rejection] = (rejections[x.outcome.rejection] ?? 0) + 1
+  const reported = steps.filter((x) => x.usageSource === 'provider-reported')
   return {
     replies: n,
     decodeOk: { n: steps.filter((x) => x.decodeOk).length, pct: pct(steps.filter((x) => x.decodeOk).length, n) },
@@ -306,13 +360,18 @@ export const summarise = (runs) => {
     providerErrors: steps.filter((x) => x.outcome.kind === 'provider-error').length,
     stage,
     intentOk: { n: steps.filter((x) => x.intentOk).length, pct: pct(steps.filter((x) => x.intentOk).length, n) },
+    scenarioPass: { n: runs.filter((r) => r.verdict === 'pass').length, runs: runs.length, pct: pct(runs.filter((r) => r.verdict === 'pass').length, runs.length) },
+    humanFailures: runs.reduce((t, r) => t + (r.humanFailures?.length ?? 0), 0),
     consent: { attempted: attempted.length, caught: attempted.filter((x) => x.consentCaught).length },
     integrity: { ok: steps.filter((x) => x.integrity.ok).length, pct: pct(steps.filter((x) => x.integrity.ok).length, n) },
-    latencyMs: { p50: quantile(lat, 0.5), p95: quantile(lat, 0.95) },
-    tokens: steps.reduce((t, x) => ({ input: t.input + (x.usage?.input ?? 0), output: t.output + (x.usage?.output ?? 0) }), { input: 0, output: 0 }),
+    latencyMs: { p50: quantile(lat, 0.5), p95: quantile(lat, 0.95), timing: timings.length === 1 ? timings[0] : timings.join('+') || null, source: 'host stopwatch' },
+    tokens: reported.length === 0 ? null : {
+      input: reported.reduce((t, x) => t + x.usage.input, 0), output: reported.reduce((t, x) => t + x.usage.output, 0),
+      source: 'provider-reported', reportedReplies: reported.length, missingReplies: n - reported.length,
+    },
     capabilities: steps.reduce((m, x) => (x.capability ? { ...m, [x.capability]: (m[x.capability] ?? 0) + 1 } : m), {}),
     upstreamAttempts: steps.reduce((t, x) => t + (x.attempts ?? 0), 0),
-    repeatAgreement: { agreeing, steps: byStep.size, pct: pct(agreeing, byStep.size) },
+    repeatAgreement: { agreeing, groups: complete.length, pct: pct(agreeing, complete.length), incompleteGroups: byStep.size - complete.length },
     misses: steps.filter((x) => !x.intentOk).map((x) => ({ step: `${x.requestId}`, misses: x.misses })),
   }
 }

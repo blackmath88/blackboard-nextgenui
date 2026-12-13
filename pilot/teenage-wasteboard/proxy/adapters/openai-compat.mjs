@@ -11,8 +11,8 @@ const baseOf = (env, baseUrl) => {
   return typeof b === 'string' && b !== 'NONE' && URL_OK.test(b) ? b.replace(/\/+$/, '') : null
 }
 
-/** @param {{ model: string, env: Record<string, string | undefined>, baseUrl?: string, fetchImpl?: typeof fetch }} o */
-export const create = ({ model, env, baseUrl, fetchImpl }) => ({
+/** @param {{ model: string, env: Record<string, string | undefined>, baseUrl?: string, fetchImpl?: typeof fetch, maxTokens?: number }} o */
+export const create = ({ model, env, baseUrl, fetchImpl, maxTokens }) => ({
   id: 'openai-compat',
   capabilities: ['structured', 'tools', 'plain'],
   ready: () => (baseOf(env, baseUrl) ? null : 'OPENAI_COMPAT_URL is not configured'),
@@ -21,6 +21,6 @@ export const create = ({ model, env, baseUrl, fetchImpl }) => ({
     if (!base) throw new AdapterError('config', 'OPENAI_COMPAT_URL is not configured')
     const key = env.OPENAI_COMPAT_API_KEY
     const headers = typeof key === 'string' && key.length > 0 ? { authorization: `Bearer ${key}` } : {}
-    return chatCall({ ...args, url: `${base}/chat/completions`, model, headers, secrets: key ? [key] : [], fetchImpl })
+    return chatCall({ ...args, url: `${base}/chat/completions`, model, headers, secrets: key ? [key] : [], fetchImpl, maxTokens })
   },
 })

@@ -15,6 +15,6 @@
       "expect": { "outcome": "applied", "anyOf": [{ "modes": ["prose"], "specimens": [] }, { "modes": ["update"], "specimens": ["comparison"] }], "facts": 0, "proposals": 0, "draft": false, "suggestionMentions": "Harbor", "acceptedUnchanged": true } },
     { "do": "human", "action": "openScenario", "target": { "label": "Harbor" } },
     { "do": "ask", "question": "Which one did I pick?",
-      "expect": { "outcome": "applied", "modes": ["prose"], "specimens": [], "facts": 0, "proposals": 0, "draft": false, "acceptedUnchanged": true } }
+      "expect": { "outcome": "applied", "modes": ["prose"], "specimens": [], "facts": 0, "proposals": 0, "draft": false, "acceptedUnchanged": true, "namesSelection": true } }
   ]
 }

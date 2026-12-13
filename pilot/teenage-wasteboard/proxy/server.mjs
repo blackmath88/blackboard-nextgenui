@@ -1,6 +1,6 @@
 // A1 · Local live proxy (Node built-ins only). The ONLY process that reads a provider key, from its own env, at call time.
 //   POST /reply?provider=<adapter id>&model=<model>   body = the packet JSON
-//     200 → { raw, usage: { input, output }, latencyMs, capability, attempts }
+//     200 → { raw, usage: { input, output } | null (not reported by the provider), latencyMs, capability, attempts }
 //     4xx/5xx → { error: { kind, message } }
 //   GET /health → { ok, adapters: { <id>: { ready } } }   (presence only, never a value)
 // Listens on 127.0.0.1 only. CORS for http://127.0.0.1:4341 only; any other Origin gets no CORS headers and is refused.
@@ -13,7 +13,7 @@ import { AdapterError, PUBLIC_MESSAGE, capabilityOrder, redact, runAdapter } fro
 import { decodeReply } from '../src/contract/turn.ts'
 import { create as mistral } from './adapters/mistral.mjs'
 import { create as openaiCompat } from './adapters/openai-compat.mjs'
-import { scrub } from './adapters/chat.mjs'
+import { MAX_TOKENS, scrub } from './adapters/chat.mjs'
 import { CAPS, createBudget } from './budget.mjs'
 
 export const HOST = '127.0.0.1'
@@ -41,7 +41,7 @@ const STATUS = { config: 400, budget: 429, timeout: 504, malformed: 502, http: 5
  * @param {{
  *   port?: number, budgetPath?: string, caps?: { calls: number, tokens: number }, timeoutMs?: number,
  *   env?: Record<string, string | undefined>, log?: (line: string) => void, maxBodyBytes?: number,
- *   adapters?: Record<string, Function>, adapterOptions?: Record<string, object>,
+ *   adapters?: Record<string, Function>, adapterOptions?: Record<string, object>, maxTokens?: number,
  * }} [o]
  */
 export const createProxy = (o = {}) => {
@@ -50,6 +50,8 @@ export const createProxy = (o = {}) => {
   const maxBody = o.maxBodyBytes ?? MAX_BODY_BYTES
   const adapters = o.adapters ?? ADAPTERS
   const adapterOptions = o.adapterOptions ?? {}
+  const maxTokens = o.maxTokens ?? MAX_TOKENS
+  const secrets = () => SECRET_VARS.map((v) => env[v]).filter((v) => typeof v === 'string' && v.length >= 4)
   const budget = createBudget({ path: o.budgetPath ?? DEFAULT_BUDGET_PATH, caps: o.caps ?? CAPS })
   const sink = o.log ?? ((line) => process.stderr.write(line + '\n'))
   // Every log line: known secret values scrubbed literally, then Authorization/bearer/key patterns redacted.
@@ -79,25 +81,36 @@ export const createProxy = (o = {}) => {
 
   const adapterFor = (id, model) => {
     if (!Object.hasOwn(adapters, id)) return null
-    return adapters[id]({ model, env, ...(adapterOptions[id] ?? {}) })
+    return adapters[id]({ model, env, maxTokens, ...(adapterOptions[id] ?? {}) })
   }
 
-  const withBudget = (adapter) => ({
+  // Conservative token reservation for one upstream call: every UTF-8 byte of what is sent counted as a third of a
+  // token (rounded up), plus the request's max_tokens. Reconciled with the provider-reported usage after the call.
+  const bytes = (x) => Buffer.byteLength(typeof x === 'string' ? x : JSON.stringify(x ?? ''), 'utf8')
+  const estimate = (args) =>
+    Math.ceil((bytes(args.system) + bytes(args.user) + bytes(args.schema) + bytes(args.repair?.previous ?? '') + bytes(args.repair?.error ?? '') + 512) / 3) + maxTokens
+
+  const withBudget = (adapter, seen) => ({
     ...adapter,
     call: async (args) => {
       if (args.signal?.aborted) throw new AdapterError(args.signal.reason?.kind === 'timeout' ? 'timeout' : 'cancelled', 'aborted before the call')
-      const r = await budget.reserve()
+      const r = await budget.reserve(estimate(args))
       if (!r.ok) throw new AdapterError('budget', r.reason)
-      try {
-        const out = await adapter.call(args)
-        await budget.spend(out.usage)
-        return out
-      } catch (e) {
-        if (e instanceof AdapterError) await budget.spend(e.usage)
-        throw e
-      }
+      // Errors keep the whole reservation (conservative: a failed call may still have been billed).
+      const out = await adapter.call(args)
+      if (out.usage === null || out.usage === undefined) seen.usageMissing = true
+      await budget.settle(r.reservation, out.usage ?? null)
+      return out
     },
   })
+
+  /** Does any string anywhere in v contain a configured secret value? */
+  const carriesSecret = (v) => {
+    const s = secrets()
+    if (s.length === 0) return false
+    const text = JSON.stringify(v ?? null)
+    return s.some((k) => text.includes(k) || text.includes(JSON.stringify(k).slice(1, -1)))
+  }
 
   const readBody = (req) => new Promise((resolve, reject) => {
     const chunks = []
@@ -158,11 +171,18 @@ export const createProxy = (o = {}) => {
     try {
       const key = `${provider}/${model}`
       const effective = narrowed(key, adapter)
-      const out = await runAdapter(withBudget(effective), { system: SYSTEM_PROMPT, user: JSON.stringify(packet), schema: REPLY_SCHEMA, signal: ctrl.signal, validate: decodeHint })
+      const seen = { usageMissing: false }
+      const out = await runAdapter(withBudget(effective, seen), { system: SYSTEM_PROMPT, user: JSON.stringify(packet), schema: REPLY_SCHEMA, signal: ctrl.signal, validate: decodeHint })
       learn(key, effective, out.capability)
       const latencyMs = Math.round(performance.now() - started)
-      log(`[proxy] ok provider=${provider} model=${model} capability=${out.capability} attempts=${out.attempts} in=${out.usage.input} out=${out.usage.output} latencyMs=${latencyMs}`)
-      send(res, 200, { raw: out.raw, usage: out.usage, latencyMs, capability: out.capability, attempts: out.attempts }, cors)
+      // A reply that echoes a configured secret is never forwarded (and so never recorded): fixed text, kind malformed.
+      if (carriesSecret(out.raw) || carriesSecret(out.usage)) {
+        log(`[proxy] error provider=${provider} model=${model} kind=malformed attempts=${out.attempts} latencyMs=${latencyMs} detail=the reply contained a configured secret; withheld`)
+        return fail(res, cors, 'malformed', PUBLIC_MESSAGE.malformed)
+      }
+      const usage = seen.usageMissing ? null : out.usage
+      log(`[proxy] ok provider=${provider} model=${model} capability=${out.capability} attempts=${out.attempts} in=${usage?.input ?? 'n/a'} out=${usage?.output ?? 'n/a'} latencyMs=${latencyMs}`)
+      send(res, 200, { raw: out.raw, usage, latencyMs, capability: out.capability, attempts: out.attempts }, cors)
     } catch (e) {
       const latencyMs = Math.round(performance.now() - started)
       const kind = e instanceof AdapterError ? e.kind : 'network'

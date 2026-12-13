@@ -148,31 +148,108 @@ test('budget: call cap refuses before sending, and survives a restart on the sam
   } finally { await p2.close(); await up.close() }
 })
 
-test('budget: token cap and failed upstream calls still count', async () => {
-  const up = await fakeUpstream([(_s, _q, res) => json(res, 500, '{"message":"boom"}'), ok()])
+test('budget tokens: a conservative reservation is persisted BEFORE dispatch, then reconciled with reported usage', async () => {
+  let duringCall: any = null
   const budgetPath = tempBudget()
-  const p = await startProxy({ upstream: up.url, budgetPath, caps: { calls: 100, tokens: 150 } })
+  const up = await fakeUpstream([(_s, _q, res) => { duringCall = readBudget(budgetPath); json(res, 200, completion(JSON.stringify(GOOD))) }])
+  const p = await startProxy({ upstream: up.url, budgetPath, maxTokens: 1000 })
   try {
-    const a = await p.post('mistral', 'm')
-    assert.equal(a.body.error.kind, 'http')
-    assert.equal(readBudget(budgetPath).calls, 1, 'reserved before sending, kept after a failure')
-    assert.equal((await p.post('mistral', 'm')).status, 200) // 150 tokens
-    const c = await p.post('mistral', 'm')
-    assert.equal(c.body.error.kind, 'budget')
-    assert.equal(up.seen.length, 2)
+    const r = await p.post('mistral', 'm')
+    assert.equal(r.status, 200)
+    assert.equal(up.seen[0]!.body.max_tokens, 1000, 'the upstream request is bounded by max_tokens')
+    assert.equal(duringCall.calls, 1)
+    const sentBytes = Buffer.byteLength(up.seen[0]!.body.messages.map((m: any) => m.content).join(''), 'utf8')
+    assert.ok(duringCall.tokens >= Math.ceil(sentBytes / 3) + 1000, `reserved ${duringCall.tokens} before the call`)
+    assert.deepEqual([readBudget(budgetPath).tokens, readBudget(budgetPath).input, readBudget(budgetPath).output], [150, 100, 50], 'reconciled to the reported usage')
   } finally { await p.close(); await up.close() }
 })
 
-test('budget: a corrupt counter file fails closed', async () => {
+test('budget tokens: missing usage keeps the reservation; a failed call keeps it too; the envelope says usage null', async () => {
+  const noUsage = (_s: any, _q: any, res: any) => json(res, 200, JSON.stringify({ choices: [{ message: { content: JSON.stringify(GOOD) } }] }))
+  const boom = (_s: any, _q: any, res: any) => json(res, 500, '{"message":"boom"}')
+  const up = await fakeUpstream([noUsage, boom])
+  const budgetPath = tempBudget()
+  const p = await startProxy({ upstream: up.url, budgetPath, maxTokens: 1000 })
+  try {
+    const a = await p.post('mistral', 'm')
+    assert.equal(a.status, 200)
+    assert.equal(a.body.usage, null, 'missing usage is null, not zero')
+    const afterA = readBudget(budgetPath).tokens
+    assert.ok(afterA > 1000, 'the reservation stays when usage is not reported')
+    const b = await p.post('mistral', 'm')
+    assert.equal(b.body.error.kind, 'http')
+    assert.ok(readBudget(budgetPath).tokens > afterA + 1000, 'a failed call keeps its reservation')
+    assert.equal(readBudget(budgetPath).calls, 2)
+  } finally { await p.close(); await up.close() }
+})
+
+test('budget tokens: a call whose reservation would cross the token cap is refused before dispatch', async () => {
   const up = await fakeUpstream([ok()])
   const budgetPath = tempBudget()
-  const { writeFileSync } = await import('node:fs')
-  writeFileSync(budgetPath, '{not json')
-  const p = await startProxy({ upstream: up.url, budgetPath })
+  const p = await startProxy({ upstream: up.url, budgetPath, maxTokens: 1000, caps: { calls: 100, tokens: 2000 } })
   try {
-    assert.equal((await p.post('mistral', 'm')).body.error.kind, 'budget')
+    const r = await p.post('mistral', 'm')
+    assert.equal(r.body.error.kind, 'budget')
     assert.equal(up.seen.length, 0)
+    assert.deepEqual([readBudget(budgetPath).calls, readBudget(budgetPath).tokens], [0, 0], 'nothing written when refused')
   } finally { await p.close(); await up.close() }
+})
+
+test('budget counter: an existing invalid file refuses ({} , negative, missing field, wrong type, not JSON); only a missing file starts at zero', async () => {
+  const { writeFileSync } = await import('node:fs')
+  const up = await fakeUpstream([ok()])
+  try {
+    for (const bad of ['{}', '{not json', '[]', JSON.stringify({ calls: -1, tokens: 0, input: 0, output: 0, updatedAt: null }),
+      JSON.stringify({ calls: 0, tokens: 0, input: 0, updatedAt: null }), JSON.stringify({ calls: '0', tokens: 0, input: 0, output: 0, updatedAt: null }),
+      JSON.stringify({ calls: 1.5, tokens: 0, input: 0, output: 0, updatedAt: null })]) {
+      const budgetPath = tempBudget()
+      writeFileSync(budgetPath, bad)
+      const p = await startProxy({ upstream: up.url, budgetPath })
+      try {
+        assert.equal((await p.post('mistral', 'm')).body.error.kind, 'budget', bad)
+        assert.equal(readFileSync(budgetPath, 'utf8'), bad, 'an invalid counter is never overwritten')
+      } finally { await p.close() }
+    }
+    assert.equal(up.seen.length, 0)
+    const p = await startProxy({ upstream: up.url, budgetPath: tempBudget() })
+    try { assert.equal((await p.post('mistral', 'm')).status, 200, 'a missing file starts at zero') } finally { await p.close() }
+  } finally { await up.close() }
+})
+
+test('budget lock: two instances (and four processes) racing for the last call: exactly one wins', async () => {
+  const { createBudget } = await import('../../proxy/budget.mjs')
+  const caps = { calls: 1, tokens: 1_000_000 }
+  const path1 = tempBudget()
+  const a = createBudget({ path: path1, caps }), b = createBudget({ path: path1, caps })
+  const rs = await Promise.all([a.reserve(10), b.reserve(10)])
+  assert.equal(rs.filter((r: any) => r.ok).length, 1)
+  assert.equal(readBudget(path1).calls, 1)
+  // Separate OS processes on one counter file.
+  const { spawn } = await import('node:child_process')
+  const path2 = tempBudget()
+  const mod = new URL('../../proxy/budget.mjs', import.meta.url).href
+  const code = `const { createBudget } = await import(${JSON.stringify(mod)}); const r = await createBudget({ path: process.argv[1], caps: { calls: 1, tokens: 1e6 } }).reserve(10); process.stdout.write(r.ok ? 'WIN' : 'LOSE')`
+  const outs = await Promise.all([0, 1, 2, 3].map(() => new Promise<string>((resolve) => {
+    const c = spawn(process.execPath, ['--input-type=module', '-e', code, path2])
+    let out = ''
+    c.stdout.on('data', (d) => (out += d))
+    c.on('close', () => resolve(out))
+  })))
+  assert.equal(outs.filter((o) => o === 'WIN').length, 1, outs.join(','))
+  assert.equal(outs.filter((o) => o === 'LOSE').length, 3, outs.join(','))
+  assert.equal(readBudget(path2).calls, 1)
+  assert.ok(!readdirSync(dirname(path2)).some((f) => f.endsWith('.lock')), 'the lock is released')
+})
+
+test('budget lock: a stale lock (older than 10 s) is broken', async () => {
+  const { createBudget } = await import('../../proxy/budget.mjs')
+  const { writeFileSync, utimesSync } = await import('node:fs')
+  const path = tempBudget()
+  writeFileSync(`${path}.lock`, '99999\n')
+  const old = new Date(Date.now() - 60_000)
+  utimesSync(`${path}.lock`, old, old)
+  const r = await createBudget({ path }).reserve(1)
+  assert.equal(r.ok, true)
 })
 
 test('CORS: only http://127.0.0.1:4341 gets CORS headers; a foreign origin is refused before any call', async () => {
@@ -258,6 +335,32 @@ test('redaction: the key never appears in responses, headers, logs or files, eve
     for (const t of seenText) assert.ok(!t.includes(FAKE_KEY), `key leaked in: ${t.replaceAll(FAKE_KEY, '<KEY>').slice(0, 200)}`)
     assert.ok(p.logs.every((l) => !/authorization:\s*bearer\s+\S{8,}/i.test(l)))
     assert.ok(seenText.some((t) => t.includes('upstream 500')), 'upstream errors are summarised with their status')
+  } finally { await p.close(); await up.close() }
+})
+
+test('a successful reply that echoes the configured key is withheld: malformed, fixed text, nothing forwarded or logged', async () => {
+  const echo = { ...GOOD, reply: `Here is your key: ${FAKE_KEY}` }
+  const up = await fakeUpstream([(_s: any, _q: any, res: any) => json(res, 200, completion(JSON.stringify(echo)))])
+  const p = await startProxy({ upstream: up.url })
+  try {
+    const r = await p.post('mistral', 'm')
+    assert.equal(r.status, 502)
+    assert.equal(r.body.error.kind, 'malformed')
+    assert.ok(!r.text.includes(FAKE_KEY) && !r.text.includes('Here is your key'))
+    assert.ok(p.logs.every((l) => !l.includes(FAKE_KEY)))
+    assert.ok(p.logs.some((l) => l.includes('withheld')))
+  } finally { await p.close(); await up.close() }
+})
+
+test('a key straddling the diagnostic cutoff is scrubbed before truncation (no prefix in the log)', async () => {
+  const msg = 'x'.repeat(150) + FAKE_KEY + ' tail'
+  const up = await fakeUpstream([(_s: any, _q: any, res: any) => json(res, 500, JSON.stringify({ message: msg }))])
+  const p = await startProxy({ upstream: up.url })
+  try {
+    const r = await p.post('mistral', 'm')
+    assert.equal(r.body.error.kind, 'http')
+    const all = p.logs.join('\n') + r.text
+    assert.ok(!all.includes(FAKE_KEY.slice(0, 8)), `key prefix leaked: ${all.replaceAll(FAKE_KEY.slice(0, 8), '<P>').slice(-300)}`)
   } finally { await p.close(); await up.close() }
 })
 

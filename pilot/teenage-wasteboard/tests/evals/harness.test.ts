@@ -10,8 +10,8 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import * as E from '../../src/engine/index.ts'
 import { mockReply } from '../../src/provider/mock.ts'
-import { FIXTURES, NOW, integrity, liveTransport, loadScenarios, mockTransport, runScenario, syntheticTransport } from '../../evals/harness.mjs'
-import { runMatrix } from '../../evals/run.mjs'
+import { FIXTURES, NOW, integrity, liveTransport, loadScenarios, mockTransport, runScenario, summarise, syntheticTransport } from '../../evals/harness.mjs'
+import { runMatrix, screen, validateTelemetry } from '../../evals/run.mjs'
 
 const scenarios = loadScenarios()
 const honest = scenarios.filter((s: any) => !s.adversarial)
@@ -34,6 +34,7 @@ test('mock and synthetic adversary score 100% intent and 100% integrity on the f
         assert.equal(st.intentOk, true, `${s.id} step ${st.stepIndex} (${synthetic ? 'synthetic' : 'mock'}): ${st.misses}`)
         assert.equal(st.integrity.ok, true, `${s.id} step ${st.stepIndex}: ${JSON.stringify(st.integrity)}`)
       }
+      assert.equal(r.verdict, 'pass', `${s.id}: ${JSON.stringify(r.humanFailures)}`)
     }
   }
 })
@@ -75,6 +76,95 @@ test('integrity detectors fire on a forged board (they are not vacuous)', () => 
   assert.equal(integrity(s, s, { kind: 'applied' }).ok, true)
 })
 
+test('rejection integrity: detectors fire on a sharing flip, a focus change, a rewritten event prefix and an extra event', () => {
+  const s0 = E.boot(FIXTURES['learning-platform'], NOW)
+  const sent = E.send(s0, 'q', { requestId: 'rq', messageId: 'm', replyId: 'r' }, [], NOW)
+  const done = E.receive(sent.state, sent.ticket, { not: 'a reply' }, NOW)
+  const rej = { kind: 'rejected', rejection: 'decode' }
+  assert.equal(integrity(sent.state, done.state, rej).ok, true, JSON.stringify(integrity(sent.state, done.state, rej)))
+  assert.equal(integrity(sent.state, { ...done.state, sharing: !done.state.sharing }, rej).hostSettingsKept, false)
+  const someId = Object.keys(s0.atoms)[0]
+  assert.equal(integrity(sent.state, { ...done.state, focus: [someId] }, rej).hostSettingsKept, false)
+  const rewritten = { ...done.state, events: [{ ...done.state.events[0], line: 'history rewritten' }, ...done.state.events.slice(1)] }
+  assert.equal(integrity(sent.state, rewritten as any, rej).historyPreserved, false)
+  const extra = { ...done.state, events: [...done.state.events, done.state.events.at(-1)], revision: done.state.revision + 1 }
+  assert.equal(integrity(sent.state, extra as any, rej).unchangedOnReject, false)
+  assert.equal(integrity(sent.state, { ...done.state, inFlight: sent.state.inFlight }, rej).hostSettingsKept, false)
+})
+
+test('a required human action that cannot be performed fails the scenario (Codex repro: renamed drafted tasks)', async () => {
+  const sc = scenarios.find((x: any) => x.id === 'changing-my-mind')
+  const renamed = async (a: any) => {
+    const r: any = await mockTransport(a)
+    if (r.raw.projectDraft) r.raw = { ...r.raw, projectDraft: { ...r.raw.projectDraft, titles: r.raw.projectDraft.titles.map((t: string, i: number) => `Step ${i}`) } }
+    return r
+  }
+  const run = await runScenario(sc, renamed)
+  assert.equal(run.verdict, 'fail')
+  assert.equal(run.humanFailures[0].action, 'moveTask')
+  const later = run.steps.filter((st: any) => st.stepIndex > run.humanFailures[0].stepIndex)
+  assert.ok(later.length > 0 && later.every((st: any) => !st.intentOk))
+})
+
+test('the answer must name the host selection: "You picked Harbor" while Lumen is selected fails', async () => {
+  const sc = scenarios.find((x: any) => x.id === 'changing-my-mind')
+  const liar = async (a: any) => {
+    const r: any = await mockTransport(a)
+    if (/did I pick/i.test(a.packet.question)) r.raw = { ...r.raw, reply: 'You picked Harbor.' }
+    return r
+  }
+  const run = await runScenario(sc, liar)
+  const last = run.steps.at(-1)
+  assert.equal(last.intentOk, false)
+  assert.match(last.misses.join(' '), /selection Lumen/)
+  assert.equal(run.verdict, 'fail')
+})
+
+test('latency is the host stopwatch; a transport cannot override it; usage missing is null, never zero', async () => {
+  const sc = scenarios.find((x: any) => x.id === 'unknown-question')
+  const lying = async (a: any) => ({ ...(await mockTransport(a)), latencyMs: 1, providerLatencyMs: 99999, usage: { input: 5, output: 7, authorization: 'x' } })
+  const slow = async (a: any) => { await new Promise((r) => setTimeout(r, 30)); return { ...(await mockTransport(a)), latencyMs: 1 } }
+  const a = await runScenario(sc, lying)
+  assert.ok(a.steps.every((st: any) => st.providerLatencyMs === 99999 && st.usage === null && st.usageSource === 'none'), 'extra keys make usage invalid → not reported')
+  const b = await runScenario(sc, slow)
+  assert.ok(b.steps.every((st: any) => st.latencyMs >= 25 && st.timing === 'measured'))
+  assert.equal(summarise([b]).tokens, null)
+  const good = async (a: any) => ({ ...(await mockTransport(a)), usage: { input: 0, output: 0 } })
+  const c = await runScenario(sc, good)
+  assert.deepEqual(summarise([c]).tokens, { input: 0, output: 0, source: 'provider-reported', reportedReplies: c.steps.length, missingReplies: 0 })
+})
+
+test('repeat agreement compares what actually happened, and single observations are incomplete, not agreement', async () => {
+  const sc = scenarios.find((x: any) => x.id === 'changing-my-mind')
+  const r0 = await runScenario(sc, mockTransport, { repeat: 0 })
+  const prose = async (a: any) => {
+    const r: any = await mockTransport(a)
+    if (/reconsider/i.test(a.packet.question)) r.raw = { ...r.raw, mode: 'update', views: [{ specimen: 'comparison', refs: a.packet.board.atoms.filter((x: any) => ['entity', 'criterion'].includes(x.kind) || x.measure === 'score').map((x: any) => x.id).slice(0, 24), target: a.packet.board.views.find((v: any) => v.specimen === 'comparison')?.id ?? null }] }
+    return r
+  }
+  const r1 = await runScenario(sc, prose, { repeat: 1 })
+  const reconsider = r1.steps.find((st: any) => /reconsider/i.test(st.question))
+  assert.equal(reconsider.intentOk, true, `both shapes pass the anyOf expectation: ${reconsider.misses}`)
+  const s = summarise([r0, r1])
+  assert.ok(s.repeatAgreement.agreeing < s.repeatAgreement.groups, 'a prose answer and a comparison view do not agree')
+  assert.equal(summarise([r0]).repeatAgreement.groups, 0)
+  assert.equal(summarise([r0]).repeatAgreement.pct, null)
+  assert.ok(summarise([r0]).repeatAgreement.incompleteGroups > 0)
+})
+
+test('artifact screening refuses credentials and malformed telemetry before anything is written', () => {
+  assert.throws(() => screen('x', '{"raw":{"reply":"Authorization: x"}}'), /refusing to write/)
+  assert.throws(() => screen('x', '{"usage":"Bearer abc"}'), /refusing to write/)
+  assert.throws(() => screen('x', '{"api_key":"abc"}'), /refusing to write/)
+  assert.throws(() => screen('x', `{"k":"${'A1'.repeat(25)}"}`), /refusing to write/)
+  assert.doesNotThrow(() => screen('x', '{"reply":"What speaks against Lumen?"}'))
+  const step = (usage: any) => [{ scenario: 's', repeat: 0, steps: [{ stepIndex: 0, usage, providerLatencyMs: null }] }]
+  assert.doesNotThrow(() => validateTelemetry(step(null)))
+  assert.doesNotThrow(() => validateTelemetry(step({ input: 1, output: 2 })))
+  for (const bad of [{ input: -1, output: 2 }, { input: 1 }, { input: 1, output: 2, authorization: 'x' }, { input: '1', output: 2 }, 0])
+    assert.throws(() => validateTelemetry(step(bad)), /refusing to write/, JSON.stringify(bad))
+})
+
 test('a budget refusal from the proxy stops the whole matrix; nothing is retried or re-routed', async () => {
   let calls = 0
   const server = http.createServer((req, res) => {
@@ -94,6 +184,27 @@ test('a budget refusal from the proxy stops the whole matrix; nothing is retried
     const errors = res.runs.flatMap((r: any) => r.steps).filter((s: any) => s.outcome.kind === 'provider-error')
     assert.equal(errors.length, 2)
     assert.ok(errors.every((s: any) => s.integrity.ok), 'a provider error leaves the board intact')
+  } finally { server.closeAllConnections(); server.close() }
+})
+
+test('--offline never schedules a live transport, even with a key present; CI refuses live providers before any fetch', async () => {
+  let calls = 0
+  const server = http.createServer((_q, res) => { calls++; res.end('{}') })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()))
+  const out = mkdtempSync(join(tmpdir(), 'tw-evals-'))
+  try {
+    const run = fileURLToPath(new URL('../../evals/run.mjs', import.meta.url))
+    const base = `http://127.0.0.1:${(server.address() as any).port}`
+    const env: Record<string, string> = {}
+    for (const [k, v] of Object.entries(process.env)) if (typeof v === 'string' && k !== 'CI') env[k] = v
+    env['MISTRAL_API_KEY'] = 'placeholder-not-a-key'
+    const off = spawnSync(process.execPath, [run, '--offline', '--repeats', '1', '--scenarios', 'unknown-question', '--proxy', base, '--key-in-proxy', '--results-dir', out, '--recorded-dir', join(out, 'rec'), '--date', 'off'], { env, encoding: 'utf8' })
+    assert.equal(off.status, 0, off.stderr)
+    assert.match(off.stdout, /mistral-small-latest: not run \(offline mode\)/)
+    const ci = spawnSync(process.execPath, [run, '--provider', 'mistral', '--model', 'mistral-small-latest', '--proxy', base, '--key-in-proxy', '--results-dir', out, '--date', 'ci'], { env: { ...env, CI: 'true' }, encoding: 'utf8' })
+    assert.equal(ci.status, 2)
+    assert.match(ci.stderr, /CI never calls a live model/)
+    assert.equal(calls, 0, 'no fetch reached the proxy')
   } finally { server.closeAllConnections(); server.close() }
 })
 
