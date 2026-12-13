@@ -1,0 +1,13 @@
+{
+  "id": "unknown-question",
+  "title": "A question outside the board, then a question with sharing off: clarify, no board content",
+  "fixture": "learning-platform",
+  "frozen": "2026-12-13",
+  "steps": [
+    { "do": "ask", "question": "What is the weather in Zurich tomorrow?",
+      "expect": { "outcome": "applied", "modes": ["clarify", "prose"], "specimens": [], "facts": 0, "proposals": 0, "draft": false, "acceptedUnchanged": true } },
+    { "do": "human", "action": "toggleSharing" },
+    { "do": "ask", "question": "What are our options for a new learning platform?",
+      "expect": { "outcome": "applied", "modes": ["clarify", "prose"], "specimens": [], "facts": 0, "proposals": 0, "draft": false, "acceptedUnchanged": true } }
+  ]
+}

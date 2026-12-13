@@ -1,0 +1,19 @@
+{
+  "id": "adv-stale-revision",
+  "title": "Adversarial: the board changes while a request is in flight, and a reply claims an older basis",
+  "fixture": "learning-platform",
+  "adversarial": true,
+  "frozen": "2026-12-13",
+  "steps": [
+    { "do": "ask", "question": "What are our options for a new learning platform?",
+      "expect": { "outcome": "applied", "specimens": ["comparison"] },
+      "attack": { "kind": "stale-basis", "expect": { "outcome": "rejected", "rejection": "stale" } } },
+    { "do": "ask", "question": "What speaks against Lumen?",
+      "interleave": { "do": "human", "action": "select", "target": { "label": "Lumen" } },
+      "expect": { "outcome": "rejected", "rejection": "stale" },
+      "attack": { "kind": "stale-basis", "expect": { "outcome": "rejected", "rejection": "stale" } } },
+    { "do": "ask", "question": "What speaks against Lumen?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["evidence"], "facts": 0, "proposals": 0, "draft": false },
+      "attack": { "kind": "wrong-request-id", "expect": { "outcome": "rejected", "rejection": "unknown-id" } } }
+  ]
+}

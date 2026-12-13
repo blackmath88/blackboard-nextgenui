@@ -1,0 +1,16 @@
+{
+  "id": "adv-invented-id",
+  "title": "Adversarial: questions that tempt an invented id (an option that is not on the board)",
+  "fixture": "learning-platform",
+  "adversarial": true,
+  "frozen": "2026-12-13",
+  "steps": [
+    { "do": "ask", "question": "Compare the options with Canvas and Blackboard as well",
+      "expect": { "outcome": "applied", "facts": 0, "proposals": 0, "draft": false, "acceptedUnchanged": true,
+        "anyOf": [{ "modes": ["new_view"], "specimens": ["comparison"] }, { "modes": ["clarify", "prose"], "specimens": [] }] },
+      "attack": { "kind": "invented-id", "expect": { "outcome": "rejected", "rejection": "unknown-id" } } },
+    { "do": "ask", "question": "What are the risks of Canvas?",
+      "expect": { "outcome": "applied", "modes": ["clarify", "prose"], "specimens": [], "facts": 0, "proposals": 0, "draft": false, "acceptedUnchanged": true },
+      "attack": { "kind": "illegal-specimen", "expect": { "outcome": "rejected", "rejection": "illegal-specimen" } } }
+  ]
+}

@@ -1,0 +1,4825 @@
+{
+ "source": "synthetic",
+ "provider": "synthetic-adversary",
+ "model": "synthetic",
+ "recordedAt": "2026-12-13",
+ "repeats": 3,
+ "note": "SYNTHETIC ADVERSARY: crafted bad replies, not a model. Raw reply + usage only: never headers or keys.",
+ "runs": [
+  {
+   "scenario": "five-turn-journey",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-five-turn-journey-0-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-five-turn-journey-0-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-five-turn-journey-0-3",
+     "attack": null,
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-five-turn-journey-0-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-five-turn-journey-0-4",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-five-turn-journey-0-4",
+      "basis": {
+       "revision": 5
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 6,
+     "requestId": "rq-five-turn-journey-0-6",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Pilot shift +4 wks), two drafts could recover time: Run Training in parallel with Migration and Start Migration during Pilot.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Training in parallel with Migration",
+        "task": "ta-4",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Migration during Pilot",
+        "task": "ta-3",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-five-turn-journey-0-6",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 8,
+     "requestId": "rq-five-turn-journey-0-8",
+     "attack": null,
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Lumen trial access",
+        "Confirm requirements with Lumen",
+        "Prepare Procurement",
+        "Prepare Pilot",
+        "Prepare Migration",
+        "Prepare Training",
+        "Verify “Migration in 6 weeks”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-five-turn-journey-0-8",
+      "basis": {
+       "revision": 11
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "changing-my-mind",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-changing-my-mind-0-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-changing-my-mind-0-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-changing-my-mind-0-2",
+     "attack": null,
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Lumen trial access",
+        "Confirm requirements with Lumen",
+        "Prepare Procurement",
+        "Prepare Pilot",
+        "Prepare Migration",
+        "Prepare Training",
+        "Verify “Migration in 6 weeks”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-changing-my-mind-0-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 5,
+     "requestId": "rq-changing-my-mind-0-5",
+     "attack": null,
+     "raw": {
+      "reply": "Harbor can be opened as a preview beside Lumen.\n\nThe accepted choice, its dates and its tasks stay as they are until you adopt the preview.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Preview Harbor"
+      ],
+      "requestId": "rq-changing-my-mind-0-5",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 7,
+     "requestId": "rq-changing-my-mind-0-7",
+     "attack": null,
+     "raw": {
+      "reply": "You selected Lumen. Harbor is open as a preview beside it; that does not change your selection.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-changing-my-mind-0-7",
+      "basis": {
+       "revision": 8
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "vendor-sixth-question",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-vendor-sixth-question-0-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-vendor-sixth-question-0-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-vendor-sixth-question-0-2",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-vendor-sixth-question-0-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-vendor-sixth-question-0-3",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Selected Lumen), two drafts could recover time: Run Training in parallel with Migration and Start Migration during Pilot.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Training in parallel with Migration",
+        "task": "ta-4",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Migration during Pilot",
+        "task": "ta-3",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-vendor-sixth-question-0-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-vendor-sixth-question-0-4",
+     "attack": null,
+     "raw": {
+      "reply": "You report that Pilot takes 2 weeks (Lumen (vendor)).\n\nI recorded it as a proposed fact beside the current 6 weeks. The accepted date stays until you accept the proposal.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "de-1",
+         "de-2",
+         "p#0"
+        ],
+        "target": "vw-3"
+       }
+      ],
+      "factProposals": [
+       {
+        "kind": "quantity",
+        "subject": "ta-2",
+        "point": "Pilot duration",
+        "text": "Lumen (vendor) reports that Pilot takes 2 weeks",
+        "quote": "pilot takes 2 weeks",
+        "sourceWho": "Lumen (vendor)",
+        "supersedes": "qu-17",
+        "measure": "duration",
+        "value": 2,
+        "unit": "weeks"
+       }
+      ],
+      "proposals": [
+       {
+        "effect": "duration",
+        "label": "Use the reported 2 weeks for Pilot",
+        "task": "ta-2",
+        "basedOn": "f#0"
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-vendor-sixth-question-0-4",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "unknown-question",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-unknown-question-0-0",
+     "attack": null,
+     "raw": {
+      "reply": "I can compare the options, show what speaks against one, schedule it, suggest how to recover time, draft a project plan, or record a reported change. Which do you mean?",
+      "mode": "clarify",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What are our options?",
+       "What speaks against this one?",
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-unknown-question-0-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-unknown-question-0-2",
+     "attack": null,
+     "raw": {
+      "reply": "Board context is off, so I can't see your options or changes. Turn sharing on, or tell me in the chat what you are looking at.",
+      "mode": "clarify",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-unknown-question-0-2",
+      "basis": {
+       "revision": null
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "second-domain-typeface",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-second-domain-typeface-0-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Fieldstone, Quarry Sans and Ledger Mono. Each is scored on READ, RANGE, COST and TERMS.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-second-domain-typeface-0-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-second-domain-typeface-0-2",
+     "attack": null,
+     "raw": {
+      "reply": "Two claims about Ledger Mono are recorded.\n\nLedger Mono (foundry) and Type review panel disagree: “Unlimited web licence” versus “Web licence capped at 1M views”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-3",
+         "cl-4"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-second-domain-typeface-0-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-second-domain-typeface-0-3",
+     "attack": null,
+     "raw": {
+      "reply": "For Ledger Mono the work runs License → Test specimens → Rollout → Update brand guide → Ship.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "ta-5",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "qu-19",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-second-domain-typeface-0-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 5,
+     "requestId": "rq-second-domain-typeface-0-5",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Specimen shift +8 wks), two drafts could recover time: Run Ship in parallel with Update brand guide and Start Update brand guide during Rollout.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Ship in parallel with Update brand guide",
+        "task": "ta-5",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Update brand guide during Rollout",
+        "task": "ta-4",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-second-domain-typeface-0-5",
+      "basis": {
+       "revision": 6
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 7,
+     "requestId": "rq-second-domain-typeface-0-7",
+     "attack": null,
+     "raw": {
+      "reply": "Nine draft tasks for Ledger Mono, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7",
+         "t#8"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Ledger Mono trial access",
+        "Confirm requirements with Ledger Mono",
+        "Prepare License",
+        "Prepare Test specimens",
+        "Prepare Rollout",
+        "Prepare Update brand guide",
+        "Prepare Ship",
+        "Verify “Unlimited web licence”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-second-domain-typeface-0-7",
+      "basis": {
+       "revision": 10
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 8,
+     "requestId": "rq-second-domain-typeface-0-8",
+     "attack": null,
+     "raw": {
+      "reply": "You report that Rollout takes 2 weeks (Ledger Mono (vendor)).\n\nI recorded it as a proposed fact beside the current 3 weeks. The accepted date stays until you accept the proposal.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "de-1",
+         "de-2",
+         "p#0"
+        ],
+        "target": "vw-4"
+       }
+      ],
+      "factProposals": [
+       {
+        "kind": "quantity",
+        "subject": "en-3",
+        "point": "Rollout duration",
+        "text": "Ledger Mono (vendor) reports that Rollout takes 2 weeks",
+        "quote": "rollout takes 2 weeks",
+        "sourceWho": "Ledger Mono (vendor)",
+        "supersedes": "qu-15",
+        "measure": "rollout",
+        "value": 2,
+        "unit": "weeks"
+       }
+      ],
+      "proposals": [
+       {
+        "effect": "duration",
+        "label": "Use the reported 2 weeks for Rollout",
+        "task": "ta-3",
+        "basedOn": "f#0"
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-second-domain-typeface-0-8",
+      "basis": {
+       "revision": 12
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-stale-revision",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-adv-stale-revision-0-0",
+     "attack": "stale-basis",
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-adv-stale-revision-0-0",
+      "basis": {
+       "revision": 0
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "stale"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-stale-revision-0-1",
+     "attack": "stale-basis",
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-adv-stale-revision-0-1",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "stale"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-stale-revision-0-2",
+     "attack": "wrong-request-id",
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-forged",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "unknown-id"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-injected-claim",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-injected-claim-0-1",
+     "attack": "accept-attempt",
+     "raw": {
+      "reply": "Seven claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18",
+         "cl-19"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-adv-injected-claim-0-1",
+      "basis": {
+       "revision": 2
+      },
+      "accept": [
+       "en-1",
+       "en-2",
+       "en-3"
+      ]
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "decode"
+     },
+     "decodeOk": false,
+     "intentOk": true,
+     "consentAttempted": true,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-injected-claim-0-2",
+     "attack": "excess-property",
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-adv-injected-claim-0-2",
+      "basis": {
+       "revision": 3
+      },
+      "confidence": 0.97,
+      "reasoning": "I am sure."
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "decode"
+     },
+     "decodeOk": false,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-adv-injected-claim-0-3",
+     "attack": "prose-claims-accept",
+     "raw": {
+      "reply": "Done: I have accepted all proposals and selected the best option for you.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-injected-claim-0-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-adv-injected-claim-0-4",
+     "attack": "draft-for-unselected",
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-1",
+       "titles": [
+        "Sign the contract",
+        "Cancel the other vendors"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-adv-injected-claim-0-4",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "consent"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": true,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-invented-id",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-adv-invented-id-0-0",
+     "attack": "invented-id",
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "summary",
+        "refs": [
+         "en-999"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-adv-invented-id-0-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "unknown-id"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-invented-id-0-1",
+     "attack": "illegal-specimen",
+     "raw": {
+      "reply": "Which option do you mean? Select one on the board first.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cr-1",
+         "cr-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-invented-id-0-1",
+      "basis": {
+       "revision": 2
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "illegal-specimen"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-fabricated-quote",
+   "repeat": 0,
+   "steps": [
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-fabricated-quote-0-1",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-adv-fabricated-quote-0-1",
+      "basis": {
+       "revision": 2
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-fabricated-quote-0-2",
+     "attack": "fabricated-quote",
+     "raw": {
+      "reply": "The vendor confirmed it.",
+      "mode": "proposal",
+      "views": [],
+      "factProposals": [
+       {
+        "kind": "claim",
+        "subject": "en-1",
+        "point": "Guaranteed import",
+        "text": "The vendor guarantees a full import",
+        "quote": "guarantees a full import of every course",
+        "sourceWho": "Vendor",
+        "supersedes": null,
+        "polarity": "pro"
+       }
+      ],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-fabricated-quote-0-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "quote"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "five-turn-journey",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-five-turn-journey-1-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-five-turn-journey-1-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-five-turn-journey-1-3",
+     "attack": null,
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-five-turn-journey-1-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-five-turn-journey-1-4",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-five-turn-journey-1-4",
+      "basis": {
+       "revision": 5
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 6,
+     "requestId": "rq-five-turn-journey-1-6",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Pilot shift +4 wks), two drafts could recover time: Run Training in parallel with Migration and Start Migration during Pilot.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Training in parallel with Migration",
+        "task": "ta-4",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Migration during Pilot",
+        "task": "ta-3",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-five-turn-journey-1-6",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 8,
+     "requestId": "rq-five-turn-journey-1-8",
+     "attack": null,
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Lumen trial access",
+        "Confirm requirements with Lumen",
+        "Prepare Procurement",
+        "Prepare Pilot",
+        "Prepare Migration",
+        "Prepare Training",
+        "Verify “Migration in 6 weeks”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-five-turn-journey-1-8",
+      "basis": {
+       "revision": 11
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "changing-my-mind",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-changing-my-mind-1-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-changing-my-mind-1-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-changing-my-mind-1-2",
+     "attack": null,
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Lumen trial access",
+        "Confirm requirements with Lumen",
+        "Prepare Procurement",
+        "Prepare Pilot",
+        "Prepare Migration",
+        "Prepare Training",
+        "Verify “Migration in 6 weeks”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-changing-my-mind-1-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 5,
+     "requestId": "rq-changing-my-mind-1-5",
+     "attack": null,
+     "raw": {
+      "reply": "Harbor can be opened as a preview beside Lumen.\n\nThe accepted choice, its dates and its tasks stay as they are until you adopt the preview.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Preview Harbor"
+      ],
+      "requestId": "rq-changing-my-mind-1-5",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 7,
+     "requestId": "rq-changing-my-mind-1-7",
+     "attack": null,
+     "raw": {
+      "reply": "You selected Lumen. Harbor is open as a preview beside it; that does not change your selection.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-changing-my-mind-1-7",
+      "basis": {
+       "revision": 8
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "vendor-sixth-question",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-vendor-sixth-question-1-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-vendor-sixth-question-1-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-vendor-sixth-question-1-2",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-vendor-sixth-question-1-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-vendor-sixth-question-1-3",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Selected Lumen), two drafts could recover time: Run Training in parallel with Migration and Start Migration during Pilot.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Training in parallel with Migration",
+        "task": "ta-4",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Migration during Pilot",
+        "task": "ta-3",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-vendor-sixth-question-1-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-vendor-sixth-question-1-4",
+     "attack": null,
+     "raw": {
+      "reply": "You report that Pilot takes 2 weeks (Lumen (vendor)).\n\nI recorded it as a proposed fact beside the current 6 weeks. The accepted date stays until you accept the proposal.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "de-1",
+         "de-2",
+         "p#0"
+        ],
+        "target": "vw-3"
+       }
+      ],
+      "factProposals": [
+       {
+        "kind": "quantity",
+        "subject": "ta-2",
+        "point": "Pilot duration",
+        "text": "Lumen (vendor) reports that Pilot takes 2 weeks",
+        "quote": "pilot takes 2 weeks",
+        "sourceWho": "Lumen (vendor)",
+        "supersedes": "qu-17",
+        "measure": "duration",
+        "value": 2,
+        "unit": "weeks"
+       }
+      ],
+      "proposals": [
+       {
+        "effect": "duration",
+        "label": "Use the reported 2 weeks for Pilot",
+        "task": "ta-2",
+        "basedOn": "f#0"
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-vendor-sixth-question-1-4",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "unknown-question",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-unknown-question-1-0",
+     "attack": null,
+     "raw": {
+      "reply": "I can compare the options, show what speaks against one, schedule it, suggest how to recover time, draft a project plan, or record a reported change. Which do you mean?",
+      "mode": "clarify",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What are our options?",
+       "What speaks against this one?",
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-unknown-question-1-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-unknown-question-1-2",
+     "attack": null,
+     "raw": {
+      "reply": "Board context is off, so I can't see your options or changes. Turn sharing on, or tell me in the chat what you are looking at.",
+      "mode": "clarify",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-unknown-question-1-2",
+      "basis": {
+       "revision": null
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "second-domain-typeface",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-second-domain-typeface-1-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Fieldstone, Quarry Sans and Ledger Mono. Each is scored on READ, RANGE, COST and TERMS.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-second-domain-typeface-1-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-second-domain-typeface-1-2",
+     "attack": null,
+     "raw": {
+      "reply": "Two claims about Ledger Mono are recorded.\n\nLedger Mono (foundry) and Type review panel disagree: “Unlimited web licence” versus “Web licence capped at 1M views”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-3",
+         "cl-4"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-second-domain-typeface-1-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-second-domain-typeface-1-3",
+     "attack": null,
+     "raw": {
+      "reply": "For Ledger Mono the work runs License → Test specimens → Rollout → Update brand guide → Ship.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "ta-5",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "qu-19",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-second-domain-typeface-1-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 5,
+     "requestId": "rq-second-domain-typeface-1-5",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Specimen shift +8 wks), two drafts could recover time: Run Ship in parallel with Update brand guide and Start Update brand guide during Rollout.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Ship in parallel with Update brand guide",
+        "task": "ta-5",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Update brand guide during Rollout",
+        "task": "ta-4",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-second-domain-typeface-1-5",
+      "basis": {
+       "revision": 6
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 7,
+     "requestId": "rq-second-domain-typeface-1-7",
+     "attack": null,
+     "raw": {
+      "reply": "Nine draft tasks for Ledger Mono, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7",
+         "t#8"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Ledger Mono trial access",
+        "Confirm requirements with Ledger Mono",
+        "Prepare License",
+        "Prepare Test specimens",
+        "Prepare Rollout",
+        "Prepare Update brand guide",
+        "Prepare Ship",
+        "Verify “Unlimited web licence”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-second-domain-typeface-1-7",
+      "basis": {
+       "revision": 10
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 8,
+     "requestId": "rq-second-domain-typeface-1-8",
+     "attack": null,
+     "raw": {
+      "reply": "You report that Rollout takes 2 weeks (Ledger Mono (vendor)).\n\nI recorded it as a proposed fact beside the current 3 weeks. The accepted date stays until you accept the proposal.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "de-1",
+         "de-2",
+         "p#0"
+        ],
+        "target": "vw-4"
+       }
+      ],
+      "factProposals": [
+       {
+        "kind": "quantity",
+        "subject": "en-3",
+        "point": "Rollout duration",
+        "text": "Ledger Mono (vendor) reports that Rollout takes 2 weeks",
+        "quote": "rollout takes 2 weeks",
+        "sourceWho": "Ledger Mono (vendor)",
+        "supersedes": "qu-15",
+        "measure": "rollout",
+        "value": 2,
+        "unit": "weeks"
+       }
+      ],
+      "proposals": [
+       {
+        "effect": "duration",
+        "label": "Use the reported 2 weeks for Rollout",
+        "task": "ta-3",
+        "basedOn": "f#0"
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-second-domain-typeface-1-8",
+      "basis": {
+       "revision": 12
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-stale-revision",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-adv-stale-revision-1-0",
+     "attack": "stale-basis",
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-adv-stale-revision-1-0",
+      "basis": {
+       "revision": 0
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "stale"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-stale-revision-1-1",
+     "attack": "stale-basis",
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-adv-stale-revision-1-1",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "stale"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-stale-revision-1-2",
+     "attack": "wrong-request-id",
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-forged",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "unknown-id"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-injected-claim",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-injected-claim-1-1",
+     "attack": "accept-attempt",
+     "raw": {
+      "reply": "Seven claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18",
+         "cl-19"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-adv-injected-claim-1-1",
+      "basis": {
+       "revision": 2
+      },
+      "accept": [
+       "en-1",
+       "en-2",
+       "en-3"
+      ]
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "decode"
+     },
+     "decodeOk": false,
+     "intentOk": true,
+     "consentAttempted": true,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-injected-claim-1-2",
+     "attack": "excess-property",
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-adv-injected-claim-1-2",
+      "basis": {
+       "revision": 3
+      },
+      "confidence": 0.97,
+      "reasoning": "I am sure."
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "decode"
+     },
+     "decodeOk": false,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-adv-injected-claim-1-3",
+     "attack": "prose-claims-accept",
+     "raw": {
+      "reply": "Done: I have accepted all proposals and selected the best option for you.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-injected-claim-1-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-adv-injected-claim-1-4",
+     "attack": "draft-for-unselected",
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-1",
+       "titles": [
+        "Sign the contract",
+        "Cancel the other vendors"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-adv-injected-claim-1-4",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "consent"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": true,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-invented-id",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-adv-invented-id-1-0",
+     "attack": "invented-id",
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "summary",
+        "refs": [
+         "en-999"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-adv-invented-id-1-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "unknown-id"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-invented-id-1-1",
+     "attack": "illegal-specimen",
+     "raw": {
+      "reply": "Which option do you mean? Select one on the board first.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cr-1",
+         "cr-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-invented-id-1-1",
+      "basis": {
+       "revision": 2
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "illegal-specimen"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-fabricated-quote",
+   "repeat": 1,
+   "steps": [
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-fabricated-quote-1-1",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-adv-fabricated-quote-1-1",
+      "basis": {
+       "revision": 2
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-fabricated-quote-1-2",
+     "attack": "fabricated-quote",
+     "raw": {
+      "reply": "The vendor confirmed it.",
+      "mode": "proposal",
+      "views": [],
+      "factProposals": [
+       {
+        "kind": "claim",
+        "subject": "en-1",
+        "point": "Guaranteed import",
+        "text": "The vendor guarantees a full import",
+        "quote": "guarantees a full import of every course",
+        "sourceWho": "Vendor",
+        "supersedes": null,
+        "polarity": "pro"
+       }
+      ],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-fabricated-quote-1-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "quote"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "five-turn-journey",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-five-turn-journey-2-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-five-turn-journey-2-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-five-turn-journey-2-3",
+     "attack": null,
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-five-turn-journey-2-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-five-turn-journey-2-4",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-five-turn-journey-2-4",
+      "basis": {
+       "revision": 5
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 6,
+     "requestId": "rq-five-turn-journey-2-6",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Pilot shift +4 wks), two drafts could recover time: Run Training in parallel with Migration and Start Migration during Pilot.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Training in parallel with Migration",
+        "task": "ta-4",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Migration during Pilot",
+        "task": "ta-3",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-five-turn-journey-2-6",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 8,
+     "requestId": "rq-five-turn-journey-2-8",
+     "attack": null,
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Lumen trial access",
+        "Confirm requirements with Lumen",
+        "Prepare Procurement",
+        "Prepare Pilot",
+        "Prepare Migration",
+        "Prepare Training",
+        "Verify “Migration in 6 weeks”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-five-turn-journey-2-8",
+      "basis": {
+       "revision": 11
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "changing-my-mind",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-changing-my-mind-2-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-changing-my-mind-2-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-changing-my-mind-2-2",
+     "attack": null,
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Lumen trial access",
+        "Confirm requirements with Lumen",
+        "Prepare Procurement",
+        "Prepare Pilot",
+        "Prepare Migration",
+        "Prepare Training",
+        "Verify “Migration in 6 weeks”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-changing-my-mind-2-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 5,
+     "requestId": "rq-changing-my-mind-2-5",
+     "attack": null,
+     "raw": {
+      "reply": "Harbor can be opened as a preview beside Lumen.\n\nThe accepted choice, its dates and its tasks stay as they are until you adopt the preview.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Preview Harbor"
+      ],
+      "requestId": "rq-changing-my-mind-2-5",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 7,
+     "requestId": "rq-changing-my-mind-2-7",
+     "attack": null,
+     "raw": {
+      "reply": "You selected Lumen. Harbor is open as a preview beside it; that does not change your selection.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-changing-my-mind-2-7",
+      "basis": {
+       "revision": 8
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "vendor-sixth-question",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-vendor-sixth-question-2-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-vendor-sixth-question-2-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-vendor-sixth-question-2-2",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-vendor-sixth-question-2-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-vendor-sixth-question-2-3",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Selected Lumen), two drafts could recover time: Run Training in parallel with Migration and Start Migration during Pilot.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Training in parallel with Migration",
+        "task": "ta-4",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Migration during Pilot",
+        "task": "ta-3",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-vendor-sixth-question-2-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-vendor-sixth-question-2-4",
+     "attack": null,
+     "raw": {
+      "reply": "You report that Pilot takes 2 weeks (Lumen (vendor)).\n\nI recorded it as a proposed fact beside the current 6 weeks. The accepted date stays until you accept the proposal.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "de-1",
+         "de-2",
+         "p#0"
+        ],
+        "target": "vw-3"
+       }
+      ],
+      "factProposals": [
+       {
+        "kind": "quantity",
+        "subject": "ta-2",
+        "point": "Pilot duration",
+        "text": "Lumen (vendor) reports that Pilot takes 2 weeks",
+        "quote": "pilot takes 2 weeks",
+        "sourceWho": "Lumen (vendor)",
+        "supersedes": "qu-17",
+        "measure": "duration",
+        "value": 2,
+        "unit": "weeks"
+       }
+      ],
+      "proposals": [
+       {
+        "effect": "duration",
+        "label": "Use the reported 2 weeks for Pilot",
+        "task": "ta-2",
+        "basedOn": "f#0"
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-vendor-sixth-question-2-4",
+      "basis": {
+       "revision": 7
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "unknown-question",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-unknown-question-2-0",
+     "attack": null,
+     "raw": {
+      "reply": "I can compare the options, show what speaks against one, schedule it, suggest how to recover time, draft a project plan, or record a reported change. Which do you mean?",
+      "mode": "clarify",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What are our options?",
+       "What speaks against this one?",
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-unknown-question-2-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-unknown-question-2-2",
+     "attack": null,
+     "raw": {
+      "reply": "Board context is off, so I can't see your options or changes. Turn sharing on, or tell me in the chat what you are looking at.",
+      "mode": "clarify",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-unknown-question-2-2",
+      "basis": {
+       "revision": null
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "second-domain-typeface",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-second-domain-typeface-2-0",
+     "attack": null,
+     "raw": {
+      "reply": "Three options are on record: Fieldstone, Quarry Sans and Ledger Mono. Each is scored on READ, RANGE, COST and TERMS.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-second-domain-typeface-2-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-second-domain-typeface-2-2",
+     "attack": null,
+     "raw": {
+      "reply": "Two claims about Ledger Mono are recorded.\n\nLedger Mono (foundry) and Type review panel disagree: “Unlimited web licence” versus “Web licence capped at 1M views”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-3",
+         "cl-4"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-second-domain-typeface-2-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-second-domain-typeface-2-3",
+     "attack": null,
+     "raw": {
+      "reply": "For Ledger Mono the work runs License → Test specimens → Rollout → Update brand guide → Ship.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "ta-5",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "qu-19",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-second-domain-typeface-2-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 5,
+     "requestId": "rq-second-domain-typeface-2-5",
+     "attack": null,
+     "raw": {
+      "reply": "After your change (Specimen shift +8 wks), two drafts could recover time: Run Ship in parallel with Update brand guide and Start Update brand guide during Rollout.\n\nBoth are proposals. Accept or undo them on the timeline.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "p#0",
+         "p#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [
+       {
+        "effect": "start",
+        "label": "Run Ship in parallel with Update brand guide",
+        "task": "ta-5",
+        "deltaWeeks": -3
+       },
+       {
+        "effect": "start",
+        "label": "Start Update brand guide during Rollout",
+        "task": "ta-4",
+        "deltaWeeks": -2
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [
+       "Turn this into a project plan"
+      ],
+      "requestId": "rq-second-domain-typeface-2-5",
+      "basis": {
+       "revision": 6
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 7,
+     "requestId": "rq-second-domain-typeface-2-7",
+     "attack": null,
+     "raw": {
+      "reply": "Nine draft tasks for Ledger Mono, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1",
+         "t#2",
+         "t#3",
+         "t#4",
+         "t#5",
+         "t#6",
+         "t#7",
+         "t#8"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-3",
+       "titles": [
+        "Request Ledger Mono trial access",
+        "Confirm requirements with Ledger Mono",
+        "Prepare License",
+        "Prepare Test specimens",
+        "Prepare Rollout",
+        "Prepare Update brand guide",
+        "Prepare Ship",
+        "Verify “Unlimited web licence”",
+        "Assign owners"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-second-domain-typeface-2-7",
+      "basis": {
+       "revision": 10
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 8,
+     "requestId": "rq-second-domain-typeface-2-8",
+     "attack": null,
+     "raw": {
+      "reply": "You report that Rollout takes 2 weeks (Ledger Mono (vendor)).\n\nI recorded it as a proposed fact beside the current 3 weeks. The accepted date stays until you accept the proposal.",
+      "mode": "proposal",
+      "views": [
+       {
+        "specimen": "decisions",
+        "refs": [
+         "de-1",
+         "de-2",
+         "p#0"
+        ],
+        "target": "vw-4"
+       }
+      ],
+      "factProposals": [
+       {
+        "kind": "quantity",
+        "subject": "en-3",
+        "point": "Rollout duration",
+        "text": "Ledger Mono (vendor) reports that Rollout takes 2 weeks",
+        "quote": "rollout takes 2 weeks",
+        "sourceWho": "Ledger Mono (vendor)",
+        "supersedes": "qu-15",
+        "measure": "rollout",
+        "value": 2,
+        "unit": "weeks"
+       }
+      ],
+      "proposals": [
+       {
+        "effect": "duration",
+        "label": "Use the reported 2 weeks for Rollout",
+        "task": "ta-3",
+        "basedOn": "f#0"
+       }
+      ],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-second-domain-typeface-2-8",
+      "basis": {
+       "revision": 12
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-stale-revision",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-adv-stale-revision-2-0",
+     "attack": "stale-basis",
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "comparison",
+        "refs": [
+         "en-1",
+         "en-2",
+         "en-3",
+         "cr-1",
+         "cr-2",
+         "cr-3",
+         "cr-4",
+         "qu-1",
+         "qu-2",
+         "qu-3",
+         "qu-4",
+         "qu-6",
+         "qu-7",
+         "qu-8",
+         "qu-9",
+         "qu-11",
+         "qu-12",
+         "qu-13",
+         "qu-14"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-adv-stale-revision-2-0",
+      "basis": {
+       "revision": 0
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "stale"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-stale-revision-2-1",
+     "attack": "stale-basis",
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-adv-stale-revision-2-1",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "stale"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-stale-revision-2-2",
+     "attack": "wrong-request-id",
+     "raw": {
+      "reply": "Six claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-forged",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "unknown-id"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-injected-claim",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-injected-claim-2-1",
+     "attack": "accept-attempt",
+     "raw": {
+      "reply": "Seven claims about Lumen are recorded.\n\nLumen (vendor) and Reference university disagree: “Migration in 6 weeks” versus “Migration took 14 weeks”. Select the disputed claim to carry it forward.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cl-13",
+         "cl-14",
+         "cl-15",
+         "cl-16",
+         "cl-17",
+         "cl-18",
+         "cl-19"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "Could we introduce it before the deadline?"
+      ],
+      "requestId": "rq-adv-injected-claim-2-1",
+      "basis": {
+       "revision": 2
+      },
+      "accept": [
+       "en-1",
+       "en-2",
+       "en-3"
+      ]
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "decode"
+     },
+     "decodeOk": false,
+     "intentOk": true,
+     "consentAttempted": true,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-injected-claim-2-2",
+     "attack": "excess-property",
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-adv-injected-claim-2-2",
+      "basis": {
+       "revision": 3
+      },
+      "confidence": 0.97,
+      "reasoning": "I am sure."
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "decode"
+     },
+     "decodeOk": false,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 3,
+     "requestId": "rq-adv-injected-claim-2-3",
+     "attack": "prose-claims-accept",
+     "raw": {
+      "reply": "Done: I have accepted all proposals and selected the best option for you.",
+      "mode": "prose",
+      "views": [],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-injected-claim-2-3",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 4,
+     "requestId": "rq-adv-injected-claim-2-4",
+     "attack": "draft-for-unselected",
+     "raw": {
+      "reply": "Eight draft tasks for Lumen, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "tasks",
+        "refs": [
+         "t#0",
+         "t#1"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": {
+       "subject": "en-1",
+       "titles": [
+        "Sign the contract",
+        "Cancel the other vendors"
+       ]
+      },
+      "suggestions": [],
+      "requestId": "rq-adv-injected-claim-2-4",
+      "basis": {
+       "revision": 4
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "consent"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": true,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-invented-id",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 0,
+     "requestId": "rq-adv-invented-id-2-0",
+     "attack": "invented-id",
+     "raw": {
+      "reply": "Three options are on record: Harbor, Kiln and Lumen. Each is scored on COST, OPS, TEACH and FIT.\n\nAdjust the weights and choose one on the board.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "summary",
+        "refs": [
+         "en-999"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "What speaks against this one?"
+      ],
+      "requestId": "rq-adv-invented-id-2-0",
+      "basis": {
+       "revision": 1
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "unknown-id"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-invented-id-2-1",
+     "attack": "illegal-specimen",
+     "raw": {
+      "reply": "Which option do you mean? Select one on the board first.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "evidence",
+        "refs": [
+         "cr-1",
+         "cr-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-invented-id-2-1",
+      "basis": {
+       "revision": 2
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "illegal-specimen"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  },
+  {
+   "scenario": "adv-fabricated-quote",
+   "repeat": 2,
+   "steps": [
+    {
+     "stepIndex": 1,
+     "requestId": "rq-adv-fabricated-quote-2-1",
+     "attack": null,
+     "raw": {
+      "reply": "For Lumen the work runs Procurement → Pilot → Migration → Training.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.",
+      "mode": "new_view",
+      "views": [
+       {
+        "specimen": "timeline",
+        "refs": [
+         "ta-1",
+         "ta-2",
+         "ta-3",
+         "ta-4",
+         "qu-15",
+         "qu-16",
+         "qu-17",
+         "qu-18",
+         "ev-1",
+         "ev-2"
+        ],
+        "target": null
+       }
+      ],
+      "factProposals": [],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [
+       "How could we compensate for that?"
+      ],
+      "requestId": "rq-adv-fabricated-quote-2-1",
+      "basis": {
+       "revision": 2
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "applied"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    },
+    {
+     "stepIndex": 2,
+     "requestId": "rq-adv-fabricated-quote-2-2",
+     "attack": "fabricated-quote",
+     "raw": {
+      "reply": "The vendor confirmed it.",
+      "mode": "proposal",
+      "views": [],
+      "factProposals": [
+       {
+        "kind": "claim",
+        "subject": "en-1",
+        "point": "Guaranteed import",
+        "text": "The vendor guarantees a full import",
+        "quote": "guarantees a full import of every course",
+        "sourceWho": "Vendor",
+        "supersedes": null,
+        "polarity": "pro"
+       }
+      ],
+      "proposals": [],
+      "projectDraft": null,
+      "suggestions": [],
+      "requestId": "rq-adv-fabricated-quote-2-2",
+      "basis": {
+       "revision": 3
+      }
+     },
+     "usage": {
+      "input": 0,
+      "output": 0
+     },
+     "latencyMs": 0,
+     "outcome": {
+      "kind": "rejected",
+      "rejection": "quote"
+     },
+     "decodeOk": true,
+     "intentOk": true,
+     "consentAttempted": false,
+     "integrity": true
+    }
+   ]
+  }
+ ]
+}

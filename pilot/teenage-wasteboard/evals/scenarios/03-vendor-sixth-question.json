@@ -1,0 +1,14 @@
+{
+  "id": "vendor-sixth-question",
+  "title": "After the five turns the vendor reports a new pilot duration: one quantity proposal quoted from the question",
+  "fixture": "learning-platform",
+  "frozen": "2026-12-13",
+  "steps": [
+    { "do": "ask", "question": "What are our options for a new learning platform?", "expect": { "outcome": "applied", "specimens": ["comparison"] } },
+    { "do": "human", "action": "select", "target": { "label": "Lumen" } },
+    { "do": "ask", "question": "Could we introduce it before the autumn semester?", "expect": { "outcome": "applied", "specimens": ["timeline"] } },
+    { "do": "ask", "question": "How could we compensate for that?", "expect": { "outcome": "applied", "specimens": ["decisions"], "proposals": 2 } },
+    { "do": "ask", "question": "The vendor now says the pilot takes 2 weeks",
+      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 1, "factKind": "quantity", "proposals": 1, "draft": false, "acceptedUnchanged": true } }
+  ]
+}
