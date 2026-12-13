@@ -13,6 +13,9 @@ root = Path(__file__).resolve().parents[1]
 dist = root / "dist"
 shots = root / "judge" / "S3" / "port"
 shots.mkdir(parents=True, exist_ok=True)
+# N2 · before/after evidence for the judge: `N2_PHASE=before` while the old UI is built, default `after`.
+n2 = root / "judge" / "N2" / environ.get("N2_PHASE", "after")
+n2.mkdir(parents=True, exist_ok=True)
 errors = []
 
 
@@ -80,6 +83,51 @@ with sync_playwright() as runtime:
 
     def shot(name):
         page.screenshot(path=str(shots / f"{name}.png"))
+
+    def n2shot(name, full=False):
+        page.screenshot(path=str(n2 / f"{name}.png"), full_page=full)
+
+    # N2 · B1: header text never overlaps other header text, never overflows its box (an ellipsis is allowed only
+    # when the element names the full text in its label), and no face text sits left of its panel face.
+    HEADERS = ".po .poh, .po .gro, .po .pvlabel, .po .kb.lanes > .kh, .po .mhead, .po .adopt, .scbar, .shdr, .turn.note .nh, .slip .sh, .dock .foot"
+
+    def header_check(where):
+        bad = page.evaluate("""(sel) => {
+          const out = [], range = document.createRange()
+          const texts = el => { const res = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n
+            while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; range.selectNodeContents(n)
+              for (const b of range.getClientRects()) if (b.width > 0 && b.height > 0) res.push({ n, b }) }
+            return res }
+          // glyph boxes include the font's ascent beyond a tight line-height, so stacked lines may touch: count a real overlap
+          const hit = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.25 * Math.min(a.height, b.height)
+          const blockOf = n => { let e = n.parentElement; while (e && getComputedStyle(e).display === 'inline') e = e.parentElement; return e }
+          const sameLine = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5 * Math.min(a.height, b.height)
+          for (const c of document.querySelectorAll(sel)) {
+            if (!c.getClientRects().length) continue
+            const t = texts(c)
+            for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
+              const [a, b] = [t[i], t[j]]
+              if (a.n.parentElement === b.n.parentElement) continue
+              if (hit(a.b, b.b)) out.push(`overlap: "${a.n.textContent.trim()}" x "${b.n.textContent.trim()}"`)
+              // run together: separate boxes on one line with (almost) no gap, e.g. "GO-LIVE · LUMENPREVIEW · HARBOR"
+              else if (blockOf(a.n) !== blockOf(b.n) && sameLine(a.b, b.b) && Math.max(a.b.left, b.b.left) - Math.min(a.b.right, b.b.right) < 3)
+                out.push(`run together: "${a.n.textContent.trim()}" + "${b.n.textContent.trim()}"`)
+            }
+            for (const e of [c, ...c.querySelectorAll('*')]) {
+              if (!e.clientWidth || !e.textContent.trim() || e.scrollWidth <= e.clientWidth + 1) continue
+              const named = (e.getAttribute('aria-label') || e.title || '').toLowerCase()
+              if (getComputedStyle(e).textOverflow === 'ellipsis' && named.includes(e.textContent.trim().toLowerCase())) continue
+              out.push(`clipped: "${e.textContent.trim()}" ${e.scrollWidth}>${e.clientWidth}`)
+            }
+          }
+          for (const f of document.querySelectorAll('.po .face')) {
+            if (!f.getClientRects().length) continue
+            const left = f.getBoundingClientRect().left
+            for (const { n, b } of texts(f)) if (b.left < left - 1) out.push(`left of face: "${n.textContent.trim()}"`)
+          }
+          return out }""", HEADERS)
+        assert not bad, (where, bad)
 
     # Turn 1 · comparison (right) with 75 / 70 / 65
     ask("options", "comparison", 1)
@@ -160,10 +208,20 @@ with sync_playwright() as runtime:
     ask("compensate", "decisions", 4)
     assert find(".side.left .decisions").count() == 1
     expect(find(".timeline .prop")).to_have_count(2)
+    # N2 · B3: the decision map is a node graph; proposals are dashed until accepted
+    graph = find(".decisions .dm svg")
+    expect(graph.locator(".node")).to_have_count(7)
+    expect(graph.locator(".dn.prop")).to_have_count(2)
+    expect(graph.locator(".dn.prop.on")).to_have_count(0)
+    expect(graph.locator(".de.dashed")).to_have_count(2)
+    header_check("turn 4")
     shot("turn4")
+    n2shot("decision-map-1440")
     accept = label("Accept Run Training in parallel with Migration")
     accept.click()
     expect(find(".timeline .big").first).to_have_text("6 Sep")
+    expect(graph.locator(".dn.prop.on")).to_have_count(1)
+    expect(graph.locator(".node").filter(has_text="Go-live 6 Sep")).to_have_count(1)
     label("Withdraw Run Training in parallel with Migration").click()
     expect(find(".timeline .big").first).to_have_text("27 Sep")
     label("Accept Run Training in parallel with Migration").click()
@@ -220,6 +278,17 @@ with sync_playwright() as runtime:
     expect(sandbox).to_have_attribute("data-status", "done")
     expect(find(".timeline .big").first).to_have_text("6 Sep")
     shot("preview")
+    header_check("preview 1440")
+    n2shot("preview-1440")
+    find(".timeline").screenshot(path=str(n2 / "preview-timeline-1440.png"))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_role("tab").filter(has_text="Board").click()
+    find(".timeline .gro").scroll_into_view_if_needed()
+    header_check("preview 390")
+    n2shot("preview-390")
+    find(".timeline").screenshot(path=str(n2 / "preview-timeline-390.png"))
+    page.get_by_role("tab", name="Chat").click()
+    page.set_viewport_size({"width": 1440, "height": 900})
     find(".scbar .btn").filter(has_text="Discard").click()
     expect(find(".scbar")).to_have_count(0)
     if find(".comparison").get_attribute("data-face") == "full":
@@ -250,7 +319,108 @@ with sync_playwright() as runtime:
         clipped = find(".po .face").evaluate_all("els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.closest('.po').dataset.specimen)")
         assert not clipped, (width, clipped)
         shot(f"w{width}")
+        n2shot(f"board-{width}", full=width == 390)
+        header_check(f"board {width}")
         print("Width", width, "OK")
+
+    # ── N2 · B2 live-call states: the mock with an injected fault; the stored 5-view board restores under each ──
+    def board():
+        return page.evaluate("""() => { const env = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]))
+          const s = JSON.parse(env.state); return JSON.stringify([s.atoms, s.accepted, s.scenarios, s.views]) }""")
+
+    def live(fault):
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.goto(f"http://localhost/?fault={fault}")
+        expect(find(".po[data-view]")).to_have_count(5)
+        expect(find(".foot .prov")).to_have_text(f"mock · fault {fault}")
+        return board(), find(".board").inner_html()
+
+    def unchanged(before, what):
+        assert board() == before[0], f"{what}: stored board changed"
+        assert find(".board").inner_html() == before[1], f"{what}: board DOM changed"
+
+    def ask_text(q):
+        label("Question").fill(q)
+        label("Question").press("Enter")
+
+    def both(name):
+        header_check(f"{name} 1440")
+        n2shot(f"{name}-1440")
+        page.set_viewport_size({"width": 390, "height": 844})
+        header_check(f"{name} 390")
+        n2shot(f"{name}-390")
+        page.set_viewport_size({"width": 1440, "height": 900})
+
+    # provider error: plain words, Retry, board untouched; Retry resends and fails the same way
+    before = live("error")
+    ask_text("What changed since yesterday?")
+    failed = find(".turn.note.failed")
+    expect(failed).to_have_count(1)
+    expect(failed).to_contain_text("Nothing reached the board")
+    expect(failed.get_by_role("button", name="Retry")).to_be_visible()
+    unchanged(before, "provider error")
+    both("error")
+    failed.get_by_role("button", name="Retry").click()
+    expect(failed).to_have_count(2)
+    expect(find(".turn.u").last).to_contain_text("What changed since yesterday?")
+    expect(find(".turn.note.failed").first.get_by_role("button", name="Retry")).to_have_count(0)  # only the latest offers it
+    unchanged(before, "retry")
+    print("Provider error: retry offered, board unchanged")
+
+    # rejected reply: refused at unknown-id, reads as "not applied", the raw reply and the check under the disclosure
+    before = live("reject")
+    tokens = find(".slip.token").count()
+    ask_text("What are our options?")
+    refused = find(".turn.note.refused")
+    expect(refused).to_have_count(1)
+    expect(refused).to_contain_text("The model's reply was not applied.")
+    expect(refused).to_contain_text("CHECK · UNKNOWN ITEM")
+    expect(refused).to_contain_text("not on the board")
+    unchanged(before, "rejected reply")
+    assert find(".slip.token").count() == tokens, "a refused reply places nothing"
+    refused.locator("details.saw summary").click()
+    expect(refused.locator(".rawtext")).to_contain_text("zz-999")
+    expect(refused.locator("details.saw")).to_contain_text("REFUSED AT · UNKNOWN-ID")
+    expect(refused.locator("details.saw")).to_contain_text("QUESTION · What are our options?")
+    both("rejected")
+    print("Rejected reply: not applied, check named, raw reply shown, board unchanged")
+
+    # budget exhausted: calm, distinct, no Retry
+    before = live("budget")
+    ask_text("What changed since yesterday?")
+    spent = find(".turn.note.budget")
+    expect(spent).to_have_count(1)
+    expect(spent).to_contain_text("BUDGET SPENT")
+    expect(spent.get_by_role("button", name="Retry")).to_have_count(0)
+    unchanged(before, "budget")
+    both("budget")
+    print("Budget spent: no retry, board unchanged")
+
+    # waiting: the thinking slit with Cancel; past 5 s it shows the elapsed time; Cancel works while it hangs
+    before = live("hang")
+    ask_text("What changed since yesterday?")
+    wait = find(".slip.wait")
+    expect(wait).to_contain_text("THINKING")
+    expect(label("Question")).to_be_disabled()
+    expect(wait.locator(".el")).to_have_count(0)
+    both("waiting")
+    expect(wait.locator(".el")).to_be_visible(timeout=9000)
+    assert int(wait.locator(".el").inner_text().split()[0]) > 5
+    both("slow")
+    wait.get_by_role("button", name="Cancel").click()
+    expect(wait).to_have_count(0)
+    expect(find(".sysline").last).to_have_text("Cancelled · nothing reached the board")
+    unchanged(before, "cancel")
+    print("Waiting: cancel works while it hangs; elapsed shown past 5 s")
+
+    # slow reply (7 s): elapsed shows, then the reply applies normally
+    live("slow")
+    answers = find(".turn.a").count()
+    ask_text("What are our options?")
+    expect(find(".slip.wait .el")).to_be_visible(timeout=9000)
+    expect(find(".slip.wait")).to_have_count(0, timeout=5000)
+    expect(find(".turn.a")).to_have_count(answers + 1)
+    print("Slow reply: elapsed shown, then applied")
 
     # Reduced motion from the first frame: placement + an announcement, no travel
     rm = browser.new_page(viewport={"width": 1440, "height": 900}, offline=True, reduced_motion="reduce")

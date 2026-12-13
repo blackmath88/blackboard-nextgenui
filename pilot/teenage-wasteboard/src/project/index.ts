@@ -110,6 +110,8 @@ export interface ClaimData {
   readonly id: Id; readonly text: string; readonly point: string; readonly polarity: 'pro' | 'con' | 'neutral'
   readonly source: string; readonly sourceKind: string; readonly status: string; readonly contradicts: Id | null
 }
+/** N2 · B3: conflict labels name the source KIND (host vocabulary over the typed enum), as the north star does. */
+export const SOURCE_KIND: Record<string, string> = { vendor: 'Vendor', reference: 'Reference', user: 'You', requirement: 'Requirement', model: 'Model' }
 export interface EvidenceData {
   readonly kind: 'evidence'; readonly subject: Id | null; readonly subjectLabel: string
   readonly pro: ClaimData[]; readonly con: ClaimData[]
@@ -293,8 +295,63 @@ export const timeline = (state: State, _view: View, sc: Scenario | undefined = o
 }
 
 // ── decisions ──
+// N2 · B3 decision map as a node graph (north-star semantics: solid squares = what is decided, the outcome in the
+// middle; circles = inputs that bear on it; dashed squares = proposals, filled once accepted). Layout in a 360-wide box.
+export interface GraphNode {
+  readonly key: string; readonly kind: 'choice' | 'outcome' | 'input' | 'proposal'
+  readonly label: string; readonly full: string; readonly x: number; readonly y: number
+  readonly on: boolean; readonly late: boolean; readonly tone: 'navy' | 'orange' | 'ink'; readonly ids: ReadonlyArray<Id>
+}
+export interface DecisionGraph {
+  readonly nodes: ReadonlyArray<GraphNode>
+  readonly edges: ReadonlyArray<{ readonly from: string; readonly to: string; readonly dashed: boolean }>
+  readonly height: number
+}
+const GRAPH_LABEL = 17
+const short = (t: string): string => (t.length > GRAPH_LABEL ? `${t.slice(0, GRAPH_LABEL - 1).trimEnd()}…` : t)
+const node = (n: Omit<GraphNode, 'label' | 'on' | 'late' | 'tone'> & Partial<Pick<GraphNode, 'on' | 'late' | 'tone'>>): GraphNode =>
+  ({ on: true, late: false, tone: 'ink', ...n, label: short(n.full) })
+export const decisionGraph = (
+  state: State, items: ReadonlyArray<ProposalData>, context: DecisionsData['context'],
+): DecisionGraph => {
+  const nodes: GraphNode[] = []
+  const edges: { from: string; to: string; dashed: boolean }[] = []
+  const sel = state.accepted.selected
+  if (sel) nodes.push(node({ key: 'choice', kind: 'choice', full: labelOf(state, sel), x: 180, y: 34, ids: [sel] }))
+  const acc = schedule(state, 'accepted')
+  if (isSchedule(acc)) {
+    nodes.push(node({ key: 'outcome', kind: 'outcome', full: `Go-live ${formatDay(acc.launch.date)}`, x: 180, y: 112, late: acc.marginDays < 0, ids: [] }))
+    if (sel) edges.push({ from: 'choice', to: 'outcome', dashed: false })
+  }
+  const hub = isSchedule(acc) ? 'outcome' : sel ? 'choice' : null
+  // what you changed on the board (task assumptions) sits under the outcome it moves
+  context.filter((c) => c.kind === 'assumption').forEach((c, i) => {
+    nodes.push(node({ key: `as-${c.id}`, kind: 'choice', full: c.label, x: 180, y: 190 + i * 70, ids: [c.id] }))
+    if (hub) edges.push({ from: hub, to: `as-${c.id}`, dashed: false })
+  })
+  // inputs: the weighting that ranked the choice, and open conflicts on the chosen subject
+  const weights = atomsOf(state, 'assumption').filter((a) => a.subject && state.atoms[a.subject]?._tag === 'criterion' && state.accepted.assumptions[a.id] !== undefined)
+  if (sel && weights.length && state.views.some((v) => v.specimen === 'comparison')) {
+    nodes.push(node({ key: 'in-weights', kind: 'input', full: 'Your weights', x: 66, y: 34, tone: 'navy', ids: weights.map((w) => w.id) }))
+    edges.push({ from: 'in-weights', to: 'choice', dashed: false })
+  }
+  const ev = state.views.find((v) => v.specimen === 'evidence')
+  const conflict = ev ? evidence(state, ev).conflicts[0] : undefined
+  if (conflict && hub) {
+    nodes.push(node({ key: 'in-conflict', kind: 'input', full: `Conflict: ${conflict.point}`, x: 66, y: 112, tone: 'orange', ids: [conflict.a.id, conflict.b.id] }))
+    edges.push({ from: 'in-conflict', to: hub, dashed: false })
+  }
+  items.forEach((p, i) => {
+    nodes.push(node({ key: `pr-${p.decision}`, kind: 'proposal', full: p.label, x: 306, y: 150 + i * 62, on: p.accepted, ids: [p.decision, ...(p.task ? [p.task] : [])] }))
+    if (hub) edges.push({ from: `pr-${p.decision}`, to: hub, dashed: !p.accepted })
+  })
+  const height = Math.max(236, ...nodes.map((n) => n.y + 34))
+  return { nodes, edges, height }
+}
+
 export interface DecisionsData {
   readonly kind: 'decisions'
+  readonly graph: DecisionGraph
   readonly items: ProposalData[]
   readonly context: ReadonlyArray<{ readonly id: Id; readonly label: string; readonly kind: string }>
   readonly proposedFacts: FactData[]
@@ -316,7 +373,7 @@ export const decisions = (state: State, view: View): DecisionsData => {
     if (q?._tag === 'quantity' && q.status === 'proposed') facts.set(q.id, factData(state, q))
   }
   return {
-    kind: 'decisions', items, context: ctx, proposedFacts: [...facts.values()],
+    kind: 'decisions', graph: decisionGraph(state, items, ctx), items, context: ctx, proposedFacts: [...facts.values()],
     acceptedCount: items.filter((d) => d.accepted).length, proposalCount: items.length,
   }
 }

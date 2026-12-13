@@ -427,14 +427,14 @@ details.saw .lg {
   text-align: left;
   font-size: 12px;
 }
-.gw.preview {
+.gw.gpv {
   margin-top: 22px;
 }
-.gw.preview .bar2 {
+.gw.gpv .bar2 {
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--ink-2);
 }
-.gw.preview .ms {
+.gw.gpv .ms {
   background: none;
   box-shadow: inset 0 0 0 2px var(--ink);
 }
@@ -850,4 +850,214 @@ button.conf::before {
 .gro .mg {
   white-space: normal;
   text-align: right;
+}
+
+/* ── N2 · B1 defects ── */
+/* go-live header: label blocks keep their width; the margin wraps to its own right-aligned line when it does not fit */
+.gro {
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 8px;
+}
+.gro > div {
+  flex: none;
+}
+.gro .mg {
+  flex: 0 1 auto;
+  margin-left: auto;
+  min-width: 10em;
+}
+@media (min-width: 1100px) and (max-width: 1430px) {
+  .gro .mg {
+    max-width: none;
+  }
+  /* narrow lanes: words like "Procurement" fit a card without a mid-word break */
+  .kb.lanes > .kcard {
+    margin: 0 1px;
+    font-size: 11px;
+    padding-left: 5px;
+    padding-right: 3px;
+  }
+  .po .poh .nm {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* ── N2 · B2 live-call states: same slip / mono-label language as the thinking slit ── */
+.slip.wait .sh {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.slip.wait .sh .prov {
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.slip.wait .el {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+.slip.wait .cancel {
+  font: 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--tx2);
+  padding: 4px 2px;
+}
+.slip.wait .slowline {
+  margin: 8px 12px 10px;
+  font-size: 12.5px;
+  color: var(--tx3);
+}
+/* a call that placed nothing: hollow marker, quiet plate, one coloured mono label */
+.mk.off {
+  background: var(--fill2);
+}
+.mk.off::after {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--tx3);
+}
+.turn.note .nt {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 14px 12px;
+}
+.turn.note .nh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--tx3);
+}
+.turn.note .nh b {
+  font-weight: 400;
+  color: var(--tx2);
+}
+.turn.note.refused .nh b {
+  color: var(--orange);
+}
+.turn.note.budget .nh b {
+  color: var(--navy);
+}
+.turn.note p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.turn.note p.nd {
+  font: 10.5px/1.5 var(--mono);
+  color: var(--tx3);
+  overflow-wrap: anywhere;
+}
+.turn.note .nact {
+  margin-top: 10px;
+}
+.turn.note details.saw {
+  text-align: left;
+}
+.turn.note details.saw[open] {
+  background: #fff;
+}
+pre.rawtext {
+  max-height: 220px;
+  overflow: auto;
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--fill);
+  font: 10px/1.45 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--tx2);
+}
+/* footer: the host line plus who answers (label exactly as the host passes it) */
+.dock .foot {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.dock .foot .fine {
+  margin-top: 8px;
+}
+.dock .foot .prov {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tx3);
+}
+.dock .foot .prov i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+/* ── N2 · B3 decision map graph (reference: .dm text / .dm .node in the north-star sheet) ── */
+.dm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  overflow: visible;
+}
+.dm .de {
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+.dm .de.dashed {
+  stroke: var(--plate-3);
+  stroke-dasharray: 3 3;
+}
+.dm .dn {
+  fill: var(--ink);
+}
+.dm .dn.late {
+  fill: var(--orange);
+}
+.dm .dn.navy {
+  fill: var(--navy);
+}
+.dm .dn.orange {
+  fill: var(--orange);
+}
+.dm .dn.prop {
+  fill: var(--plate);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.dm .dn.prop.on {
+  fill: var(--ink);
+  stroke-dasharray: none;
+}
+.dm .node {
+  outline: none;
+}
+.dm .node.lit .dn,
+.dm .node:focus-visible .dn {
+  stroke: #2f6fe4;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.dm .node.lit .dn {
+  stroke: var(--orange);
+}
+.dm .props {
+  margin-top: 6px;
+}
+.dm text {
+  font-size: 9.5px;
 }

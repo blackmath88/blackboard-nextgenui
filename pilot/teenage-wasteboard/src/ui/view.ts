@@ -9,8 +9,9 @@ import { eventLine } from '../store/index.ts'
 import { labelOf, why } from '../why/why.ts'
 import { draftedProject } from '../engine/index.ts'
 import { LiftToBoard } from './lift.ts'
+import { elapsedText, failure, refusal, showElapsed } from '../project/live.ts'
 import {
-  COLOR, LANES, NAME, layout, linkify, memoryWhy, openScenario, project, related, sideOf, summary, titleOf,
+  COLOR, LANES, NAME, SOURCE_KIND, layout, linkify, memoryWhy, openScenario, project, related, sideOf, summary, titleOf, type GraphNode,
   type BarData, type CardData, type ComparisonData, type DecisionsData, type EvidenceData, type FactData, type ProposalData,
   type ScheduleData, type Side, type Slot, type SummaryData, type TasksData, type TimelineData, type ViewData,
 } from '../project/index.ts'
@@ -107,7 +108,7 @@ const evidenceFull = (h: H, ctx: Ctx, d: EvidenceData) =>
     ]),
     ...d.conflicts.map((cf) => h.button([h.Class(`conf${hotIf(ctx, [cf.a.id, cf.b.id])}`), h.AriaLabel(`Conflict on ${cf.point}`), h.OnClick(focusOn([cf.a.id, cf.b.id]))], [
       h.span([h.Class('tag')], ['CONFLICT']),
-      ...[cf.a, cf.b].map((c) => h.span([h.Class('card')], [h.small([], [c.source.toUpperCase()]), c.text])),
+      ...[cf.a, cf.b].map((c) => h.span([h.Class('card'), h.Title(`Source: ${c.source}`)], [h.small([], [(SOURCE_KIND[c.sourceKind] ?? c.sourceKind).toUpperCase()]), c.text])),
     ])),
     ...(d.proposed.length ? [h.div([h.Class('pfacts')], d.proposed.map((c) => h.div([h.Class('lg')], [`PROPOSED · ${c.text} · ${c.source}`])))] : []),
   ])
@@ -137,7 +138,7 @@ const gantt = (h: H, ctx: Ctx, d: TimelineData, s: ScheduleData, opts: { readonl
       ])] : []),
     ])
   }
-  const chart = h.div([h.Class(`gw${opts.live ? '' : ' preview'}`)], [
+  const chart = h.div([h.Class(`gw${opts.live ? '' : ' gpv'}`)], [
     ...d.months.map((m) => h.span([h.Class('mo'), h.Style({ left: pct(m.week, span) })], [m.label])),
     ...s.bars.map(row),
     h.div([h.Class('grow')], [h.span([h.Class('gl')], ['Go-live']), h.span([h.Class(`ms${s.late ? ' late' : ''}`), h.Style({ left: pct(s.launch.week, span) })])]),
@@ -183,18 +184,34 @@ const timelineCompact = (h: H, d: TimelineData) =>
   ])])
 
 // ── faces: decisions ──
-const decisionsFull = (h: H, ctx: Ctx, d: DecisionsData) =>
-  h.div([h.Class('face full')], [
-    h.div([h.Class('decision')], [
-      ...d.context.map((c) => h.button([h.Class(hotIf(ctx, [c.id]).trim()), h.OnClick(focusOn([c.id]))], [c.label])),
-      ...d.items.map((p) => h.keyed('div')(p.decision, [h.Class(p.accepted ? 'agreed' : 'proposed')], [
-        h.span([], [p.label]), h.small([], [`${p.accepted ? 'ACCEPTED' : 'PROPOSAL'} · ${deltaText(p)}`]),
-        h.button([h.Class('btn sm'), h.AriaLabel(`${p.accepted ? 'Withdraw' : 'Accept'} ${p.label} on the decision map`),
-          h.OnClick(p.accepted ? Message.WithdrewDecision({ decision: p.decision }) : Message.AcceptedDecision({ decision: p.decision }))], [h.span([], [p.accepted ? 'Withdraw' : 'Accept'])]),
-      ])),
+// N2 · B3: node graph (semantics from the north-star decision map). Nodes focus their atoms (linked highlight);
+// accept / withdraw stay explicit buttons below the graph, never a click on a node.
+const graphNode = (h: H, ctx: Ctx, n: GraphNode) => {
+  const shape = n.kind === 'input'
+    ? h.circle([h.Attribute('cx', String(n.x)), h.Attribute('cy', String(n.y)), h.Attribute('r', '8'), h.Attribute('class', `dn ${n.tone}`)])
+    : n.kind === 'proposal'
+      ? h.rect([h.Attribute('x', String(n.x - 9)), h.Attribute('y', String(n.y - 9)), h.Attribute('width', '18'), h.Attribute('height', '18'), h.Attribute('rx', '3'), h.Attribute('class', `dn prop${n.on ? ' on' : ''}`)])
+      : h.rect([h.Attribute('x', String(n.x - 10)), h.Attribute('y', String(n.y - 10)), h.Attribute('width', '20'), h.Attribute('height', '20'), h.Attribute('rx', '3'), h.Attribute('class', `dn ${n.kind}${n.late ? ' late' : ''}`)])
+  const what = n.kind === 'proposal' ? (n.on ? 'Accepted proposal' : 'Proposal') : n.kind === 'input' ? 'Input' : 'Decided'
+  return h.keyed('g')(n.key, [
+    h.Attribute('class', `node${hotIf(ctx, n.ids)}`), h.Tabindex(0), h.Role('button'), h.AriaLabel(`${what}: ${n.full}`),
+    h.OnClick(focusOn(n.ids)), h.OnFocus(focusOn(n.ids)),
+  ], [h.title([], [n.full]), shape, h.text([h.Attribute('x', String(n.x)), h.Attribute('y', String(n.y + 22)), h.Attribute('text-anchor', 'middle')], [n.label])])
+}
+const decisionsFull = (h: H, ctx: Ctx, d: DecisionsData) => {
+  const at = new Map(d.graph.nodes.map((n) => [n.key, n]))
+  return h.div([h.Class('face full dm')], [
+    h.svg([h.Attribute('viewBox', `0 0 360 ${d.graph.height}`), h.Attribute('preserveAspectRatio', 'xMidYMin meet'), h.Role('group'), h.AriaLabel('Decision map')], [
+      ...d.graph.edges.map((e) => {
+        const a = at.get(e.from)!, b = at.get(e.to)!
+        return h.line([h.Attribute('x1', String(a.x)), h.Attribute('y1', String(a.y)), h.Attribute('x2', String(b.x)), h.Attribute('y2', String(b.y)), h.Attribute('class', `de${e.dashed ? ' dashed' : ''}`)])
+      }),
+      ...d.graph.nodes.map((n) => graphNode(h, ctx, n)),
     ]),
+    ...(d.items.length ? [h.div([h.Class('props')], d.items.map((p) => proposalRow(h, ctx.model, p, ' on the decision map')))] : []),
     ...(d.proposedFacts.length ? [h.div([h.Class('props')], d.proposedFacts.map((f) => factRow(h, f)))] : []),
   ])
+}
 const decisionsCompact = (h: H, d: DecisionsData) =>
   h.div([h.Class('face compact')], [h.div([h.Class('plain proj')], [
     h.span([h.Class('evd')], d.items.map((p) => h.i([h.Class(p.accepted ? '' : 'o')]))),
@@ -353,15 +370,18 @@ const inline = (h: H, ctx: Ctx, viewId: Id) => {
     h.span([h.Class('tk')], [h.i([h.Style({ background: COLOR[view.specimen] })]), `↗ ${NAME[view.specimen].toUpperCase()}`, h.small([], [`ON THE BOARD · ${where.toUpperCase()}`])]),
   ])
 }
-const packetView = (h: H, e: ChatEntry) => {
-  const p = e.packet
-  if (!p) return h.empty
+const packetLines = (p: NonNullable<ChatEntry['packet']>): string[] => {
   const b = p.board
-  const lines = b
+  return b
     ? [`Board revision ${b.revision} · ${b.atoms.length} facts${b.omitted.length ? ` (${b.omitted.length} omitted)` : ''} · ${b.views.length} views`,
       ...(b.recentHuman.length ? [`Your changes: ${b.recentHuman.join(' · ')}`] : []),
       `Selected: ${b.accepted.selected ?? 'none'}${b.scenario ? ` · preview ${b.scenario.label}` : ''}`, `Focus: ${b.focus.join(', ') || 'none'}`]
     : ['Board context off: no facts, ids, changes or derived values were sent.']
+}
+const packetView = (h: H, e: ChatEntry) => {
+  const p = e.packet
+  if (!p) return h.empty
+  const lines = packetLines(p)
   return h.details([h.Class('saw')], [
     h.summary([], ['What the model saw']),
     h.div([h.Class('lg')], [`QUESTION · ${p.question}`]),
@@ -377,14 +397,73 @@ const entry = (h: H, ctx: Ctx, e: ChatEntry, humanNo: number) => {
       h.div([h.Class('uwrap')], [h.div([h.Class('uctx')], chips.map((x) => h.span([], [x]))), h.div([h.Class('ub')], [e.text]), packetView(h, e)]),
     ])
   }
-  if (e.from === 'system' || e.outcome === 'rejected' || e.outcome === 'dropped') {
-    const text = e.outcome === 'rejected' ? `Reply refused: ${e.rejection ?? 'checks failed'} — board unchanged`
-      : e.outcome === 'dropped' ? `Reply dropped — board unchanged` : e.text
+  if (e.failure !== undefined || (e.from === 'system' && e.outcome === 'rejected')) return failed(h, ctx, e)
+  if (e.outcome === 'rejected') return refused(h, ctx, e)
+  if (e.from === 'system' || e.outcome === 'dropped') {
+    const text = e.outcome === 'dropped' ? 'Cancelled · nothing reached the board' : e.text
     return h.keyed('div')(e.id, [h.Class('turn sys'), h.Role('status')], [h.div([h.Class('gut')]), h.div([h.Class('sysline')], [text])])
   }
   return h.keyed('div')(e.id, [h.Class('turn a')], [
     h.div([h.Class('gut')], [h.span([h.Class('mk')])]),
     h.div([h.Class('body')], [...prose(h, ctx, e.text), ...e.views.map((v) => inline(h, ctx, v))]),
+  ])
+}
+// ── live-call states (host copy from src/project/live.ts; the board is never touched by these entries) ──
+const note = (h: H, e: ChatEntry, cls: string, label: ReadonlyArray<string>, body: ReadonlyArray<ReturnType<H['div']>>) =>
+  h.keyed('div')(e.id, [h.Class(`turn note ${cls}`), h.Role('status')], [
+    h.div([h.Class('gut')], [h.span([h.Class('mk off')])]),
+    h.div([h.Class('body')], [h.div([h.Class('nt')], [
+      h.div([h.Class('nh')], label.map((x, i) => (i === 0 ? h.b([], [x]) : h.span([], [x])))),
+      ...body,
+    ])]),
+  ])
+// The human entry this reply answered (what the model saw), found by position: the nearest human line before it.
+const askedBy = (m: Model, e: ChatEntry): ChatEntry | undefined => {
+  const before = m.chat.slice(0, Math.max(m.chat.indexOf(e), 0))
+  return [...before].reverse().find((x) => x.from === 'human')
+}
+const refused = (h: H, ctx: Ctx, e: ChatEntry) => {
+  const r = refusal(e.rejection)
+  const asked = askedBy(ctx.model, e)
+  return note(h, e, 'refused', ['NOT APPLIED', `CHECK · ${r.name.toUpperCase()}`], [
+    h.p([], [`The model's reply was not applied. ${r.plain}`]),
+    h.p([h.Class('nd')], [`Board unchanged${r.detail ? ` · ${r.detail}` : ''}`]),
+    h.details([h.Class('saw raw')], [
+      h.summary([], ['What the model saw']),
+      ...(asked?.packet ? [h.div([h.Class('lg')], [`QUESTION · ${asked.packet.question}`]), ...packetLines(asked.packet).map((l) => h.div([], [l]))] : []),
+      h.div([h.Class('lg')], ['REPLY AS RECEIVED']),
+      h.pre([h.Class('rawtext'), h.Tabindex(0), h.AriaLabel('Reply as received')], [e.raw ?? '(not recorded)']),
+      h.div([h.Class('lg')], [`REFUSED AT · ${(r.check ?? 'host check').toUpperCase()}`]),
+      h.div([], [r.plain]),
+      ...(r.detail ? [h.div([], [`Detail: ${r.detail}`])] : []),
+    ]),
+  ])
+}
+const failed = (h: H, ctx: Ctx, e: ChatEntry) => {
+  const f = failure(e.failure ?? 'unavailable', e.rejection)
+  const m = ctx.model
+  const last = m.chat.at(-1) === e
+  const offer = last && m.pending === null && m.ui.retry !== null
+  return note(h, e, f.kind === 'budget' ? 'budget' : 'failed', [f.title.toUpperCase(), 'BOARD UNCHANGED'], [
+    h.p([], [f.plain]),
+    ...(f.detail ? [h.p([h.Class('nd')], [f.detail])] : []),
+    ...(offer ? [h.div([h.Class('nact')], [h.button([h.Class('btn sm dark'), h.OnClick(Message.Retried())], [h.span([], ['Retry'])])])] : []),
+  ])
+}
+const waiting = (h: H, m: Model, ticket: NonNullable<Model['pending']>) => {
+  const slow = showElapsed(m.ui.elapsed)
+  return h.keyed('div')(`pending-${ticket.requestId}`, [h.Class('turn a'), h.AriaBusy(true)], [
+    h.div([h.Class('gut')], [h.span([h.Class('mk live')])]),
+    h.div([h.Class('body')], [h.div([h.Class(`slip wait${slow ? ' slow' : ''}`)], [
+      h.div([h.Class('sh')], [
+        h.b([], ['THINKING']),
+        h.span([h.Class('prov')], [m.ui.provider.toUpperCase()]),
+        ...(slow ? [h.span([h.Class('el'), h.Role('timer'), h.AriaLabel(`Waiting ${m.ui.elapsed} seconds`)], [elapsedText(m.ui.elapsed)])] : []),
+        h.button([h.Type('button'), h.Class('cancel plain'), h.OnClick(Message.Cancelled())], ['Cancel']),
+      ]),
+      h.div([h.Class('scan')]),
+      ...(slow ? [h.p([h.Class('slowline')], ['Still waiting for the reply. The board stays as it is until a reply passes the host checks.'])] : []),
+    ])]),
   ])
 }
 const thread = (h: H, ctx: Ctx) => {
@@ -394,10 +473,7 @@ const thread = (h: H, ctx: Ctx) => {
   }
   let n = 0
   const out = m.chat.map((e) => entry(h, ctx, e, e.from === 'human' ? ++n : n))
-  if (m.pending) out.push(h.keyed('div')(`pending-${m.pending.requestId}`, [h.Class('turn a'), h.AriaBusy(true)], [
-    h.div([h.Class('gut')], [h.span([h.Class('mk live')])]),
-    h.div([h.Class('body')], [h.div([h.Class('slip')], [h.div([h.Class('sh')], [h.b([], ['THINKING']), 'MOCK PROVIDER']), h.div([h.Class('scan')])])]),
-  ]))
+  if (m.pending) out.push(waiting(h, m, m.pending))
   return out
 }
 // Your changes since the last question (what the next packet will carry as recent human events).
@@ -436,7 +512,10 @@ const dock = (h: H, ctx: Ctx) => {
           : h.button([h.Type('submit'), h.Class(`send${m.draft.trim() ? ' ready' : ''}`), h.AriaLabel('Send')], ['↑']),
       ]),
     ]),
-    h.div([h.Class('fine'), h.Role('status')], [m.ui.notice || 'Local demo · mock provider · fictional data']),
+    h.div([h.Class('foot')], [
+      h.div([h.Class('fine'), h.Role('status')], [m.ui.notice || 'Local demo · fictional data']),
+      h.span([h.Class('prov'), h.AriaLabel(`Provider ${m.ui.provider}`), h.Title('Who answers questions in this session')], [h.i([]), m.ui.provider]),
+    ]),
   ])])
 }
 const scenarioBar = (h: H, s: State) => {
