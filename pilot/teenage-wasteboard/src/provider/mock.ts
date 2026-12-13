@@ -94,7 +94,8 @@ const options = (p: Packet, b: Board): Reply => {
 }
 
 const against = (p: Packet, b: Board): Reply => {
-  const subject = subjectOption(b)
+  // An option named in the question wins over focus/preview/selection (the reply follows the packet's content).
+  const subject = mentionedEntity(b, p.question) ?? subjectOption(b)
   if (!subject) return clarify(p, tpl('against.noSubject'))
   const claims = ofKind(b, 'claim').filter((c) => c.subject === subject.id && live(c))
   if (claims.length === 0) return clarify(p, tpl('against.noSubject'))

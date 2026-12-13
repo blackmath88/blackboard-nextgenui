@@ -34,7 +34,7 @@
   },
   {
    "key": "terms",
-   "label": "LICENSE"
+   "label": "TERMS"
   }
  ],
  "quantities": [
@@ -440,7 +440,7 @@
   },
   {
    "key": "w-terms",
-   "label": "LICENSE weight",
+   "label": "TERMS weight",
    "subject": "terms",
    "proposed": 1,
    "min": 0,

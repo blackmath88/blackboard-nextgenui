@@ -113,7 +113,7 @@ test('five turns: views, scores and dates through the engine', () => {
   assert.equal(j.tasks.specimen, 'tasks')
   const drafted = j.tasks.refs.map((r) => j.s.atoms[r]!)
   assert.ok(drafted.length >= 3 && drafted.every((t) => t._tag === 'task' && t.subject === lumen && t.status === 'todo'))
-  assert.ok(drafted.some((t) => t._tag === 'task' && t.title === 'Request Lumen sandbox'))
+  assert.ok(drafted.some((t) => t._tag === 'task' && t.title === 'Request Lumen trial access'))
   assert.deepEqual(E.draftedProject(j.s)?.tasks, j.tasks.refs)
 })
 
@@ -128,7 +128,7 @@ test('drafted task ids are stable: the same ids after reload and after later tur
 test('changing my mind across reload: Harbor preview leaves accepted Lumen dates and tasks alone', () => {
   const j = journey()
   let s = ok(E.adoptProject(j.s, NOW))
-  const sandbox = id(s, 'Request Lumen sandbox')
+  const sandbox = id(s, 'Request Lumen trial access')
   s = ok(E.moveTask(s, sandbox, 'done', NOW))
   const accepted = launch(s)
   const tasksBefore = s.accepted.project!.tasks.map((t) => [t, (s.atoms[t] as Extract<Atom, { _tag: 'task' }>).title, s.accepted.taskStatus[t]])

@@ -181,7 +181,7 @@ with sync_playwright() as runtime:
     shot("turn5")
     find(".tasks .btn").filter(has_text="Adopt project").click()
     expect(find(".tasks .adopt")).to_have_count(0)  # wait for the adopted state, not for time
-    sandbox = find('.tasks .kb.lanes:not(.pv) .kcard').filter(has_text="Request Lumen sandbox")
+    sandbox = find('.tasks .kb.lanes:not(.pv) .kcard').filter(has_text="Request Lumen trial access")
     sandbox.focus()
     expect(sandbox).to_be_focused()
     page.keyboard.press("ArrowRight")
@@ -267,6 +267,32 @@ with sync_playwright() as runtime:
     assert rm.locator(".po.comparison").evaluate("e => e.getAnimations().length") == 0
     rm.close()
     print("Reduced motion: placed and announced, no travel")
+
+    # S4 · Second domain: ?fixture=typeface boots the typeface data through the same engine, mock and views
+    s4 = root / "judge" / "S4"
+    s4.mkdir(parents=True, exist_ok=True)
+    tf = browser.new_page(viewport={"width": 1440, "height": 900}, offline=True, reduced_motion="reduce")
+    tf.on("pageerror", lambda err: errors.append(str(err)))
+    tf.route("**/*", serve)
+    tf.goto("http://localhost/?fixture=typeface")
+    tf.evaluate("localStorage.clear()")
+    tf.reload()
+    tf.set_default_timeout(5000)
+    tf.locator(".sug").filter(has_text="options").click()
+    expect(tf.locator('.po[data-specimen="comparison"]')).to_have_count(1)
+    expect(tf.get_by_label("Ledger Mono 80", exact=True)).to_be_visible()
+    expect(tf.get_by_label("Quarry Sans 75", exact=True)).to_be_visible()
+    tf.get_by_label("Ledger Mono 80", exact=True).click()
+    expect(tf.locator(".ctx")).to_contain_text("Selected Ledger Mono")
+    tf.locator(".sug").filter(has_text="against").click()
+    expect(tf.locator('.po[data-specimen="evidence"]')).to_have_count(1)
+    expect(tf.locator(".evidence")).to_contain_text("Web licence capped at 1M views")
+    expect(tf.locator(".turn.u")).to_have_count(2)
+    body = tf.locator("body").inner_text()
+    assert not re.search(r"harbor|lumen|kiln|moodle|semester|migration|sandbox", body, re.I), "typeface board leaks learning-platform words"
+    tf.screenshot(path=str(s4 / "typeface-turn2.png"))
+    tf.close()
+    print("Second domain (typeface): 2 turns, Ledger Mono 80, evidence placed")
     assert not errors, errors
     print("Browser walkthrough OK · 0 page errors")
     browser.close()

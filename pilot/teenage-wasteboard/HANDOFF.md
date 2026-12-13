@@ -1,24 +1,78 @@
-# Teenage Wasteboard · Integration checkpoint
+# Teenage Wasteboard · NIGHT-01 handoff
 
-[Milestone](README.md) · [T3 assignments](T3.md) · [Tracker](https://github.com/blackmath88/blackboard-nextgenui/issues/27)
+[Brief](NIGHT-01.md) · [Contract](CONTRACT.md) · [Run log](RUN-LOG-NIGHT-01.md) · [Reviews](reviews/) · Branch `teenage-wasteboard/night-01` (not merged, no PR)
 
 ## Run
 
-Use Node 24 from this directory. Run `npm ci --ignore-scripts`, then `npm run check` and `npm run dev`. Open http://127.0.0.1:4341/. Select the suggested questions in order. Use fictional input only. The transcript, snapshots, changes and board persist in this browser's local storage. Start over clears this demo's state. Drafts and pending replies are temporary.
+Use Node 24+ from this directory: `npm ci --ignore-scripts`, `npm run check`, `npm run dev` → http://127.0.0.1:4341/.
+Browser suite (offline, Playwright + Chromium): `npx vite build && python tests/browser.py`. Screenshots go to `judge/S3/port/` (git-ignored).
+Second domain: open http://127.0.0.1:4341/?fixture=typeface (Fieldstone / Quarry Sans / Ledger Mono). Same engine, separate storage key.
 
-For the optional offline browser suite, use a Python environment with Playwright and Chromium installed. After building, run `python tests/browser.py`. Set `CHROMIUM` to a local Chromium executable if needed. The suite serves the built files through an offline route and rejects external requests.
+## What changed tonight: a scripted re-enactment became an engine
 
-## What works
+Before (712b086): replies were chosen by step number, and arbitrary questions advanced the same script.
+Now every turn is: **packet → provider → strict decode → host checks → atomic apply → host-computed views and why**.
 
-- Native Foldkit views for summary, comparison, evidence, timeline, decision map and tasks. Vite takes CSS only from the immutable HTML. Inline previews become references when the revision lands. Use the instrument title to expand or collapse, the question mark for rationale and the turn number to return to the conversation.
-- Follow the five-turn script. Weight TEACH at 3, select Lumen, inspect the disputed claim, drag the pilot four weeks and accept parallel training. Move the sandbox task to Done. Pick Harbor on the compact strip, reload and check that the completed task still belongs to Lumen. Numbered snapshots show the board at each answer, before subsequent edits.
-- The pure update handles typed messages. Foldkit commands perform storage, navigation and delayed completion. The fixture uses the request assembled at send time. Sharing off removes the board and chips. Turns requiring context then stop before submission. Changes remain local until the next accepted turn.
-- Six Node tests cover ranking, withholding, stale replies, dates, task identity and invalid data. The offline Chromium suite exercises all five turns at 1440 × 900, including cancel, reopening, proposal undo, pointer and keyboard movement, preview and reload. It checks final horizontal fit at 1920, 1440, 1280 and 390 px with reduced motion. This is a layout smoke test. Full visual and accessibility review remains open.
+| Engine (generic, no domain words; enforced by test) | Fixture / provider data (swappable) |
+|---|---|
+| `src/contract/`: atoms with host-minted ids, layered state (atoms · accepted · scenarios · focus · views), packet + reply schemas with strict decode | `fixtures/learning-platform.json`: the 3 platforms, 4 criteria, scores, claims, tasks, durations, milestones, weights |
+| `src/store/`: load, mint, applyEvent, scenarios, undo, serialize/restore with invariants | `fixtures/typeface-family.json`: second domain (S4) |
+| `src/turn/`: packet (≤6000 B, budget per section, summary-only fallback), checks (identity/stale vs host-captured revision → ids/local refs → legality → quote → consent), loop | `src/provider/mock-replies.json`: intent keywords + reply templates (`{subject}`, `{task}` …) |
+| `src/compute/`: score, schedule (anchored on milestones, bindings for durations), legality, dates, layer | `src/provider/mock.ts`: picks a reply from the **packet content** (question keywords + board), never a turn index |
+| `src/why/`: host-computed why citing recorded facts + "not shown" | `src/provider/live.ts`: loopback-only, unused (LIVE_ROUTE: NONE) |
+| `src/engine/apply.ts`: atomic resolution of reply-local refs (`p#i`, `t#i`, `f#i`) through store minting | |
+| `src/project/` + `src/ui/`: projections and native Foldkit views; north-star CSS reused, never executed | |
 
-## Still open
+The numbers on screen are computed by the host from atoms: Harbor 75 / Lumen 70 / Kiln 65 → TEACH ×3 → Lumen 80; go-live 30 Aug (15 days early) → pilot +4 wks → 27 Sep (13 days late) → parallel training accepted → 6 Sep (8 days early).
 
-- A · Match the reference's lift trajectory, sound, dot display, linked highlighting, precise spacing and compact transitions. The current entrance is a CSS approximation. The decision map is a simple branching layout. Below 1300 px the board wraps below chat. Review phone navigation and focus across all stages.
-- B · Answers use the step number and local state. Arbitrary questions advance the same script. There is no streaming inference, model request or live endpoint. Add the mock transport and validate responses before integration. Keep the provider independent from the UI. The current request includes the full board when enabled. Individual context removal needs a real redaction policy before service use.
-- Coordinator · Wire the transport, previews and approval boundary. Preserve accepted schedule and decision identity separately when adopting a new scenario. Today preview changes derived dates while tasks keep their original platform. Cover updates without a new instrument and an unfamiliar domain. Check visual parity and independent review before closing #27. Alchemy remains optional. No infrastructure is provisioned.
+## Scripted-detection evidence
 
-No T3 worker state is inferred from the presence of these branches. Record verified starts and results separately.
+- `tests/engine/no-turn-index.test.ts`: walks all of `src/` (except `contract/`) and fails on any turn index, step, chat length or seq used to choose output, and on any domain-name literal in code or templates.
+- `tests/turn/no-turn-index.test.ts`: the same for `provider/` + `turn/`.
+- `tests/engine/journey.test.ts`: "same board, different question order → the same intent-driven reply"; "unknown question → prose/clarify, no view".
+- Grep check (wrap-up output below): `grep -rnE "turns?\.length|turnIndex|chat\.length|\bseq\b|\bstep\b" src/{provider,turn,engine,compute,why,store}` finds only fader `step` fields and comments; nothing chooses output. In `src/ui/view.ts`, `chat.length === 0` only switches the empty-conversation state (starter suggestion, "New conversation" title). It never picks a reply, view or layout.
+
+## Changing-my-mind and sixth-question evidence
+
+- `tests/engine/journey.test.ts`, "changing my mind across reload": mark "Request Lumen sandbox" done, then ask to reconsider Harbor. Harbor opens as a **scenario preview**. Accepted Lumen dates, decisions and task statuses stay identical, including after serialize → restore. Discard returns to the accepted board; adoption is a deliberate human event.
+- `tests/engine/journey.test.ts`, "vendor sixth question": "vendor now says the pilot takes 2 weeks" becomes a new **proposed quantity** with source (vendor, reported by you, message id) and verified quote. The old estimate stays accepted, the consequence is shown as a proposal, and the accepted go-live date is unchanged until a human accepts.
+- The browser suite runs the five turns, cancel, reopen, proposal undo, pointer and keyboard task moves, preview, reload, reduced motion and widths 1920/1440/1280/390.
+
+## Parity with the north star, per turn (ref | port pairs in `judge/S3/pairs/`)
+
+| Turn | Matches | Differs |
+|---|---|---|
+| 1 Options | panel frame, faders, dot display, segment scores, ranking, inline slip | port panel docks right instead of hovering over chat; heading "OPTION" vs "PLATFORM"; mock copy is template prose |
+| 2 Evidence | AGAINST/FOR, conflict pill, compact comparison strip | conflict labels show source names, the reference shows source kinds |
+| 3 Timeline | bars, deadline line, go-live block, compact faces; measured lift from the inline slip | port says "15 days early" (host-computed; ref copy says "14 days before"); timeline fills the panel height |
+| mid-lift | port shows the panel in flight from the dimmed inline copy | reference frame shows "Thinking", so there is no ref counterpart |
+| 4 Recovery | timeline proposals with accept/withdraw, pilot handle | decision map is a card summary, not the reference's node graph |
+| 5 Project | left column summary → tasks → decisions, lanes, draft/adopt | port is a draft (8 tasks) until adopted; reference shows adopted (9) |
+| 1280 | surround without stacking or clipping | comparison strip tighter; long titles end in "…" |
+| 390 | chat/board tabs | deliberate: the reference overlaps panels over the chat |
+
+## Reviews
+
+| Slice | Judge | Result |
+|---|---|---|
+| C0 contract | Codex, 2 revise rounds | all blockers fixed, loop closed ([night-01-C0](reviews/night-01-C0.md)) |
+| S1 engine | Codex, 2 revise rounds | 14 blockers fixed with regression tests ([night-01-S1](reviews/night-01-S1.md)) |
+| S3 parity | **UNJUDGED**: Codex usage limit | self-critique, 3 fixes ([night-01-S3](reviews/night-01-S3.md)) |
+| S4 second domain | **UNJUDGED**: self-review | 5 couplings found and fixed generically ([night-01-S4](reviews/night-01-S4.md)) |
+
+## What is unverified
+
+- **No live model.** LIVE_ROUTE was NONE: every reply comes from the mock. Whether a real model produces legal, quote-verified replies inside the 6000-byte packet is untested.
+- **S3 and later slices have no independent judge.** Codex hit its usage limit at 01:14.
+- Visual parity was checked by eye on screenshots; no pixel diff and no screen-reader pass.
+- Known gaps (run log): no scenario-only tasks; a reply cannot open a scenario (a human control does); quantity proposals drop point/text; no `omittedCount` field in the contract; same-source claim supersession is not linked; decision-map graph.
+
+## Next three slices
+
+1. **Live route:** name a loopback LIVE_ROUTE, run the same packets through `src/provider/live.ts`, and score legality/quote pass rates against the mock's journey.
+2. **Chat-as-margin comparison:** the same engine with the board as the primary surface and chat as a margin; compare task completion and followability of the lift.
+3. **Second domain live:** run `fixtures/typeface-family.json` with the live provider and no template help.
+
+## Wrap-up check output
+
+WRAPUP_OUTPUT

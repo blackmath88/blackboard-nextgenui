@@ -74,11 +74,18 @@ const tier = (a: PacketAtom, hot: ReadonlySet<string>, graph: ReadonlySet<string
     : hot.has(a.id) || (a.subject !== null && hot.has(a.subject) && a.kind !== 'task' && !isScore(a)) ? 1
       : a.kind === 'quantity' || a.kind === 'assumption' || a.kind === 'task' ? 2 : 3
 
-export const buildBoard = (state: State): Board => {
+// Options the question names (word match on the normalised label) count as hot: the packet carries what was asked about.
+const namedInQuestion = (state: State, question: string): string[] => {
+  const q = ` ${question.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase()} `
+  return Object.values(state.atoms).filter((a) => a._tag === 'entity')
+    .filter((a) => q.includes(` ${a.label.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase()} `)).map((a) => a.id)
+}
+
+export const buildBoard = (state: State, question = ''): Board => {
   const open = state.scenarios.at(-1) ?? null
   const graph = graphTasks(state)
   const hot = new Set<string>([
-    ...state.focus, ...graph,
+    ...state.focus, ...graph, ...namedInQuestion(state, question),
     ...[state.accepted.selected, open?.patch.selected ?? null].filter((x): x is string => x !== null),
     // project work whose status the human tracks: adopted, recorded, previewed and drafted tasks
     ...(state.accepted.project?.tasks ?? []), ...Object.keys(state.accepted.taskStatus), ...(open?.tasks ?? []),
@@ -172,7 +179,7 @@ export const buildPacket = (
     while (excessOf(packet) > 0 && packet.question.length > 0) packet = { ...packet, question: packet.question.slice(0, Math.floor(packet.question.length / 2)) }
     return packet
   }
-  let board = buildBoard(state)
+  let board = buildBoard(state, question)
   // Section budgets: host lines, views, accepted decisions, assumptions (all dropped items listed in `omitted`).
   const over = (b: Board, budget: number, part: (x: Board) => unknown) => bytes(part(b)) - budget
   let x: number

@@ -5,7 +5,8 @@ import { Effect, Queue, Result, Schema as S, Stream } from 'effect'
 import { Command, Subscription } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 import type { Return } from 'foldkit/update'
-import data from '../fixtures/learning-platform.json' with { type: 'json' }
+import learningPlatform from '../fixtures/learning-platform.json' with { type: 'json' }
+import typefaceFamily from '../fixtures/typeface-family.json' with { type: 'json' }
 import { ChatEntry, Message, Model, type Ticket } from './app.ts'
 import type { Id } from './contract/atoms.ts'
 import type { State } from './contract/state.ts'
@@ -18,7 +19,19 @@ import { restore as restoreState, serialize } from './store/index.ts'
 
 export { Message, Model } from './app.ts'
 
-export const STORAGE_KEY = 'blackboard.teenage-wasteboard.v2'
+// Boot fixture: `?fixture=<name>` picks one of these data files (default learning-platform). Read once at module load
+// (the edge); each fixture keeps its own storage key so the boards never restore into each other.
+export const FIXTURES = { 'learning-platform': learningPlatform, typeface: typefaceFamily } as const
+export type FixtureName = keyof typeof FIXTURES
+export const fixtureFrom = (search: string): FixtureName => {
+  const name = new URLSearchParams(search).get('fixture')
+  return name !== null && name in FIXTURES ? (name as FixtureName) : 'learning-platform'
+}
+export const storageKey = (name: FixtureName): string =>
+  name === 'learning-platform' ? 'blackboard.teenage-wasteboard.v2' : `blackboard.teenage-wasteboard.v2.${name}`
+const BOOT: FixtureName = fixtureFrom(typeof location === 'undefined' ? '' : location.search)
+const data = FIXTURES[BOOT]
+export const STORAGE_KEY = storageKey(BOOT)
 type UpdateReturn = Return<Model, Message>
 
 // ── PERSISTENCE (envelope: serialized store state + chat + seq; restore validates schema/invariants only) ──
@@ -43,10 +56,10 @@ const fresh = (state: State, reducedMotion: boolean): Model => ({
 })
 
 /** Boot from storage when it restores, else from the fixture. `now` and the media flag are read at the edge (main.ts). */
-export const init = (stored: string | null, reducedMotion: boolean, now: string): UpdateReturn => {
+export const init = (stored: string | null, reducedMotion: boolean, now: string, fixture: FixtureName = BOOT): UpdateReturn => {
   const restored = decodeEnvelope(stored)
   return restored === null
-    ? { model: fresh(Engine.boot(data, now), reducedMotion) }
+    ? { model: fresh(Engine.boot(FIXTURES[fixture], now), reducedMotion) }
     : { model: { ...fresh(restored.state, reducedMotion), chat: restored.chat, seq: restored.seq } }
 }
 

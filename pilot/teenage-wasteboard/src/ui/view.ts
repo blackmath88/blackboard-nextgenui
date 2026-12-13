@@ -100,7 +100,8 @@ const claimCard = (h: H, ctx: Ctx, c: EvidenceData['pro'][number], cls: string) 
   h.button([h.Class(`card ${cls}${hotIf(ctx, [c.id])}`), h.OnClick(focusOn([c.id, ...(c.contradicts ? [c.contradicts] : [])])), h.Title(`Source: ${c.source}`)], [c.text])
 const evidenceFull = (h: H, ctx: Ctx, d: EvidenceData) =>
   h.div([h.Class('face full')], [
-    h.div([h.Class('ev')], [
+    // Only undisputed claims sit in AGAINST/FOR; with none, empty headers would read as labels for the conflict below.
+    d.con.length + d.pro.length === 0 ? h.empty : h.div([h.Class('ev')], [
       h.div([], [h.h4([], ['AGAINST']), ...d.con.map((c) => claimCard(h, ctx, c, 'neg'))]),
       h.div([], [h.h4([], ['FOR']), ...d.pro.map((c) => claimCard(h, ctx, c, 'pos'))]),
     ]),
@@ -419,7 +420,7 @@ const recentHumanLines = (m: Model): string[] => {
 const dock = (h: H, ctx: Ctx) => {
   const m = ctx.model, s = ctx.state
   const lastModel = [...m.chat].reverse().find((e) => e.from === 'model')
-  const sugs = m.pending ? [] : (lastModel?.suggestions ?? (m.chat.length === 0 ? ['What are our options for a new learning platform?'] : []))
+  const sugs = m.pending ? [] : (lastModel?.suggestions ?? (m.chat.length === 0 ? ['What are our options?'] : []))
   const changes = s.sharing ? recentHumanLines(m) : []
   return h.div([h.Class('dock')], [h.div([h.Class('in')], [
     ...(sugs.length ? [h.div([h.Class('sugs')], sugs.map((t) => h.button([h.Class('sug'), h.OnClick(Message.PickedSuggestion({ text: t }))], [t])))] : []),

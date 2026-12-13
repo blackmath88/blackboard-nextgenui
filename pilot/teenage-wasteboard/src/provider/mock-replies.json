@@ -29,7 +29,7 @@
     ],
     "plan": { "prose": "{titleCountWord} draft tasks for {subject}, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.", "suggestions": [] },
     "plan.none": { "prose": "Which option should the project plan be for? Select one on the board first." },
-    "planTitles": { "lead": ["Request {subject} sandbox", "Confirm requirements with {subject}"], "perTask": "Prepare {task}", "perDispute": "Verify “{text}”", "tail": ["Assign owners"] },
+    "planTitles": { "lead": ["Request {subject} trial access", "Confirm requirements with {subject}"], "perTask": "Prepare {task}", "perDispute": "Verify “{text}”", "tail": ["Assign owners"] },
     "reconsider": { "prose": "{target} can be opened as a preview beside {subject}.\n\nThe accepted choice, its dates and its tasks stay as they are until you adopt the preview.", "suggestions": ["Preview {target}"] },
     "reconsider.same": { "prose": "{target} is already your selected option." },
     "reconsider.noSelection": { "prose": "Nothing is selected yet. Choose {target} on the board to plan with it." },
