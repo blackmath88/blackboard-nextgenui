@@ -56,7 +56,7 @@ const decodeEnvelope = (raw: string | null): { state: State; chat: ReadonlyArray
 // ── INIT ──
 const fresh = (state: State, reducedMotion: boolean): Model => ({
   state, chat: [], pending: null, draft: '', seq: 0,
-  ui: { focus: [], why: null, lifting: null, tab: 'chat', notice: '', reducedMotion, compact: {}, drag: null, provider: PROVIDER_LABEL, elapsed: 0, retry: null },
+  ui: { focus: [], why: null, lifting: null, tab: 'chat', notice: '', reducedMotion, compact: {}, drag: null, provider: PROVIDER_LABEL, elapsed: 0, settled: null, retry: null },
 })
 
 /** Boot from storage when it restores, else from the fixture. `now` and the media flag are read at the edge (main.ts). */
@@ -152,7 +152,7 @@ const send = (model: Model, question: string): UpdateReturn => {
     pending: () => sent.ticket,
     draft: () => '',
     seq: () => n,
-    ui: (ui) => ({ ...ui, notice: '', why: null, elapsed: 0, retry: null }),
+    ui: (ui) => ({ ...ui, notice: '', why: null, elapsed: 0, settled: null, retry: null }),
   })
   return { model: next, commands: [RequestReply({ packet: sent.packet })] }
 }
@@ -187,7 +187,7 @@ const gotReply = (model: Model, ticket: Ticket, raw: unknown): UpdateReturn => {
     state: () => state,
     chat: (chat) => (o.kind === 'dropped' ? chat : [...chat, line]),
     pending: () => null,
-    ui: (ui) => ({ ...ui, lifting: ui.reducedMotion ? null : (views[0] ?? null) }),
+    ui: (ui) => ({ ...ui, lifting: ui.reducedMotion ? null : (views[0] ?? null), settled: ticket.requestId }),
   })
   return save(next)
 }
@@ -204,7 +204,7 @@ export const update = (model: Model, message: Message): UpdateReturn => {
         state: () => Engine.cancel(s),
         pending: () => null,
         chat: (chat) => [...chat, entry(`${model.pending!.replyId}-x`, 'system', 'Cancelled', now, { outcome: 'dropped' })],
-        ui: (ui) => ({ ...ui, elapsed: 0 }),
+        ui: (ui) => ({ ...ui, elapsed: 0, settled: model.pending!.requestId }),
       })),
     GotReply: ({ requestId, raw }) =>
       model.pending === null || model.pending.requestId !== requestId ? { model } : gotReply(model, model.pending, raw),
@@ -213,7 +213,7 @@ export const update = (model: Model, message: Message): UpdateReturn => {
         state: () => Engine.cancel(s),
         pending: () => null,
         chat: (chat) => [...chat, entry(model.pending!.replyId, 'system', '', now, { outcome: 'rejected', rejection: `provider: ${reason}`, failure: kind })],
-        ui: (ui) => ({ ...ui, retry: kind === 'budget' || kind === 'config' ? null : model.pending!.question }),
+        ui: (ui) => ({ ...ui, settled: requestId, retry: kind === 'budget' || kind === 'config' ? null : model.pending!.question }),
       })),
     Ticked: ({ requestId }) =>
       model.pending?.requestId !== requestId ? { model } : { model: modifyFields(model, { ui: (ui) => ({ ...ui, elapsed: ui.elapsed + 1 }) }) },

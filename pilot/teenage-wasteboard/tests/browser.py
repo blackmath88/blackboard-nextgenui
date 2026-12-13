@@ -469,6 +469,13 @@ with sync_playwright() as runtime:
     expect(elsewhere).to_be_focused()  # the reply landed; focus the user moved stays on the board control
     print("Slow reply: elapsed shown, then applied; focus moved to the board stays there")
 
+    # Reload a conversation that ends in a reply: no question ended in THIS session, so focus is not pulled anywhere
+    page.reload()
+    expect(find(".turn.a").first).to_be_visible()
+    page.wait_for_timeout(300)  # give a (wrong) mount-time focus a chance to happen
+    assert page.evaluate("document.activeElement === document.body"), "reload must not move focus into the composer"
+    print("Reload: restored conversation leaves focus alone")
+
     # Reduced motion from the first frame: placement + an announcement, no travel
     rm = browser.new_page(viewport={"width": 1440, "height": 900}, offline=True, reduced_motion="reduce")
     rm.on("pageerror", lambda err: errors.append(str(err)))

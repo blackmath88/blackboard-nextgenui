@@ -503,9 +503,9 @@ const dock = (h: H, ctx: Ctx) => {
   const lastModel = [...m.chat].reverse().find((e) => e.from === 'model')
   const sugs = m.pending ? [] : (lastModel?.suggestions ?? (m.chat.length === 0 ? ['What are our options?'] : []))
   const changes = s.sharing ? recentHumanLines(m) : []
-  // The latest entry that ended a question (reply, refusal, failure or cancel); its id keys the field.
-  const tail = m.chat.at(-1)
-  const settled = m.pending === null && tail !== undefined && tail.from !== 'human' ? tail.id : null
+  // A question that ended in this session (reply, refusal, failure or cancel) keys the field; after a reload it is null,
+  // so a restored conversation never pulls focus into the composer.
+  const settled = m.pending === null ? m.ui.settled : null
   return h.div([h.Class('dock')], [h.div([h.Class('in')], [
     ...(sugs.length ? [h.div([h.Class('sugs')], sugs.map((t) => h.button([h.Class('sug'), h.OnClick(Message.PickedSuggestion({ text: t }))], [t])))] : []),
     h.form([h.Class('composer'), h.OnSubmit(Message.Sent())], [

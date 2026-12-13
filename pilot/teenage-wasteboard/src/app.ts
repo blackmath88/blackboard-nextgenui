@@ -50,6 +50,7 @@ export const Model = S.Struct({
     drag: S.NullOr(Id), // task being dragged between lanes (pointer); keyboard moves need no drag state
     provider: S.String, // N2 · footer indicator from src/provider/select.ts (`mock`, `live · <model>`); display only
     elapsed: S.Number, // N2 · whole seconds since the pending question was sent (wall clock ticks; display only)
+    settled: S.NullOr(S.String), // N2 · request id of a question that ended in THIS session (not persisted): focus handoff
     retry: S.NullOr(S.String), // N2 · the question whose provider call failed, offered as "Retry" (board untouched)
   }),
 })
