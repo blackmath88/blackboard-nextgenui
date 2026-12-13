@@ -1,14 +1,17 @@
 """Offline walkthrough of the built app (run `npx vite build` first; Playwright Python + Chromium).
-Five turns through the engine via suggestion caps; the numbers come from host computation. Screenshots → judge/S2/."""
+Five turns through the engine via suggestion caps; the numbers come from host computation. Screenshots → judge/S3/port/.
+Every wait is on state (attributes, counts, focus), never on a fixed delay — except the one mid-lift frame."""
 from os import environ
 from pathlib import Path
 from urllib.parse import urlparse
+
+import re
 
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 dist = root / "dist"
-shots = root / "judge" / "S2"
+shots = root / "judge" / "S3" / "port"
 shots.mkdir(parents=True, exist_ok=True)
 errors = []
 
@@ -35,15 +38,45 @@ with sync_playwright() as runtime:
     find = page.locator
     label = lambda text: page.get_by_label(text, exact=True)
 
+    SIDES = {"comparison": "right", "evidence": "right", "timeline": "right", "decisions": "left", "tasks": "left"}
     NAMES = {"comparison": "COMPARISON", "evidence": "EVIDENCE", "timeline": "TIMELINE", "decisions": "DECISION MAP", "tasks": "PROJECT"}
 
-    def ask(cap, specimen, turn):
+    def ask(cap, specimen, turn, midlift=None):
         find(".sug").filter(has_text=cap).click()
-        expect(find(f'.po[data-specimen="{specimen}"]')).to_have_count(1)
-        expect(find(".slip.token").filter(has_text=NAMES[specimen])).to_have_count(1)
+        # the measured lift: the inline specimen is the origin, the board panel travels (transform) and lands
+        expect(find(".slip.lifting.departed")).to_have_count(1)
+        panel = find(f'.po[data-specimen="{specimen}"]')
+        expect(panel).to_have_count(1)
+        moving = panel.evaluate("e => e.getAnimations().length > 0 && getComputedStyle(e).transform !== 'none'")
+        assert moving, f"{specimen}: the panel travels from the inline rect"
+        if midlift:
+            page.wait_for_timeout(midlift)  # the only timed wait: a frame inside the 680 ms flight
+            shot(f"turn{turn}-midlift")
+        expect(find(".po.lift")).to_have_count(0)  # Landed came back from the Mount
+        expect(find(".slip.lifting")).to_have_count(0)
+        expect(find(".slip.token").filter(has_text=NAMES[specimen])).to_have_count(1)  # the return token stays in chat
         expect(find(".turn.u")).to_have_count(turn)
-        page.wait_for_timeout(800)  # let the lift finish before the screenshot
-        print("Turn", turn, specimen, "on the board")
+        expect(find(".announce")).to_contain_text(f"on the board, {SIDES[specimen]}")
+        assert panel.evaluate("e => getComputedStyle(e).transform") == "none"
+        print("Turn", turn, specimen, "landed")
+
+    def focus_path():
+        # Focus path: chat → suggestions → board views, with a visible ring
+        find(".turn.u").last.focus()
+        regions = []
+        for _ in range(160):
+            page.keyboard.press("Tab")
+            region = page.evaluate("""() => { const a = document.activeElement
+              return a.closest('.sugs') ? 'sugs' : a.closest('.composer') ? 'composer' : a.closest('.thread') ? 'chat' : a.closest('.board') ? 'board' : 'other' }""")
+            regions.append(region)
+            if region == "board":
+                ring = page.evaluate("() => { const a = document.activeElement, s = getComputedStyle(a); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 }")
+                assert ring, "focused board element shows a ring"
+                break
+        seq = [r for i, r in enumerate(regions) if i == 0 or r != regions[i - 1]]
+        assert seq[-1] == "board" and "sugs" in seq and seq.index("sugs") < seq.index("board"), seq
+        assert seq[0] == "chat" and seq.index("chat") < seq.index("sugs"), seq
+        print("Focus path", " → ".join(seq))
 
     def shot(name):
         page.screenshot(path=str(shots / f"{name}.png"))
@@ -57,6 +90,7 @@ with sync_playwright() as runtime:
     expect(find(".comparison")).to_have_attribute("data-face", "full")
     assert find(".side.right .comparison").count() == 1, "comparison sits on the right (from its specimen)"
     shot("turn1")
+    focus_path()
     # weight → 80, select Lumen
     label("TEACH").press("End")
     expect(label("Lumen 80")).to_be_visible()
@@ -82,17 +116,27 @@ with sync_playwright() as runtime:
     find(".turn.a .ent").filter(has_text="Lumen").first.click()
     expect(find(".comparison .pill.lit")).to_have_count(1)
     shot("turn2")
-    # compact ↔ full keeps the weights
-    find(".comparison .nm").click()
+    # compact ↔ full on the same object keeps the weights and the focus (presentation only: no store event)
+    stored = lambda: page.evaluate("localStorage.getItem(Object.keys(localStorage)[0])")
+    before = stored()
+    toggle = find(".comparison .nm")
+    toggle.focus()
+    page.keyboard.press("Enter")
     expect(find(".comparison")).to_have_attribute("data-face", "full")
     expect(find(".comparison .wts .lg").filter(has_text="TEACH")).to_contain_text("×3.0")
-    find(".comparison .nm").click()
+    expect(label("TEACH")).to_have_value("3")
+    expect(toggle).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(find(".comparison")).to_have_attribute("data-face", "compact")
+    expect(toggle).to_be_focused()
+    expect(label("Lumen 80")).to_be_visible()
+    assert stored() == before, "compact/full writes no store event"
     # the human entry shows what the model saw
     find(".saw summary").first.click()
     expect(find(".saw").first).to_contain_text("Board revision")
 
     # Turn 3 · timeline (right): 30 Aug
-    ask("deadline", "timeline", 3)
+    ask("deadline", "timeline", 3, midlift=150)
     expect(find(".timeline .big").first).to_have_text("30 Aug")
     expect(find(".timeline .mg")).to_contain_text("15 DAYS EARLY")
     shot("turn3")
@@ -105,7 +149,8 @@ with sync_playwright() as runtime:
     page.mouse.move(x + bar["width"] * 4 / 6, y, steps=12)
     page.mouse.up()
     expect(find(".timeline .big").first).to_have_text("27 Sep")
-    # keyboard arrows on the same assumption
+    # keyboard arrows on the same assumption; the value text carries the date
+    expect(label("Pilot shift in weeks")).to_have_attribute("aria-valuetext", re.compile(r"\+4 weeks .* go-live 27 Sep"))
     label("Pilot shift in weeks").press("ArrowRight")
     expect(find(".timeline .big").first).not_to_have_text("27 Sep")
     label("Pilot shift in weeks").press("ArrowLeft")
@@ -135,13 +180,33 @@ with sync_playwright() as runtime:
     assert cards.count() >= 5, cards.count()
     shot("turn5")
     find(".tasks .btn").filter(has_text="Adopt project").click()
-    sandbox = find(".tasks .kcard").filter(has_text="Request Lumen sandbox")
+    expect(find(".tasks .adopt")).to_have_count(0)  # wait for the adopted state, not for time
+    sandbox = find('.tasks .kb.lanes:not(.pv) .kcard').filter(has_text="Request Lumen sandbox")
     sandbox.focus()
+    expect(sandbox).to_be_focused()
     page.keyboard.press("ArrowRight")
-    expect(find(".tasks .kb").first.locator(".kc").nth(1)).to_contain_text("Request Lumen sandbox")
-    label("Move Request Lumen sandbox").select_option("done")
-    done = find(".tasks .kb").first.locator(".kc").nth(2)
-    expect(done).to_contain_text("Request Lumen sandbox")
+    expect(sandbox).to_have_attribute("data-status", "doing")
+    expect(sandbox).to_be_focused()  # same element, new lane: focus stays on the moved card
+    page.keyboard.press("ArrowRight")
+    expect(sandbox).to_have_attribute("data-status", "done")
+    expect(sandbox).to_be_focused()
+    page.keyboard.press("ArrowLeft")
+    expect(sandbox).to_have_attribute("data-status", "doing")
+    page.keyboard.press("ArrowRight")
+    expect(sandbox).to_have_attribute("data-status", "done")
+    # pointer drag between lanes (DraggedTask → MovedTask)
+    other = find('.tasks .kb.lanes:not(.pv) .kcard[data-status="todo"]').first
+    other_id = other.get_attribute("data-task")
+    src, dst = other.bounding_box(), find(".tasks .kb.lanes:not(.pv) .kh").nth(1).bounding_box()
+    page.mouse.move(src["x"] + 12, src["y"] + 10)
+    page.mouse.down()
+    page.mouse.move(src["x"] + 30, src["y"] + 24, steps=4)
+    expect(find(".tasks .kcard.dragged")).to_have_count(1)  # DraggedTask is in the model before the drop
+    page.mouse.move(dst["x"] + dst["width"] / 2, dst["y"] + dst["height"] / 2, steps=8)
+    page.mouse.up()
+    expect(find(f'.tasks .kcard[data-task="{other_id}"]')).to_have_attribute("data-status", "doing")
+    expect(find(".tasks .kcard.dragged")).to_have_count(0)
+    done = sandbox
 
     # Changing my mind: Harbor is a preview; accepted dates and tasks unchanged; survives reload
     find(".comparison .nm").click()  # full face carries the deliberate preview control
@@ -149,33 +214,59 @@ with sync_playwright() as runtime:
     expect(find(".comparison .pvtag")).to_have_count(3)
     expect(find(".scbar")).to_contain_text("Harbor")
     expect(find(".timeline .big").first).to_have_text("6 Sep")
-    expect(done).to_contain_text("Request Lumen sandbox")
+    expect(done).to_have_attribute("data-status", "done")
     page.reload()
     expect(find(".scbar")).to_contain_text("Harbor")
-    expect(find(".tasks .kb").first.locator(".kc").nth(2)).to_contain_text("Request Lumen sandbox")
+    expect(sandbox).to_have_attribute("data-status", "done")
     expect(find(".timeline .big").first).to_have_text("6 Sep")
     shot("preview")
     find(".scbar .btn").filter(has_text="Discard").click()
     expect(find(".scbar")).to_have_count(0)
-    find(".comparison .nm").click()
+    if find(".comparison").get_attribute("data-face") == "full":
+        find(".comparison .nm").click()
+        expect(find(".comparison")).to_have_attribute("data-face", "compact")
 
-    # Widths: no clipping; narrow uses chat/board tabs
+    # Widths: surround down to 1280 (no clipping, no overlap, no stacking); 390 uses chat/board tabs
     page.emulate_media(reduced_motion="reduce")
     for width, height in [(1920, 1080), (1440, 900), (1280, 800), (390, 844)]:
         page.set_viewport_size({"width": width, "height": height})
-        page.wait_for_timeout(200)
+        expect(find(".po[data-view]")).to_have_count(5)
         if width == 390:
             page.get_by_role("tab", name="Chat").click()
             expect(find(".chat")).to_be_visible()
+            expect(find(".board")).to_be_hidden()
             shot("w390-chat")
             page.get_by_role("tab").filter(has_text="Board").click()
             expect(find(".board")).to_be_visible()
-        expect(find(".po[data-view]")).to_have_count(5)
+            expect(find(".chat")).to_be_hidden()
+        else:
+            boxes = page.evaluate("""() => { const r = e => e.getBoundingClientRect()
+              const chat = r(document.querySelector('.chat'))
+              return [...document.querySelectorAll('.po.on')].map(p => { const b = r(p)
+                return { s: p.dataset.specimen || 'memory', overlap: b.right > chat.left && b.left < chat.right, out: b.left < 0 || b.right > innerWidth, below: b.top > chat.bottom } }) }""")
+            bad = [b for b in boxes if b["overlap"] or b["out"] or b["below"]]
+            assert not bad, (width, bad)  # surround: chat centred, boards on its sides
         assert page.evaluate("document.documentElement.scrollWidth") <= width, width
         clipped = find(".po .face").evaluate_all("els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.closest('.po').dataset.specimen)")
         assert not clipped, (width, clipped)
         shot(f"w{width}")
         print("Width", width, "OK")
+
+    # Reduced motion from the first frame: placement + an announcement, no travel
+    rm = browser.new_page(viewport={"width": 1440, "height": 900}, offline=True, reduced_motion="reduce")
+    rm.on("pageerror", lambda err: errors.append(str(err)))
+    rm.route("**/*", serve)
+    rm.goto("http://localhost/")
+    rm.evaluate("localStorage.clear()")
+    rm.reload()
+    rm.locator(".sug").first.click()
+    expect(rm.locator('.po[data-specimen="comparison"]')).to_have_count(1)
+    expect(rm.locator(".announce")).to_have_text("Comparison placed on the board, right")
+    expect(rm.locator(".slip.token")).to_have_count(1)
+    assert rm.locator(".slip.lifting").count() == 0 and rm.locator(".po.lift, .po.flying").count() == 0
+    assert rm.locator(".po.comparison").evaluate("e => e.getAnimations().length") == 0
+    rm.close()
+    print("Reduced motion: placed and announced, no travel")
     assert not errors, errors
     print("Browser walkthrough OK · 0 page errors")
     browser.close()

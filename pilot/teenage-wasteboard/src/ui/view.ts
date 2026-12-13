@@ -8,9 +8,10 @@ import type { State, View } from '../contract/state.ts'
 import { eventLine } from '../store/index.ts'
 import { labelOf, why } from '../why/why.ts'
 import { draftedProject } from '../engine/index.ts'
+import { LiftToBoard } from './lift.ts'
 import {
-  COLOR, LANES, NAME, layout, linkify, openScenario, project, related, sideOf, summary, titleOf,
-  type BarData, type ComparisonData, type DecisionsData, type EvidenceData, type FactData, type LaneData, type ProposalData,
+  COLOR, LANES, NAME, layout, linkify, memoryWhy, openScenario, project, related, sideOf, summary, titleOf,
+  type BarData, type CardData, type ComparisonData, type DecisionsData, type EvidenceData, type FactData, type ProposalData,
   type ScheduleData, type Side, type Slot, type SummaryData, type TasksData, type TimelineData, type ViewData,
 } from '../project/index.ts'
 
@@ -96,15 +97,15 @@ const comparisonCompact = (h: H, ctx: Ctx, d: ComparisonData) =>
 
 // ── faces: evidence ──
 const claimCard = (h: H, ctx: Ctx, c: EvidenceData['pro'][number], cls: string) =>
-  h.button([h.Class(`card plain ${cls}${hotIf(ctx, [c.id])}`), h.OnClick(focusOn([c.id, ...(c.contradicts ? [c.contradicts] : [])])), h.Title(`Source: ${c.source}`)], [c.text])
+  h.button([h.Class(`card ${cls}${hotIf(ctx, [c.id])}`), h.OnClick(focusOn([c.id, ...(c.contradicts ? [c.contradicts] : [])])), h.Title(`Source: ${c.source}`)], [c.text])
 const evidenceFull = (h: H, ctx: Ctx, d: EvidenceData) =>
   h.div([h.Class('face full')], [
     h.div([h.Class('ev')], [
-      h.div([], [h.h4([], ['FOR']), ...d.pro.map((c) => claimCard(h, ctx, c, 'pos'))]),
       h.div([], [h.h4([], ['AGAINST']), ...d.con.map((c) => claimCard(h, ctx, c, 'neg'))]),
+      h.div([], [h.h4([], ['FOR']), ...d.pro.map((c) => claimCard(h, ctx, c, 'pos'))]),
     ]),
-    ...d.conflicts.map((cf) => h.button([h.Class(`conf plain${hotIf(ctx, [cf.a.id, cf.b.id])}`), h.AriaLabel(`Conflict on ${cf.point}`), h.OnClick(focusOn([cf.a.id, cf.b.id]))], [
-      h.span([h.Class('tag')], [`CONFLICT · ${cf.point.toUpperCase()}`]),
+    ...d.conflicts.map((cf) => h.button([h.Class(`conf${hotIf(ctx, [cf.a.id, cf.b.id])}`), h.AriaLabel(`Conflict on ${cf.point}`), h.OnClick(focusOn([cf.a.id, cf.b.id]))], [
+      h.span([h.Class('tag')], ['CONFLICT']),
       ...[cf.a, cf.b].map((c) => h.span([h.Class('card')], [h.small([], [c.source.toUpperCase()]), c.text])),
     ])),
     ...(d.proposed.length ? [h.div([h.Class('pfacts')], d.proposed.map((c) => h.div([h.Class('lg')], [`PROPOSED · ${c.text} · ${c.source}`])))] : []),
@@ -127,7 +128,8 @@ const gantt = (h: H, ctx: Ctx, d: TimelineData, s: ScheduleData, opts: { readonl
         flex ? [h.i([h.Class('handle')])] : []),
       ...(ghost?.ghost ? [h.span([h.Class('bar2 ghost'), h.Style({ left: pct(ghost.ghost.startWeek, span), width: pct(ghost.ghost.endWeek - ghost.ghost.startWeek, span) })])] : []),
       ...(flex ? [h.input([
-        h.Class('shift'), h.AriaLabel(`${flex.label} in weeks`), h.Type('range'), h.Min(String(flex.min)), h.Max(String(flex.max)), h.Step(String(flex.step)), h.Value(String(flex.value)),
+        h.Class('shift'), h.AriaLabel(`${flex.label} in weeks`), h.Type('range'),
+        h.AriaValuetext(`${flex.value >= 0 ? '+' : ''}${flex.value} weeks · ${flex.taskLabel} starts ${flex.startLabel} · go-live ${s.launch.label}`), h.Min(String(flex.min)), h.Max(String(flex.max)), h.Step(String(flex.step)), h.Value(String(flex.value)),
         // The thumb sits on the bar centre at every value: the input spans (max − min) weeks starting at the bar centre.
         h.Style({ left: `calc(${pct(flex.baseStartWeek + flex.min + flex.durationWeeks / 2, span)} - 8px)`, width: `calc(${pct(flex.max - flex.min, span)} + 16px)` }),
         h.OnInput((v) => Message.SetAssumption({ assumption: flex.assumption, value: Number(v) })),
@@ -199,32 +201,45 @@ const decisionsCompact = (h: H, d: DecisionsData) =>
   ])])
 
 // ── faces: tasks ──
-const laneView = (h: H, ctx: Ctx, l: LaneData, live: boolean) =>
-  h.section([h.Class('kc')], [
-    h.h4([], [l.label, h.span([], [String(l.cards.length)])]),
-    ...l.cards.map((t) => {
-      const idx = LANES.findIndex((x) => x.status === l.status)
+// One grid for all three lanes: every card keeps its place in the DOM (stable order) and only changes its column,
+// so a keyboard move keeps focus on the moved card and a pointer drag needs no re-creation.
+const kanban = (h: H, ctx: Ctx, cards: ReadonlyArray<CardData>, live: boolean) => {
+  const drag = live ? ctx.model.ui.drag : null
+  const dropTo = (status: CardData['status'], self?: Id) =>
+    drag && drag !== self ? [h.AllowDrop(), h.OnDrop(Message.MovedTask({ task: drag, status }))] : []
+  const col = (status: CardData['status']) => String(LANES.findIndex((l) => l.status === status) + 1)
+  return h.div([h.Class(`kb lanes${live ? '' : ' pv'}${drag ? ' dragging' : ''}`)], [
+    ...LANES.map((l) => h.div([h.Class(`kc${drag ? ' drop' : ''}`), h.AriaHidden(true), ...dropTo(l.status)])),
+    ...LANES.map((l) => h.h4([h.Class('kh'), h.Style({ 'grid-column': col(l.status) }), ...dropTo(l.status)], [l.label, h.span([], [String(cards.filter((c) => c.status === l.status).length)])])),
+    ...cards.map((t) => {
+      const idx = LANES.findIndex((x) => x.status === t.status)
+      const lane = LANES[idx]!
       return h.keyed('div')(t.id, [
-        h.Class(`kcard${hotIf(ctx, [t.id])}`), h.Tabindex(0), h.AriaLabel(`Task ${t.title}, ${l.label}`),
-        ...(live ? [h.OnKeyDownPreventDefault((key) => {
-          const to = key === 'ArrowRight' ? LANES[idx + 1] : key === 'ArrowLeft' ? LANES[idx - 1] : undefined
-          return to ? Option.some(Message.MovedTask({ task: t.id, status: to.status })) : Option.none()
-        })] : []),
+        h.Class(`kcard${hotIf(ctx, [t.id])}${drag === t.id ? ' dragged' : ''}`), h.Style({ 'grid-column': col(t.status) }),
+        h.Attribute('data-task', t.id), h.Attribute('data-status', t.status),
+        ...(live ? [
+          h.Tabindex(0), h.AriaLabel(`Task ${t.title}, ${lane.label}`), h.AriaDescription('Arrow left or right moves it between lanes'),
+          h.Draggable(true), h.OnDragStart(Message.DraggedTask({ task: t.id })), h.OnDragEnd(Message.DraggedTask({ task: null })),
+          ...dropTo(t.status, t.id),
+          h.OnKeyDownPreventDefault((key) => {
+            const to = key === 'ArrowRight' ? LANES[idx + 1] : key === 'ArrowLeft' ? LANES[idx - 1] : undefined
+            return to ? Option.some(Message.MovedTask({ task: t.id, status: to.status })) : Option.none()
+          }),
+        ] : [h.AriaLabel(`Preview task ${t.title}, ${lane.label}`)]),
       ], [
         t.title,
-        h.small([], [msgNo(ctx.model, t.fromMessage) || '··', t.provenance === 'accepted' ? '— owner' : t.provenance.toUpperCase()]),
-        ...(live ? [h.select([h.AriaLabel(`Move ${t.title}`), h.OnChange((v) => Message.MovedTask({ task: t.id, status: v as 'todo' | 'doing' | 'done' }))],
-          LANES.map((x) => h.option([h.Value(x.status), h.Selected(x.status === l.status)], [x.label])))] : []),
+        h.small([], [h.span([], [msgNo(ctx.model, t.fromMessage) || '··']), h.span([], [t.provenance === 'accepted' ? '— owner' : t.provenance.toUpperCase()])]),
       ])
     }),
   ])
+}
 const tasksFull = (h: H, ctx: Ctx, d: TasksData) =>
   h.div([h.Class('face full')], [
     ...(!d.adopted && draftedProject(ctx.state) !== null ? [h.div([h.Class('adopt')], [h.span([h.Class('lg')], [`DRAFT · ${d.total} TASKS FOR ${d.subjectLabel.toUpperCase()}`]), h.button([h.Class('btn sm dark'), h.OnClick(Message.AdoptedProject())], [h.span([], ['Adopt project'])])])] : []),
-    h.div([h.Class('kb')], d.lanes.map((l) => laneView(h, ctx, l, true))),
+    kanban(h, ctx, d.cards, true),
     ...(d.preview ? [
       h.p([h.Class('preview')], [`PREVIEW · ${d.preview.subjectLabel} · ${d.subjectLabel} tasks unchanged`]),
-      h.div([h.Class('kb pv')], d.preview.lanes.map((l) => laneView(h, ctx, l, false))),
+      kanban(h, ctx, d.preview.cards, false),
     ] : []),
   ])
 const tasksCompact = (h: H, d: TasksData) =>
@@ -238,7 +253,8 @@ const summaryFull = (h: H, ctx: Ctx, d: SummaryData) =>
 const summaryCompact = (h: H, d: SummaryData) =>
   h.div([h.Class('face compact')], [h.div([h.Class('plain proj')], [h.div([h.Class('lg')], [d.subjectLabel ? 'PROJECT' : 'SHORTLIST']), h.div([h.Class('ttl')], [d.subjectLabel ?? d.title]), h.div([h.Class('meta')], [d.meta])])])
 
-const face = (h: H, ctx: Ctx, d: ViewData, compact: boolean) => {
+const face = (h: H, ctx: Ctx, d: ViewData, compact: boolean) => h.keyed('div')(compact ? 'compact' : 'full', [h.Class('fc')], [faceOf(h, ctx, d, compact)])
+const faceOf = (h: H, ctx: Ctx, d: ViewData, compact: boolean) => {
   switch (d.kind) {
     case 'comparison': return compact ? comparisonCompact(h, ctx, d) : comparisonFull(h, ctx, d)
     case 'evidence': return compact ? evidenceCompact(h, ctx, d) : evidenceFull(h, ctx, d)
@@ -271,10 +287,9 @@ const panel = (h: H, ctx: Ctx, slot: Slot) => {
   const lifting = m.ui.lifting === view.id
   const title = titleOf(ctx.state, view)
   return h.keyed('section')(view.id, [
-    h.Class(`po on ${view.specimen}${flip ? ' flip' : ''}${lifting ? (m.ui.reducedMotion ? ' placed' : ' lift') : ''}`),
+    h.Class(`po on ${view.specimen}${flip ? ' flip' : ''}${lifting ? ' lift' : ''}`),
     h.Attribute('data-face', compact ? 'compact' : 'full'), h.Attribute('data-view', view.id), h.Attribute('data-specimen', view.specimen),
     h.Style({ '--c': COLOR[view.specimen] }), h.AriaLabel(title),
-    ...(lifting ? [h.OnAnimationEnd(Message.Landed({ view: view.id }))] : []),
   ], [
     h.div([h.Class('poh')], [
       h.span([h.Class('dot')]),
@@ -286,12 +301,26 @@ const panel = (h: H, ctx: Ctx, slot: Slot) => {
     ...(flip ? [whySheet(h, ctx, view)] : []),
   ])
 }
+// The living summary has no view id, so its "?" sheet is a native disclosure (no model state); same rule: host lines only.
+const memorySheet = (h: H, ctx: Ctx) => {
+  const w = memoryWhy(ctx.state)
+  return h.details([h.Class('mwhy')], [
+    h.summary([h.Class('mini'), h.AriaLabel('Why Living summary')], ['?']),
+    h.div([h.Class('why'), h.Role('region'), h.AriaLabel('Why Living summary')], [
+      h.span([h.Class('k')], ['ORIGIN']), h.span([], ['Host memory · kept from accepted state and your own changes']),
+      h.span([h.Class('k')], ['WHY SHOWN · HOST-COMPUTED']), ...w.shown.map((l) => h.div([h.Class('wl')], [l])),
+      h.span([h.Class('k')], ['NOT SHOWN']),
+      ...(w.notShown.length ? w.notShown.map((l) => h.div([h.Class('wl')], [l])) : [h.div([], ['Nothing of this kind is left out.'])]),
+    ]),
+  ])
+}
 // The host's living summary: memory, not a placed view; compact once a left view is full.
 const memory = (h: H, ctx: Ctx, compact: boolean) => {
   const d = summary(ctx.state, null)
   return h.keyed('section')('memory', [h.Class('po on summary memory'), h.Attribute('data-face', compact ? 'compact' : 'full'), h.Style({ '--c': COLOR.summary }), h.AriaLabel('Living summary')], [
     h.div([h.Class('poh')], [h.span([h.Class('dot')]), h.span([h.Class('nm')], ['LIVING SUMMARY']), h.span([h.Class('from')], ['HOST'])]),
     h.div([h.Class('pob')], [face(h, ctx, d, compact)]),
+    memorySheet(h, ctx),
   ])
 }
 const side = (h: H, ctx: Ctx, slots: ReadonlyArray<Slot>, dir: Side) => {
@@ -312,13 +341,14 @@ const inline = (h: H, ctx: Ctx, viewId: Id) => {
   if (!view) return h.div([h.Class('slip token gone')], [h.span([h.Class('tk')], ['View no longer on the board'])])
   const where = sideOf(view.specimen)
   if (ctx.model.ui.lifting === viewId && !ctx.model.ui.reducedMotion) {
-    return h.div([h.Class('slip')], [
+    // Keyed so this element is inserted fresh when the lift starts: its Mount measures both rects and flies the panel.
+    return h.keyed('div')(`lift-${viewId}`, [h.Class('slip lifting'), h.OnMount(LiftToBoard({ view: viewId }))], [
       h.div([h.Class('sh')], [h.b([], [NAME[view.specimen].toUpperCase()]), `LIFTING · ${where.toUpperCase()}`]),
       h.div([h.Class('scan')]),
       h.div([h.Class('pv'), h.Inert(true)], [face(h, ctx, project(ctx.state, view), false)]),
     ])
   }
-  return h.button([h.Class('slip token'), h.AriaLabel(`${NAME[view.specimen]} on the board, ${where}`), h.OnClick(focusOn(view.refs.slice(0, 1)))], [
+  return h.keyed('button')(`token-${viewId}`, [h.Class('slip token'), h.AriaLabel(`${NAME[view.specimen]} on the board, ${where}`), h.OnClick(focusOn(view.refs.slice(0, 1)))], [
     h.span([h.Class('tk')], [h.i([h.Style({ background: COLOR[view.specimen] })]), `↗ ${NAME[view.specimen].toUpperCase()}`, h.small([], [`ON THE BOARD · ${where.toUpperCase()}`])]),
   ])
 }
@@ -409,15 +439,17 @@ const scenarioBar = (h: H, s: State) => {
     h.button([h.Class('btn sm dark'), h.OnClick(Message.AdoptedScenario())], [h.span([], [`Adopt ${sc.label}`])]),
   ])
 }
+// Polite live region: the latest placement, read from the store (so the reduced-motion path announces without travel).
 const announce = (h: H, ctx: Ctx) => {
-  const v = ctx.state.views.find((x) => x.id === ctx.model.ui.lifting)
-  return h.div([h.Class('sr'), h.AriaLive('polite')], v ? [`${NAME[v.specimen]} placed on the board, ${sideOf(v.specimen)}`] : [])
+  const e = [...ctx.state.events].reverse().find((x) => x.type === 'view-placed' || x.type === 'view-updated')
+  const v = e ? ctx.state.views.find((x) => e.subjects.includes(x.id)) : undefined
+  return h.div([h.Class('sr announce'), h.AriaLive('polite'), h.Role('status')], v ? [`${NAME[v.specimen]} ${e!.type === 'view-placed' ? 'placed' : 'updated'} on the board, ${sideOf(v.specimen)}`] : [])
 }
 
 export function view(model: Model, h: H): Document {
   const state = model.state
   const ctx: Ctx = { state, model, hot: related(state, model.ui.focus) }
-  const slots = layout(state)
+  const slots = layout(state, model.ui.compact)
   const present = new Set(state.views.map((v) => v.specimen))
   const steps: ReadonlyArray<readonly [string, string]> = [['comparison', 'OPTIONS'], ['evidence', 'EVIDENCE'], ['timeline', 'TIMING'], ['decisions', 'RECOVERY'], ['tasks', 'PROJECT']]
   const title = summary(state, null).title

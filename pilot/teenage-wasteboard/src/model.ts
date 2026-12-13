@@ -13,6 +13,7 @@ import { Packet } from './contract/turn.ts'
 import * as Engine from './engine/index.ts'
 import { mockLayer } from './provider/mock.ts'
 import { Provider } from './provider/service.ts'
+import { layout } from './project/index.ts'
 import { restore as restoreState, serialize } from './store/index.ts'
 
 export { Message, Model } from './app.ts'
@@ -193,8 +194,8 @@ export const update = (model: Model, message: Message): UpdateReturn => {
     ToggledWhy: ({ view }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, why: ui.why === view ? null : view }) }) }),
     // Presentation only: flip relative to the projection default; no store event, so revision and in-flight stay intact.
     ToggledCompact: ({ view }) => {
-      const v = s.views.find((x) => x.id === view)
-      return v ? { model: modifyFields(model, { ui: (ui) => ({ ...ui, compact: { ...ui.compact, [view]: !(ui.compact[view] ?? v.compact) } }) }) } : { model }
+      const slot = layout(s, model.ui.compact).find((x) => x.view.id === view)
+      return slot ? { model: modifyFields(model, { ui: (ui) => ({ ...ui, compact: { ...ui.compact, [view]: !slot.compact } }) }) } : { model }
     },
     DraggedTask: ({ task }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, drag: task }) }) }),
     Landed: ({ view }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, lifting: ui.lifting === view ? null : ui.lifting }) }) }),

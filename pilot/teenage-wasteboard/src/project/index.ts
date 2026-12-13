@@ -43,14 +43,15 @@ export const lastTouched = (state: State, viewId: Id): number => {
   }
   return -1
 }
-export const layout = (state: State): Slot[] => {
+/** `overrides` = the UI's presentation-only compact flags (model.ui.compact), relative to the view's store flag. */
+export const layout = (state: State, overrides: Readonly<Record<string, boolean>> = {}): Slot[] => {
   const base = state.views.map((view) => ({ view, side: sideOf(view.specimen), touched: lastTouched(state, view.id) }))
   const latest: Record<Side, number> = { left: -2, right: -2 }
   for (const b of base) latest[b.side] = Math.max(latest[b.side], b.touched)
   return base
     .map((b) => {
       const autoCompact = b.touched !== latest[b.side]
-      return { ...b, autoCompact, compact: autoCompact !== b.view.compact }
+      return { ...b, autoCompact, compact: overrides[b.view.id] ?? (autoCompact !== b.view.compact) }
     })
     .sort((x, y) => byId(x.view.id, y.view.id))
 }
@@ -174,7 +175,10 @@ export interface TimelineData {
   readonly preview: { readonly label: string; readonly schedule: ScheduleData | { readonly undefined: string } } | null
   readonly months: ReadonlyArray<{ readonly label: string; readonly week: number }>
   readonly spanWeeks: number
-  readonly flexible: { readonly task: Id; readonly assumption: Id; readonly value: number; readonly min: number; readonly max: number; readonly step: number; readonly baseStartWeek: number; readonly durationWeeks: number; readonly label: string } | null
+  readonly flexible: {
+    readonly task: Id; readonly assumption: Id; readonly value: number; readonly min: number; readonly max: number; readonly step: number
+    readonly baseStartWeek: number; readonly durationWeeks: number; readonly label: string; readonly taskLabel: string; readonly startLabel: string
+  } | null
   readonly proposals: ProposalData[]
   readonly proposedFacts: FactData[]
 }
@@ -258,7 +262,7 @@ export const timeline = (state: State, _view: View, sc: Scenario | undefined = o
       const mm = (m - 1 + i) % 12, yy = y + Math.floor((m - 1 + i) / 12)
       const iso = `${yy}-${String(mm + 1).padStart(2, '0')}-01`
       const week = diffDays(start, iso) / 7
-      if (week > spanWeeks) break
+      if (week > spanWeeks - 2.5) break // a label needs ~2 weeks of room before the chart's right edge
       if (week >= 0) months.push({ label: MONTH[mm]!, week })
     }
   }
@@ -269,7 +273,10 @@ export const timeline = (state: State, _view: View, sc: Scenario | undefined = o
     const a = atomsOf(state, 'assumption').find((x) => x.subject === flexTask.id)!
     const st = acc.tasks.find((t) => t.id === flexTask.id)
     const value = assumptionValue(effective(state, 'accepted'), a)
-    if (st) flexible = { task: flexTask.id, assumption: a.id, value, min: a.min, max: a.max, step: a.step, baseStartWeek: st.startWeek - value, durationWeeks: st.durationWeeks, label: a.label }
+    if (st) flexible = {
+      task: flexTask.id, assumption: a.id, value, min: a.min, max: a.max, step: a.step, baseStartWeek: st.startWeek - value, durationWeeks: st.durationWeeks,
+      label: a.label, taskLabel: flexTask.title, startLabel: formatDay(addDays(acc.start, st.startWeek * 7)),
+    }
   }
   const taskIds = new Set(tasks.map((t) => t.id))
   const proposals = atomsOf(state, 'decision')
@@ -321,16 +328,19 @@ export interface LaneData { readonly status: TaskStatus; readonly label: string;
 export interface TasksData {
   readonly kind: 'tasks'; readonly subject: Id | null; readonly subjectLabel: string; readonly adopted: boolean
   readonly lanes: LaneData[]; readonly total: number
-  readonly preview: { readonly label: string; readonly subjectLabel: string; readonly lanes: LaneData[] } | null
+  readonly cards: CardData[] // every card in one stable order (view refs), so a move only changes its lane, never its place in the DOM
+  readonly preview: { readonly label: string; readonly subjectLabel: string; readonly lanes: LaneData[]; readonly cards: CardData[] } | null
 }
 export const taskStatus = (state: State, t: A<'task'>): TaskStatus => taskStatusOf(state, t).status
-const lanesOf = (state: State, ts: ReadonlyArray<A<'task'>>): LaneData[] =>
-  LANES.map((l) => ({
-    ...l,
-    cards: ts.filter((t) => taskStatus(state, t) === l.status).map((t) => ({
-      id: t.id, title: t.title, status: l.status, provenance: taskStatusOf(state, t).provenance, fromMessage: draftMessage(state, t.id), origin: t.origin,
-    })),
-  }))
+const cardsOf = (state: State, ts: ReadonlyArray<A<'task'>>): CardData[] =>
+  ts.map((t) => {
+    const st = taskStatusOf(state, t)
+    return { id: t.id, title: t.title, status: st.status, provenance: st.provenance, fromMessage: draftMessage(state, t.id), origin: t.origin }
+  })
+const lanesOf = (state: State, ts: ReadonlyArray<A<'task'>>): LaneData[] => {
+  const cards = cardsOf(state, ts)
+  return LANES.map((l) => ({ ...l, cards: cards.filter((c) => c.status === l.status) }))
+}
 const draftMessage = (state: State, task: Id): string | null =>
   state.events.find((e) => (e.type === 'project-drafted' || e.type === 'scenario-opened') && e.subjects.includes(task))?.fromMessage ?? null
 export const tasks = (state: State, view: View, sc: Scenario | undefined = openScenario(state)): TasksData => {
@@ -341,12 +351,12 @@ export const tasks = (state: State, view: View, sc: Scenario | undefined = openS
   const preview = sc ? {
     label: sc.label,
     subjectLabel: sc.patch.selected ? labelOf(state, sc.patch.selected) : sc.label,
-    lanes: lanesOf(state, scTasks),
+    lanes: lanesOf(state, scTasks), cards: cardsOf(state, scTasks),
   } : null
   return {
     kind: 'tasks', subject, subjectLabel: subject ? labelOf(state, subject) : 'not recorded',
     adopted: state.accepted.project !== null && ts.every((t) => state.accepted.project!.tasks.includes(t.id)),
-    lanes: lanesOf(state, ts), total: ts.length, preview,
+    lanes: lanesOf(state, ts), total: ts.length, cards: cardsOf(state, ts), preview,
   }
 }
 

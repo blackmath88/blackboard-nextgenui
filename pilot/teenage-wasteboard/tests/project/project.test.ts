@@ -185,3 +185,23 @@ test('project() dispatches on the specimen; works on a fresh board with no selec
   const tl = timeline(s, viewOf(s, 'timeline'))
   assert.ok('undefined' in tl.accepted)
 })
+
+test('S3: compact override is presentation-only and flips the rendered face of that view only', () => {
+  const s = t3()
+  const base = layout(s)
+  const v = base.find((x) => x.view.specimen === 'comparison')!
+  const flipped = layout(s, { [v.view.id]: !v.compact })
+  assert.equal(flipped.find((x) => x.view.id === v.view.id)!.compact, !v.compact)
+  assert.deepEqual(flipped.filter((x) => x.view.id !== v.view.id).map((x) => x.compact), base.filter((x) => x.view.id !== v.view.id).map((x) => x.compact))
+  assert.equal(s.events.length, t3().events.length)
+})
+
+test('S3: tasks carry one stable card order across lanes; month labels stay inside the chart', () => {
+  const s = t5()
+  const d = tasks(s, viewOf(s, 'tasks'))
+  assert.equal(d.cards.length, d.total)
+  assert.deepEqual(d.cards.map((c) => c.id), viewOf(s, 'tasks').refs.filter((r) => d.cards.some((c) => c.id === r)))
+  const tl = timeline(s, viewOf(s, 'timeline'))
+  assert.ok(tl.months.every((m) => m.week <= tl.spanWeeks - 2.5))
+  assert.match(tl.flexible!.startLabel, /^\d{1,2} [A-Z][a-z]{2}$/)
+})

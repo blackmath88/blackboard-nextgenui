@@ -50,25 +50,6 @@ button.conf,
   flex: 1;
   min-height: 0;
 }
-/* inline birth → board: the panel travels in from the chat side once (model.ui.lifting) */
-.po.lift {
-  animation: land 0.62s var(--ease);
-}
-/* reduced motion: no travel; a 1 ms fade still ends so the host learns it landed */
-.po.placed {
-  animation: placed 1ms linear !important;
-}
-@keyframes placed {
-  from {
-    opacity: 0.99;
-  }
-}
-@keyframes land {
-  from {
-    transform: translate(var(--dx), 8vh) scale(0.87);
-    opacity: 0.3;
-  }
-}
 .po.summary {
   flex: 0 1 36%;
   max-height: 320px;
@@ -221,7 +202,7 @@ button.conf,
   max-height: 320px;
   overflow: hidden;
 }
-@media (min-width: 1300px) and (max-width: 1430px) {
+@media (min-width: 1100px) and (max-width: 1430px) {
   .mrow,
   .mhead {
     grid-template-columns: 12px 1fr repeat(4, 25px) 33px;
@@ -236,7 +217,7 @@ button.conf,
     font-size: 8px;
   }
 }
-@media (max-width: 1299px), (max-height: 700px) {
+@media (max-width: 1099px), (max-height: 640px) {
   html,
   body {
     height: auto;
@@ -628,4 +609,241 @@ details.saw .lg {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ── S3 · parity ── */
+/* measured lift (src/ui/lift.ts): the panel flies above the chat; the inline specimen stays as a dimmed origin */
+.board.flying {
+  z-index: 9;
+}
+.po.flying {
+  z-index: 2;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(0 0 0 / 0.3), 0 30px 60px rgb(0 0 0 / 0.45);
+}
+.slip.lifting.departed .pv {
+  opacity: 0.18;
+  transition: opacity 240ms var(--ease);
+}
+.slip.lifting .sh b {
+  color: var(--orange);
+}
+/* panel heights from the reference crops (faces are absolutely placed, so heights are explicit); full faces shrink
+   when a column is crowded and scroll inside, the timeline takes what is left */
+.side .po.on[data-face='full'] {
+  flex: 0 1 var(--min, 300px);
+  max-height: none;
+  min-height: 110px;
+}
+.side .po.summary[data-face='full'] {
+  --min: 320px;
+}
+.side .po.comparison[data-face='full'] {
+  --min: 420px;
+}
+.side .po.evidence[data-face='full'] {
+  --min: 468px;
+}
+.side .po.timeline[data-face='full'] {
+  --min: 510px;
+  flex-grow: 1;
+}
+.side .po.tasks[data-face='full'] {
+  --min: 495px;
+}
+.side .po.decisions[data-face='full'] {
+  --min: 330px;
+}
+.side .po.on[data-face='compact'] {
+  flex: 0 0 var(--cmin, 76px);
+  min-height: 0;
+}
+.side .po.summary[data-face='compact'] {
+  --cmin: 91px;
+}
+.side .po.evidence[data-face='compact'] {
+  --cmin: 68px;
+}
+.po .fc {
+  display: contents;
+}
+.po .fc > .face {
+  animation: facein 260ms var(--ease);
+}
+@keyframes facein {
+  from {
+    opacity: 0;
+  }
+}
+/* focus path: one visible ring everywhere, drawn inside clipped panels */
+.po :focus-visible,
+.chat :focus-visible {
+  outline: 2px solid #2f6fe4;
+  outline-offset: -2px;
+}
+.kcard:focus {
+  outline: 2px solid #2f6fe4;
+  outline-offset: -2px;
+}
+.grow:focus-within .bar2.flex {
+  outline: 2px solid #2f6fe4;
+  outline-offset: 2px;
+}
+.bar2.flex .handle {
+  cursor: ew-resize;
+}
+/* living-summary "?" sheet: native disclosure over the panel body */
+.po.memory .mwhy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.po.memory .mwhy > summary {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  list-style: none;
+  pointer-events: auto;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.po.memory .mwhy > summary::-webkit-details-marker {
+  display: none;
+}
+.po.memory .poh .from {
+  margin-right: 26px;
+}
+.po.memory .mwhy[open] .why {
+  clip-path: inset(0);
+  pointer-events: auto;
+}
+/* lanes: one grid; lane plates are absolutely placed behind the cards */
+.kb.lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 8px;
+  row-gap: 6px;
+  align-content: start;
+  padding-bottom: 8px;
+  height: auto;
+  min-height: 160px;
+  grid-auto-flow: row dense;
+}
+.kb.lanes > .kc {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - 16px) / 3);
+  padding: 0;
+  overflow: visible;
+}
+.kb.lanes > .kc:nth-child(2) {
+  left: calc((100% - 16px) / 3 + 8px);
+}
+.kb.lanes > .kc:nth-child(3) {
+  left: calc(2 * (100% - 16px) / 3 + 16px);
+}
+.kb.lanes > .kh {
+  position: relative;
+  grid-row: 1;
+  margin: 8px 10px 2px;
+  display: flex;
+  justify-content: space-between;
+  font: 8.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: #565e67;
+  font-weight: 400;
+}
+.kb.lanes > .kcard {
+  position: relative;
+  margin: 0 6px;
+  overflow-wrap: anywhere;
+}
+.kcard.dragged {
+  opacity: 0.45;
+}
+.kb.lanes.dragging > .kc {
+  box-shadow: inset 0 0 0 1px #c2c7cc;
+}
+.kb.lanes.pv {
+  opacity: 0.75;
+}
+
+/* evidence: claim cards and the conflict pair keep the reference card look (buttons, not plain text) */
+button.card {
+  display: block;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.conf {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  padding: 20px 0 0;
+}
+button.conf::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 9px;
+  border-top: 1px dashed var(--orange);
+}
+.conf .card + .card {
+  margin-top: 0;
+}
+
+.kcard small span {
+  white-space: nowrap;
+}
+.gro .lg {
+  white-space: nowrap;
+}
+/* narrow surround (1100–1430): the compact score strip fits a ~280px side without clipping */
+@media (min-width: 1100px) and (max-width: 1430px) {
+  .po .strip {
+    gap: 4px;
+    min-width: 0;
+  }
+  .po .pill {
+    min-width: 0;
+    gap: 4px;
+    padding: 0 5px;
+    font-size: 11.5px;
+  }
+  .po .pill .seg7 {
+    height: 15px;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1430px) {
+  .gro .mg {
+    letter-spacing: 0.04em;
+    font-size: 8px;
+    max-width: 55%;
+  }
+  .sem span {
+    left: -30px;
+  }
+}
+.poh .nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poh {
+  min-width: 0;
+}
+.gro .mg {
+  white-space: normal;
+  text-align: right;
 }
