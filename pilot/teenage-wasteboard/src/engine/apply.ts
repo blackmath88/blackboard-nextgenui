@@ -90,7 +90,9 @@ export const transact = (state: State, reply: Reply, facts: ReadonlyArray<Atom>,
 export const applyChecked = (state: State, ticket: TurnTicket, checked: CheckResult, now: string): { state: State; outcome: Outcome } => {
   if (!answers(state, ticket)) return { state, outcome: { kind: 'dropped', detail: 'request no longer in flight' } }
   if (!checked.ok) {
-    if (checked.rejection === 'cancelled') return { state, outcome: { kind: 'dropped', detail: checked.detail } }
+    // The ticket IS the request in flight, so a 'cancelled' check means the reply echoed a wrong/malformed requestId:
+    // reject it (logged) and clear inFlight, so host `pending` and engine `inFlight` stay in step.
+    if (checked.rejection === 'cancelled') return reject(state, ticket, 'unknown-id', `reply requestId does not match ${ticket.requestId}`, now)
     return reject(state, ticket, checked.rejection, checked.detail, now)
   }
   const captured = state.inFlight!.capturedRevision

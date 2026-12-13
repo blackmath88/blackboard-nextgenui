@@ -115,6 +115,27 @@ const allResolve = (s: State, ids: ReadonlyArray<Id>) => ids.every((id) => id in
 const acceptanceOf = (s: State, decision: Id): Event | undefined =>
   [...s.events].reverse().find((e) => e.type === 'decision-accepted' && e.subjects[0] === decision && !eventPayload(e).undoes)
 
+/** The binding key a duration decision rebinds (`<task>` or `<task>@<option of its basedOn>`), or null. */
+const durationKey = (s: State, d: Extract<Atom, { _tag: 'decision' }>): string | null => {
+  const c = d.consequence
+  if (c?.effect !== 'duration' || !c.basedOn) return null
+  const q = atomOf(s, c.basedOn, 'quantity')
+  const task = atomOf(s, c.task, 'task')
+  return q && task ? bindingKey(task.id, task.durationFrom != null ? q.subject : null) : null
+}
+/** The binding a key had before any duration decision touched it: prevBinding of its first acceptance in the log. */
+const seedBinding = (s: State, key: string): { found: boolean; id: Id | null } => {
+  for (const e of s.events) {
+    if (e.type !== 'decision-accepted') continue
+    const p = eventPayload(e)
+    if (!p.undoes && p.prevBinding?.key === key) return { found: true, id: p.prevBinding.id }
+  }
+  return { found: false, id: null }
+}
+/** Weeks bounds for a duration fact and a start shift (host checks + store guard). */
+export const DURATION_MAX_WEEKS = 104
+export const START_DELTA_MAX_WEEKS = 26
+
 const reduce = (s: State, input: EventInput, extra: Payload): Result.Result<Out, string> => {
   const ok = (o: Out) => Result.succeed(o)
   const no = (m: string) => Result.fail(m)
@@ -140,6 +161,7 @@ const reduce = (s: State, input: EventInput, extra: Payload): Result.Result<Out,
         if (!atomOf(s, c.task, 'task')) return no('unknown task')
         if (c.effect === 'duration' && (c.deltaWeeks !== null || !atomOf(s, c.basedOn, 'quantity'))) return no('duration decision needs basedOn quantity and null deltaWeeks')
         if (c.effect === 'start' && (c.deltaWeeks === null || !Number.isFinite(c.deltaWeeks))) return no('start decision needs deltaWeeks')
+        if (c.effect === 'start' && Math.abs(c.deltaWeeks!) > START_DELTA_MAX_WEEKS) return no(`start shift beyond ±${START_DELTA_MAX_WEEKS} weeks`)
       }
       const [id, s1] = mint(s, PREFIX.decision)
       const d: Atom = { _tag: 'decision', id, label: input.label, status: 'proposed', consequence: c, fromMessage: input.fromMessage ?? null, author: input.actor }
@@ -157,6 +179,9 @@ const reduce = (s: State, input: EventInput, extra: Payload): Result.Result<Out,
         const q = atomOf(s1, c.basedOn, 'quantity')
         const task = atomOf(s1, c.task, 'task')
         if (!q || !task) return no('decision refers to missing atoms')
+        // Re-validated at acceptance: a rejected or superseded fact never binds.
+        if (q.status === 'rejected' || q.status === 'superseded') return no(`decision rests on a ${q.status} fact`)
+        if (!Number.isFinite(q.value) || q.value <= 0 || q.value > DURATION_MAX_WEEKS) return no('duration fact out of range')
         const key = bindingKey(task.id, task.durationFrom != null ? q.subject : null)
         payload.prevBinding = { key, id: s1.accepted.bindings[key] ?? null }
         s1 = setAccepted(s1, { bindings: { ...s1.accepted.bindings, [key]: q.id } })
@@ -178,15 +203,32 @@ const reduce = (s: State, input: EventInput, extra: Payload): Result.Result<Out,
       if (!d || !s.accepted.decisions.includes(d.id)) return no('decision is not accepted')
       let s1 = setAtom(s, { ...d, status: 'proposed' })
       s1 = setAccepted(s1, { decisions: s1.accepted.decisions.filter((x) => x !== d.id) })
-      const p = acceptanceOf(s, d.id)
-      const pay = p ? eventPayload(p) : {}
-      if (pay.prevBinding && s1.accepted.bindings[pay.prevBinding.key] === d.consequence?.basedOn) {
-        const { key, id } = pay.prevBinding
+      // Recompute from the surviving accepted decisions (acceptance order), else the key's seed binding.
+      const key = durationKey(s, d)
+      const surviving = s1.accepted.decisions.map((x) => atomOf(s1, x, 'decision')).filter((x): x is NonNullable<typeof x> => x != null)
+      if (key !== null) {
+        const last = surviving.filter((x) => durationKey(s1, x) === key).at(-1)
+        const seed = seedBinding(s, key)
+        const id = last?.consequence?.basedOn ?? (seed.found ? seed.id : s1.accepted.bindings[key] ?? null)
         s1 = setAccepted(s1, { bindings: id === null ? omit(s1.accepted.bindings, key) : { ...s1.accepted.bindings, [key]: id } })
       }
-      for (const f of pay.facts ?? []) {
+      // Fact statuses: restore what this acceptance changed unless a surviving decision still rests on (or supersedes) it.
+      const restsOn = new Set(surviving.map((x) => x.consequence?.basedOn).filter((x): x is Id => x != null))
+      const supersededBy = new Set([...restsOn].map((x) => atomOf(s1, x, 'quantity')?.supersedes).filter((x): x is Id => x != null))
+      // The status to restore = the one recorded by the EARLIEST acceptance (of a no-longer-accepted decision) that
+      // touched the fact, so the result does not depend on withdrawal order.
+      const alive = new Set(surviving.map((x) => x.id))
+      const before = new Map<Id, Status>()
+      for (const e of s.events) {
+        if (e.type !== 'decision-accepted' || alive.has(e.subjects[0]!)) continue
+        const pe = eventPayload(e)
+        if (!pe.undoes) for (const f of pe.facts ?? []) if (!before.has(f.id)) before.set(f.id, f.status)
+      }
+      const p = acceptanceOf(s, d.id)
+      for (const f of (p ? eventPayload(p) : {}).facts ?? []) {
+        if (restsOn.has(f.id) || supersededBy.has(f.id)) continue
         const a = s1.atoms[f.id]
-        if (a && (a._tag === 'quantity' || a._tag === 'claim')) s1 = setAtom(s1, { ...a, status: f.status })
+        if (a && (a._tag === 'quantity' || a._tag === 'claim')) s1 = setAtom(s1, { ...a, status: before.get(f.id) ?? f.status })
       }
       return ok({ state: s1, subjects: [d.id], line: `Withdrawn: ${d.label}` })
     }

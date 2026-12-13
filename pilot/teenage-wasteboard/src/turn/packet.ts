@@ -101,9 +101,18 @@ export const buildBoard = (state: State): Board => {
   }
 }
 
-// Section budgets (bytes, JSON-encoded) applied before the global trim; the final hard check guarantees ≤ PACKET_MAX_BYTES.
+// Section budgets (bytes, JSON-encoded) applied before the global trim; every section is budgeted. The final step never
+// throws: an irreducible overflow sends a minimal packet (question + recent + a summary-only board, see SUMMARY_ONLY).
 const HUMAN_BUDGET = 900
 const VIEWS_BUDGET = 1500
+const DECISIONS_BUDGET = 600
+const ASSUMPTIONS_BUDGET = 400
+const OMITTED_BUDGET = 1200
+/** Host line on a minimal packet (the board did not fit); src/model.ts notes it on the chat entry. */
+export const SUMMARY_ONLY = 'board too large; summary only'
+/** Host line when the omitted list itself is capped: the count stays truthful. CONTRACT gap: no `omittedCount` field. */
+export const moreOmitted = (n: number): string => `${n} more omitted`
+export const isSummaryOnly = (p: Packet): boolean => p.board?.recentHuman.includes(SUMMARY_ONLY) ?? false
 
 type View = Board['views'][number]
 /** Drop order for views: compact first, then oldest (lowest id); pinned last. */
@@ -112,13 +121,43 @@ const viewDropOrder = (state: State, views: ReadonlyArray<View>): View[] => {
   const rank = (x: View) => { const m = meta.get(x.id); return (m?.v.pinned ? 2 : 0) + (m?.v.compact ? 0 : 1) }
   return [...views].sort((a, b) => rank(a) - rank(b) || (meta.get(a.id)?.i ?? 0) - (meta.get(b.id)?.i ?? 0))
 }
-const dropView = (state: State, board: Board): Board => {
-  const victim = viewDropOrder(state, board.views)[0]!
-  return { ...board, views: board.views.filter((v) => v.id !== victim.id), omitted: [...board.omitted, victim.id] }
+/** How many items (from the front of `order`) to drop so `total` shrinks by at least `excess` bytes. */
+const dropCount = <T>(order: ReadonlyArray<T>, excess: number): number => {
+  let freed = 0
+  let k = 0
+  while (k < order.length && freed < excess) freed += bytes(order[k++]) + 1
+  return Math.max(1, k)
 }
-const dropAtom = (board: Board): Board => {
-  const dropped = board.atoms[board.atoms.length - 1]!
-  return { ...board, atoms: board.atoms.slice(0, -1), omitted: [dropped.id, ...board.omitted] }
+const dropViews = (state: State, board: Board, excess: number): Board => {
+  const order = viewDropOrder(state, board.views)
+  const gone = new Set(order.slice(0, dropCount(order, excess)).map((v) => v.id))
+  return { ...board, views: board.views.filter((v) => !gone.has(v.id)), omitted: [...board.omitted, ...board.views.filter((v) => gone.has(v.id)).map((v) => v.id)] }
+}
+const dropAtoms = (board: Board, excess: number): Board => {
+  const k = dropCount([...board.atoms].reverse(), excess)
+  const kept = board.atoms.slice(0, board.atoms.length - k)
+  return { ...board, atoms: kept, omitted: [...board.atoms.slice(kept.length).map((a) => a.id), ...board.omitted] }
+}
+const dropDecisions = (board: Board, excess: number): Board => {
+  const d = board.accepted.decisions
+  const k = dropCount(d, excess) // oldest accepted first
+  return { ...board, accepted: { ...board.accepted, decisions: d.slice(k) }, omitted: [...board.omitted, ...d.slice(0, k)] }
+}
+const dropAssumptions = (board: Board, excess: number): Board => {
+  const entries = Object.entries(board.accepted.assumptions)
+  const k = dropCount(entries, excess)
+  return { ...board, accepted: { ...board.accepted, assumptions: Object.fromEntries(entries.slice(k)) }, omitted: [...board.omitted, ...entries.slice(0, k).map(([id]) => id)] }
+}
+const dropHuman = (board: Board, excess: number): Board => ({ ...board, recentHuman: board.recentHuman.slice(dropCount(board.recentHuman, excess)) })
+
+/** The board as sent: omitted de-duplicated and capped; a capped list is followed by a truthful "n more omitted" line. */
+const sendable = (board: Board): Board => {
+  const all = [...new Set(board.omitted)]
+  if (bytes(all) <= OMITTED_BUDGET) return { ...board, omitted: all }
+  let n = 0
+  let size = 2
+  while (n < all.length && size + bytes(all[n]) + 1 <= OMITTED_BUDGET) size += bytes(all[n++]) + 1
+  return { ...board, omitted: all.slice(0, n), recentHuman: [...board.recentHuman, moreOmitted(all.length - n)] }
 }
 
 export const buildPacket = (
@@ -126,32 +165,42 @@ export const buildPacket = (
 ): Packet => {
   const lines = recent.filter((l) => state.sharing || l.from === 'human').slice(-RECENT_MAX).map((l) => clip(l.text, RECENT_LINE_MAX))
   const head = { requestId: ids.requestId, messageId: ids.messageId, question: clip(question, QUESTION_MAX), sharing: state.sharing }
-  const over = (p: Packet) => bytes(p) > PACKET_MAX_BYTES
+  const excessOf = (p: Packet) => bytes(p) - PACKET_MAX_BYTES
   if (!state.sharing) {
     let packet: Packet = { ...head, recent: lines }
-    while (over(packet) && packet.recent.length > 0) packet = { ...packet, recent: packet.recent.slice(1) }
-    return finalCheck(packet)
+    while (excessOf(packet) > 0 && packet.recent.length > 0) packet = { ...packet, recent: packet.recent.slice(1) }
+    while (excessOf(packet) > 0 && packet.question.length > 0) packet = { ...packet, question: packet.question.slice(0, Math.floor(packet.question.length / 2)) }
+    return packet
   }
   let board = buildBoard(state)
-  // Section budgets: host lines (oldest first), then views (compact/oldest first, listed in `omitted`).
-  while (bytes(board.recentHuman) > HUMAN_BUDGET && board.recentHuman.length > 0) board = { ...board, recentHuman: board.recentHuman.slice(1) }
-  while (bytes(board.views) > VIEWS_BUDGET && board.views.length > 0) board = dropView(state, board)
-  let packet: Packet = { ...head, recent: lines, board }
-  // Global trim: chat lines → atoms (lowest tier first) → remaining views → host lines.
-  while (over(packet) && packet.recent.length > 0) packet = { ...packet, recent: packet.recent.slice(1) }
-  while (over(packet) && board.atoms.length > 0) packet = { ...packet, board: (board = dropAtom(board)) }
-  while (over(packet) && board.views.length > 0) packet = { ...packet, board: (board = dropView(state, board)) }
-  while (over(packet) && board.recentHuman.length > 0) packet = { ...packet, board: (board = { ...board, recentHuman: board.recentHuman.slice(1) }) }
-  return finalCheck(packet)
+  // Section budgets: host lines, views, accepted decisions, assumptions (all dropped items listed in `omitted`).
+  const over = (b: Board, budget: number, part: (x: Board) => unknown) => bytes(part(b)) - budget
+  let x: number
+  while ((x = over(board, HUMAN_BUDGET, (b) => b.recentHuman)) > 0 && board.recentHuman.length > 0) board = dropHuman(board, x)
+  while ((x = over(board, VIEWS_BUDGET, (b) => b.views)) > 0 && board.views.length > 0) board = dropViews(state, board, x)
+  while ((x = over(board, DECISIONS_BUDGET, (b) => b.accepted.decisions)) > 0 && board.accepted.decisions.length > 0) board = dropDecisions(board, x)
+  while ((x = over(board, ASSUMPTIONS_BUDGET, (b) => b.accepted.assumptions)) > 0 && Object.keys(board.accepted.assumptions).length > 0) board = dropAssumptions(board, x)
+  let rec = lines
+  const render = (): Packet => ({ ...head, recent: rec, board: sendable(board) })
+  // Global trim: chat lines → atoms (lowest tier first) → remaining views → host lines → focus.
+  while ((x = excessOf(render())) > 0 && rec.length > 0) rec = rec.slice(1)
+  while ((x = excessOf(render())) > 0 && board.atoms.length > 0) board = dropAtoms(board, x)
+  while ((x = excessOf(render())) > 0 && board.views.length > 0) board = dropViews(state, board, x)
+  while ((x = excessOf(render())) > 0 && board.recentHuman.length > 0) board = dropHuman(board, x)
+  if (excessOf(render()) > 0) board = { ...board, focus: [] }
+  if (excessOf(render()) <= 0) return render()
+  return minimal(head, lines, board)
 }
 
-/** Hard size check before sending: if sections alone could not fit, shrink focus, omitted, then the question. */
-const finalCheck = (packet: Packet): Packet => {
-  let p = packet
-  const over = () => bytes(p) > PACKET_MAX_BYTES
-  if (over() && p.board) p = { ...p, board: { ...p.board, focus: [] } }
-  while (over() && p.board && p.board.omitted.length > 0) p = { ...p, board: { ...p.board, omitted: p.board.omitted.slice(0, Math.floor(p.board.omitted.length / 2)) } }
-  while (over() && p.question.length > 0) p = { ...p, question: p.question.slice(0, Math.floor(p.question.length / 2)) }
-  if (over()) throw new Error(`packet exceeds ${PACKET_MAX_BYTES} bytes after trimming`)
+/** Irreducible overflow: question + recent + a summary-only board (ids of what was left out, capped). Never throws. */
+const minimal = (head: Omit<Packet, 'recent' | 'board'>, lines: ReadonlyArray<string>, full: Board): Packet => {
+  const board = sendable({
+    revision: full.revision, atoms: [], omitted: [],
+    accepted: { selected: full.accepted.selected, decisions: [], assumptions: {}, project: full.accepted.project },
+    scenario: full.scenario ? { ...full.scenario, label: clip(full.scenario.label, 120) } : null, focus: [], recentHuman: [SUMMARY_ONLY], views: [],
+  })
+  let p: Packet = { ...head, recent: [...lines], board }
+  while (bytes(p) > PACKET_MAX_BYTES && p.recent.length > 0) p = { ...p, recent: p.recent.slice(1) }
+  while (bytes(p) > PACKET_MAX_BYTES && p.question.length > 0) p = { ...p, question: p.question.slice(0, Math.floor(p.question.length / 2)) }
   return p
 }

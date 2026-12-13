@@ -56,9 +56,14 @@ test('superseded request: the older reply is dropped silently', () => {
   const done = completeTurn(b.state, a.ticket, mockRaw(a.packet), NOW, engine)
   assert.equal(done.outcome.kind, 'dropped')
   assert.equal(done.state, b.state)
-  // a reply carrying another request id is dropped too
+  // r1: a reply for the CURRENT ticket echoing another request id is rejected (logged) and inFlight is cleared
   const forged = { ...mockRaw(b.packet), requestId: 'req:a' }
-  assert.equal(completeTurn(b.state, b.ticket, forged, NOW, engine).outcome.kind, 'dropped')
+  const bad = completeTurn(b.state, b.ticket, forged, NOW, engine)
+  assert.equal(bad.outcome.kind, 'rejected')
+  assert.equal(bad.state.inFlight, null)
+  assert.deepEqual(bad.state.atoms, b.state.atoms)
+  assert.deepEqual(bad.state.views, b.state.views)
+  assert.equal(bad.state.events.at(-1)!.type, 'reply-rejected')
 })
 
 test('human edit between send and reply ⇒ stale, even if the reply claims the new revision', () => {

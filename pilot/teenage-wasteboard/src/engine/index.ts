@@ -12,6 +12,7 @@ import type { Outcome } from './apply.ts'
 
 export type { Ticket } from '../turn/loop.ts'
 export type { ChatLine } from '../turn/packet.ts'
+export { isSummaryOnly, SUMMARY_ONLY } from '../turn/packet.ts'
 export type { Outcome } from './apply.ts'
 
 export type Step = Result.Result<State, string>

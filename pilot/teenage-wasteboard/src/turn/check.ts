@@ -5,9 +5,12 @@ import type { Atom, AtomKind, Id } from '../contract/atoms.ts'
 import type { State } from '../contract/state.ts'
 import { decodeReply, type Legality, type Rejection, type Reply } from '../contract/turn.ts'
 import type { EventInput } from './ports.ts'
+import { DURATION_MAX_WEEKS, START_DELTA_MAX_WEEKS } from '../store/events.ts'
 
 export const DURATION_MEASURE = 'duration'
 export const QUOTE_MIN = 3
+export const DURATION_UNIT = 'weeks'
+export { DURATION_MAX_WEEKS, START_DELTA_MAX_WEEKS } from '../store/events.ts'
 const LOCAL = /^([ptfv])#([0-9]{1,2})$/
 
 export interface CheckContext {
@@ -34,13 +37,21 @@ const isVendorish = (who: string, state: State): boolean =>
   /vendor/i.test(who) || Object.values(state.atoms).some((a) => a._tag === 'entity' && norm(who).includes(norm(a.label)))
 
 // Draft atoms with reply-local ids; `fromMessage` per fact comes from the quote rule.
+// A claim that supersedes another keeps the link as `contradicts` when the sources differ (the evidence relation).
+// Claims have no `supersedes` field, so a same-source replacement carries no link (contract gap, reported).
+const claimLink = (f: Fact, state: State): Id | null => {
+  if (f.supersedes === null) return null
+  const old = state.atoms[f.supersedes]
+  return old?._tag === 'claim' && norm(old.source.who) !== norm(f.sourceWho) ? old.id : null
+}
+
 const factAtom = (f: Fact, i: number, state: State, ctx: CheckContext, inQuestion: boolean): Atom => {
   const source = {
     who: f.sourceWho, kind: inQuestion ? (isVendorish(f.sourceWho, state) ? 'vendor' as const : 'user' as const) : 'model' as const,
     reportedBy: inQuestion ? 'human' as const : 'model' as const, at: ctx.at, fromMessage: inQuestion ? ctx.messageId : ctx.replyId,
   }
   return f.kind === 'claim'
-    ? { _tag: 'claim', id: `f#${i}`, subject: f.subject, point: f.point, text: f.text, polarity: f.polarity, source, status: 'proposed', contradicts: null, quote: f.quote }
+    ? { _tag: 'claim', id: `f#${i}`, subject: f.subject, point: f.point, text: f.text, polarity: f.polarity, source, status: 'proposed', contradicts: claimLink(f, state), quote: f.quote }
     : { _tag: 'quantity', id: `f#${i}`, subject: f.subject, measure: f.measure, criterion: null, value: f.value, unit: f.unit, source, status: 'proposed', quote: f.quote, supersedes: f.supersedes }
 }
 const proposalAtom = (p: Proposal, i: number, ctx: CheckContext): Atom => ({
@@ -96,11 +107,33 @@ const checkIds = (r: Reply, state: State): string | null => {
   return null
 }
 
+/** Measures that give a task its duration: the fixed one and every `durationFrom` measure on the board. */
+const isDurationMeasure = (measure: string, state: State): boolean =>
+  measure === DURATION_MEASURE || Object.values(state.atoms).some((a) => a._tag === 'task' && a.durationFrom === measure)
+
+// Step 1b · numeric ranges and units (a schema-valid number can still be no duration or no shift).
+const checkRanges = (r: Reply, state: State): string | null => {
+  for (const [i, f] of r.factProposals.entries()) {
+    if (f.kind !== 'quantity' || f.measure === null || !isDurationMeasure(f.measure, state)) continue
+    if (f.value === null || !Number.isFinite(f.value) || f.value <= 0 || f.value > DURATION_MAX_WEEKS)
+      return `fact ${i}: a duration must be > 0 and ≤ ${DURATION_MAX_WEEKS} weeks`
+    const old = f.supersedes === null ? undefined : state.atoms[f.supersedes]
+    const oldUnit = old?._tag === 'quantity' ? old.unit : null
+    if (f.unit !== DURATION_UNIT && f.unit !== oldUnit) return `fact ${i}: a duration must be in ${DURATION_UNIT}`
+  }
+  for (const [i, p] of r.proposals.entries())
+    if (p.effect === 'start' && (!Number.isFinite(p.deltaWeeks) || Math.abs(p.deltaWeeks) > START_DELTA_MAX_WEEKS))
+      return `proposal ${i}: a start shift must be within ±${START_DELTA_MAX_WEEKS} weeks`
+  return null
+}
+
 export const checkReply = (raw: unknown, state: State, inFlight: State['inFlight'], ctx: CheckContext): CheckResult => {
   // 1 · decode (strict)
   const decoded = decodeReply(raw)
   if (Result.isFailure(decoded)) return fail('decode', String(decoded.failure.message ?? decoded.failure).slice(0, 400))
   const r = decoded.success
+  const range = checkRanges(r, state)
+  if (range) return fail('decode', range)
 
   // 2 · request identity + stale, judged against the host-captured revision
   if (inFlight === null || r.requestId !== inFlight.requestId) return fail('cancelled', 'no request in flight with this id')

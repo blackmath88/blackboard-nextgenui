@@ -12,6 +12,14 @@ export const addDays = (iso: string, days: number): string =>
 
 export const addWeeks = (iso: string, weeks: number): string => addDays(iso, Math.round(weeks * 7))
 
+/** addWeeks that never throws: null when the input or the result is not a representable calendar day. */
+export const safeAddWeeks = (iso: string, weeks: number): string | null => {
+  const ms = toUtc(iso) + Math.round(weeks * 7) * DAY_MS
+  if (!Number.isFinite(weeks) || !Number.isFinite(ms) || Math.abs(ms) > 8.64e15) return null
+  const d = new Date(ms)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10)
+}
+
 /** b − a in whole days. */
 export const diffDays = (a: string, b: string): number => Math.round((toUtc(b) - toUtc(a)) / DAY_MS)
 

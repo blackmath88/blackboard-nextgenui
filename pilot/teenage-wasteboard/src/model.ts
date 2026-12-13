@@ -38,7 +38,7 @@ const decodeEnvelope = (raw: string | null): { state: State; chat: ReadonlyArray
 // ── INIT ──
 const fresh = (state: State, reducedMotion: boolean): Model => ({
   state, chat: [], pending: null, draft: '', seq: 0,
-  ui: { focus: [], why: null, lifting: null, tab: 'chat', notice: '', reducedMotion },
+  ui: { focus: [], why: null, lifting: null, tab: 'chat', notice: '', reducedMotion, compact: {}, drag: null },
 })
 
 /** Boot from storage when it restores, else from the fixture. `now` and the media flag are read at the edge (main.ts). */
@@ -119,7 +119,10 @@ const send = (model: Model, question: string): UpdateReturn => {
   const sent = Engine.send(model.state, text, ids, recent, now)
   const next = modifyFields(model, {
     state: () => sent.state,
-    chat: (chat) => [...chat, entry(ids.messageId, 'human', text, now, { packet: sent.packet })],
+    chat: (chat) => [
+      ...chat, entry(ids.messageId, 'human', text, now, { packet: sent.packet }),
+      ...(Engine.isSummaryOnly(sent.packet) ? [entry(`${ids.messageId}-n`, 'system', `Note: ${Engine.SUMMARY_ONLY}`, now)] : []),
+    ],
     pending: () => sent.ticket,
     draft: () => '',
     seq: () => n,
@@ -139,8 +142,10 @@ const gotReply = (model: Model, ticket: Ticket, raw: unknown): UpdateReturn => {
     views: [...views],
     suggestions: done.reply ? [...done.reply.suggestions] : [],
   })
+  // pending is cleared here, so inFlight for this ticket must go too (never one without the other).
+  const state = done.state.inFlight?.requestId === ticket.requestId ? { ...done.state, inFlight: null } : done.state
   const next = modifyFields(model, {
-    state: () => done.state,
+    state: () => state,
     chat: (chat) => (o.kind === 'dropped' ? chat : [...chat, line]),
     pending: () => null,
     ui: (ui) => ({ ...ui, lifting: ui.reducedMotion ? null : (views[0] ?? null) }),
@@ -182,13 +187,16 @@ export const update = (model: Model, message: Message): UpdateReturn => {
     AdoptedScenario: () => commit(model, Engine.adoptScenario(s, now)),
     Undo: () => commit(model, Engine.undo(s, now)),
     ToggledSharing: () => commit(model, Engine.toggleSharing(s)),
-    Reset: () => save(fresh(Engine.boot(data, now), model.ui.reducedMotion)),
+    // seq survives a reset: request/message ids stay unique, so a reply to a pre-reset request can never apply.
+    Reset: () => save({ ...fresh(Engine.boot(data, now), model.ui.reducedMotion), seq: model.seq }),
     Focused: ({ ids }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, focus: [...ids] }) }) }),
     ToggledWhy: ({ view }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, why: ui.why === view ? null : view }) }) }),
+    // Presentation only: flip relative to the projection default; no store event, so revision and in-flight stay intact.
     ToggledCompact: ({ view }) => {
       const v = s.views.find((x) => x.id === view)
-      return v ? commit(model, Engine.compactView(s, view, !v.compact, now)) : { model }
+      return v ? { model: modifyFields(model, { ui: (ui) => ({ ...ui, compact: { ...ui.compact, [view]: !(ui.compact[view] ?? v.compact) } }) }) } : { model }
     },
+    DraggedTask: ({ task }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, drag: task }) }) }),
     Landed: ({ view }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, lifting: ui.lifting === view ? null : ui.lifting }) }) }),
     SwitchedTab: ({ tab }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, tab }) }) }),
     ChangedReducedMotion: ({ reduced }) => ({ model: modifyFields(model, { ui: (ui) => ({ ...ui, reducedMotion: reduced, lifting: reduced ? null : ui.lifting }) }) }),

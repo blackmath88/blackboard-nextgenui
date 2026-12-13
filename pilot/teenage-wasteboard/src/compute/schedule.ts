@@ -1,7 +1,7 @@
 // Schedule: anchored at the `event` atom with role 'start'; every input is a fact or a commitment, never code.
 import type { Atom, Id } from '../contract/atoms.ts'
 import type { State } from '../contract/state.ts'
-import { addWeeks, diffDays } from './dates.ts'
+import { diffDays, safeAddWeeks } from './dates.ts'
 import { assumptionValue, atomsOf, byId, effective, scenarioOnlyIds, type Effective, type Layer } from './layer.ts'
 
 type Task = Extract<Atom, { _tag: 'task' }>
@@ -108,10 +108,12 @@ export const schedule = (state: State, layer: Layer = 'accepted'): ScheduleResul
     if (typeof qId !== 'string') return qId.undefined
     const q = state.atoms[qId]
     if (q?._tag !== 'quantity') return `duration quantity for ${t.title} is not recorded`
+    if (!Number.isFinite(q.value) || q.value <= 0) return `duration of ${t.title} is not a positive number of weeks`
     const shift = shifts.find((a) => a.subject === t.id)
     const starts = decisions.filter((d) => d.consequence?.task === t.id && d.consequence.effect === 'start')
     const lag = (shift ? assumptionValue(eff, shift) : 0) + starts.reduce((s, d) => s + (d.consequence?.deltaWeeks ?? 0), 0)
     const startWeek = after + lag
+    if (!Number.isFinite(startWeek + q.value)) return `schedule of ${t.title} is out of range`
     const st: ScheduledTask = {
       id: t.id, startWeek, endWeek: startWeek + q.value, durationWeeks: q.value, lagWeeks: lag, quantity: q.id,
       lagFrom: [...(shift ? [shift.id] : []), ...starts.map((d) => d.id)],
@@ -128,7 +130,10 @@ export const schedule = (state: State, layer: Layer = 'accepted'): ScheduleResul
   const placed = tasks.map((t) => done.get(t.id)!)
   // Launch = max end over all tasks; ties resolved by id, never by array position semantics.
   const last = placed.reduce((m, x) => (x.endWeek > m.endWeek || (x.endWeek === m.endWeek && byId(x.id, m.id) > 0) ? x : m))
-  const launchDate = addWeeks(start.date, last.endWeek)
+  const launchDate = safeAddWeeks(start.date, last.endWeek)
+  if (launchDate === null) return { undefined: `launch week ${last.endWeek} is outside the calendar` }
+  const earliest = Math.min(...placed.map((x) => x.startWeek))
+  if (safeAddWeeks(start.date, earliest) === null) return { undefined: `start week ${earliest} is outside the calendar` }
 
   const critical: Id[] = []
   let cur: ScheduledTask | undefined = last

@@ -39,6 +39,8 @@ export const Model = S.Struct({
     tab: S.Literals(['chat', 'board']), // narrow widths only
     notice: S.String,
     reducedMotion: S.Boolean,
+    compact: S.Record(S.String, S.Boolean), // view id → compact override (presentation only; not a store event)
+    drag: S.NullOr(Id), // task being dragged between lanes (pointer); keyboard moves need no drag state
   }),
 })
 export type Model = typeof Model.Type
@@ -70,6 +72,7 @@ export const Message = defineMessageUnion({
   Focused: { ids: S.Array(Id) },
   ToggledWhy: { view: Id },
   ToggledCompact: { view: Id },
+  DraggedTask: { task: S.NullOr(Id) },
   Landed: { view: Id },
   SwitchedTab: { tab: S.Literals(['chat', 'board']) },
   ChangedReducedMotion: { reduced: S.Boolean },
