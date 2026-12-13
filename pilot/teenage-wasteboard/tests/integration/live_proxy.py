@@ -41,6 +41,25 @@ try:
         ask("against", "evidence")
         ask("deadline", "timeline")
         expect(find(".timeline .big").first).to_have_text("30 Aug")
+        # pilot +4 by keyboard (a human assumption), then turns 4 and 5 through the live path
+        shift = page.get_by_label("Pilot shift in weeks", exact=True)
+        for _ in range(4):
+            shift.press("ArrowRight")
+        expect(find(".timeline .big").first).to_have_text("27 Sep")
+        ask("compensate", "decisions")
+        expect(find(".timeline .prop")).to_have_count(2)
+        page.get_by_label("Accept Run Training in parallel with Migration", exact=True).click()
+        expect(find(".timeline .big").first).to_have_text("6 Sep")
+        ask("project plan", "tasks")
+        assert find(".tasks .kcard").count() >= 5
+        # sixth question: the vendor report becomes a proposed fact + an inert duration proposal; the date does not move
+        page.get_by_label("Question", exact=True).fill("The Lumen vendor says the pilot takes 2 weeks")
+        page.get_by_label("Question", exact=True).press("Enter")
+        expect(find(".turn.a")).to_have_count(6)
+        expect(find(".timeline .big").first).to_have_text("6 Sep")
+        STORED = "JSON.parse(JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).state)"
+        page.wait_for_function(f"() => {STORED}.events.some(e => e.type === 'fact-proposed')")  # the save is a command: wait for it
+        print("live turns 4–6: decisions accepted (6 Sep), project drafted, vendor report proposed; accepted date unchanged")
 
         stored = lambda: json.loads(json.loads(page.evaluate("localStorage.getItem(Object.keys(localStorage)[0])"))["state"])
         before = stored()
@@ -48,6 +67,7 @@ try:
         page.get_by_label("Question", exact=True).press("Enter")
         refused = find(".turn").filter(has_text="not applied").last
         expect(refused).to_be_visible()
+        page.wait_for_function(f"() => {STORED}.events.at(-1).type === 'reply-rejected'")
         after = stored()
         for k in ("atoms", "accepted", "scenarios", "views"):
             assert after.get(k) == before.get(k), f"live rejection changed {k}"
