@@ -280,7 +280,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "changing-my-mind",
@@ -469,7 +470,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "vendor-sixth-question",
@@ -702,7 +704,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "unknown-question",
@@ -776,7 +779,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "second-domain-typeface",
@@ -1113,7 +1117,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-stale-revision",
@@ -1273,7 +1278,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-injected-claim",
@@ -1491,7 +1497,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-invented-id",
@@ -1589,7 +1596,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-fabricated-quote",
@@ -1706,7 +1714,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "five-turn-journey",
@@ -1982,7 +1991,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "changing-my-mind",
@@ -2171,7 +2181,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "vendor-sixth-question",
@@ -2404,7 +2415,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "unknown-question",
@@ -2478,7 +2490,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "second-domain-typeface",
@@ -2815,7 +2828,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-stale-revision",
@@ -2975,7 +2989,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-injected-claim",
@@ -3193,7 +3208,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-invented-id",
@@ -3291,7 +3307,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-fabricated-quote",
@@ -3408,7 +3425,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "five-turn-journey",
@@ -3684,7 +3702,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "changing-my-mind",
@@ -3873,7 +3892,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "vendor-sixth-question",
@@ -4106,7 +4126,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "unknown-question",
@@ -4180,7 +4201,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "second-domain-typeface",
@@ -4517,7 +4539,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-stale-revision",
@@ -4677,7 +4700,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-injected-claim",
@@ -4895,7 +4919,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-invented-id",
@@ -4993,7 +5018,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   },
   {
    "scenario": "adv-fabricated-quote",
@@ -5110,7 +5136,8 @@
     }
    ],
    "humanFailures": [],
-   "verdict": "pass"
+   "verdict": "pass",
+   "stopped": null
   }
  ]
 }

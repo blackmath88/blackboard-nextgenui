@@ -6,14 +6,16 @@
 // Every read-check-write runs under a cross-process lock file (`<counter>.lock`, created with O_EXCL), with a
 // bounded retry. The lock holds a unique owner token: the holder re-verifies it before writing the counter and
 // before unlinking, never unlinks a lock it does not own, and aborts (fail closed as `budget`) if it lost the lock.
-// A lock older than STALE_LOCK_MS is broken by atomic rename. Writes are atomic (temp file + rename).
+// A lock is broken (atomic rename) ONLY when its owner is provably gone: the token names this host and a pid that
+// no longer exists (process.kill(pid, 0) → ESRCH). Age alone never breaks a lock: a live owner, however slow, is
+// waited on, and the bounded retry then fails closed as `budget`. Writes are atomic (temp file + rename).
 // Only a MISSING counter starts at zero; an existing file that is not a complete, valid counter refuses.
 import { randomUUID } from 'node:crypto'
-import { closeSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { hostname } from 'node:os'
+import { closeSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 export const CAPS = Object.freeze({ calls: 400, tokens: 1_500_000 }) // NIGHT-02 §1 BUDGET line
-export const STALE_LOCK_MS = 10_000
 const LOCK_RETRY_MS = 15
 const LOCK_TRIES = 400 // ≈ 6 s, then fail closed
 
@@ -57,6 +59,15 @@ const writeAtomic = (path, data) => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+/** Is the lock's owner provably gone? Same host + pid that does not exist. Unreadable/foreign → not provable. */
+export const ownerGone = (token) => {
+  const m = /^(.+):([0-9]+):[^:]+$/.exec(String(token ?? ''))
+  if (!m || m[1] !== hostname()) return false
+  const pid = Number(m[2])
+  if (!Number.isSafeInteger(pid) || pid <= 0) return false
+  try { process.kill(pid, 0); return false } catch (e) { return e?.code === 'ESRCH' }
+}
+
 const owns = (lock, token) => { try { return readFileSync(lock, 'utf8') === token } catch { return false } }
 
 class LockLost extends Error {}
@@ -65,9 +76,9 @@ class LockLost extends Error {}
  * Run fn(guard) while holding `<path>.lock` (O_EXCL, unique owner token). fn must call guard() right before it
  * writes; guard throws if the lock no longer holds our token. Resolves fn's value, or { ok:false } (fail closed).
  */
-const withLock = async (path, fn, staleMs, tries = LOCK_TRIES, afterAcquire = null) => {
+const withLock = async (path, fn, tries = LOCK_TRIES, afterAcquire = null) => {
   const lock = `${path}.lock`
-  const token = `${process.pid}:${randomUUID()}`
+  const token = `${hostname()}:${process.pid}:${randomUUID()}`
   mkdirSync(dirname(path), { recursive: true })
   for (let i = 0; i < tries; i++) {
     let fd
@@ -75,14 +86,19 @@ const withLock = async (path, fn, staleMs, tries = LOCK_TRIES, afterAcquire = nu
       fd = openSync(lock, 'wx')
     } catch (e) {
       if (e?.code !== 'EEXIST') return { ok: false, reason: 'the budget lock cannot be created' }
-      try {
-        if (Date.now() - statSync(lock).mtimeMs > staleMs) {
-          // Break by atomic rename: only one breaker can move this inode away; the moved file is then removed.
-          const moved = `${lock}.stale.${randomUUID()}`
+      let held = null
+      try { held = readFileSync(lock, 'utf8') } catch { continue } // released between open and read: retry now
+      if (ownerGone(held)) {
+        // Break by atomic rename; if what we moved is not the dead owner's lock (it changed hands), put it back.
+        const moved = `${lock}.stale.${randomUUID()}`
+        try {
           renameSync(lock, moved)
-          try { unlinkSync(moved) } catch { /* ignore */ }
-        } else await sleep(LOCK_RETRY_MS + Math.floor(Math.random() * LOCK_RETRY_MS))
-      } catch { /* the holder released it, or another breaker moved it first */ }
+          let got = null
+          try { got = readFileSync(moved, 'utf8') } catch { /* ignore */ }
+          if (got !== held) { try { linkSync(moved, lock) } catch { /* someone holds the lock now; theirs stands */ } }
+          unlinkSync(moved)
+        } catch { /* another breaker moved it first */ }
+      } else await sleep(LOCK_RETRY_MS + Math.floor(Math.random() * LOCK_RETRY_MS))
       continue
     }
     try {
@@ -104,7 +120,7 @@ const withLock = async (path, fn, staleMs, tries = LOCK_TRIES, afterAcquire = nu
 }
 
 // lockTries / afterAcquire: test hooks (bounded wait; simulate losing the lock while holding it).
-export const createBudget = ({ path, caps = CAPS, now = () => new Date().toISOString(), staleLockMs = STALE_LOCK_MS, lockTries = LOCK_TRIES, afterAcquire = null }) => ({
+export const createBudget = ({ path, caps = CAPS, now = () => new Date().toISOString(), lockTries = LOCK_TRIES, afterAcquire = null }) => ({
   caps,
   read: () => readBudget(path),
   /**
@@ -121,7 +137,7 @@ export const createBudget = ({ path, caps = CAPS, now = () => new Date().toISOSt
     guard()
     writeAtomic(path, { ...b, calls: b.calls + 1, tokens: b.tokens + t, updatedAt: now() })
     return { ok: true, reservation: t }
-  }, staleLockMs, lockTries, afterAcquire),
+  }, lockTries, afterAcquire),
   /** Reconcile a reservation with provider-reported usage; `usage` null/undefined (not reported) keeps the reservation. */
   settle: (reservation, usage) => withLock(path, (guard) => {
     const reported = usage && count(usage.input) && count(usage.output)
@@ -133,5 +149,5 @@ export const createBudget = ({ path, caps = CAPS, now = () => new Date().toISOSt
     guard()
     writeAtomic(path, { ...b, tokens: Math.max(b.input + usage.input + b.output + usage.output, b.tokens - reservation + actual), input: b.input + usage.input, output: b.output + usage.output, updatedAt: now() })
     return { ok: true }
-  }, staleLockMs, lockTries, afterAcquire),
+  }, lockTries, afterAcquire),
 })

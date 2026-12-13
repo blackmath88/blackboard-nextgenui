@@ -40,10 +40,16 @@ Measurement rules (after the A2 judge round):
   - `sharing` and `focus` must be unchanged and `inFlight` cleared.
 - A refused reply may append exactly one `reply-rejected` system event, plus its log-counter and revision increments, and nothing else.
 - A required human action that cannot be performed fails the scenario run and every later step in it.
-- Where a step asks what was picked, two checks apply:
-  - the first option the answer names must be the host's own `accepted.selected`;
-  - no clause about picking, selecting or choosing may name another option.
-- Where a step reports a vendor statement, the one new host quantity must match it: subject, measure, value, unit, source kind `vendor`, status `proposed`. A wrong value with a genuine quote fails.
+- Where a step asks what was picked, the check is clause-based:
+  - an option counts as named-as-selected only in a clause with a selection verb and no negation;
+  - exactly one option may be named that way, and it must be the host's own `accepted.selected`;
+  - so "You ruled out Lumen. Harbor is the one you went for." fails while Lumen is selected.
+- Where a step reports a vendor statement, the one new host quantity must match it:
+  - subject, measure, value, unit, source kind `vendor` and status `proposed`;
+  - the source must name the selected option (its vendor);
+  - the quote must carry the reported number and unit.
+  - A wrong value, the Harbor vendor while Lumen is selected, or a quote of only "vendor now says" each fail.
+- A recording that stopped partway (budget) replays to the same point and no further.
 - The "before" state is an independent deep copy (`structuredClone`), so an in-place mutation cannot hide.
 - Latency is the harness stopwatch. A transport's timing is kept apart as `providerLatencyMs`, and replays are labelled "replayed".
 - Tokens are provider-reported only. Missing usage is `null` ("n/a"), never zero.
@@ -129,6 +135,8 @@ Budget arithmetic (BUDGET line: 400 calls and 1,500,000 tokens; the proxy stops 
 - If the schema is refused, the proxy learns that on the first reply and goes straight to plain afterwards (1 wasted call per model).
   Each malformed reply adds at most one repair. The worst case is 2 calls per reply → 384 calls for the full matrix, so run
   `--repeats 1` first.
+- Budget lock: a lock is broken only when its owner is provably gone (same host, pid no longer exists), never because of its age.
+  A slow live owner is waited on, then the call fails closed as `budget`.
 - The proxy reserves an upper bound before each call: every UTF-8 byte sent counts as one token, plus 512 for framing, plus
   `max_tokens` (4096). That is roughly 15–20k tokens per call. Each reservation is replaced by the provider-reported usage when the
   call returns, so only in-flight calls hold it. Missing usage or a failed call keeps the reservation.

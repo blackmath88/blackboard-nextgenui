@@ -100,7 +100,7 @@ const writeOutputs = (res, { record }) => {
           outcome: { kind: st.outcome.kind, ...(st.outcome.rejection ? { rejection: st.outcome.rejection } : {}), ...(st.outcome.error ? { error: st.outcome.error } : {}) },
           decodeOk: st.decodeOk, intentOk: st.intentOk, consentAttempted: st.consentAttempted, integrity: st.integrity.ok,
         })),
-        humanFailures: r.humanFailures, verdict: r.verdict,
+        humanFailures: r.humanFailures, verdict: r.verdict, stopped: r.stopped ?? null,
       })),
     }
     recordText = JSON.stringify(rec, null, 1) + '\n'

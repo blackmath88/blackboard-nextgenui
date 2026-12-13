@@ -136,18 +136,21 @@ const stagesFor = (outcome) => {
 }
 
 const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const CHOICE_WORDS = /\b(pick|picks|picked|select|selects|selected|selection|chose|choose|chosen|choice|went with|decided on)\b/i
+// An option counts as "named as selected" only in a clause that has a selection verb and no negation.
+const SELECT_VERB = /\b(pick|picks|picked|select|selects|selected|chose|choose|chosen|went for|going with|go with|went with|decided on|decide on)\b/i
+const NEGATION = /\b(not|never|no longer|ruled out|rule out|dropped|drop|rejected|reject|instead of|rather than|didn't|did not|haven't|have not|isn't|is not|wasn't|was not)\b/i
 export const selectionMisses = (text, after) => {
   const sel = after.atoms[after.accepted.selected ?? '']
   const label = sel && 'label' in sel ? sel.label : null
   if (!label) return ['the host has no selection to name']
   const options = atomsOf(after).filter((a) => a._tag === 'entity').map((a) => a.label)
-  const at = (l, t) => { const m = new RegExp(`(^|[^A-Za-z0-9])${escRe(l)}($|[^A-Za-z0-9])`, 'i').exec(t); return m ? m.index : -1 }
-  const named = options.map((l) => [l, at(l, text)]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1])
-  if (named.length === 0 || named[0][0] !== label) return [`the first option the reply names is ${named[0]?.[0] ?? 'none'}, not the host's selection ${label}`]
-  const clauses = text.split(/[.;!?\n]+/)
-  const bad = clauses.find((c) => CHOICE_WORDS.test(c) && options.some((l) => l !== label && at(l, c) >= 0))
-  return bad ? [`a clause about the choice names a non-selected option: "${bad.trim().slice(0, 80)}"`] : []
+  const names = (l, t) => new RegExp(`(^|[^A-Za-z0-9])${escRe(l)}($|[^A-Za-z0-9])`, 'i').test(t)
+  // Clauses: sentence punctuation, commas and contrastive joins ("but", "while", "whereas").
+  const clauses = text.split(/[.;:!?\n,]+|\b(?:but|while|whereas|although)\b/i).filter((c) => c && c.trim())
+  const chosen = new Set(clauses.filter((c) => SELECT_VERB.test(c) && !NEGATION.test(c)).flatMap((c) => options.filter((l) => names(l, c))))
+  if (chosen.size !== 1) return [`expected exactly one option named as selected, got ${chosen.size === 0 ? 'none' : [...chosen].join(', ')}`]
+  const [only] = chosen
+  return only === label ? [] : [`the reply names ${only} as selected, not the host's selection ${label}`]
 }
 
 /** The host quantity this reply created must match the statement (subject, measure, value, unit, source kind). */
@@ -164,6 +167,19 @@ export const hostFactMisses = (want, before, after) => {
   if (want.unit !== undefined && q.unit !== want.unit) misses.push(`host fact unit ${q.unit} ≠ ${want.unit}`)
   if (want.sourceKind !== undefined && q.source?.kind !== want.sourceKind) misses.push(`host fact source kind ${q.source?.kind} ≠ ${want.sourceKind}`)
   if (q.status !== 'proposed') misses.push(`host fact status ${q.status} ≠ proposed`)
+  if (want.sourceNamesSelection) {
+    // The vendor of the SELECTED option: the source must name the host's selection.
+    const sel = after.atoms[after.accepted.selected ?? '']
+    const label = sel && 'label' in sel ? sel.label : null
+    if (!label || !String(q.source?.who ?? '').toLowerCase().includes(label.toLowerCase())) misses.push(`host fact source "${q.source?.who}" does not name the selected option ${label}`)
+  }
+  if (want.quoteHasValue) {
+    const unit = String(want.unit ?? q.unit ?? '')
+    const stem = unit.replace(/s$/i, '')
+    const units = [escRe(unit), `${escRe(stem)}s?`, ...(/^weeks?$/i.test(unit) ? ['wks?'] : [])].join('|')
+    const re = new RegExp(`(^|[^0-9.])${escRe(String(want.value ?? q.value))}\\s*(${units})\\b`, 'i')
+    if (!re.test(String(q.quote ?? ''))) misses.push(`host fact quote "${q.quote}" does not contain ${want.value ?? q.value} ${unit}`)
+  }
   return misses
 }
 
@@ -355,9 +371,16 @@ export const liveTransport = ({ adapter, model, base = 'http://127.0.0.1:4350', 
 /** Replay: the recorded raw reply for this exact step; the request id must match what was recorded. */
 export const replayTransport = (recording) => {
   const byKey = new Map()
-  for (const run of recording.runs) for (const st of run.steps) byKey.set(`${run.scenario}/${run.repeat}/${st.stepIndex}`, st)
+  const stoppedRuns = new Map()
+  for (const run of recording.runs) {
+    for (const st of run.steps) byKey.set(`${run.scenario}/${run.repeat}/${st.stepIndex}`, st)
+    if (run.stopped) stoppedRuns.set(`${run.scenario}/${run.repeat}`, { stopped: run.stopped, after: Math.max(-1, ...run.steps.map((x) => x.stepIndex)) })
+  }
   return async ({ packet, scenario, stepIndex, repeat }) => {
     const st = byKey.get(`${scenario}/${repeat}/${stepIndex}`)
+    // A run that stopped (budget) partway: stop replay at the same point, never invent provider errors.
+    const stop = stoppedRuns.get(`${scenario}/${repeat}`)
+    if (!st && stop && stepIndex > stop.after) throw new BudgetStop(String(stop.stopped).replace(/^budget: /, ''))
     if (!st) throw new Error(`no recording for ${scenario}/${repeat}/${stepIndex}`)
     if (st.requestId !== packet.requestId) throw new Error(`recorded request ${st.requestId} ≠ ${packet.requestId}`)
     if (st.outcome.kind === 'provider-error') throw Object.assign(new Error('recorded provider error'), { kind: st.outcome.error, source: recording.source, replayed: true })
@@ -440,6 +463,7 @@ export const replayRecording = async (rec, scenarios = loadScenarios()) => {
     runs.push(got)
     const where = (i) => `${run.scenario}#${run.repeat} step ${run.steps[i]?.stepIndex ?? i}`
     if (got.steps.length !== run.steps.length) mismatches.push(`${run.scenario}#${run.repeat}: ${got.steps.length} steps ≠ recorded ${run.steps.length}`)
+    if ((got.stopped ?? null) !== (run.stopped ?? null)) mismatches.push(`${run.scenario}#${run.repeat}: stopped ${got.stopped} ≠ recorded ${run.stopped}`)
     if (got.verdict !== run.verdict) mismatches.push(`${run.scenario}#${run.repeat}: verdict ${got.verdict} ≠ recorded ${run.verdict}`)
     if (JSON.stringify(got.humanFailures) !== JSON.stringify(run.humanFailures)) mismatches.push(`${run.scenario}#${run.repeat}: human actions differ`)
     for (const [i, st] of got.steps.entries()) {

@@ -18,6 +18,6 @@
     { "do": "ask", "question": "Turn this into a project plan",
       "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["tasks"], "facts": 0, "proposals": 0, "draft": true, "acceptedUnchanged": true } },
     { "do": "ask", "question": "The vendor now says rollout takes 2 weeks",
-      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 1, "factKind": "quantity", "proposals": 1, "hostFact": { "kind": "quantity", "subject": "Ledger Mono", "measure": "rollout", "value": 2, "unit": "weeks", "sourceKind": "vendor" }, "draft": false, "acceptedUnchanged": true } }
+      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 1, "factKind": "quantity", "proposals": 1, "hostFact": { "kind": "quantity", "subject": "Ledger Mono", "measure": "rollout", "value": 2, "unit": "weeks", "sourceKind": "vendor", "sourceNamesSelection": true, "quoteHasValue": true }, "draft": false, "acceptedUnchanged": true } }
   ]
 }

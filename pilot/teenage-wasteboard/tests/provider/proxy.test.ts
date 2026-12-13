@@ -293,15 +293,35 @@ test('every configured key is scrubbed and screened, not only the active adapter
   } finally { await p.close(); await up.close() }
 })
 
-test('budget lock: a stale lock (older than 10 s) is broken', async () => {
-  const { createBudget } = await import('../../proxy/budget.mjs')
+test('budget lock: an OLD lock of a live owner is never broken; a dead owner\'s lock is', async () => {
+  const { createBudget, ownerGone } = await import('../../proxy/budget.mjs')
   const { writeFileSync, utimesSync } = await import('node:fs')
+  const { hostname } = await import('node:os')
+  const { spawn } = await import('node:child_process')
+  const old = new Date(Date.now() - 3_600_000)
+  // Alive: this very process, backdated an hour.
   const path = tempBudget()
-  writeFileSync(`${path}.lock`, '99999\n')
-  const old = new Date(Date.now() - 60_000)
+  const live = `${hostname()}:${process.pid}:alive`
+  writeFileSync(`${path}.lock`, live)
   utimesSync(`${path}.lock`, old, old)
-  const r = await createBudget({ path }).reserve(1)
-  assert.equal(r.ok, true)
+  assert.equal(ownerGone(live), false)
+  const r1 = await createBudget({ path, lockTries: 3 }).reserve(1)
+  assert.equal(r1.ok, false, 'a live owner is waited on, then fail closed')
+  assert.equal(readFileSync(`${path}.lock`, 'utf8'), live, 'never broken by age')
+  // Another host, or an unparseable token: not provably gone either.
+  assert.equal(ownerGone(`some-other-host:1:x`), false)
+  assert.equal(ownerGone(''), false)
+  // Dead: a child process that has exited.
+  const child = spawn(process.execPath, ['-e', ''])
+  const pid = child.pid!
+  await new Promise((r) => child.on('exit', r))
+  const path2 = tempBudget()
+  const dead = `${hostname()}:${pid}:dead`
+  writeFileSync(`${path2}.lock`, dead)
+  assert.equal(ownerGone(dead), true)
+  const r2 = await createBudget({ path: path2, lockTries: 3 }).reserve(1)
+  assert.equal(r2.ok, true, 'a dead owner\'s lock is broken')
+  assert.equal(readBudget(path2).calls, 1)
 })
 
 test('CORS: only http://127.0.0.1:4341 gets CORS headers; a foreign origin is refused before any call', async () => {

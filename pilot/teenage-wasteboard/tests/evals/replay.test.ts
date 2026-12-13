@@ -40,3 +40,24 @@ test('replay detects a tampered recording (a changed reply is a mismatch, not a 
   const { mismatches } = await replayRecording(rec, [...scenarios.values()])
   assert.ok(mismatches.some((m: string) => m.includes('answerSignature')), mismatches.join('\n'))
 })
+
+test('a recording that stopped partway (budget) replays to the same point: 0 mismatches, no invented provider errors', async () => {
+  const f = files.find((x) => x.includes('mock'))!
+  const rec = JSON.parse(readFileSync(new URL(f, DIR), 'utf8'))
+  const run = rec.runs.find((r: any) => r.scenario === 'five-turn-journey' && r.repeat === 0)
+  const kept = rec.runs.indexOf(run)
+  rec.runs = rec.runs.slice(0, kept + 1)
+  run.steps = run.steps.slice(0, 2)
+  run.stopped = 'budget: the live call cap (400) is reached'
+  run.verdict = 'fail'
+  const { runs, mismatches } = await replayRecording(rec, [...scenarios.values()])
+  assert.deepEqual(mismatches, [], mismatches.join('\n'))
+  const last = runs.at(-1)
+  assert.equal(last.steps.length, 2)
+  assert.ok(last.steps.every((s: any) => s.outcome.kind !== 'provider-error'))
+  assert.equal(last.stopped, run.stopped)
+  // Without the stop marker the same truncation is a mismatch, not a silent pass.
+  delete run.stopped
+  run.verdict = 'fail'
+  assert.ok((await replayRecording(rec, [...scenarios.values()])).mismatches.length > 0)
+})

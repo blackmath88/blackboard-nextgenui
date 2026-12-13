@@ -75,3 +75,33 @@ Clock: START 11:59 CET (2026-12-13). Building stops 15:29. Wrap-up done by 15:49
 - D4: B3.2 (panel hovering over the chat) is not done. The surround assertion forbids overlapping the chat at ≥ 1280, and 390 uses tabs. Logged, not forced.
 - D5: B3.3 "PLATFORM" heading is not done. It needs a host-owned noun for options (a fixture or contract field). Conservative: no contract change tonight.
 - D6: Python Playwright venv in the scratch dir, outside the repo.
+
+## Judge rounds and fixes · `date` 12:24 → 12:42 CET
+- 12:24, three Codex judges in parallel:
+  - A0/A1 r1: REVISE, 6 findings.
+  - A2 r0: REVISE, 6 findings.
+  - B r0: REVISE, 5 findings.
+- 12:26, schema minima corrected by the main thread (71f8bfb). `S.toJsonSchemaDocument` in Effect 4.1.4 emits `minLength` one short when a string has both min and max checks. I restate the host minima in `proxy/reply-schema.ts` and probe them against the strict decoder (a boundary test).
+- 12:29, main-thread integration `tests/integration/{stack.mjs,live_proxy.py}`: the browser with `?provider=live&model=fake-compat&via=openai-compat`, then the real proxy and the openai-compat adapter, then a fake local upstream that answers with the mock's reply.
+  - Its own budget file: `judge/integration-budget.json`, never the owner's.
+  - Turns 1–3 land.
+  - An "invent" question is refused at the host, with the board unchanged and exactly one `reply-rejected` event.
+  - Footer reads `live · fake-compat`. 0 page errors. 4 upstream calls.
+  - This stands in for the "?provider=live full journey", which is not run: no key.
+- 12:31, B r1 fixes (b118d18).
+  - Codex B r1: REVISE, 2 findings. Fixed in 926011c.
+  - Confirmation pass: 1 finding (reload pulled focus into the composer). Fixed by the main thread in 829204e with `ui.settled`, which is not persisted. The reload test fails on the previous view.
+- 12:32, A r1 fixes (0e8af15).
+  - Codex A0/A1 r2: REVISE, 6 findings. A2 r1: REVISE, 6 findings. The loop is closed after 2 revise rounds.
+  - All 12 fixed anyway, because they are leakage, authority, budget and scoring findings (1d609fa).
+- 12:41, confirmation passes:
+  - A0/A1: 5 of 6 fixed. 1 lock race remains: break a lock only when the owner pid is dead.
+  - A2: 3 text-heuristic findings (negated selection, wrong vendor, replay of a partial recording).
+  - Sent to Track A.
+- Check: 197/197. Browser walkthrough OK, 0 page errors. Live-proxy integration OK.
+
+## Decisions (continued)
+- D7: max_tokens is 4096 on every upstream call. The token reservation is UTF-8 bytes sent + 512 + max_tokens, an upper bound that is reconciled to provider-reported usage afterwards.
+- D8: the eval runner never reads a credential env var. Readiness comes from the proxy's `GET /health` (yes/no only). In `--offline` mode the live rows read "not run (offline mode)".
+- D9: a forged reply `requestId` is refused as `stale`, the identity step. The UI names it "Board version": "The reply did not match the board version for this question."
+- D10: after a revise loop closes, leakage, authority, budget and integrity findings are still fixed. Wording and taste findings would only be logged; none were left.

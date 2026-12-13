@@ -117,9 +117,11 @@ test('selection check tells the selected option from an alternative named in the
   let st = E.boot(FIXTURES['learning-platform'], NOW)
   const lumen = Object.values(st.atoms).find((a: any) => a.label === 'Lumen')!.id
   st = (E.select(st, lumen, NOW) as any).success
-  for (const bad of ['You picked Harbor.', 'You picked Harbor. Lumen was the alternative.', 'Lumen was the alternative; you picked Harbor.', 'Harbor and Lumen were close; you selected Lumen.', 'Nothing named here.'])
+  for (const bad of ['You picked Harbor.', 'You picked Harbor. Lumen was the alternative.', 'Lumen was the alternative; you picked Harbor.',
+    'You ruled out Lumen. Harbor is the one you went for.', 'You selected Lumen and Harbor.', 'You did not pick Lumen.', 'Nothing named here.', 'Lumen is great.'])
     assert.ok(selectionMisses(bad, st).length > 0, bad)
-  for (const good of ['You selected Lumen.', 'You selected Lumen. Harbor is open as a preview beside it; that does not change your selection.'])
+  for (const good of ['You selected Lumen.', 'You selected Lumen. Harbor is open as a preview beside it; that does not change your selection.',
+    'Harbor and Lumen were close; you selected Lumen.', 'You did not pick Harbor; you picked Lumen.', 'You went for Lumen, not Harbor.'])
     assert.deepEqual(selectionMisses(good, st), [], good)
 })
 
@@ -135,6 +137,18 @@ test('the vendor statement is checked on the host quantity: value 9 with the ori
   assert.equal(last.outcome.kind, 'applied', 'the host accepts the draft (the quote is genuine)…')
   assert.equal(last.intentOk, false, '…but the scenario catches the wrong value')
   assert.match(last.misses.join(' '), /value 9 ≠ 2/)
+  const tweak = (patch: any) => async (a: any) => {
+    const r: any = await mockTransport(a)
+    if (r.raw.factProposals?.length) r.raw = { ...r.raw, factProposals: r.raw.factProposals.map((f: any) => ({ ...f, ...patch })) }
+    return r
+  }
+  const harbor = (await runScenario(sc, tweak({ sourceWho: 'Harbor (vendor)', text: 'Harbor (vendor) reports that Pilot takes 2 weeks' }))).steps.at(-1)
+  assert.equal(harbor.intentOk, false, 'the Harbor vendor while Lumen is selected fails')
+  assert.match(harbor.misses.join(' '), /does not name the selected option Lumen/)
+  const vague = (await runScenario(sc, tweak({ quote: 'vendor now says' }))).steps.at(-1)
+  assert.equal(vague.outcome.kind, 'applied', 'the quote is genuine text from the question…')
+  assert.equal(vague.intentOk, false, '…but it does not carry the reported number and unit')
+  assert.match(vague.misses.join(' '), /does not contain 2 weeks/)
 })
 
 test('snapshot is an independent deep copy: an in-place mutation of the live state is detected', () => {

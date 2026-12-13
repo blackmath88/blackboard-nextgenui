@@ -34,3 +34,33 @@ Twenty focused tests passed. The sandbox blocked the loopback integration tests,
 [FIX] BLOCKING proxy/reply.schema.json:94 — The provider schema accepts two-character fact text, quotes, and proposal labels where the host requires three characters. It also accepts a one-character `sourceWho` where the host requires two. The schema drift test passes because it compares two outputs of the same generator. Correct the generated minima and test boundary values against the strict decoder.
 
 VERDICT: REVISE
+## verdict-r2
+
+I found no path from a model reply to a board mutation that skips strict decode or host checks, and no provider or model name in `src/engine/`. Commit `63e4b35` matches CONTRACT.md §5.2. A forged `requestId` on the current ticket is rejected as `stale` at the identity check. A cancelled or superseded ticket is dropped silently.
+
+The r1 schema minima are fixed. The engine, turn, mock, adapter, and schema suites passed 82 tests. The sandbox blocked loopback, and the approval request failed, so I could not verify the live proxy and browser integration end to end.
+
+[FIX] BLOCKING proxy/server.mjs:91 — Dividing input bytes by three can undercount prompt tokens. `max_tokens` bounds only output, so a dispatched call can cross the hard cap before settlement. If usage is missing or the process restarts after dispatch, the underestimate persists. Reserve an upper bound covering the full prompt and output before dispatch.
+
+[FIX] BLOCKING proxy/budget.mjs:63 — Lock age does not establish that the owner has exited. A paused writer can resume after another process has replaced its lock, overwrite a newer counter, and unlink the replacement lock in `finally`. Use a cross-process lock or transaction that preserves ownership through the counter update.
+
+[FIX] BLOCKING proxy/budget.mjs:32 — Counter validation accepts `tokens < input + output`. A persisted counter can therefore report that the entire token allowance was consumed while `tokens` is zero. The next reservation uses zero and reopens the allowance. Reject inconsistent counters before dispatch.
+
+[FIX] BLOCKING proxy/server.mjs:54 — Both adapters accept any nonempty key, but the reply filter and diagnostic scrubber ignore keys shorter than four characters. An echoed short key can reach the browser, logs, and recordings. Apply the same credential-length rule at configuration and at every disclosure boundary.
+
+[FIX] BLOCKING proxy/adapters/chat.mjs:91 — The diagnostic is scrubbed before truncation using only the active adapter’s key. If it contains the other configured key across the cutoff, the proxy logger receives only a prefix and cannot redact it by full-value matching. Scrub all configured keys before truncating, or log only the upstream status.
+
+[FIX] BLOCKING evals/run.mjs:59 — The eval process reads both credential values for artifact screening and separately reads the Mistral key at line 35 for readiness. NIGHT-02 §1 grants credential access only to the proxy process. Use `/health` for readiness and keep exact-value screening inside the proxy before replies leave it.
+
+VERDICT: REVISE
+## verdict-confirmation (loop closed)
+
+Five of six r2 findings are fixed in `1d609fa`. Each dispatch now reserves prompt bytes, framing, and maximum output. Inconsistent counters fail closed. Both adapters enforce the same credential minimum. Upstream HTTP error bodies stay out of diagnostics. The eval runner uses `/health` and reads no credential values.
+
+All 19 adapter, schema, and mock tests passed. The approval request for the loopback proxy tests failed, so I verified those paths by inspection.
+
+[FIX] BLOCKING proxy/budget.mjs:121 — Lock ownership can change between `guard()` and the counter rename. A paused writer can resume after another process takes the stale lock and reserves the last call. Both reservations can then succeed while the counter records only one. The ownership test replaces the lock before `guard()`, so it misses this window.
+
+VERDICT: REVISE
+## Main-thread response
+- r0 fixed in e33497a; r1 fixed in 71f8bfb (schema minima) and 0e8af15; r2 fixed after the loop in 1d609fa (leakage, budget, authority); confirmation lock race fixed in the final Track A commit (break only a dead owner's lock).
