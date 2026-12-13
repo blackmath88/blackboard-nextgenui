@@ -42,55 +42,80 @@ export const parseJsonText = (text) => {
   return JSON.parse(fenced ? fenced[1] : t)
 }
 
-const total = (kind, message, usage) => Object.assign(new AdapterError(kind, message, usage), { total: true })
 const addUsage = (a, b) => ({ input: a.input + (b?.input ?? 0), output: a.output + (b?.output ?? 0) })
 
 /**
  * Run one reply through an adapter, choosing the capability from what it declares.
  * structured → tools → plain; a `schema-rejected` failure downgrades to the next declared capability.
- * Plain gets exactly ONE repair retry on unparseable text, then fails `malformed`. Nothing else retries.
+ * Plain gets exactly ONE repair retry when the text does not parse or `validate(raw)` returns an error (the host's
+ * strict decode, used only as a hint); unparseable after the repair fails `malformed`. Nothing else retries.
+ * Terminal errors carry `usage` (all calls) and `attempts` (calls made), like successes.
  * @returns {Promise<{ raw: unknown, usage: {input:number,output:number}, capability: string, attempts: number }>}
  */
-export const runAdapter = async (adapter, { system, user, schema, signal }) => {
+export const runAdapter = async (adapter, { system, user, schema, signal, validate = () => null }) => {
   const order = capabilityOrder(adapter)
   if (order.length === 0) throw new AdapterError('config', 'adapter declares no capability')
   let usage = { input: 0, output: 0 }
   let attempts = 0
+  const terminal = (kind, message) => Object.assign(new AdapterError(kind, message, usage), { total: true, attempts })
+  // Parse, then (plain only) the host's strict decode as a *repair hint*: a reply that parses but does not decode
+  // spends the one repair with the decode error. The host still decodes and checks whatever comes back.
+  const problem = (text) => {
+    try {
+      const raw = parseJsonText(text)
+      return { raw, error: validate(raw) }
+    } catch (e) {
+      return { raw: undefined, error: `not JSON: ${e instanceof Error ? e.message : 'parse error'}`, unparsed: true }
+    }
+  }
   for (const capability of order) {
     try {
       attempts++
       const first = await adapter.call({ system, user, schema, capability, signal, repair: null })
       usage = addUsage(usage, first.usage)
-      try {
-        return { raw: parseJsonText(first.text), usage, capability, attempts }
-      } catch (e) {
-        if (capability !== 'plain') throw total('malformed', `${capability} output is not JSON`, usage)
-        attempts++
-        const error = e instanceof Error ? e.message : 'not JSON'
-        const second = await adapter.call({ system, user, schema, capability, signal, repair: { previous: first.text, error } })
-        usage = addUsage(usage, second.usage)
-        try {
-          return { raw: parseJsonText(second.text), usage, capability, attempts }
-        } catch {
-          throw total('malformed', 'output is not JSON after one repair', usage)
-        }
-      }
+      const p1 = problem(first.text)
+      if (p1.unparsed && capability !== 'plain') throw terminal('malformed', 'the provider output is not JSON')
+      if (p1.error === null || capability !== 'plain') return { raw: p1.raw, usage, capability, attempts }
+      attempts++
+      const second = await adapter.call({ system, user, schema, capability, signal, repair: { previous: first.text, error: String(p1.error).slice(0, 600) } })
+      usage = addUsage(usage, second.usage)
+      const p2 = problem(second.text)
+      if (p2.unparsed) throw terminal('malformed', 'the provider output is not JSON after one repair')
+      // Parsed but still not decodable: hand it to the host, which refuses it at `decode` with the reason shown.
+      return { raw: p2.raw, usage, capability, attempts }
     } catch (e) {
-      if (e instanceof AdapterError && e.kind === 'schema-rejected') {
+      if (e instanceof AdapterError && e.kind === 'schema-rejected' && !e.total) {
         usage = addUsage(usage, e.usage)
         continue
       }
-      // Our own `malformed` already carries the running total; an adapter's error carries only its own call.
-      if (e instanceof AdapterError) throw e.total ? e : total(e.kind, e.message, addUsage(usage, e.usage))
-      throw e
+      if (e instanceof AdapterError && e.total) throw e
+      if (e instanceof AdapterError) {
+        usage = addUsage(usage, e.usage)
+        throw terminal(e.kind, e.message)
+      }
+      throw terminal('network', 'adapter failed unexpectedly')
     }
   }
-  throw new AdapterError('schema-rejected', 'every declared capability was rejected', usage)
+  throw terminal('schema-rejected', 'every declared capability was rejected')
 }
 
 /** Header-safe log line: never includes an Authorization value or anything that looks like a key. */
+const keepQuotes = (value) => (/^["']/.test(value) ? `${value[0]}[REDACTED]${value[0]}` : '[REDACTED]')
 export const redact = (line) =>
   String(line)
-    .replace(/(authorization\s*[:=]\s*)(bearer\s+)?[^\s,"'}]+/gi, '$1[REDACTED]')
-    .replace(/(bearer\s+)[A-Za-z0-9._~+/=-]{8,}/gi, '$1[REDACTED]')
-    .replace(/((?:api[_-]?key|token|secret)["']?\s*[:=]\s*["']?)[^\s,"'}]+/gi, '$1[REDACTED]')
+    // the whole header value, any scheme, quoted or bare, in header or JSON form
+    .replace(/(["']?(?:proxy-)?authorization["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\r\n,}]*)/gi, (_, k, v) => k + keepQuotes(v))
+    .replace(/\b(bearer|basic)\s+(?!\[REDACTED\])[A-Za-z0-9._~+/=-]{4,}/gi, '$1 [REDACTED]')
+    .replace(/(["']?(?:x-)?(?:api[_-]?key|token|secret|password)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,}]+)/gi, (_, k, v) => k + keepQuotes(v))
+
+/** Fixed public text per failure kind: what leaves the proxy. Diagnostics stay in the (redacted) log. */
+export const PUBLIC_MESSAGE = {
+  'schema-rejected': 'the provider refused every reply format',
+  malformed: 'the provider output was not one JSON object',
+  http: 'the provider answered with an error',
+  network: 'the provider could not be reached',
+  timeout: 'the provider did not answer in time',
+  budget: 'the live budget for this run is spent',
+  cancelled: 'the request was cancelled',
+  config: 'the live provider is not configured for this request',
+}
