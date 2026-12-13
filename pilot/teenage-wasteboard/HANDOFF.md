@@ -75,4 +75,27 @@ The numbers on screen are computed by the host from atoms: Harbor 75 / Lumen 70 
 
 ## Wrap-up check output
 
-WRAPUP_OUTPUT
+```
+2026-12-13T01:27:02+01:00
+> teenage-wasteboard@0.0.1 check
+> tsc --noEmit && node --test && vite build
+ℹ tests 127
+ℹ suites 0
+ℹ pass 127
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9231.915318
+✓ built in 535ms
+Width 1440 OK
+Width 1280 OK
+Width 390 OK
+Reduced motion: placed and announced, no travel
+Second domain (typeface): 2 turns, Ledger Mono 80, evidence placed
+Browser walkthrough OK · 0 page errors
+$ grep -rnE "turns?\.length|turnIndex|chat\.length|\bseq\b|\bstep\b" src/{provider,turn,engine,compute,why,store} | grep -vE "step: |\.step\b|// "
+(no matches, exit 1)
+no changes outside pilot/teenage-wasteboard
+north star unchanged: research/surround-16/16-blackboard-surround.html = blob bc6717730b9edcff9d96654a7ce85c0deff0035b
+```

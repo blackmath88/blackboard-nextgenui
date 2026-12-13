@@ -46,3 +46,9 @@ START **2026-12-13T00:11:41+01:00**. Stop building **03:41** (3:30). Wrap-up don
 21. **S3 landed (01:13):** measured FLIP lift + reduced-motion announcement, compact/full as UI state, stable-order lanes (keyboard flake fixed by waiting on state), "?" sheet, aria-valuetext, focus path, 1280 surround, 390 tabs. Main thread made the compact override absolute (stores the rendered face), so a toggle survives auto-default changes. 118/118 node tests; browser.py green 3 runs in a row. Kept host-computed "15 days early" over the north star's "14 days before" (decision 2).
 22. **S3 judge unavailable (01:14):** Codex hit its usage limit (resets Dec 19). Per §6, self-critique: fixed log-like chips (display netting), mid-word task breaks, and left column order. S3 is marked UNJUDGED in reviews/night-01-S3.md. All later judges will also be self-critique (conservative: no other model routes used).
 23. **S4 second domain (01:27):** typeface fixture runs end to end with zero domain code; 5 couplings found and fixed generically (starter, sandbox template, empty evidence headers, fixture label, named option ignored and trimmed from the packet). 127/127 node tests; browser.py green 3 runs in a row. UNJUDGED (Codex limit), self-review in reviews/night-01-S4.md.
+
+## Wrap-up (01:27, early)
+- Stopped building at 01:27, ahead of the 03:41 cut-off. Reason (conservative): C0–S4 are committed green, S5 is out (LIVE_ROUTE: NONE), and Codex is at its usage limit, so any further building would go unjudged.
+- Final checks: npm run check 127/127 + build; tests/browser.py OK, 0 page errors (incl. the second-domain smoke); turn-index grep on engine folders finds no matches; no changes outside pilot/teenage-wasteboard; north-star blob bc67177 unchanged. Output pasted in HANDOFF.md.
+- Pushed teenage-wasteboard/night-01. No merge, no PR, no comment on issue #27.
+END 2026-12-13T01:27:50+01:00
