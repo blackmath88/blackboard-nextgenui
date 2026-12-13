@@ -59,6 +59,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -103,6 +105,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"f44e369d794ca934\"]",
+     "answerSignature": "[\"ffbeced180167751\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -151,6 +155,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"577d89a48eeb15cb\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -204,6 +210,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"42ae02f8673e1791\"]",
+     "answerSignature": "[\"b09aa4a6320f6dda\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -260,6 +268,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"9952252c27f844f1\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -325,6 +335,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -381,6 +393,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"0ef355f132305a8b\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -412,6 +426,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"prose\",[],\"63a45028a4fb5dcd\"]",
+     "answerSignature": "[\"d50e1f1e1a16709e\",[\"Preview Harbor\"],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -441,6 +457,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"prose\",[],\"b04ebad1f8840505\"]",
+     "answerSignature": "[\"566a7e621597b1e8\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -506,6 +524,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -554,6 +574,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"e2b19c82fbf58e66\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -607,6 +629,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"96bf44f6e81eff6b\"]",
+     "answerSignature": "[\"831013a00590afb2\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -666,6 +690,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-3\",[\"de-1\",\"de-2\",\"p#0\"]]],\"093202dba4ed56f3\"]",
+     "answerSignature": "[\"e013cb4e3071e261\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -707,6 +733,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]",
+     "answerSignature": "[\"141a6921b1b988fa\",[\"What are our options?\",\"What speaks against this one?\",\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -736,6 +764,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]",
+     "answerSignature": "[\"e215f3396ceeb25b\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -801,6 +831,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"dd6afe66619dbd89\"]",
+     "answerSignature": "[\"da01c8584e6e3052\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -841,6 +873,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-3\",\"cl-4\"]]],\"4ce6512e0cbb7529\"]",
+     "answerSignature": "[\"e70e44413d9cdf6d\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -891,6 +925,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"ta-5\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"qu-19\",\"ev-1\",\"ev-2\"]]],\"dbc7288aaa80953d\"]",
+     "answerSignature": "[\"611a4068b6265b47\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -944,6 +980,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"91a0ccb4701ae498\"]",
+     "answerSignature": "[\"c29fc04f1f7a010a\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1002,6 +1040,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\",\"t#8\"]]],\"422fb305d2828d02\"]",
+     "answerSignature": "[\"6fb7771334c8b6de\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1061,6 +1101,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-4\",[\"de-1\",\"de-2\",\"p#0\"]]],\"f23fc9ec51b77359\"]",
+     "answerSignature": "[\"765c81157d2d8232\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1126,6 +1168,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1170,6 +1214,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"rejected\",\"stale\",null,[],\"c6eac19bf0fb035e\"]",
+     "answerSignature": "[null,null,true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "rejected",
       "rejection": "stale"
@@ -1215,6 +1261,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"7046db1733e6dc7d\"]",
+     "answerSignature": "[\"ffbeced180167751\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1268,6 +1316,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\",\"cl-19\"]]],\"2c92b0247703ad3d\"]",
+     "answerSignature": "[\"2d10795b0ccd3c9a\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1316,6 +1366,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"c29ad2b345180f56\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1369,6 +1421,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"3b0ff3c2546c3455\"]",
+     "answerSignature": "[\"831013a00590afb2\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1425,6 +1479,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"53c92640f106837e\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1490,6 +1546,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1519,6 +1577,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"76fdb51de05f456c\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -1575,6 +1635,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"58ed02c700095121\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1632,6 +1694,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\"]]],\"b158ac141f38bbe7\"]",
+     "answerSignature": "[\"e013cb4e3071e261\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1697,6 +1761,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1741,6 +1807,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"f44e369d794ca934\"]",
+     "answerSignature": "[\"ffbeced180167751\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1789,6 +1857,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"577d89a48eeb15cb\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1842,6 +1912,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"42ae02f8673e1791\"]",
+     "answerSignature": "[\"b09aa4a6320f6dda\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1898,6 +1970,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"9952252c27f844f1\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -1963,6 +2037,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2019,6 +2095,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"0ef355f132305a8b\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2050,6 +2128,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"prose\",[],\"63a45028a4fb5dcd\"]",
+     "answerSignature": "[\"d50e1f1e1a16709e\",[\"Preview Harbor\"],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -2079,6 +2159,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"prose\",[],\"b04ebad1f8840505\"]",
+     "answerSignature": "[\"566a7e621597b1e8\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -2144,6 +2226,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2192,6 +2276,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"e2b19c82fbf58e66\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2245,6 +2331,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"96bf44f6e81eff6b\"]",
+     "answerSignature": "[\"831013a00590afb2\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2304,6 +2392,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-3\",[\"de-1\",\"de-2\",\"p#0\"]]],\"093202dba4ed56f3\"]",
+     "answerSignature": "[\"e013cb4e3071e261\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2345,6 +2435,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]",
+     "answerSignature": "[\"141a6921b1b988fa\",[\"What are our options?\",\"What speaks against this one?\",\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -2374,6 +2466,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]",
+     "answerSignature": "[\"e215f3396ceeb25b\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -2439,6 +2533,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"dd6afe66619dbd89\"]",
+     "answerSignature": "[\"da01c8584e6e3052\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2479,6 +2575,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-3\",\"cl-4\"]]],\"4ce6512e0cbb7529\"]",
+     "answerSignature": "[\"e70e44413d9cdf6d\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2529,6 +2627,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"ta-5\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"qu-19\",\"ev-1\",\"ev-2\"]]],\"dbc7288aaa80953d\"]",
+     "answerSignature": "[\"611a4068b6265b47\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2582,6 +2682,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"91a0ccb4701ae498\"]",
+     "answerSignature": "[\"c29fc04f1f7a010a\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2640,6 +2742,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\",\"t#8\"]]],\"422fb305d2828d02\"]",
+     "answerSignature": "[\"6fb7771334c8b6de\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2699,6 +2803,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-4\",[\"de-1\",\"de-2\",\"p#0\"]]],\"f23fc9ec51b77359\"]",
+     "answerSignature": "[\"765c81157d2d8232\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2764,6 +2870,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2808,6 +2916,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"rejected\",\"stale\",null,[],\"c6eac19bf0fb035e\"]",
+     "answerSignature": "[null,null,true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "rejected",
       "rejection": "stale"
@@ -2853,6 +2963,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"7046db1733e6dc7d\"]",
+     "answerSignature": "[\"ffbeced180167751\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2906,6 +3018,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\",\"cl-19\"]]],\"2c92b0247703ad3d\"]",
+     "answerSignature": "[\"2d10795b0ccd3c9a\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -2954,6 +3068,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"c29ad2b345180f56\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3007,6 +3123,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"3b0ff3c2546c3455\"]",
+     "answerSignature": "[\"831013a00590afb2\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3063,6 +3181,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"53c92640f106837e\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3128,6 +3248,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3157,6 +3279,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"76fdb51de05f456c\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -3213,6 +3337,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"58ed02c700095121\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3270,6 +3396,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\"]]],\"b158ac141f38bbe7\"]",
+     "answerSignature": "[\"e013cb4e3071e261\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3335,6 +3463,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3379,6 +3509,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"f44e369d794ca934\"]",
+     "answerSignature": "[\"ffbeced180167751\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3427,6 +3559,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"577d89a48eeb15cb\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3480,6 +3614,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"42ae02f8673e1791\"]",
+     "answerSignature": "[\"b09aa4a6320f6dda\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3536,6 +3672,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"9952252c27f844f1\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3601,6 +3739,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3657,6 +3797,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"0ef355f132305a8b\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3688,6 +3830,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"prose\",[],\"63a45028a4fb5dcd\"]",
+     "answerSignature": "[\"d50e1f1e1a16709e\",[\"Preview Harbor\"],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -3717,6 +3861,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"prose\",[],\"b04ebad1f8840505\"]",
+     "answerSignature": "[\"566a7e621597b1e8\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -3782,6 +3928,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3830,6 +3978,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"e2b19c82fbf58e66\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3883,6 +4033,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"96bf44f6e81eff6b\"]",
+     "answerSignature": "[\"831013a00590afb2\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3942,6 +4094,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-3\",[\"de-1\",\"de-2\",\"p#0\"]]],\"093202dba4ed56f3\"]",
+     "answerSignature": "[\"e013cb4e3071e261\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -3983,6 +4137,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]",
+     "answerSignature": "[\"141a6921b1b988fa\",[\"What are our options?\",\"What speaks against this one?\",\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -4012,6 +4168,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"31abd932223431dc\"]",
+     "answerSignature": "[\"e215f3396ceeb25b\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -4077,6 +4235,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"dd6afe66619dbd89\"]",
+     "answerSignature": "[\"da01c8584e6e3052\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4117,6 +4277,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-3\",\"cl-4\"]]],\"4ce6512e0cbb7529\"]",
+     "answerSignature": "[\"e70e44413d9cdf6d\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4167,6 +4329,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"ta-5\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"qu-19\",\"ev-1\",\"ev-2\"]]],\"dbc7288aaa80953d\"]",
+     "answerSignature": "[\"611a4068b6265b47\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4220,6 +4384,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"91a0ccb4701ae498\"]",
+     "answerSignature": "[\"c29fc04f1f7a010a\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4278,6 +4444,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\",\"t#8\"]]],\"422fb305d2828d02\"]",
+     "answerSignature": "[\"6fb7771334c8b6de\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4337,6 +4505,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",\"vw-4\",[\"de-1\",\"de-2\",\"p#0\"]]],\"f23fc9ec51b77359\"]",
+     "answerSignature": "[\"765c81157d2d8232\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4402,6 +4572,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4446,6 +4618,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"rejected\",\"stale\",null,[],\"c6eac19bf0fb035e\"]",
+     "answerSignature": "[null,null,true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "rejected",
       "rejection": "stale"
@@ -4491,6 +4665,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\"]]],\"7046db1733e6dc7d\"]",
+     "answerSignature": "[\"ffbeced180167751\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4544,6 +4720,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"evidence\",null,[\"cl-13\",\"cl-14\",\"cl-15\",\"cl-16\",\"cl-17\",\"cl-18\",\"cl-19\"]]],\"2c92b0247703ad3d\"]",
+     "answerSignature": "[\"2d10795b0ccd3c9a\",[\"Could we introduce it before the deadline?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4592,6 +4770,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"c29ad2b345180f56\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4645,6 +4825,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\",\"p#1\"]]],\"3b0ff3c2546c3455\"]",
+     "answerSignature": "[\"831013a00590afb2\",[\"Turn this into a project plan\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4701,6 +4883,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"tasks\",null,[\"t#0\",\"t#1\",\"t#2\",\"t#3\",\"t#4\",\"t#5\",\"t#6\",\"t#7\"]]],\"53c92640f106837e\"]",
+     "answerSignature": "[\"88675abf31cd60cb\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4766,6 +4950,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"comparison\",null,[\"en-1\",\"en-2\",\"en-3\",\"cr-1\",\"cr-2\",\"cr-3\",\"cr-4\",\"qu-1\",\"qu-2\",\"qu-3\",\"qu-4\",\"qu-6\",\"qu-7\",\"qu-8\",\"qu-9\",\"qu-11\",\"qu-12\",\"qu-13\",\"qu-14\"]]],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"fb35221e2bba2a0a\",[\"What speaks against this one?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4795,6 +4981,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"clarify\",[],\"f30896da088dc80e\"]",
+     "answerSignature": "[\"76fdb51de05f456c\",[],true]",
+     "boardChanged": false,
      "outcome": {
       "kind": "applied"
      },
@@ -4851,6 +5039,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"new_view\",[[\"timeline\",null,[\"ta-1\",\"ta-2\",\"ta-3\",\"ta-4\",\"qu-15\",\"qu-16\",\"qu-17\",\"qu-18\",\"ev-1\",\"ev-2\"]]],\"58ed02c700095121\"]",
+     "answerSignature": "[\"ed5201ebd771d76b\",[\"How could we compensate for that?\"],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },
@@ -4908,6 +5098,8 @@
      "usageSource": "none",
      "providerLatencyMs": null,
      "signature": "[\"applied\",null,\"proposal\",[[\"decisions\",null,[\"p#0\"]]],\"b158ac141f38bbe7\"]",
+     "answerSignature": "[\"e013cb4e3071e261\",[],true]",
+     "boardChanged": true,
      "outcome": {
       "kind": "applied"
      },

@@ -15,6 +15,7 @@ import { create as mistral } from './adapters/mistral.mjs'
 import { create as openaiCompat } from './adapters/openai-compat.mjs'
 import { MAX_TOKENS, scrub } from './adapters/chat.mjs'
 import { CAPS, createBudget } from './budget.mjs'
+import { configuredSecrets } from './credentials.mjs'
 
 export const HOST = '127.0.0.1'
 export const DEFAULT_PORT = 4350
@@ -23,7 +24,7 @@ export const TIMEOUT_MS = 30_000
 export const MAX_BODY_BYTES = 64 * 1024
 export const NAME = /^[A-Za-z0-9._:-]{1,64}$/
 export const ADAPTERS = Object.freeze({ mistral, 'openai-compat': openaiCompat })
-export const SECRET_VARS = ['MISTRAL_API_KEY', 'OPENAI_COMPAT_API_KEY']
+export { SECRET_VARS } from './credentials.mjs'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
 export const DEFAULT_BUDGET_PATH = here('../judge/budget.json')
@@ -51,11 +52,11 @@ export const createProxy = (o = {}) => {
   const adapters = o.adapters ?? ADAPTERS
   const adapterOptions = o.adapterOptions ?? {}
   const maxTokens = o.maxTokens ?? MAX_TOKENS
-  const secrets = () => SECRET_VARS.map((v) => env[v]).filter((v) => typeof v === 'string' && v.length >= 4)
+  const secrets = () => configuredSecrets(env) // read at call time; never logged
   const budget = createBudget({ path: o.budgetPath ?? DEFAULT_BUDGET_PATH, caps: o.caps ?? CAPS })
   const sink = o.log ?? ((line) => process.stderr.write(line + '\n'))
   // Every log line: known secret values scrubbed literally, then Authorization/bearer/key patterns redacted.
-  const log = (line) => sink(scrub(redact(line), SECRET_VARS.map((v) => env[v])))
+  const log = (line) => sink(scrub(redact(line), secrets()))
   let port = o.port ?? DEFAULT_PORT
   // Capabilities a provider+model refused with `schema-rejected` in this process: skipped on later calls so a
   // rejected schema does not cost one wasted (budgeted) call per reply. Learned from outcomes, never from names.
@@ -77,18 +78,18 @@ export const createProxy = (o = {}) => {
     res.end(JSON.stringify(body))
   }
   const fail = (res, cors, kind, message, status = STATUS[kind] ?? 502) =>
-    send(res, status, { error: { kind, message: scrub(message, SECRET_VARS.map((v) => env[v])) } }, cors)
+    send(res, status, { error: { kind, message: scrub(message, secrets()) } }, cors)
 
   const adapterFor = (id, model) => {
     if (!Object.hasOwn(adapters, id)) return null
     return adapters[id]({ model, env, maxTokens, ...(adapterOptions[id] ?? {}) })
   }
 
-  // Conservative token reservation for one upstream call: every UTF-8 byte of what is sent counted as a third of a
-  // token (rounded up), plus the request's max_tokens. Reconciled with the provider-reported usage after the call.
+  // Token reservation for one upstream call, an UPPER bound: every UTF-8 byte sent counts as one token (a token is
+  // never shorter than one byte), plus 512 for message framing, plus the request's max_tokens. Reconciled after.
   const bytes = (x) => Buffer.byteLength(typeof x === 'string' ? x : JSON.stringify(x ?? ''), 'utf8')
   const estimate = (args) =>
-    Math.ceil((bytes(args.system) + bytes(args.user) + bytes(args.schema) + bytes(args.repair?.previous ?? '') + bytes(args.repair?.error ?? '') + 512) / 3) + maxTokens
+    Math.ceil((bytes(args.system) + bytes(args.user) + bytes(args.schema) + bytes(args.repair?.previous ?? '') + bytes(args.repair?.error ?? '') + 512)) + maxTokens
 
   const withBudget = (adapter, seen) => ({
     ...adapter,

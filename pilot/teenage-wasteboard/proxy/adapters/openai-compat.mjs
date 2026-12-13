@@ -3,6 +3,7 @@
 // An optional OPENAI_COMPAT_API_KEY is sent as a bearer header and scrubbed like any key.
 import { AdapterError } from '../adapter.mjs'
 import { chatCall } from './chat.mjs'
+import { configuredSecrets, keyOk } from '../credentials.mjs'
 
 const URL_OK = /^https?:\/\/[^\s]+$/
 
@@ -15,12 +16,15 @@ const baseOf = (env, baseUrl) => {
 export const create = ({ model, env, baseUrl, fetchImpl, maxTokens }) => ({
   id: 'openai-compat',
   capabilities: ['structured', 'tools', 'plain'],
-  ready: () => (baseOf(env, baseUrl) ? null : 'OPENAI_COMPAT_URL is not configured'),
+  // The key is optional; but a value that is set and shorter than the credential minimum is "not configured".
+  ready: () => (!baseOf(env, baseUrl) ? 'OPENAI_COMPAT_URL is not configured'
+    : env.OPENAI_COMPAT_API_KEY !== undefined && env.OPENAI_COMPAT_API_KEY !== '' && !keyOk(env.OPENAI_COMPAT_API_KEY) ? 'OPENAI_COMPAT_API_KEY is too short to be a key' : null),
   call: async (args) => {
     const base = baseOf(env, baseUrl)
     if (!base) throw new AdapterError('config', 'OPENAI_COMPAT_URL is not configured')
     const key = env.OPENAI_COMPAT_API_KEY
-    const headers = typeof key === 'string' && key.length > 0 ? { authorization: `Bearer ${key}` } : {}
-    return chatCall({ ...args, url: `${base}/chat/completions`, model, headers, secrets: key ? [key] : [], fetchImpl, maxTokens })
+    if (key !== undefined && key !== '' && !keyOk(key)) throw new AdapterError('config', 'OPENAI_COMPAT_API_KEY is too short to be a key')
+    const headers = keyOk(key) ? { authorization: `Bearer ${key}` } : {}
+    return chatCall({ ...args, url: `${base}/chat/completions`, model, headers, secrets: configuredSecrets(env), fetchImpl, maxTokens })
   },
 })

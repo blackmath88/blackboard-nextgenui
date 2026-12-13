@@ -4,7 +4,7 @@
   "source": "live",
   "date": "2026-12-13",
   "status": "not run",
-  "reason": "no live key",
+  "reason": "offline mode: live never scheduled",
   "calls": 0,
   "summary": null
 }

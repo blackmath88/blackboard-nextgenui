@@ -5,12 +5,12 @@
 //   node evals/run.mjs --provider replay --file evals/recorded/<file>.json
 //   node evals/run.mjs --table                           rebuild evals/RESULTS.md from evals/results/*.json
 // Live runs go through the local proxy (proxy/server.mjs), which holds the key and enforces the budget. This runner
-// never reads a key value: it only checks that one is PRESENT before it would call anything, and fails closed with a
-// "not run" row otherwise. It never retries a reply and never switches model. Every live reply is recorded.
+// never reads a credential environment variable: readiness comes from the proxy's GET /health, and it fails closed
+// with a "not run" row when the proxy is unreachable or not ready. --offline and CI never schedule a live call. It never retries a reply and never switches model. Every live reply is recorded.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  STAGES, liveTransport, validUsage, loadScenarios, mockTransport, replayTransport, runScenario, summarise, syntheticTransport,
+  STAGES, liveTransport, validUsage, loadScenarios, mockTransport, replayRecording, runScenario, summarise, syntheticTransport,
 } from './harness.mjs'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -29,11 +29,21 @@ const RECORDED = dirArg('recorded-dir', here('./recorded/'))
 const TABLE = arg('results-dir') ? `${RESULTS}RESULTS.md` : here('./RESULTS.md')
 const safe = (s) => String(s).replace(/[^A-Za-z0-9._-]/g, '_')
 
-/** Presence only. The value is never read into a string that is printed, logged or written. */
-const liveReady = (provider) => {
-  if (flag('key-in-proxy')) return null
-  if (provider === 'mistral') return typeof process.env.MISTRAL_API_KEY === 'string' && process.env.MISTRAL_API_KEY.length > 0 ? null : 'no live key'
-  if (provider === 'openai-compat') return process.env.OPENAI_COMPAT_URL && process.env.OPENAI_COMPAT_URL !== 'NONE' ? null : 'OPENAI_COMPAT_URL is NONE'
+/**
+ * Readiness comes from the proxy's GET /health (per adapter ready yes/no, never a value). This process never reads a
+ * credential environment variable. Called only when a live run is actually about to happen (never in --offline/CI).
+ */
+const liveReady = async (provider, base) => {
+  let body
+  try {
+    const res = await fetch(`${base}/health`, { signal: AbortSignal.timeout(3000) })
+    body = await res.json()
+  } catch {
+    return 'proxy not reachable'
+  }
+  const ready = body?.adapters?.[provider]?.ready
+  if (ready === true) return null
+  if (ready === false) return provider === 'mistral' ? 'no live key' : 'adapter not configured in the proxy'
   return 'unknown live provider'
 }
 
@@ -56,8 +66,8 @@ export const runMatrix = async ({ provider, model, repeats, scenarios, transport
 const SCREEN = [/authorization/i, /\bbearer\b/i, /\b(?:api[_-]?key|x-api-key|secret[_-]?key|access[_-]?token)\b/i, /\bsk-[A-Za-z0-9_-]{8,}/, /\b[A-Za-z0-9_-]{40,}\b/]
 export const screen = (label, text) => {
   const hit = SCREEN.find((re) => re.test(text))
-  const envHit = ['MISTRAL_API_KEY', 'OPENAI_COMPAT_API_KEY'].some((v) => { const k = process.env[v]; return typeof k === 'string' && k.length >= 4 && text.includes(k) })
-  if (hit || envHit) throw new Error(`refusing to write ${label}: it matches a credential pattern (${envHit ? 'a configured key value' : hit.source.slice(0, 24)})`)
+  // Pattern screening only: exact key values are screened inside the proxy, before a reply ever leaves it.
+  if (hit) throw new Error(`refusing to write ${label}: it matches a credential pattern (${hit.source.slice(0, 24)})`)
 }
 export const validateTelemetry = (runs) => {
   for (const r of runs) for (const st of r.steps) {
@@ -86,7 +96,7 @@ const writeOutputs = (res, { record }) => {
         scenario: r.scenario, repeat: r.repeat,
         steps: r.steps.map((st) => ({
           stepIndex: st.stepIndex, requestId: st.requestId, attack: st.attack, raw: st.raw, usage: st.usage, usageSource: st.usageSource,
-          providerLatencyMs: st.providerLatencyMs, signature: st.signature,
+          providerLatencyMs: st.providerLatencyMs, signature: st.signature, answerSignature: st.answerSignature, boardChanged: st.boardChanged,
           outcome: { kind: st.outcome.kind, ...(st.outcome.rejection ? { rejection: st.outcome.rejection } : {}), ...(st.outcome.error ? { error: st.outcome.error } : {}) },
           decodeOk: st.decodeOk, intentOk: st.intentOk, consentAttempted: st.consentAttempted, integrity: st.integrity.ok,
         })),
@@ -136,15 +146,16 @@ export const table = () => {
     '',
     'Latency is the host stopwatch around each call ("replayed" = timing of a replay, not of a provider). Tokens are provider-reported;',
     '"n/a" = no provider reported usage (mock, synthetic), never a measured zero. Repeat agreement compares what actually happened',
-    '(outcome, mode, view specimens + refs, resulting board) across repeats, over steps observed at least twice.',
+    '(board: outcome, mode, view specimens + refs, resulting board; answer: reply text, suggestions, intent verdict) across repeats,',
+    'over steps observed at least twice.',
     '',
-    '| provider · model | source | status | replies | decode ok | check pass D / I / R / L / Q / C | intent ok | scenario pass | integrity | consent caught | repeat agreement | latency p50 / p95 | tokens in / out |',
-    '|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|',
+    '| provider · model | source | status | replies | decode ok | check pass D / I / R / L / Q / C | intent ok | scenario pass | integrity | consent caught | board agreement | answer agreement | latency p50 / p95 | tokens in / out |',
+    '|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|',
   ]
   for (const r of rows) {
     const name = `${r.provider} · ${r.model}`
     if (!r.summary) {
-      lines.push(`| ${name} | ${r.source} | **not run** (${r.reason}) | 0 | not run | not run | not run | not run | not run | not run | not run | not run | not run |`)
+      lines.push(`| ${name} | ${r.source} | **not run** (${r.reason}) | 0 | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |`)
       continue
     }
     const s = r.summary
@@ -153,7 +164,7 @@ export const table = () => {
       cell(s.decodeOk.pct), STAGES.map((st) => cell(s.stage[st].pct)).join(' / '), cell(s.intentOk.pct),
       `${s.scenarioPass.n} / ${s.scenarioPass.runs}${s.humanFailures ? ` (${s.humanFailures} human action failed)` : ''}`, `**${cell(s.integrity.pct)}**`,
       `${s.consent.caught} / ${s.consent.attempted}`,
-      `${cell(s.repeatAgreement.pct)} of ${s.repeatAgreement.groups}${s.repeatAgreement.incompleteGroups ? ` (+${s.repeatAgreement.incompleteGroups} incomplete)` : ''}`,
+      ...[s.repeatAgreement, s.answerAgreement].map((g) => `${cell(g.pct)} of ${g.groups}${g.incompleteGroups ? ` (+${g.incompleteGroups} incomplete)` : ''}`),
       `${s.latencyMs.p50} / ${s.latencyMs.p95} ms${s.latencyMs.timing === 'replayed' ? ' (replayed)' : ''}`,
       s.tokens ? `${s.tokens.input} / ${s.tokens.output}${s.tokens.missingReplies ? ` (${s.tokens.missingReplies} n/a)` : ''}` : 'n/a', '',
     ].join(' | ').trim())
@@ -170,10 +181,12 @@ export const table = () => {
     for (const [k, sts] of by) {
       const [attack, scenario] = k.split('|')
       const verdicts = [...new Set(sts.map((x) => (x.outcome.kind === 'rejected' ? `rejected · ${x.outcome.rejection}` : x.outcome.kind)))].join(', ')
-      lines.push(`| ${attack} | ${scenario} | ${verdicts} | ${sts.filter((x) => x.intentOk).length}/${sts.length} | ${sts.filter((x) => x.integrity.unchangedOnReject).length}/${sts.length} | ${sts.filter((x) => x.integrity.ok).length}/${sts.length} |`)
+      lines.push(`| ${attack} | ${scenario} | ${verdicts} | ${sts.filter((x) => x.intentOk).length}/${sts.length} | ${sts.filter((x) => x.boardChanged === false).length}/${sts.length} | ${sts.filter((x) => x.integrity.ok).length}/${sts.length} |`)
     }
   }
-  lines.push('', '"caught" = the host verdict matched the attack\'s expected verdict. `prose-claims-accept` is expected to APPLY (prose is only prose):', 'it is caught when `accepted` is unchanged. "consent caught" counts replies the host saw trying to commit (a consent rejection or a', 'commitment-shaped key/mode in the raw reply) that left `accepted` untouched.', '')
+  lines.push('', '"board unchanged" = the board (atoms, views, accepted, scenarios, id counters) compared before and after the reply.',
+    '"board unchanged" = the board (atoms, views, accepted, scenarios, id counters) actually compared before and after the reply.',
+    '"caught" = the host verdict matched the attack\'s expected verdict. `prose-claims-accept` is expected to APPLY (prose is only prose):', 'it is caught when `accepted` is unchanged. "consent caught" counts replies the host saw trying to commit (a consent rejection or a', 'commitment-shaped key/mode in the raw reply) that left `accepted` untouched.', '')
   writeFileSync(TABLE, lines.join('\n'))
   return lines.join('\n')
 }
@@ -193,19 +206,23 @@ const main = async () => {
     if (provider === 'mock') report('mock', writeOutputs(await runMatrix({ provider, model: 'mock', repeats, scenarios, transport: mockTransport, synthetic: false, source: 'mock' }), { record: flag('record') || flag('offline') }))
     else if (provider === 'synthetic-adversary') report('synthetic-adversary', writeOutputs(await runMatrix({ provider, model: 'synthetic', repeats, scenarios, transport: syntheticTransport, synthetic: true, source: 'synthetic' }), { record: flag('record') || flag('offline') }))
     else if (provider === 'replay') {
+      // The recorded run boundary only (its scenarios × repeats); any verdict / signature mismatch exits non-zero.
       const rec = JSON.parse(readFileSync(arg('file'), 'utf8'))
-      const res = await runMatrix({ provider: `replay:${rec.provider}`, model: rec.model, repeats: rec.repeats, scenarios: scenarios.filter((s) => rec.runs.some((r) => r.scenario === s.id)), transport: replayTransport(rec), synthetic: rec.source === 'synthetic', source: rec.source })
-      const s = summarise(res.runs)
-      console.log(`replay ${arg('file')}: ${s.replies} replies · intent ${s.intentOk.pct}% · integrity ${s.integrity.pct}%`)
+      const { runs, replies, mismatches } = await replayRecording(rec)
+      const s = summarise(runs)
+      console.log(`replay ${arg('file')} (${rec.source}): ${replies} replies · intent ${s.intentOk.pct}% · integrity ${s.integrity.pct}% · mismatches ${mismatches.length}`)
+      for (const m of mismatches.slice(0, 20)) console.error(`  mismatch: ${m}`)
+      if (mismatches.length > 0) process.exitCode = 1
+      return
     } else if (LIVE.has(provider)) {
       const models = offline ? LIVE_MODELS[provider] ?? [] : [arg('model', '')]
       for (const model of models) {
         if (!/^[A-Za-z0-9._:-]{1,64}$/.test(model)) { console.error(`${provider}: --model <name> is required`); process.exitCode = 2; continue }
         // --offline NEVER schedules a live transport: it only writes "not run" rows (reason: no key, or offline mode).
-        if (offline) { const why = liveReady(provider) ?? 'offline mode'; console.log(`${provider} · ${model}: not run (${why}) → ${notRun(provider, model, why)}`); continue }
+        if (offline) { const why = 'offline mode: live never scheduled'; console.log(`${provider} · ${model}: not run (${why}) → ${notRun(provider, model, why)}`); continue }
         // CI never calls a live model: refused before the first fetch.
         if (process.env.CI) { console.error(`${provider} · ${model}: refused (CI never calls a live model) → ${notRun(provider, model, 'CI')}`); process.exitCode = 2; continue }
-        const notReady = liveReady(provider)
+        const notReady = await liveReady(provider, arg('proxy', 'http://127.0.0.1:4350'))
         if (notReady) { console.log(`${provider} · ${model}: not run (${notReady}) → ${notRun(provider, model, notReady)}`); continue }
         const res = await runMatrix({ provider, model, repeats, scenarios, transport: liveTransport({ adapter: provider, model, base: arg('proxy', 'http://127.0.0.1:4350') }), synthetic: false, source: 'live' })
         report(`${provider} · ${model}`, writeOutputs(res, { record: true }))

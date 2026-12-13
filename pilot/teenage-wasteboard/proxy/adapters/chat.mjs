@@ -3,7 +3,6 @@
 // bodies (status + a short redacted message). It never logs, and it never puts a header or key into an error.
 import { AdapterError, redact } from '../adapter.mjs'
 
-const SUMMARY_MAX = 160
 
 /** Replace every known secret value literally, then apply the pattern redaction. */
 export const scrub = (text, secrets = []) => {
@@ -83,18 +82,17 @@ export const chatCall = async ({ url, model, headers, secrets, system, user, sch
   let parsed = null
   try { parsed = JSON.parse(raw) } catch { parsed = null }
   if (!res.ok) {
+    // Upstream text is read only to classify the failure; it is NEVER logged or returned. The diagnostic is the
+    // status plus a fixed reason, so no configured key (of any adapter) can travel through it.
     const msg = typeof parsed?.message === 'string' ? parsed.message
       : typeof parsed?.error?.message === 'string' ? parsed.error.message
       : typeof parsed?.detail === 'string' ? parsed.detail
       : typeof parsed?.error === 'string' ? parsed.error : ''
-    // Scrub the WHOLE diagnostic first, then truncate: a key straddling the cutoff must not leave its prefix behind.
-    const clean = scrub(msg, secrets)
-    const summary = `upstream ${res.status}${clean ? `: ${clean.slice(0, SUMMARY_MAX)}` : ''}`
     if (capability !== 'plain' && (res.status === 400 || res.status === 422) && SCHEMA_WORDS.test(msg || raw.slice(0, 400)))
-      throw new AdapterError('schema-rejected', summary)
+      throw new AdapterError('schema-rejected', `upstream ${res.status}: the provider refused the reply schema`)
     if (res.status === 401 || res.status === 403) throw new AdapterError('config', `upstream ${res.status}: the provider refused the credentials`)
-    if (res.status === 429) throw new AdapterError('http', `upstream 429: rate limited`)
-    throw new AdapterError('http', summary)
+    if (res.status === 429) throw new AdapterError('http', 'upstream 429: rate limited')
+    throw new AdapterError('http', `upstream ${res.status}: the provider answered with an error`)
   }
   if (parsed === null) throw new AdapterError('malformed', `upstream ${res.status}: the answer is not JSON`)
   const usage = usageOf(parsed)

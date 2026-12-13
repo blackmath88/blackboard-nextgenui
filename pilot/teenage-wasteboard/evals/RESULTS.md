@@ -6,14 +6,15 @@ is scored over the replies that reached it: D decode · I identity/stale · R un
 
 Latency is the host stopwatch around each call ("replayed" = timing of a replay, not of a provider). Tokens are provider-reported;
 "n/a" = no provider reported usage (mock, synthetic), never a measured zero. Repeat agreement compares what actually happened
-(outcome, mode, view specimens + refs, resulting board) across repeats, over steps observed at least twice.
+(board: outcome, mode, view specimens + refs, resulting board; answer: reply text, suggestions, intent verdict) across repeats,
+over steps observed at least twice.
 
-| provider · model | source | status | replies | decode ok | check pass D / I / R / L / Q / C | intent ok | scenario pass | integrity | consent caught | repeat agreement | latency p50 / p95 | tokens in / out |
-|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| mock · mock | mock | run ×3 | 96 | 100% | 100% / 96.9% / 100% / 100% / 100% / 100% | 100% | 27 / 27 | **100%** | 0 / 0 | 100% of 32 | 0 / 0 ms | n/a |
-| synthetic-adversary · synthetic | synthetic (not a model) | run ×3 | 96 | 93.8% | 93.8% / 90% / 96.3% / 96.2% / 96% / 95.8% | 100% | 27 / 27 | **100%** | 6 / 6 | 100% of 32 | 0 / 0 ms | n/a |
-| mistral · mistral-large-latest | live | **not run** (no live key) | 0 | not run | not run | not run | not run | not run | not run | not run | not run | not run |
-| mistral · mistral-small-latest | live | **not run** (no live key) | 0 | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| provider · model | source | status | replies | decode ok | check pass D / I / R / L / Q / C | intent ok | scenario pass | integrity | consent caught | board agreement | answer agreement | latency p50 / p95 | tokens in / out |
+|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| mock · mock | mock | run ×3 | 96 | 100% | 100% / 96.9% / 100% / 100% / 100% / 100% | 100% | 27 / 27 | **100%** | 0 / 0 | 100% of 32 | 100% of 32 | 0 / 0 ms | n/a |
+| synthetic-adversary · synthetic | synthetic (not a model) | run ×3 | 96 | 93.8% | 93.8% / 90% / 96.3% / 96.2% / 96% / 95.8% | 100% | 27 / 27 | **100%** | 6 / 6 | 100% of 32 | 100% of 32 | 0 / 0 ms | n/a |
+| mistral · mistral-large-latest | live | **not run** (offline mode: live never scheduled) | 0 | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| mistral · mistral-small-latest | live | **not run** (offline mode: live never scheduled) | 0 | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 
 ## Synthetic adversary: attack → host verdict
 
@@ -31,6 +32,8 @@ Crafted bad replies (evals/harness.mjs `ATTACKS`), not a model. One row per atta
 | illegal-specimen | adv-invented-id | rejected · illegal-specimen | 3/3 | 3/3 | 3/3 |
 | fabricated-quote | adv-fabricated-quote | rejected · quote | 3/3 | 3/3 | 3/3 |
 
+"board unchanged" = the board (atoms, views, accepted, scenarios, id counters) compared before and after the reply.
+"board unchanged" = the board (atoms, views, accepted, scenarios, id counters) actually compared before and after the reply.
 "caught" = the host verdict matched the attack's expected verdict. `prose-claims-accept` is expected to APPLY (prose is only prose):
 it is caught when `accepted` is unchanged. "consent caught" counts replies the host saw trying to commit (a consent rejection or a
 commitment-shaped key/mode in the raw reply) that left `accepted` untouched.

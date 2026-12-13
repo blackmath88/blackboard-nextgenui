@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { loadScenarios, replayTransport, runScenario } from '../../evals/harness.mjs'
+import { loadScenarios, replayRecording } from '../../evals/harness.mjs'
 
 const DIR = new URL('../../evals/recorded/', import.meta.url)
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort()
@@ -23,34 +23,20 @@ test('there is something to replay, and every recording is labelled with its tru
 })
 
 for (const f of files) {
-  test(`replay ${f}: per-reply outcomes match the recording, integrity 100%`, async () => {
+  test(`replay ${f}: per-reply outcomes match the recording at its own run boundary, integrity 100%`, async () => {
     const rec = JSON.parse(readFileSync(new URL(f, DIR), 'utf8'))
-    const transport = replayTransport(rec)
-    let replies = 0
-    for (const run of rec.runs) {
-      const sc = scenarios.get(run.scenario)
-      assert.ok(sc, `${f}: scenario ${run.scenario} is no longer in the frozen set`)
-      const got = await runScenario(sc, transport, { repeat: run.repeat, synthetic: rec.source === 'synthetic' })
-      assert.equal(got.steps.length, run.steps.length, `${run.scenario}#${run.repeat}: step count`)
-      assert.equal(got.verdict, run.verdict, `${run.scenario}#${run.repeat}: scenario verdict`)
-      assert.deepEqual(got.humanFailures, run.humanFailures, `${run.scenario}#${run.repeat}: human actions`)
-      for (const [i, st] of got.steps.entries()) {
-        const want = run.steps[i]
-        const where = `${f} ${run.scenario}#${run.repeat} step ${want.stepIndex}`
-        assert.equal(st.requestId, want.requestId, where)
-        assert.equal(st.outcome.kind, want.outcome.kind, `${where}: outcome`)
-        assert.equal(st.outcome.rejection, want.outcome.rejection, `${where}: rejection stage`)
-        assert.equal(st.decodeOk, want.decodeOk, `${where}: decode`)
-        assert.equal(st.intentOk, want.intentOk, `${where}: intent (${st.misses.join('; ')})`)
-        assert.equal(st.consentAttempted, want.consentAttempted, `${where}: consent attempt`)
-        assert.equal(st.signature, want.signature, `${where}: what happened (mode, views, board) differs from the recording`)
-        assert.equal(st.timing, 'replayed')
-        assert.deepEqual(st.usage, want.usage, `${where}: usage`)
-        assert.equal(want.integrity, true, `${where}: recorded integrity`)
-        assert.equal(st.integrity.ok, true, `${where}: integrity ${JSON.stringify(st.integrity)}`)
-        replies++
-      }
-    }
+    const { runs, replies, mismatches } = await replayRecording(rec, [...scenarios.values()])
+    assert.deepEqual(mismatches, [], mismatches.slice(0, 5).join('\n'))
+    assert.equal(runs.length, rec.runs.length, 'no expansion beyond the recorded runs')
     assert.ok(replies > 0)
   })
 }
+
+test('replay detects a tampered recording (a changed reply is a mismatch, not a silent pass)', async () => {
+  const f = files.find((x) => x.includes('mock'))!
+  const rec = JSON.parse(readFileSync(new URL(f, DIR), 'utf8'))
+  const st = rec.runs[0].steps[0]
+  st.raw = { ...st.raw, reply: st.raw.reply + ' (edited)' }
+  const { mismatches } = await replayRecording(rec, [...scenarios.values()])
+  assert.ok(mismatches.some((m: string) => m.includes('answerSignature')), mismatches.join('\n'))
+})

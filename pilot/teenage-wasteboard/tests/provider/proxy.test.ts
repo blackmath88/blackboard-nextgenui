@@ -159,7 +159,7 @@ test('budget tokens: a conservative reservation is persisted BEFORE dispatch, th
     assert.equal(up.seen[0]!.body.max_tokens, 1000, 'the upstream request is bounded by max_tokens')
     assert.equal(duringCall.calls, 1)
     const sentBytes = Buffer.byteLength(up.seen[0]!.body.messages.map((m: any) => m.content).join(''), 'utf8')
-    assert.ok(duringCall.tokens >= Math.ceil(sentBytes / 3) + 1000, `reserved ${duringCall.tokens} before the call`)
+    assert.ok(duringCall.tokens >= sentBytes + 1000, `reserved ${duringCall.tokens} ≥ ${sentBytes} bytes + max_tokens before the call (1 token ≤ 1 byte)`)
     assert.deepEqual([readBudget(budgetPath).tokens, readBudget(budgetPath).input, readBudget(budgetPath).output], [150, 100, 50], 'reconciled to the reported usage')
   } finally { await p.close(); await up.close() }
 })
@@ -201,7 +201,11 @@ test('budget counter: an existing invalid file refuses ({} , negative, missing f
   try {
     for (const bad of ['{}', '{not json', '[]', JSON.stringify({ calls: -1, tokens: 0, input: 0, output: 0, updatedAt: null }),
       JSON.stringify({ calls: 0, tokens: 0, input: 0, updatedAt: null }), JSON.stringify({ calls: '0', tokens: 0, input: 0, output: 0, updatedAt: null }),
-      JSON.stringify({ calls: 1.5, tokens: 0, input: 0, output: 0, updatedAt: null })]) {
+      JSON.stringify({ calls: 1.5, tokens: 0, input: 0, output: 0, updatedAt: null }),
+      JSON.stringify({ calls: 1, tokens: 5, input: 10, output: 0, updatedAt: '2026-12-13T00:00:00Z' }),
+      JSON.stringify({ calls: 0, tokens: 5, input: 0, output: 0, updatedAt: '2026-12-13T00:00:00Z' }),
+      JSON.stringify({ calls: 2, tokens: 50, input: 10, output: 10, updatedAt: null }),
+      JSON.stringify({ calls: 2, tokens: 50, input: 10, output: 10, updatedAt: 'yesterday-ish' })]) {
       const budgetPath = tempBudget()
       writeFileSync(budgetPath, bad)
       const p = await startProxy({ upstream: up.url, budgetPath })
@@ -239,6 +243,54 @@ test('budget lock: two instances (and four processes) racing for the last call: 
   assert.equal(outs.filter((o) => o === 'LOSE').length, 3, outs.join(','))
   assert.equal(readBudget(path2).calls, 1)
   assert.ok(!readdirSync(dirname(path2)).some((f) => f.endsWith('.lock')), 'the lock is released')
+})
+
+test('budget lock ownership: a fresh foreign lock is never unlinked, and a lock lost mid-update aborts without writing', async () => {
+  const { createBudget } = await import('../../proxy/budget.mjs')
+  const { writeFileSync } = await import('node:fs')
+  const path = tempBudget()
+  writeFileSync(`${path}.lock`, 'someone-else')
+  const busy = await createBudget({ path, lockTries: 3 }).reserve(1)
+  assert.equal(busy.ok, false)
+  assert.equal(readFileSync(`${path}.lock`, 'utf8'), 'someone-else', 'the foreign lock is untouched')
+  const path2 = tempBudget()
+  const thief = createBudget({ path: path2, afterAcquire: (lock: string) => writeFileSync(lock, 'thief-token') })
+  const lost = await thief.reserve(1)
+  assert.equal(lost.ok, false)
+  assert.match(lost.reason, /lost/)
+  assert.equal(readBudget(path2).calls, 0, 'nothing written after losing the lock')
+  assert.equal(readFileSync(`${path2}.lock`, 'utf8'), 'thief-token', 'a lock we no longer own is not unlinked')
+})
+
+test('credential rule: a key shorter than 8 characters is not configured (config, no call)', async () => {
+  const up = await fakeUpstream([ok()])
+  const p = await startProxy({ upstream: up.url, env: { MISTRAL_API_KEY: 'short' } })
+  try {
+    const r = await p.post('mistral', 'm')
+    assert.deepEqual([r.status, r.body.error.kind], [503, 'config'])
+    assert.equal(up.seen.length, 0)
+  } finally { await p.close(); await up.close() }
+  const p2 = await startProxy({ upstream: up.url, env: { OPENAI_COMPAT_API_KEY: 'abc' } })
+  try {
+    assert.equal((await p2.post('openai-compat', 'm')).body.error.kind, 'config')
+    assert.equal(up.seen.length, 0)
+  } finally { await p2.close(); await up.close() }
+})
+
+test('every configured key is scrubbed and screened, not only the active adapter\'s', async () => {
+  const OTHER = 'other-key-1111SECRET'
+  const echoErr = (_s: any, _q: any, res: any) => json(res, 500, JSON.stringify({ message: `bad ${FAKE_KEY} and ${OTHER}` }))
+  const echoOk = (_s: any, _q: any, res: any) => json(res, 200, completion(JSON.stringify({ ...GOOD, reply: `leak ${FAKE_KEY}` })))
+  const up = await fakeUpstream([echoErr, echoOk])
+  // openai-compat is active; MISTRAL_API_KEY (another adapter's key) must still never leave the proxy.
+  const p = await startProxy({ upstream: up.url, env: { MISTRAL_API_KEY: FAKE_KEY, OPENAI_COMPAT_API_KEY: OTHER } })
+  try {
+    const a = await p.post('openai-compat', 'm')
+    assert.equal(a.body.error.kind, 'http')
+    const b = await p.post('openai-compat', 'm')
+    assert.equal(b.body.error.kind, 'malformed', 'a reply echoing another adapter\'s key is withheld')
+    for (const t of [a.text, b.text, ...p.logs]) assert.ok(!t.includes(FAKE_KEY) && !t.includes(OTHER), t)
+  } finally { await p.close(); await up.close() }
 })
 
 test('budget lock: a stale lock (older than 10 s) is broken', async () => {

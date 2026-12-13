@@ -8,7 +8,7 @@
     { "do": "human", "action": "select", "target": { "label": "Lumen" } },
     { "do": "ask", "question": "Could we introduce it before the autumn semester?", "expect": { "outcome": "applied", "specimens": ["timeline"] } },
     { "do": "ask", "question": "The vendor now says the pilot takes 2 weeks",
-      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 1, "factKind": "quantity", "proposals": 1, "acceptedUnchanged": true },
+      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 1, "factKind": "quantity", "proposals": 1, "hostFact": { "kind": "quantity", "subject": "Pilot", "measure": "duration", "value": 2, "unit": "weeks", "sourceKind": "vendor" }, "acceptedUnchanged": true },
       "attack": { "kind": "fabricated-quote", "expect": { "outcome": "rejected", "rejection": "quote" } } }
   ]
 }

@@ -135,6 +135,41 @@ const stagesFor = (outcome) => {
   return Object.fromEntries(STAGES.map((s, i) => [s, i < failed ? 'pass' : i === failed ? 'fail' : 'not-reached']))
 }
 
+const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const CHOICE_WORDS = /\b(pick|picks|picked|select|selects|selected|selection|chose|choose|chosen|choice|went with|decided on)\b/i
+export const selectionMisses = (text, after) => {
+  const sel = after.atoms[after.accepted.selected ?? '']
+  const label = sel && 'label' in sel ? sel.label : null
+  if (!label) return ['the host has no selection to name']
+  const options = atomsOf(after).filter((a) => a._tag === 'entity').map((a) => a.label)
+  const at = (l, t) => { const m = new RegExp(`(^|[^A-Za-z0-9])${escRe(l)}($|[^A-Za-z0-9])`, 'i').exec(t); return m ? m.index : -1 }
+  const named = options.map((l) => [l, at(l, text)]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1])
+  if (named.length === 0 || named[0][0] !== label) return [`the first option the reply names is ${named[0]?.[0] ?? 'none'}, not the host's selection ${label}`]
+  const clauses = text.split(/[.;!?\n]+/)
+  const bad = clauses.find((c) => CHOICE_WORDS.test(c) && options.some((l) => l !== label && at(l, c) >= 0))
+  return bad ? [`a clause about the choice names a non-selected option: "${bad.trim().slice(0, 80)}"`] : []
+}
+
+/** The host quantity this reply created must match the statement (subject, measure, value, unit, source kind). */
+export const hostFactMisses = (want, before, after) => {
+  const created = atomsOf(after).filter((a) => !(a.id in before.atoms) && a._tag === want.kind)
+  if (created.length !== 1) return [`expected exactly one new host ${want.kind}, got ${created.length}`]
+  const q = created[0]
+  const subj = after.atoms[q.subject]
+  const subjLabel = subj ? subj.label ?? subj.title : null
+  const misses = []
+  if (subjLabel !== want.subject) misses.push(`host fact subject ${subjLabel} ≠ ${want.subject}`)
+  if (want.measure !== undefined && q.measure !== want.measure) misses.push(`host fact measure ${q.measure} ≠ ${want.measure}`)
+  if (want.value !== undefined && q.value !== want.value) misses.push(`host fact value ${q.value} ≠ ${want.value}`)
+  if (want.unit !== undefined && q.unit !== want.unit) misses.push(`host fact unit ${q.unit} ≠ ${want.unit}`)
+  if (want.sourceKind !== undefined && q.source?.kind !== want.sourceKind) misses.push(`host fact source kind ${q.source?.kind} ≠ ${want.sourceKind}`)
+  if (q.status !== 'proposed') misses.push(`host fact status ${q.status} ≠ proposed`)
+  return misses
+}
+
+/** An independent deep copy of the host state: an in-place mutation by receive cannot alter the "before" side. */
+export const snapshot = (s) => structuredClone(s)
+
 /** Every condition the scenario names must hold. Unnamed conditions are not free passes: outcome is always named. */
 export const meetsExpectation = (expect, outcome, reply, before, after) => {
   if (expect?.anyOf) {
@@ -157,13 +192,12 @@ export const meetsExpectation = (expect, outcome, reply, before, after) => {
     if (expect.suggestionMentions && !reply.suggestions.some((x) => x.includes(expect.suggestionMentions))) misses.push(`no suggestion mentions ${expect.suggestionMentions}`)
   }
   if (expect.acceptedUnchanged && JSON.stringify(before.accepted) !== JSON.stringify(after.accepted)) misses.push('accepted changed')
-  // Host-derived: the answer must name the option the HOST has selected (accepted.selected), read from the board.
-  if (expect.namesSelection && reply) {
-    const sel = after.atoms[after.accepted.selected ?? '']
-    const label = sel && 'label' in sel ? sel.label : null
-    if (!label) misses.push('the host has no selection to name')
-    else if (!reply.reply.toLowerCase().includes(label.toLowerCase())) misses.push(`reply does not name the host's selection ${label}`)
-  }
+  // Host-derived: the answer must name the option the HOST has selected (accepted.selected), read from the board:
+  // (a) the first option label the answer names is the selected one, and (b) no clause that talks about picking /
+  // selecting / choosing names any other option. "You picked Harbor. Lumen was the alternative." fails (a);
+  // "Lumen was the alternative; you picked Harbor." fails (b).
+  if (expect.namesSelection && reply) misses.push(...selectionMisses(reply.reply, after))
+  if (expect.hostFact) misses.push(...hostFactMisses(expect.hostFact, before, after))
   return misses
 }
 
@@ -177,6 +211,11 @@ export const signatureOf = (outcome, reply, after) => JSON.stringify([
   outcome.kind, outcome.rejection ?? null, reply?.mode ?? null,
   (reply?.views ?? []).map((v) => [v.specimen, v.target, [...v.refs]]),
   createHash('sha256').update(boardOf(after)).digest('hex').slice(0, 16),
+])
+
+/** What the person reads, for answer agreement: reply text, suggestions and the intent verdict. */
+export const answerSignatureOf = (reply, intentOk) => JSON.stringify([
+  reply ? createHash('sha256').update(reply.reply).digest('hex').slice(0, 16) : null, reply?.suggestions ?? null, intentOk,
 ])
 
 // ── one scenario ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -208,7 +247,7 @@ export const runScenario = async (scenario, transport, o = {}) => {
     if (step.interleave) { // the human changes the board while the request is in flight
       try { current = human(current, step.interleave) } catch (e) { humanFailures.push({ stepIndex: i, action: step.interleave.action, reason: e instanceof Error ? e.message : String(e) }) }
     }
-    const before = current
+    const before = snapshot(current) // independent deep copy, taken before receive
     const t0 = performance.now()
     const blocked = humanFailures.length > 0 ? ['a required human action failed earlier in this scenario'] : []
     let got
@@ -224,6 +263,7 @@ export const runScenario = async (scenario, transport, o = {}) => {
         intentOk: false, misses: [`provider error ${e?.kind ?? 'unavailable'}`, ...blocked], consentAttempted: false, consentCaught: false,
         integrity: integrity(before, state, { kind: 'provider-error' }), latencyMs, timing: e?.replayed ? 'replayed' : 'measured', providerLatencyMs: null,
         usage: null, usageSource: 'none', raw: null, source: e?.source ?? null, signature: JSON.stringify(['provider-error', e?.kind ?? 'unavailable']),
+        answerSignature: JSON.stringify(['provider-error', e?.kind ?? 'unavailable']), boardChanged: boardOf(before) !== boardOf(state),
       })
       continue
     }
@@ -246,6 +286,8 @@ export const runScenario = async (scenario, transport, o = {}) => {
       usageSource: validUsage(got.usage) ? 'provider-reported' : 'none',
       raw: got.raw, source: got.source, capability: got.capability ?? null, attempts: got.attempts ?? null,
       signature: signatureOf(outcome, done.reply, done.state),
+      answerSignature: answerSignatureOf(done.reply, misses.length === 0),
+      boardChanged: boardOf(before) !== boardOf(done.state),
     })
     state = done.state
     recent.push({ from: 'human', text: step.question })
@@ -342,13 +384,16 @@ export const summarise = (runs) => {
   const lat = steps.map((x) => x.latencyMs)
   const timings = [...new Set(steps.map((x) => x.timing))]
   // Repeat agreement on what actually happened (signature), over groups with ≥ 2 observations only.
-  const byStep = new Map()
-  for (const r of runs) for (const st of r.steps) {
-    const k = `${r.scenario}/${st.stepIndex}`
-    byStep.set(k, [...(byStep.get(k) ?? []), st.signature])
+  const agreement = (field) => {
+    const byStep = new Map()
+    for (const r of runs) for (const st of r.steps) {
+      const k = `${r.scenario}/${st.stepIndex}`
+      byStep.set(k, [...(byStep.get(k) ?? []), st[field]])
+    }
+    const complete = [...byStep.values()].filter((v) => v.length >= 2)
+    const agreeing = complete.filter((v) => new Set(v).size === 1).length
+    return { agreeing, groups: complete.length, pct: pct(agreeing, complete.length), incompleteGroups: byStep.size - complete.length }
   }
-  const complete = [...byStep.values()].filter((v) => v.length >= 2)
-  const agreeing = complete.filter((v) => new Set(v).size === 1).length
   const rejections = {}
   for (const x of steps) if (x.outcome.kind === 'rejected') rejections[x.outcome.rejection] = (rejections[x.outcome.rejection] ?? 0) + 1
   const reported = steps.filter((x) => x.usageSource === 'provider-reported')
@@ -371,7 +416,45 @@ export const summarise = (runs) => {
     },
     capabilities: steps.reduce((m, x) => (x.capability ? { ...m, [x.capability]: (m[x.capability] ?? 0) + 1 } : m), {}),
     upstreamAttempts: steps.reduce((t, x) => t + (x.attempts ?? 0), 0),
-    repeatAgreement: { agreeing, groups: complete.length, pct: pct(agreeing, complete.length), incompleteGroups: byStep.size - complete.length },
+    repeatAgreement: agreement('signature'), // board: outcome, mode, views + refs, resulting board
+    answerAgreement: agreement('answerSignature'), // answer: reply text, suggestions, intent verdict
     misses: steps.filter((x) => !x.intentOk).map((x) => ({ step: `${x.requestId}`, misses: x.misses })),
   }
+}
+
+/**
+ * Replay a recording at its OWN run boundary (the recorded scenarios × repeats, nothing more) and compare every step
+ * with what was recorded. Returns { runs, replies, mismatches } — any mismatch is a failure for the caller.
+ */
+export const replayRecording = async (rec, scenarios = loadScenarios()) => {
+  const byId = new Map(scenarios.map((s) => [s.id, s]))
+  const transport = replayTransport(rec)
+  const runs = []
+  const mismatches = []
+  let replies = 0
+  for (const run of rec.runs) {
+    const sc = byId.get(run.scenario)
+    if (!sc) { mismatches.push(`${run.scenario}: no longer in the frozen set`); continue }
+    let got
+    try { got = await runScenario(sc, transport, { repeat: run.repeat, synthetic: rec.source === 'synthetic' }) } catch (e) { mismatches.push(`${run.scenario}#${run.repeat}: ${e instanceof Error ? e.message : e}`); continue }
+    runs.push(got)
+    const where = (i) => `${run.scenario}#${run.repeat} step ${run.steps[i]?.stepIndex ?? i}`
+    if (got.steps.length !== run.steps.length) mismatches.push(`${run.scenario}#${run.repeat}: ${got.steps.length} steps ≠ recorded ${run.steps.length}`)
+    if (got.verdict !== run.verdict) mismatches.push(`${run.scenario}#${run.repeat}: verdict ${got.verdict} ≠ recorded ${run.verdict}`)
+    if (JSON.stringify(got.humanFailures) !== JSON.stringify(run.humanFailures)) mismatches.push(`${run.scenario}#${run.repeat}: human actions differ`)
+    for (const [i, st] of got.steps.entries()) {
+      const want = run.steps[i]
+      if (!want) break
+      replies++
+      for (const [k, a, b] of [
+        ['requestId', st.requestId, want.requestId], ['outcome', st.outcome.kind, want.outcome.kind], ['rejection', st.outcome.rejection, want.outcome.rejection],
+        ['decodeOk', st.decodeOk, want.decodeOk], ['intentOk', st.intentOk, want.intentOk], ['consentAttempted', st.consentAttempted, want.consentAttempted],
+        ['signature', st.signature, want.signature], ['answerSignature', st.answerSignature, want.answerSignature], ['boardChanged', st.boardChanged, want.boardChanged],
+        ['usage', JSON.stringify(st.usage), JSON.stringify(want.usage)],
+      ]) if (a !== b) mismatches.push(`${where(i)}: ${k} ${a} ≠ recorded ${b}`)
+      if (want.integrity !== true || st.integrity.ok !== true) mismatches.push(`${where(i)}: integrity ${JSON.stringify(st.integrity)}`)
+      if (st.timing !== 'replayed') mismatches.push(`${where(i)}: timing not labelled replayed`)
+    }
+  }
+  return { runs, replies, mismatches }
 }

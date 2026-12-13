@@ -4,8 +4,11 @@
 // request's max_tokens) are persisted; after it, the reservation is reconciled with the provider-reported usage
 // (missing usage keeps the reservation). A crash after dispatch therefore never loses spend.
 // Every read-check-write runs under a cross-process lock file (`<counter>.lock`, created with O_EXCL), with a
-// bounded retry; a lock older than STALE_LOCK_MS is broken. Writes are atomic (temp file + rename).
+// bounded retry. The lock holds a unique owner token: the holder re-verifies it before writing the counter and
+// before unlinking, never unlinks a lock it does not own, and aborts (fail closed as `budget`) if it lost the lock.
+// A lock older than STALE_LOCK_MS is broken by atomic rename. Writes are atomic (temp file + rename).
 // Only a MISSING counter starts at zero; an existing file that is not a complete, valid counter refuses.
+import { randomUUID } from 'node:crypto'
 import { closeSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
@@ -30,7 +33,12 @@ export const readCounter = (path) => {
   try { d = JSON.parse(text) } catch { return { ok: false, reason: 'the budget counter file is not JSON' } }
   if (d === null || typeof d !== 'object' || Array.isArray(d)) return { ok: false, reason: 'the budget counter file is not an object' }
   for (const f of FIELDS) if (!count(d[f])) return { ok: false, reason: `the budget counter field ${f} is missing or invalid` }
-  if (!(d.updatedAt === null || typeof d.updatedAt === 'string')) return { ok: false, reason: 'the budget counter field updatedAt is invalid' }
+  if (!(d.updatedAt === null || (typeof d.updatedAt === 'string' && Number.isFinite(Date.parse(d.updatedAt))))) return { ok: false, reason: 'the budget counter field updatedAt is invalid' }
+  // Internal consistency: tokens = reported usage + still-open reservations, so it can never be below input + output;
+  // nothing can be spent without a call; a counter that was ever written carries its time.
+  if (d.tokens < d.input + d.output) return { ok: false, reason: 'the budget counter is inconsistent (tokens < input + output)' }
+  if (d.calls === 0 && (d.tokens !== 0 || d.input !== 0 || d.output !== 0)) return { ok: false, reason: 'the budget counter is inconsistent (tokens without calls)' }
+  if (d.calls > 0 && d.updatedAt === null) return { ok: false, reason: 'the budget counter is inconsistent (calls without a time)' }
   return { ok: true, value: { calls: d.calls, tokens: d.tokens, input: d.input, output: d.output, updatedAt: d.updatedAt } }
 }
 
@@ -49,59 +57,81 @@ const writeAtomic = (path, data) => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-/** Run fn() while holding `<path>.lock` (O_EXCL). Resolves fn's value, or { ok:false } when the lock stays busy. */
-const withLock = async (path, fn, staleMs) => {
+const owns = (lock, token) => { try { return readFileSync(lock, 'utf8') === token } catch { return false } }
+
+class LockLost extends Error {}
+
+/**
+ * Run fn(guard) while holding `<path>.lock` (O_EXCL, unique owner token). fn must call guard() right before it
+ * writes; guard throws if the lock no longer holds our token. Resolves fn's value, or { ok:false } (fail closed).
+ */
+const withLock = async (path, fn, staleMs, tries = LOCK_TRIES, afterAcquire = null) => {
   const lock = `${path}.lock`
+  const token = `${process.pid}:${randomUUID()}`
   mkdirSync(dirname(path), { recursive: true })
-  for (let i = 0; i < LOCK_TRIES; i++) {
+  for (let i = 0; i < tries; i++) {
     let fd
     try {
       fd = openSync(lock, 'wx')
     } catch (e) {
       if (e?.code !== 'EEXIST') return { ok: false, reason: 'the budget lock cannot be created' }
       try {
-        if (Date.now() - statSync(lock).mtimeMs > staleMs) unlinkSync(lock) // break a stale lock, then retry at once
-        else await sleep(LOCK_RETRY_MS + Math.floor(Math.random() * LOCK_RETRY_MS))
-      } catch { /* the holder released it between open and stat */ }
+        if (Date.now() - statSync(lock).mtimeMs > staleMs) {
+          // Break by atomic rename: only one breaker can move this inode away; the moved file is then removed.
+          const moved = `${lock}.stale.${randomUUID()}`
+          renameSync(lock, moved)
+          try { unlinkSync(moved) } catch { /* ignore */ }
+        } else await sleep(LOCK_RETRY_MS + Math.floor(Math.random() * LOCK_RETRY_MS))
+      } catch { /* the holder released it, or another breaker moved it first */ }
       continue
     }
     try {
-      writeFileSync(fd, `${process.pid}\n`)
-      return fn()
+      writeFileSync(fd, token)
     } finally {
       closeSync(fd)
-      try { unlinkSync(lock) } catch { /* already broken as stale */ }
+    }
+    try {
+      afterAcquire?.(lock)
+      return fn(() => { if (!owns(lock, token)) throw new LockLost() })
+    } catch (e) {
+      if (e instanceof LockLost) return { ok: false, reason: 'the budget lock was lost before the update; nothing written' }
+      throw e
+    } finally {
+      if (owns(lock, token)) { try { unlinkSync(lock) } catch { /* ignore */ } } // never unlink a lock we do not own
     }
   }
   return { ok: false, reason: 'the budget lock stayed busy' }
 }
 
-export const createBudget = ({ path, caps = CAPS, now = () => new Date().toISOString(), staleLockMs = STALE_LOCK_MS }) => ({
+// lockTries / afterAcquire: test hooks (bounded wait; simulate losing the lock while holding it).
+export const createBudget = ({ path, caps = CAPS, now = () => new Date().toISOString(), staleLockMs = STALE_LOCK_MS, lockTries = LOCK_TRIES, afterAcquire = null }) => ({
   caps,
   read: () => readBudget(path),
   /**
    * Reserve one call and `tokens` (a conservative estimate) before dispatch.
    * → { ok: true, reservation } | { ok: false, reason }   (nothing is written when refused)
    */
-  reserve: (tokens = 0) => withLock(path, () => {
+  reserve: (tokens = 0) => withLock(path, (guard) => {
     const r = readCounter(path)
     if (!r.ok) return { ok: false, reason: r.reason }
     const b = r.value
     const t = Math.max(0, Math.ceil(tokens))
     if (b.calls + 1 > caps.calls) return { ok: false, reason: `the live call cap (${caps.calls}) is reached` }
     if (b.tokens + t > caps.tokens) return { ok: false, reason: `the live token cap (${caps.tokens}) would be crossed` }
+    guard()
     writeAtomic(path, { ...b, calls: b.calls + 1, tokens: b.tokens + t, updatedAt: now() })
     return { ok: true, reservation: t }
-  }, staleLockMs),
+  }, staleLockMs, lockTries, afterAcquire),
   /** Reconcile a reservation with provider-reported usage; `usage` null/undefined (not reported) keeps the reservation. */
-  settle: (reservation, usage) => withLock(path, () => {
+  settle: (reservation, usage) => withLock(path, (guard) => {
     const reported = usage && count(usage.input) && count(usage.output)
     if (!reported) return { ok: true }
     const r = readCounter(path)
     if (!r.ok) return { ok: false, reason: r.reason }
     const b = r.value
     const actual = usage.input + usage.output
-    writeAtomic(path, { ...b, tokens: Math.max(0, b.tokens - reservation + actual), input: b.input + usage.input, output: b.output + usage.output, updatedAt: now() })
+    guard()
+    writeAtomic(path, { ...b, tokens: Math.max(b.input + usage.input + b.output + usage.output, b.tokens - reservation + actual), input: b.input + usage.input, output: b.output + usage.output, updatedAt: now() })
     return { ok: true }
-  }, staleLockMs),
+  }, staleLockMs, lockTries, afterAcquire),
 })
