@@ -13,6 +13,9 @@ export type Ticket = typeof Ticket.Type
 
 // One chat line. A model entry shows `text` = the reply prose only (never as a why). `views` = ids of views the
 // reply placed or updated (inline birth happens in that entry; the board placement follows from the specimen).
+export const ProviderFailure = S.Literals(['unavailable', 'timeout', 'budget', 'malformed', 'config'])
+export type ProviderFailure = typeof ProviderFailure.Type
+
 export const ChatEntry = S.Struct({
   id: S.String,
   from: S.Literals(['human', 'model', 'system']),
@@ -23,6 +26,10 @@ export const ChatEntry = S.Struct({
   rejection: S.NullOr(S.String), // host rejection reason for a refused reply (board unchanged)
   views: S.Array(Id),
   suggestions: S.Array(S.String),
+  // N2 · on a refused reply: the raw reply exactly as received (JSON, capped) so "What the model saw" can show it.
+  raw: S.optionalKey(S.String),
+  // N2 · on a provider failure (nothing reached the host checks): which kind, so the UI shows the right state.
+  failure: S.optionalKey(ProviderFailure),
 })
 export type ChatEntry = typeof ChatEntry.Type
 
@@ -41,6 +48,9 @@ export const Model = S.Struct({
     reducedMotion: S.Boolean,
     compact: S.Record(S.String, S.Boolean), // view id → compact override (presentation only; not a store event)
     drag: S.NullOr(Id), // task being dragged between lanes (pointer); keyboard moves need no drag state
+    provider: S.String, // N2 · footer indicator from src/provider/select.ts (`mock`, `live · <model>`); display only
+    elapsed: S.Number, // N2 · whole seconds since the pending question was sent (wall clock ticks; display only)
+    retry: S.NullOr(S.String), // N2 · the question whose provider call failed, offered as "Retry" (board untouched)
   }),
 })
 export type Model = typeof Model.Type
@@ -52,7 +62,9 @@ export const Message = defineMessageUnion({
   PickedSuggestion: { text: S.String },
   Cancelled: {},
   GotReply: { requestId: S.String, raw: S.Unknown },
-  ProviderFailed: { requestId: S.String, reason: S.String },
+  ProviderFailed: { requestId: S.String, reason: S.String, kind: ProviderFailure },
+  Ticked: { requestId: S.String }, // N2 · one wall-clock second passed while this request is pending
+  Retried: {}, // N2 · resend the question whose provider call failed
   // human commitments and edits (each becomes one store event, actor human)
   SetAssumption: { assumption: Id, value: S.Number },
   Selected: { entity: S.NullOr(Id) },

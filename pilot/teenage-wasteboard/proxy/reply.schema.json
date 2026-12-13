@@ -1,0 +1,363 @@
+{
+  "dialect": "draft-2020-12",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "reply": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "prose",
+          "update",
+          "new_view",
+          "proposal",
+          "clarify"
+        ]
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "specimen": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "comparison",
+                "evidence",
+                "timeline",
+                "decisions",
+                "tasks"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "maxItems": 24
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "specimen",
+            "refs",
+            "target"
+          ],
+          "additionalProperties": true
+        },
+        "maxItems": 4
+      },
+      "factProposals": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "claim"
+                  ]
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "point": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 240
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 300
+                },
+                "sourceWho": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "supersedes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "polarity": {
+                  "type": "string",
+                  "enum": [
+                    "pro",
+                    "con",
+                    "neutral"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "subject",
+                "point",
+                "text",
+                "quote",
+                "sourceWho",
+                "supersedes",
+                "polarity"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "quantity"
+                  ]
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "point": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 240
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 300
+                },
+                "sourceWho": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "supersedes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "measure": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "subject",
+                "point",
+                "text",
+                "quote",
+                "sourceWho",
+                "supersedes",
+                "measure",
+                "value",
+                "unit"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "maxItems": 3
+      },
+      "proposals": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "start"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "task": {
+                  "type": "string"
+                },
+                "deltaWeeks": {
+                  "type": "integer",
+                  "minimum": -26,
+                  "maximum": 26
+                }
+              },
+              "required": [
+                "effect",
+                "label",
+                "task",
+                "deltaWeeks"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "duration"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "task": {
+                  "type": "string"
+                },
+                "basedOn": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "effect",
+                "label",
+                "task",
+                "basedOn"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "maxItems": 4
+      },
+      "projectDraft": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "titles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "maxItems": 12
+              }
+            },
+            "required": [
+              "subject",
+              "titles"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "suggestions": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "maxItems": 3
+      },
+      "requestId": {
+        "type": "string"
+      },
+      "basis": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "Infinity",
+                  "-Infinity",
+                  "NaN"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "reply",
+      "mode",
+      "views",
+      "factProposals",
+      "proposals",
+      "projectDraft",
+      "suggestions",
+      "requestId",
+      "basis"
+    ],
+    "additionalProperties": true
+  },
+  "definitions": {}
+}

@@ -1,7 +1,7 @@
 // S2·A · Foldkit init/update/commands/subscriptions for the Model + Message union in src/app.ts.
 // The engine State is the truth; this file only routes Messages to src/engine and runs side effects as Commands.
 // Ids come from `model.seq` (deterministic, never used to choose output). Nothing reads a turn index.
-import { Effect, Queue, Result, Schema as S, Stream } from 'effect'
+import { Effect, Layer, Queue, Result, Schema as S, Stream } from 'effect'
 import { Command, Subscription } from 'foldkit'
 import { modifyFields } from 'foldkit/struct'
 import type { Return } from 'foldkit/update'
@@ -12,8 +12,8 @@ import type { Id } from './contract/atoms.ts'
 import type { State } from './contract/state.ts'
 import { Packet } from './contract/turn.ts'
 import * as Engine from './engine/index.ts'
-import { mockLayer } from './provider/mock.ts'
-import { Provider } from './provider/service.ts'
+import { choose } from './provider/select.ts'
+import { Provider, ProviderError } from './provider/service.ts'
 import { layout } from './project/index.ts'
 import { restore as restoreState, serialize } from './store/index.ts'
 
@@ -32,6 +32,10 @@ export const storageKey = (name: FixtureName): string =>
 const BOOT: FixtureName = fixtureFrom(typeof location === 'undefined' ? '' : location.search)
 const data = FIXTURES[BOOT]
 export const STORAGE_KEY = storageKey(BOOT)
+// N2 · Provider chosen once at the edge (`?provider=live&model=…`, `?fault=…`); default mock. Display label only.
+const CHOICE = choose(typeof location === 'undefined' ? '' : location.search)
+export const PROVIDER_LABEL = CHOICE.label
+const providerLayer = Layer.succeed(Provider, CHOICE.provider)
 type UpdateReturn = Return<Model, Message>
 
 // ── PERSISTENCE (envelope: serialized store state + chat + seq; restore validates schema/invariants only) ──
@@ -52,7 +56,7 @@ const decodeEnvelope = (raw: string | null): { state: State; chat: ReadonlyArray
 // ── INIT ──
 const fresh = (state: State, reducedMotion: boolean): Model => ({
   state, chat: [], pending: null, draft: '', seq: 0,
-  ui: { focus: [], why: null, lifting: null, tab: 'chat', notice: '', reducedMotion, compact: {}, drag: null },
+  ui: { focus: [], why: null, lifting: null, tab: 'chat', notice: '', reducedMotion, compact: {}, drag: null, provider: PROVIDER_LABEL, elapsed: 0, retry: null },
 })
 
 /** Boot from storage when it restores, else from the fixture. `now` and the media flag are read at the edge (main.ts). */
@@ -73,8 +77,10 @@ export const RequestReply = Command.define('RequestReply', {
       const raw = yield* provider.reply(packet)
       return Message.GotReply({ requestId: packet.requestId, raw })
     }).pipe(
-      Effect.provide(mockLayer),
-      Effect.catch((e) => Effect.succeed(Message.ProviderFailed({ requestId: packet.requestId, reason: String(e?.message ?? e) }))),
+      Effect.provide(providerLayer),
+      Effect.catch((e) => Effect.succeed(Message.ProviderFailed({
+        requestId: packet.requestId, reason: String(e?.message ?? e), kind: e instanceof ProviderError ? e.kind ?? 'unavailable' : 'unavailable',
+      }))),
     ),
 })
 
@@ -103,6 +109,12 @@ export const subscriptions = Subscription.make<Model, Message>()((entry) => ({
           const mq = matchMedia('(prefers-reduced-motion: reduce)')
           mq.addEventListener('change', (e) => Queue.offerUnsafe(queue, Message.ChangedReducedMotion({ reduced: e.matches })))
         })),
+  }),
+  // N2 · While a question is pending, one tick per wall-clock second (the slow-reply state shows the elapsed time).
+  elapsed: entry({ pending: S.NullOr(S.String) }, {
+    modelToDependencies: (model) => ({ pending: model.pending?.requestId ?? null }),
+    dependenciesToStream: ({ pending }) =>
+      pending === null ? Stream.empty : Stream.tick('1 second').pipe(Stream.drop(1), Stream.map(() => Message.Ticked({ requestId: pending }))),
   }),
 }))
 
@@ -140,9 +152,21 @@ const send = (model: Model, question: string): UpdateReturn => {
     pending: () => sent.ticket,
     draft: () => '',
     seq: () => n,
-    ui: (ui) => ({ ...ui, notice: '', why: null }),
+    ui: (ui) => ({ ...ui, notice: '', why: null, elapsed: 0, retry: null }),
   })
   return { model: next, commands: [RequestReply({ packet: sent.packet })] }
+}
+
+// The refused reply as received, for "What the model saw". Capped so a runaway reply cannot bloat storage.
+export const RAW_MAX = 6000
+const rawText = (raw: unknown): string => {
+  let text: string
+  try {
+    text = JSON.stringify(raw, null, 2) ?? String(raw)
+  } catch {
+    text = String(raw)
+  }
+  return text.length > RAW_MAX ? `${text.slice(0, RAW_MAX)}\n… (${text.length - RAW_MAX} more characters)` : text
 }
 
 const gotReply = (model: Model, ticket: Ticket, raw: unknown): UpdateReturn => {
@@ -153,6 +177,7 @@ const gotReply = (model: Model, ticket: Ticket, raw: unknown): UpdateReturn => {
   const line = entry(ticket.replyId, 'model', done.reply?.reply ?? '', now, {
     outcome: o.kind,
     rejection: o.kind === 'rejected' ? `${o.rejection}: ${o.detail}` : null,
+    ...(o.kind === 'rejected' ? { raw: rawText(raw) } : {}),
     views: [...views],
     suggestions: done.reply ? [...done.reply.suggestions] : [],
   })
@@ -179,15 +204,20 @@ export const update = (model: Model, message: Message): UpdateReturn => {
         state: () => Engine.cancel(s),
         pending: () => null,
         chat: (chat) => [...chat, entry(`${model.pending!.replyId}-x`, 'system', 'Cancelled', now, { outcome: 'dropped' })],
+        ui: (ui) => ({ ...ui, elapsed: 0 }),
       })),
     GotReply: ({ requestId, raw }) =>
       model.pending === null || model.pending.requestId !== requestId ? { model } : gotReply(model, model.pending, raw),
-    ProviderFailed: ({ requestId, reason }) =>
+    ProviderFailed: ({ requestId, reason, kind }) =>
       model.pending === null || model.pending.requestId !== requestId ? { model } : save(modifyFields(model, {
         state: () => Engine.cancel(s),
         pending: () => null,
-        chat: (chat) => [...chat, entry(model.pending!.replyId, 'system', '', now, { outcome: 'rejected', rejection: `provider: ${reason}` })],
+        chat: (chat) => [...chat, entry(model.pending!.replyId, 'system', '', now, { outcome: 'rejected', rejection: `provider: ${reason}`, failure: kind })],
+        ui: (ui) => ({ ...ui, retry: kind === 'budget' || kind === 'config' ? null : model.pending!.question }),
       })),
+    Ticked: ({ requestId }) =>
+      model.pending?.requestId !== requestId ? { model } : { model: modifyFields(model, { ui: (ui) => ({ ...ui, elapsed: ui.elapsed + 1 }) }) },
+    Retried: () => (model.ui.retry === null ? { model } : send(model, model.ui.retry)),
     SetAssumption: ({ assumption, value }) => commit(model, Engine.setAssumption(s, assumption, value, now)),
     Selected: ({ entity }) => commit(model, Engine.select(s, entity, now)),
     AcceptedDecision: ({ decision }) => commit(model, Engine.acceptDecision(s, decision, now)),

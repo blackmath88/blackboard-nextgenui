@@ -23,3 +23,8 @@ export const liveProvider = (route: string | null | undefined): ProviderShape =>
 })
 
 export const liveLayer = (route: string | null | undefined) => Layer.succeed(Provider, liveProvider(route))
+
+// N2 · Placeholder until Track A lands the proxy client: one explicit adapter + model on the local proxy.
+export const PROXY = 'http://127.0.0.1:4350'
+export const liveFor = (choice: { readonly adapter: string; readonly model: string }): ProviderShape =>
+  liveProvider(`${PROXY}/reply?provider=${encodeURIComponent(choice.adapter)}&model=${encodeURIComponent(choice.model)}`)
