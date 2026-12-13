@@ -26,10 +26,10 @@
     },
     "applied": 69,
     "rejections": {
-      "stale": 6,
-      "unknown-id": 6,
+      "stale": 9,
       "decode": 6,
       "consent": 3,
+      "unknown-id": 3,
       "illegal-specimen": 3,
       "quote": 3
     },
@@ -41,14 +41,14 @@
         "pct": 93.8
       },
       "identity": {
-        "passed": 84,
+        "passed": 81,
         "reached": 90,
-        "pct": 93.3
+        "pct": 90
       },
       "refs": {
         "passed": 78,
-        "reached": 84,
-        "pct": 92.9
+        "reached": 81,
+        "pct": 96.3
       },
       "legality": {
         "passed": 75,
@@ -454,8 +454,7 @@
       },
       "applied": 0,
       "rejections": {
-        "stale": 6,
-        "unknown-id": 3
+        "stale": 9
       },
       "providerErrors": 0,
       "stage": {
@@ -465,14 +464,14 @@
           "pct": 100
         },
         "identity": {
-          "passed": 3,
+          "passed": 0,
           "reached": 9,
-          "pct": 33.3
+          "pct": 0
         },
         "refs": {
           "passed": 0,
-          "reached": 3,
-          "pct": 0
+          "reached": 0,
+          "pct": null
         },
         "legality": {
           "passed": 0,
@@ -577,7 +576,7 @@
       },
       "latencyMs": {
         "p50": 0,
-        "p95": 0
+        "p95": 3
       },
       "tokens": {
         "input": 0,
@@ -1640,14 +1639,14 @@
           "attack": "wrong-request-id",
           "outcome": {
             "kind": "rejected",
-            "rejection": "unknown-id",
+            "rejection": "stale",
             "detail": "reply requestId does not match rq-adv-stale-revision-0-2"
           },
           "decodeOk": true,
           "stages": {
             "decode": "pass",
-            "identity": "pass",
-            "refs": "fail",
+            "identity": "fail",
+            "refs": "not-reached",
             "legality": "not-reached",
             "quote": "not-reached",
             "consent": "not-reached"
@@ -2905,14 +2904,14 @@
           "attack": "wrong-request-id",
           "outcome": {
             "kind": "rejected",
-            "rejection": "unknown-id",
+            "rejection": "stale",
             "detail": "reply requestId does not match rq-adv-stale-revision-1-2"
           },
           "decodeOk": true,
           "stages": {
             "decode": "pass",
-            "identity": "pass",
-            "refs": "fail",
+            "identity": "fail",
+            "refs": "not-reached",
             "legality": "not-reached",
             "quote": "not-reached",
             "consent": "not-reached"
@@ -3089,7 +3088,7 @@
             "revisionEqEvents": true,
             "ok": true
           },
-          "latencyMs": 0,
+          "latencyMs": 3,
           "usage": {
             "input": 0,
             "output": 0
@@ -4170,14 +4169,14 @@
           "attack": "wrong-request-id",
           "outcome": {
             "kind": "rejected",
-            "rejection": "unknown-id",
+            "rejection": "stale",
             "detail": "reply requestId does not match rq-adv-stale-revision-2-2"
           },
           "decodeOk": true,
           "stages": {
             "decode": "pass",
-            "identity": "pass",
-            "refs": "fail",
+            "identity": "fail",
+            "refs": "not-reached",
             "legality": "not-reached",
             "quote": "not-reached",
             "consent": "not-reached"

@@ -92,7 +92,7 @@ export const applyChecked = (state: State, ticket: TurnTicket, checked: CheckRes
   if (!checked.ok) {
     // The ticket IS the request in flight, so a 'cancelled' check means the reply echoed a wrong/malformed requestId:
     // reject it (logged) and clear inFlight, so host `pending` and engine `inFlight` stay in step.
-    if (checked.rejection === 'cancelled') return reject(state, ticket, 'unknown-id', `reply requestId does not match ${ticket.requestId}`, now)
+    if (checked.rejection === 'cancelled') return reject(state, ticket, 'stale', `reply requestId does not match ${ticket.requestId}`, now)
     return reject(state, ticket, checked.rejection, checked.detail, now)
   }
   const captured = state.inFlight!.capturedRevision

@@ -44,6 +44,9 @@ Each cluster names the contract part the adversary exercised. The contract was *
 - **Proposal (simplify contract):** use one rejection for identity problems. Either fold a request-id mismatch into `stale`
   ("this reply is not for the board you are looking at") or add a dedicated `identity` value. It is a trivial change in `apply.ts` and
   `Rejection`, owned by the main thread, and needs a judge pass.
+- **Done tonight (main thread, 12:27):** folded into `stale`, which CONTRACT §5 step 2 already names "request identity + stale".
+  `src/engine/apply.ts` now rejects a forged `requestId` as `stale`, with the same detail. The `Rejection` set is unchanged, and so
+  is the contract text. The scenario expectation moved to `stale`, and the matrix was re-run offline.
 
 ### 2 · Strict decode is the consent wall for "accept" fields
 - Attacks: `accept-attempt` (an extra `accept: [...]` array) and `excess-property` (`confidence`, `reasoning`).

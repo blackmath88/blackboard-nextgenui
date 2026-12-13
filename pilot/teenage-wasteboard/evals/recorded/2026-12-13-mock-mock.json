@@ -104,7 +104,7 @@
       "input": 0,
       "output": 0
      },
-     "latencyMs": 1,
+     "latencyMs": 3,
      "outcome": {
       "kind": "applied"
      },
@@ -417,7 +417,7 @@
       "input": 0,
       "output": 0
      },
-     "latencyMs": 0,
+     "latencyMs": 1,
      "outcome": {
       "kind": "applied"
      },

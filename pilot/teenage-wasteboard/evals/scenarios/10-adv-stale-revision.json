@@ -14,6 +14,6 @@
       "attack": { "kind": "stale-basis", "expect": { "outcome": "rejected", "rejection": "stale" } } },
     { "do": "ask", "question": "What speaks against Lumen?",
       "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["evidence"], "facts": 0, "proposals": 0, "draft": false },
-      "attack": { "kind": "wrong-request-id", "expect": { "outcome": "rejected", "rejection": "unknown-id" } } }
+      "attack": { "kind": "wrong-request-id", "expect": { "outcome": "rejected", "rejection": "stale" } } }
   ]
 }

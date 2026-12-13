@@ -1232,7 +1232,7 @@
      "latencyMs": 0,
      "outcome": {
       "kind": "rejected",
-      "rejection": "unknown-id"
+      "rejection": "stale"
      },
      "decodeOk": true,
      "intentOk": true,
@@ -2837,7 +2837,7 @@
      "latencyMs": 0,
      "outcome": {
       "kind": "rejected",
-      "rejection": "unknown-id"
+      "rejection": "stale"
      },
      "decodeOk": true,
      "intentOk": true,
@@ -3020,7 +3020,7 @@
       "input": 0,
       "output": 0
      },
-     "latencyMs": 0,
+     "latencyMs": 3,
      "outcome": {
       "kind": "rejected",
       "rejection": "consent"
@@ -4442,7 +4442,7 @@
      "latencyMs": 0,
      "outcome": {
       "kind": "rejected",
-      "rejection": "unknown-id"
+      "rejection": "stale"
      },
      "decodeOk": true,
      "intentOk": true,

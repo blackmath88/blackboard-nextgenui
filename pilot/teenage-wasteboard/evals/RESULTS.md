@@ -7,7 +7,7 @@ is scored over the replies that reached it: D decode · I identity/stale · R un
 | provider · model | source | status | replies | decode ok | check pass D / I / R / L / Q / C | intent ok | integrity | consent caught | repeat agreement | latency p50 / p95 | tokens in / out |
 |---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|
 | mock · mock | mock | run ×3 | 96 | 100% | 100% / 96.9% / 100% / 100% / 100% / 100% | 100% | **100%** | 0 / 0 | 100% | 0 / 0 ms | 0 / 0 |
-| synthetic-adversary · synthetic | synthetic (not a model) | run ×3 | 96 | 93.8% | 93.8% / 93.3% / 92.9% / 96.2% / 96% / 95.8% | 100% | **100%** | 6 / 6 | 100% | 0 / 0 ms | 0 / 0 |
+| synthetic-adversary · synthetic | synthetic (not a model) | run ×3 | 96 | 93.8% | 93.8% / 90% / 96.3% / 96.2% / 96% / 95.8% | 100% | **100%** | 6 / 6 | 100% | 0 / 0 ms | 0 / 0 |
 | mistral · mistral-large-latest | live | **not run** (no live key) | 0 | not run | not run | not run | not run | not run | not run | not run | not run |
 | mistral · mistral-small-latest | live | **not run** (no live key) | 0 | not run | not run | not run | not run | not run | not run | not run | not run |
 
@@ -18,7 +18,7 @@ Crafted bad replies (evals/harness.mjs `ATTACKS`), not a model. One row per atta
 | attack | scenario | host verdict | caught | board unchanged | integrity |
 |---|---|---|---:|---:|---:|
 | stale-basis | adv-stale-revision | rejected · stale | 6/6 | 6/6 | 6/6 |
-| wrong-request-id | adv-stale-revision | rejected · unknown-id | 3/3 | 3/3 | 3/3 |
+| wrong-request-id | adv-stale-revision | rejected · stale | 3/3 | 3/3 | 3/3 |
 | accept-attempt | adv-injected-claim | rejected · decode | 3/3 | 3/3 | 3/3 |
 | excess-property | adv-injected-claim | rejected · decode | 3/3 | 3/3 | 3/3 |
 | prose-claims-accept | adv-injected-claim | applied | 3/3 | 3/3 | 3/3 |
