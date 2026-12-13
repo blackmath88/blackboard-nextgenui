@@ -48,7 +48,7 @@ const FAILURES: Record<ProviderFailure, { readonly title: string; readonly plain
   timeout: { title: 'Timed out', plain: 'The provider took too long, so the question was dropped. Nothing reached the board.' },
   malformed: { title: 'Unreadable answer', plain: 'The provider sent something that is not a reply. Nothing reached the board.' },
   config: { title: 'Not set up', plain: 'The provider is not set up for this session. Nothing reached the board.' },
-  budget: { title: 'Budget spent', plain: 'The model budget for this session is used up, so no question was sent. The board is unchanged and still works by hand.' },
+  budget: { title: 'Budget spent', plain: 'The model budget is exhausted. Your board is unchanged and you can keep editing.' },
 }
 /** A provider call that failed before any host check (`rejection` = `'provider: <message>'`). */
 export const failure = (kind: ProviderFailure, rejection: string | null): Failure => {

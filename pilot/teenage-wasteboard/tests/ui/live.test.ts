@@ -31,7 +31,7 @@ test('provider failures say nothing reached the board; budget reads as its own c
   assert.equal(f.detail, 'the provider did not answer')
   const b = failure('budget', 'provider: spent')
   assert.equal(b.title, 'Budget spent')
-  assert.match(b.plain, /board is unchanged/)
+  assert.equal(b.plain, 'The model budget is exhausted. Your board is unchanged and you can keep editing.')
 })
 
 test('elapsed time shows only after 5 s', () => {

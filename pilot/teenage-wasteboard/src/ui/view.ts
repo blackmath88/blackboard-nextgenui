@@ -9,6 +9,8 @@ import { eventLine } from '../store/index.ts'
 import { labelOf, why } from '../why/why.ts'
 import { draftedProject } from '../engine/index.ts'
 import { LiftToBoard } from './lift.ts'
+import { FocusOnMount } from './focus.ts'
+import { COLS, OFF, ON, PITCH, ROWS, litDots } from './matrix.ts'
 import { elapsedText, failure, refusal, showElapsed } from '../project/live.ts'
 import {
   COLOR, LANES, NAME, SOURCE_KIND, layout, linkify, memoryWhy, openScenario, project, related, sideOf, summary, titleOf, type GraphNode,
@@ -427,15 +429,18 @@ const refused = (h: H, ctx: Ctx, e: ChatEntry) => {
   const asked = askedBy(ctx.model, e)
   return note(h, e, 'refused', ['NOT APPLIED', `CHECK · ${r.name.toUpperCase()}`], [
     h.p([], [`The model's reply was not applied. ${r.plain}`]),
-    h.p([h.Class('nd')], [`Board unchanged${r.detail ? ` · ${r.detail}` : ''}`]),
+    h.p([h.Class('nd')], ['Board unchanged']),
+    // Technical detail and the raw reply only inside the disclosure, in a capped frame that scrolls on its own, so the
+    // plain outcome above stays in view when it opens.
     h.details([h.Class('saw raw')], [
       h.summary([], ['What the model saw']),
-      ...(asked?.packet ? [h.div([h.Class('lg')], [`QUESTION · ${asked.packet.question}`]), ...packetLines(asked.packet).map((l) => h.div([], [l]))] : []),
-      h.div([h.Class('lg')], ['REPLY AS RECEIVED']),
-      h.pre([h.Class('rawtext'), h.Tabindex(0), h.AriaLabel('Reply as received')], [e.raw ?? '(not recorded)']),
-      h.div([h.Class('lg')], [`REFUSED AT · ${(r.check ?? 'host check').toUpperCase()}`]),
-      h.div([], [r.plain]),
-      ...(r.detail ? [h.div([], [`Detail: ${r.detail}`])] : []),
+      h.div([h.Class('sawbody')], [
+        h.div([h.Class('lg')], [`REFUSED AT · ${(r.check ?? 'host check').toUpperCase()}`]),
+        ...(r.detail ? [h.div([h.Class('detail')], [`Detail: ${r.detail}`])] : []),
+        h.div([h.Class('lg')], ['REPLY AS RECEIVED']),
+        h.pre([h.Class('rawtext'), h.Tabindex(0), h.AriaLabel('Reply as received')], [e.raw ?? '(not recorded)']),
+        ...(asked?.packet ? [h.div([h.Class('lg')], [`QUESTION · ${asked.packet.question}`]), ...packetLines(asked.packet).map((l) => h.div([], [l]))] : []),
+      ]),
     ]),
   ])
 }
@@ -459,7 +464,7 @@ const waiting = (h: H, m: Model, ticket: NonNullable<Model['pending']>) => {
         h.b([], ['THINKING']),
         h.span([h.Class('prov')], [m.ui.provider.toUpperCase()]),
         ...(slow ? [h.span([h.Class('el'), h.Role('timer'), h.AriaLabel(`Waiting ${m.ui.elapsed} seconds`)], [elapsedText(m.ui.elapsed)])] : []),
-        h.button([h.Type('button'), h.Class('cancel plain'), h.OnClick(Message.Cancelled())], ['Cancel']),
+        h.button([h.Type('button'), h.Class('cancel plain'), h.AriaLabel('Cancel question'), h.OnMount(FocusOnMount()), h.OnClick(Message.Cancelled())], ['Cancel']),
       ]),
       h.div([h.Class('scan')]),
       ...(slow ? [h.p([h.Class('slowline')], ['Still waiting for the reply. The board stays as it is until a reply passes the host checks.'])] : []),
@@ -498,11 +503,17 @@ const dock = (h: H, ctx: Ctx) => {
   const lastModel = [...m.chat].reverse().find((e) => e.from === 'model')
   const sugs = m.pending ? [] : (lastModel?.suggestions ?? (m.chat.length === 0 ? ['What are our options?'] : []))
   const changes = s.sharing ? recentHumanLines(m) : []
+  const tail = m.chat.at(-1)
+  const afterCancel = m.pending === null && tail?.outcome === 'dropped' ? tail.id : null
   return h.div([h.Class('dock')], [h.div([h.Class('in')], [
     ...(sugs.length ? [h.div([h.Class('sugs')], sugs.map((t) => h.button([h.Class('sug'), h.OnClick(Message.PickedSuggestion({ text: t }))], [t])))] : []),
     h.form([h.Class('composer'), h.OnSubmit(Message.Sent())], [
       h.div([h.Class('ctx')], changes.length ? [h.span([h.Class('lab')], ['NEXT']), ...changes.map((x) => h.span([h.Class('cx')], [x]))] : []),
-      h.input([h.AriaLabel('Question'), h.Placeholder('Ask, or point at something on the board'), h.Value(m.draft), h.Disabled(m.pending !== null), h.OnInput((text) => Message.ChangedDraft({ text }))]),
+      // After a cancel the field is re-created (new key) and takes focus back from the removed Cancel button.
+      h.keyed('input')(afterCancel ? `q-after-${afterCancel}` : 'q', [
+        h.AriaLabel('Question'), h.Placeholder('Ask, or point at something on the board'), h.Value(m.draft), h.Disabled(m.pending !== null),
+        h.OnInput((text) => Message.ChangedDraft({ text })), ...(afterCancel ? [h.OnMount(FocusOnMount())] : []),
+      ]),
       h.div([h.Class('crow')], [
         h.button([h.Type('button'), h.Class('chip'), h.AriaPressed(String(s.sharing)), h.OnClick(Message.ToggledSharing())], [h.i([h.Class('d')]), s.sharing ? 'Board context' : 'Board context off']),
         h.button([h.Type('button'), h.Class('chip'), h.AriaLabel('Undo last change'), h.OnClick(Message.Undo())], ['↶ Undo']),
@@ -535,6 +546,18 @@ const announce = (h: H, ctx: Ctx) => {
   return h.div([h.Class('sr announce'), h.AriaLive('polite'), h.Role('status')], v ? [`${NAME[v.specimen]} ${e!.type === 'view-placed' ? 'placed' : 'updated'} on the board, ${sideOf(v.specimen)}`] : [])
 }
 
+// Chat-header state as a dot matrix (north-star treatment); the word is the accessible name.
+const lcd = (h: H, word: 'READY' | 'THINK') => {
+  const lit = litDots(word)
+  const r = (PITCH * 0.38).toFixed(2)
+  return h.span([h.Class(`lcd ${word.toLowerCase()}`), h.Role('img'), h.AriaLabel(word === 'THINK' ? 'Thinking' : 'Ready')], [
+    h.svg([h.Attribute('viewBox', `0 0 ${COLS * PITCH} ${ROWS * PITCH}`), h.Attribute('width', String(COLS * PITCH * 2)), h.Attribute('height', String(ROWS * PITCH * 2)), h.AriaHidden(true)],
+      Array.from({ length: COLS * ROWS }, (_, i) => {
+        const x = i % COLS, y = Math.floor(i / COLS)
+        return h.circle([h.Attribute('cx', String(x * PITCH + PITCH / 2)), h.Attribute('cy', String(y * PITCH + PITCH / 2)), h.Attribute('r', r), h.Attribute('fill', lit.has(`${x},${y}`) ? ON[word]! : OFF)])
+      })),
+  ])
+}
 export function view(model: Model, h: H): Document {
   const state = model.state
   const ctx: Ctx = { state, model, hot: related(state, model.ui.focus) }
@@ -556,7 +579,7 @@ export function view(model: Model, h: H): Document {
       h.main([h.Attribute('data-tab', model.ui.tab)], [
         h.section([h.Class('chat')], [h.div([h.Class('screen')], [
           h.div([h.Class('shdr')], [
-            h.span([h.Class('lcd')], [model.pending ? 'THINK' : 'READY']),
+            lcd(h, model.pending ? 'THINK' : 'READY'),
             h.span([h.Class('ttl')], [model.chat.length ? title : 'New conversation']),
             h.span([h.Class('onboard')], [h.span([h.Class('pips')], slots.map((s) => h.i([h.Style({ background: COLOR[s.view.specimen] })]))), `${slots.length} ON BOARD`]),
           ]),

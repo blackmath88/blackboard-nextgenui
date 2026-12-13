@@ -335,6 +335,9 @@ with sync_playwright() as runtime:
         expect(find(".foot .prov")).to_have_text(f"mock · fault {fault}")
         return board(), find(".board").inner_html()
 
+    def stored_state():
+        return page.evaluate("""() => JSON.parse(JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).state)""")
+
     def unchanged(before, what):
         assert board() == before[0], f"{what}: stored board changed"
         assert find(".board").inner_html() == before[1], f"{what}: board DOM changed"
@@ -369,6 +372,7 @@ with sync_playwright() as runtime:
 
     # rejected reply: refused at unknown-id, reads as "not applied", the raw reply and the check under the disclosure
     before = live("reject")
+    pre = stored_state()
     tokens = find(".slip.token").count()
     ask_text("What are our options?")
     refused = find(".turn.note.refused")
@@ -376,12 +380,34 @@ with sync_playwright() as runtime:
     expect(refused).to_contain_text("The model's reply was not applied.")
     expect(refused).to_contain_text("CHECK · UNKNOWN ITEM")
     expect(refused).to_contain_text("not on the board")
+    expect(refused.locator("p.nd")).to_have_text("Board unchanged")  # collapsed: no technical detail
+    # storage holds the rejected turn: exactly one appended event, the matching reply-rejected audit line
+    reply_id = page.evaluate("() => JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).chat.at(-1).id")
+    page.wait_for_function("""([n, id]) => { const s = JSON.parse(JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).state)
+      return s.events.length === n + 1 && s.events.at(-1).type === 'reply-rejected' && s.events.at(-1).fromMessage === id }""", arg=[len(pre["events"]), reply_id])
+    post = stored_state()
+    assert post["events"][:-1] == pre["events"], "only the audit event is appended"
+    assert post["events"][-1]["type"] == "reply-rejected" and post["events"][-1]["fromMessage"] == reply_id
+    for field in ("atoms", "accepted", "scenarios", "views", "sharing", "focus"):
+        assert post[field] == pre[field], f"rejected reply changed {field}"
+    log = lambda ids: {k: v for k, v in ids.items() if k != "lg"}
+    assert log(post["nextId"]) == log(pre["nextId"]), "rejected reply minted a non-log id"
+    assert post["inFlight"] is None
     unchanged(before, "rejected reply")
     assert find(".slip.token").count() == tokens, "a refused reply places nothing"
     refused.locator("details.saw summary").click()
     expect(refused.locator(".rawtext")).to_contain_text("zz-999")
     expect(refused.locator("details.saw")).to_contain_text("REFUSED AT · UNKNOWN-ID")
     expect(refused.locator("details.saw")).to_contain_text("QUESTION · What are our options?")
+    expect(refused.locator(".sawbody")).to_contain_text("Detail: ")
+    # open at 390: the plain outcome stays in view at the top; the JSON scrolls inside its own capped frame
+    page.set_viewport_size({"width": 390, "height": 844})
+    inview = refused.locator("p").first.evaluate("""p => { const a = p.getBoundingClientRect(), v = p.closest('.scroll').getBoundingClientRect()
+      return a.top >= v.top - 1 && a.bottom <= v.bottom + 1 }""")
+    assert inview, "refusal outcome stays visible with the disclosure open at 390"
+    raw = refused.locator(".rawtext").evaluate("e => [e.scrollHeight, e.clientHeight, getComputedStyle(e).overflowY]")
+    assert raw[1] <= 160 and raw[2] == "auto", raw
+    page.set_viewport_size({"width": 1440, "height": 900})
     both("rejected")
     print("Rejected reply: not applied, check named, raw reply shown, board unchanged")
 
@@ -396,6 +422,22 @@ with sync_playwright() as runtime:
     both("budget")
     print("Budget spent: no retry, board unchanged")
 
+    # keyboard path: Enter sends, focus lands on Cancel (the field is disabled), Enter cancels, focus returns to the field
+    before = live("hang")
+    label("Question").fill("What changed since yesterday?")
+    label("Question").press("Enter")
+    cancel = page.get_by_role("button", name="Cancel question")
+    expect(cancel).to_be_focused()
+    ring = cancel.evaluate("e => { const s = getComputedStyle(e); return e.matches(':focus-visible') ? s.outlineStyle !== 'none' : true }")
+    assert ring, "Cancel shows a focus ring"
+    expect(find(".lcd")).to_have_attribute("aria-label", "Thinking")
+    page.keyboard.press("Enter")
+    expect(find(".slip.wait")).to_have_count(0)
+    expect(label("Question")).to_be_focused()
+    expect(find(".lcd")).to_have_attribute("aria-label", "Ready")
+    unchanged(before, "keyboard cancel")
+    print("Keyboard: Enter → focus on Cancel → Enter cancels → focus back in the field")
+
     # waiting: the thinking slit with Cancel; past 5 s it shows the elapsed time; Cancel works while it hangs
     before = live("hang")
     ask_text("What changed since yesterday?")
@@ -407,7 +449,7 @@ with sync_playwright() as runtime:
     expect(wait.locator(".el")).to_be_visible(timeout=9000)
     assert int(wait.locator(".el").inner_text().split()[0]) > 5
     both("slow")
-    wait.get_by_role("button", name="Cancel").click()
+    wait.get_by_role("button", name="Cancel question").click()
     expect(wait).to_have_count(0)
     expect(find(".sysline").last).to_have_text("Cancelled · nothing reached the board")
     unchanged(before, "cancel")
