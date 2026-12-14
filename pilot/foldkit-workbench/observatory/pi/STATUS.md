@@ -13,6 +13,20 @@
 
 npm reported a Vitest engine warning for Node 25. The locked install, tests and build completed. Versions were Node 25.8.2, npm 11.11.1, Pi 1.8.0, MSAL 7.2.4, Effect 4.1.4 and TypeScript 5.9.3.
 
+## Live operator checkpoint — December 13, 2026
+
+Verified local HEAD eec7e76, the single-tenant registration, the sole desktop callback, all seven required delegated permissions plus User.Read already granted, and an active Microsoft 365 Copilot Business add-on for the selected operator. Live runner reached the loopback sign-in listener. Awaiting operator sign-in. Live chat, tools, behavioral passes (0/3) and streaming remain unverified at this checkpoint. Open http://127.0.0.1:4327/login on bruh while the listener is running.
+
+### First authenticated live run
+
+The initial listener expired with login-timeout. A fresh PKCE login verified the licensed business account. Live chat passed all four assertions (acknowledgement, independent session, second-turn recall, and reset). The protocol stage exited 1 with the sanitized error denied. The failing action or reason was not recorded. The independent denied-action probe and three fresh behavioral trials were not reached (0/3). The streaming probe requires a separate sign-in. Resume with the stream command below, then diagnose the protocol stage using sanitized reason codes before a fresh live run.
+
+The first separate streaming attempt exited 1 with login-timeout before the business-account callback. No streaming request was issued.
+
+### Authenticated streaming result
+
+PASS. The separate live probe verified its final response, observed 25 nonempty snapshots, and verified incremental delivery before the complete response. The earlier live protocol denial remains unresolved. The next live run repeats the suite with the action format in the initial task and a sanitized denial diagnostic.
+
 ## Resume
 
 For live acceptance, go directly to the business app prompts below. The offline checks passed on this checkout. Both live commands require valid BUSINESS_TENANT_ID, COPILOT_CLIENT_ID and BUSINESS_ACCOUNT_OBJECT_ID values in the invoking shell.

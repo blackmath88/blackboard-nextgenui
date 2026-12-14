@@ -25,7 +25,13 @@ async function trialRun(trial) {
   const start = performance.now();
   const deadline = AbortSignal.timeout(180000);
   await using({ trial, deadline }, async session => {
-    const final = await session.prompt(trial.prompt);
+    let final;
+    try {
+      final = await session.prompt(trial.prompt);
+    } catch (error) {
+      if (error.message === "denied") console.log(stage, "rejected after", session.metrics.actions, "accepted actions", session.metrics.denialRule ?? "session-validation");
+      throw error;
+    }
     deadline.throwIfAborted();
     check(!!final.trim() && session.metrics.finished && session.metrics.actions <= 10 && trial.result().passed);
     console.log(stage, "PASS", session.metrics.actions, "actions", Math.round(performance.now() - start), "ms");

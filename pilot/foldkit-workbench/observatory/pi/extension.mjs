@@ -42,6 +42,7 @@ export function extension({ ai, graph, trial, streaming = false, timeout = 45000
           text = JSON.stringify({ toolResult: { id: pending.id, tool: pending.tool, text } });
           pending = undefined;
         } else if (latest.role !== "user" || pending) denied();
+        else if (trial) text = instructions + "\n\nTask: " + text;
         if (trial && seen.size >= 10) denied();
         const provider = graph({
           onStreamFrame: (state, status) => {
@@ -152,6 +153,7 @@ export function extension({ ai, graph, trial, streaming = false, timeout = 45000
         stream.push({ type: "done", reason: message.stopReason, message });
       } catch (error) {
         failed = true;
+        if (error.message === "Denied action") metrics.denialRule = error.actionRule ?? "session-validation";
         metrics.observedExpectedDenial = expectedDenial !== undefined &&
           isDeepStrictEqual(error.rejectedArgumentsFor, expectedDenial);
         message.stopReason = signal.aborted ? "aborted" : "error";
