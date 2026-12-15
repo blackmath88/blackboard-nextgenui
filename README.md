@@ -4,6 +4,8 @@ Four explainers and one build plan from a single human–AI design conversation 
 
 Chat became the default interface for working with language models. It is good for curiosity and bad for ongoing work. This collection asks who decides an interface's form, where its state lives, and who holds authority over it. Each piece answers one question and hands the next one on.
 
+[The comparison that scrolled away](GENESIS.md) · How the early experiments led to Teenage Wasteboard.
+
 Start with **`index.html`**, the overview.
 
 **[Blackboard Surround · 16](research/surround-16/README.md)** is the current interaction reference. The original standalone HTML, design notes, morphology atlas and Foldkit assessment live together there.
