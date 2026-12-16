@@ -13,9 +13,13 @@
     "preview": "vite preview --host 127.0.0.1 --port 4321 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run test && npm run build",
+    "observatory": "node observatory/server.mjs",
+    "test:observatory": "node --test observatory/provider.test.mjs",
+    "typecheck:observatory": "tsc --noEmit --allowImportingTsExtensions --target esnext --module nodenext --strict --skipLibCheck observatory/provider/index.ts"
   },
   "dependencies": {
+    "@azure/msal-node": "^7.2.4",
     "@effect/platform-browser": "4.1.4",
     "@foldkit/ui": "0.170.0",
     "effect": "4.1.4",
@@ -31,5 +35,8 @@
     "typescript": "^5.9.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "optionalDependencies": {
+    "@azure/msal-node-extensions": "^5.6.4"
   }
 }

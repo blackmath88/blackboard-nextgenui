@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Copilot Observatory · Blackboard</title>
+    <link rel="stylesheet" href="/identities.css" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="studio theme-manual">
+    <header>
+      <button id="nav" aria-label="Toggle conversations" aria-expanded="true">☰</button
+      ><b><i></i> Blackboard</b><span class="product">Copilot Observatory</span
+      ><select id="theme" aria-label="Visual theme">
+        <option value="manual">Graphics Manual</option>
+        <option value="quiet">Quiet Desktop</option>
+        <option value="aurora">Aurora</option>
+        <option value="decision-jam">Decision Jam</option>
+        <option value="takt">TAKT Everyday</option>
+        <option value="pixel-lab">Pixel Lab</option>
+        <option value="japanese-sunset">Japanese Sunset</option></select
+      ><button id="inspect" aria-expanded="true">Studio</button>
+    </header>
+    <main>
+      <nav aria-label="Conversation history">
+        <h2>Conversations</h2>
+        <button id="new">＋ New conversation</button>
+        <div id="rooms"></div>
+      </nav>
+      <section class="chat">
+        <div class="chatHead">
+          <small id="mode">Connecting</small>
+          <h1>Conversation</h1>
+        </div>
+        <div id="transcript" role="log" aria-label="Messages"></div>
+        <form id="composer">
+          <label for="prompt">Message Copilot</label
+          ><textarea
+            id="prompt"
+            maxlength="8000"
+            rows="3"
+            placeholder="Ask a question…"
+            required
+          ></textarea>
+          <div class="actions">
+            <span id="status" role="status"></span
+            ><button type="button" id="stop" hidden>Stop waiting</button
+            ><button id="send">Send ↑</button>
+          </div>
+        </form>
+      </section>
+      <div
+        id="resize"
+        role="separator"
+        tabindex="0"
+        aria-orientation="vertical"
+        aria-label="Resize conversation"
+        aria-valuemin="35"
+        aria-valuemax="75"
+        aria-valuenow="60"
+      ></div>
+      <aside>
+        <small>Blackboard Studio</small>
+        <h2>Provider inspector</h2>
+        <div id="views" aria-label="Inspector views"></div>
+        <div id="panel"></div>
+      </aside>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
