@@ -7,6 +7,7 @@ import type { Id } from '../contract/atoms.ts'
 import type { State, View } from '../contract/state.ts'
 import { eventLine } from '../store/index.ts'
 import { labelOf, why } from '../why/why.ts'
+import { equalWeightScores } from '../compute/score.ts'
 import { draftedProject } from '../engine/index.ts'
 import { LiftToBoard } from './lift.ts'
 import { FocusIfLost, FocusOnMount } from './focus.ts'
@@ -48,6 +49,7 @@ const msgNo = (model: Model, messageId: string | null): string => {
 // ── faces: comparison ──
 const comparisonFull = (h: H, ctx: Ctx, d: ComparisonData) => {
   const order = d.rows
+  const reference = new Map(equalWeightScores(ctx.state).map((score) => [score.entity, score.value]))
   const rows = [...order].sort((x, y) => x.label.localeCompare(y.label))
   return h.div([h.Class('face full')], [
     h.div([h.Class('wts')], d.weights.map((w) => h.div([], [
@@ -59,9 +61,11 @@ const comparisonFull = (h: H, ctx: Ctx, d: ComparisonData) => {
           h.OnInput((v) => Message.SetAssumption({ assumption: w.assumption, value: Number(v) }))]),
       ]),
     ]))),
-    h.div([h.Class('mhead')], [...['', d.optionNoun.toUpperCase(), ...d.criteria.map((c) => c.label)].map((x) => h.span([], [x])), h.span([h.Style({ 'text-align': 'right' })], ['SCORE'])]),
+    h.div([h.Class('mhead')], [...['', d.optionNoun.toUpperCase(), ...d.criteria.map((c) => c.label)].map((x) => h.span([], [x])), h.span([h.Style({ 'text-align': 'right' })], ['SCORE · Δ'])]),
     h.div([h.Class('mrows'), h.Style({ height: `${order.length * 50 - 6}px` })], rows.map((r) => {
       const toPreview = previews(ctx.state, r.entity)
+      const baseline = reference.get(r.entity)
+      const delta = baseline === undefined ? '–' : new Intl.NumberFormat('de', { signDisplay: 'exceptZero' }).format(r.value - baseline)
       return h.keyed('button')(r.entity, [
         h.Class(`mrow${r.lead ? ' lead' : ''}${r.selected ? ' sel' : ''}${r.preview?.selected ? ' pre' : ''}${hotIf(ctx, [r.entity])}`),
         h.Style({ top: `${(r.rank - 1) * 50}px` }),
@@ -72,9 +76,19 @@ const comparisonFull = (h: H, ctx: Ctx, d: ComparisonData) => {
         h.span([h.Class('rk')], [String(r.rank)]),
         h.span([], [r.label, ...(r.preview ? [h.small([h.Class('pvtag')], [` PREVIEW ${r.preview.value}`])] : [])]),
         ...d.criteria.map((c) => dots(h, r.scores.find((s) => s.criterion === c.id)?.value ?? 0)),
-        h.span([h.Style({ 'text-align': 'right' })], [segments(h, r.digits, String(r.value))]),
+        h.span([h.Class('score-reference')], [
+          segments(h, r.digits, String(r.value)),
+          h.span([h.Class('score-delta'), h.Title('Punkte gegenüber Gleichgewichtung')], [delta]),
+        ]),
       ])
     })),
+    h.p([h.Class('sr'), h.Role('status')], [
+      order.map((r) => {
+        const baseline = reference.get(r.entity)
+        return baseline === undefined ? r.label : r.label + ' ' +
+          new Intl.NumberFormat('de', { signDisplay: 'exceptZero' }).format(r.value - baseline)
+      }).join(', ') + ' Punkte gegenüber Gleichgewichtung',
+    ]),
     previewBar(h, ctx, d),
   ])
 }

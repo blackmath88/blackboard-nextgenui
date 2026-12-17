@@ -1090,3 +1090,14 @@ pre.rawtext {
   height: 32px;
   max-width: none;
 }
+
+.score-reference {
+  display: inline-grid;
+  justify-items: end;
+  gap: 2px;
+}
+.score-delta {
+  color: var(--ink-2, #424849);
+  font: 600 10px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
