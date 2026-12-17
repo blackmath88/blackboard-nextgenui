@@ -1101,3 +1101,9 @@ pre.rawtext {
   font: 600 10px/1 var(--mono);
   font-variant-numeric: tabular-nums;
 }
+
+.bar h1 { font: inherit; letter-spacing: inherit; margin: 0; }
+.bar .ctl .btn span, .screen .no, .screen .saw > summary { color: #50565d; }
+.bar + nav { display: contents; }
+.dock .foot .prov, .screen .tk small, .screen .saw small {color:#50565d}
+.screen .slip.token .tk small { color:#50565d; }

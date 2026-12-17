@@ -134,7 +134,7 @@ with sync_playwright() as runtime:
     rows = find(".comparison .mrow")
     expect(rows).to_have_count(3)
     for name, value in [("Harbor", 75), ("Lumen", 70), ("Kiln", 65)]:
-        expect(label(f"{name} {value}")).to_be_visible()
+        expect(page.get_by_role("button", name=f"{name} {value}", exact=True)).to_be_visible()
     expect(find(".comparison")).to_have_attribute("data-face", "full")
     assert find(".side.right .comparison").count() == 1, "comparison sits on the right (from its specimen)"
     shot("turn1")
@@ -142,8 +142,8 @@ with sync_playwright() as runtime:
     # weight → 80, select Lumen
     expect(find(".comparison .mhead").first).to_contain_text("PLATFORM")  # host-owned noun from the fixture, not the model
     label("TEACH").press("End")
-    expect(label("Lumen 80")).to_be_visible()
-    label("Lumen 80").click()
+    expect(page.get_by_role("button", name="Lumen 80", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Lumen 80", exact=True).click()
     expect(find(".ctx")).to_contain_text("Selected Lumen")
     # "?" sheet: host-computed why, not the reply prose
     find(".comparison .mini").click()
@@ -160,7 +160,7 @@ with sync_playwright() as runtime:
     ask("against", "evidence", 2)
     expect(find(".evidence .conf")).to_contain_text("Migration took 14 weeks")
     expect(find(".comparison")).to_have_attribute("data-face", "compact")
-    expect(label("Lumen 80")).to_be_visible()
+    expect(page.get_by_role("button", name="Lumen 80", exact=True)).to_be_visible()
     # linked highlighting by atom id: a prose entity link lights the comparison pill
     find(".turn.a .ent").filter(has_text="Lumen").first.click()
     expect(find(".comparison .pill.lit")).to_have_count(1)
@@ -178,7 +178,7 @@ with sync_playwright() as runtime:
     page.keyboard.press("Enter")
     expect(find(".comparison")).to_have_attribute("data-face", "compact")
     expect(toggle).to_be_focused()
-    expect(label("Lumen 80")).to_be_visible()
+    expect(page.get_by_role("button", name="Lumen 80", exact=True)).to_be_visible()
     assert stored() == before, "compact/full writes no store event"
     # the human entry shows what the model saw
     find(".saw summary").first.click()
@@ -269,7 +269,7 @@ with sync_playwright() as runtime:
 
     # Changing my mind: Harbor is a preview; accepted dates and tasks unchanged; survives reload
     find(".comparison .nm").click()  # full face carries the deliberate preview control
-    label("Preview Harbor").click()
+    label("Preview Harbor beside Lumen").click()
     expect(find(".comparison .pvtag")).to_have_count(3)
     expect(find(".scbar")).to_contain_text("Harbor")
     expect(find(".timeline .big").first).to_have_text("6 Sep")
@@ -525,10 +525,10 @@ with sync_playwright() as runtime:
     tf.set_default_timeout(5000)
     tf.locator(".sug").filter(has_text="options").click()
     expect(tf.locator('.po[data-specimen="comparison"]')).to_have_count(1)
-    expect(tf.get_by_label("Ledger Mono 80", exact=True)).to_be_visible()
+    expect(tf.get_by_role("button", name="Ledger Mono 80", exact=True)).to_be_visible()
     expect(tf.locator(".comparison .mhead").first).to_contain_text("FAMILY")
-    expect(tf.get_by_label("Quarry Sans 75", exact=True)).to_be_visible()
-    tf.get_by_label("Ledger Mono 80", exact=True).click()
+    expect(tf.get_by_role("button", name="Quarry Sans 75", exact=True)).to_be_visible()
+    tf.get_by_role("button", name="Ledger Mono 80", exact=True).click()
     expect(tf.locator(".ctx")).to_contain_text("Selected Ledger Mono")
     tf.locator(".sug").filter(has_text="against").click()
     expect(tf.locator('.po[data-specimen="evidence"]')).to_have_count(1)

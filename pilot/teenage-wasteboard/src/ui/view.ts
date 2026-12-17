@@ -71,14 +71,14 @@ const comparisonFull = (h: H, ctx: Ctx, d: ComparisonData) => {
         h.Style({ top: `${(r.rank - 1) * 50}px` }),
         h.OnClick(toPreview ? Message.OpenedScenario({ entity: r.entity }) : Message.Selected({ entity: r.entity })),
         h.OnFocus(focusOn([r.entity])),
-        h.AriaLabel(`${toPreview ? 'Preview ' : ''}${r.label} ${r.value}`), h.AriaPressed(String(r.selected)),
+        h.AriaPressed(String(r.selected)), h.AriaDescription(`${toPreview ? "Preview, " : ""}${r.label} ${r.value}, rank ${r.rank}, change ${delta}`),
       ], [
-        h.span([h.Class('rk')], [String(r.rank)]),
+        h.span([h.Class('rk'), h.AriaHidden(true)], [String(r.rank)]),
         h.span([], [r.label, ...(r.preview ? [h.small([h.Class('pvtag')], [` PREVIEW ${r.preview.value}`])] : [])]),
         ...d.criteria.map((c) => dots(h, r.scores.find((s) => s.criterion === c.id)?.value ?? 0)),
         h.span([h.Class('score-reference')], [
           segments(h, r.digits, String(r.value)),
-          h.span([h.Class('score-delta'), h.Title('Punkte gegenüber Gleichgewichtung')], [delta]),
+          h.span([h.Class('score-delta'), h.AriaHidden(true), h.Title('Punkte gegenüber Gleichgewichtung')], [delta]),
         ]),
       ])
     })),
@@ -100,7 +100,7 @@ const previewBar = (h: H, ctx: Ctx, d: ComparisonData) => {
   const sel = ctx.state.accepted.selected
   if (sel === null || openScenario(ctx.state) !== undefined) return h.empty
   return h.div([h.Class('pvbar')], [h.span([h.Class('lg')], ['PREVIEW']), ...d.rows.filter((r) => r.entity !== sel).map((r) =>
-    h.button([h.Class('chip'), h.AriaLabel(`Preview ${r.label}`), h.OnClick(Message.OpenedScenario({ entity: r.entity }))], [`${r.label} beside ${labelOf(ctx.state, sel)}`]))])
+    h.button([h.Class('chip'), h.AriaLabel(`Preview ${r.label} beside ${labelOf(ctx.state, sel)}`), h.OnClick(Message.OpenedScenario({ entity: r.entity }))], [`${r.label} beside ${labelOf(ctx.state, sel)}`]))])
 }
 const comparisonCompact = (h: H, ctx: Ctx, d: ComparisonData) =>
   h.div([h.Class('face compact')], [h.div([h.Class('strip')], d.rows.map((r) => {
@@ -109,7 +109,7 @@ const comparisonCompact = (h: H, ctx: Ctx, d: ComparisonData) =>
       h.Class(`pill${r.selected ? ' sel' : ''}${hotIf(ctx, [r.entity])}`), h.AriaPressed(String(r.selected)),
       h.AriaLabel(`${toPreview ? 'Preview ' : ''}${r.label} ${r.value}`),
       h.OnClick(toPreview ? Message.OpenedScenario({ entity: r.entity }) : Message.Selected({ entity: r.entity })),
-    ], [h.span([h.Class('rk')], [String(r.rank)]), r.label, segments(h, r.digits, String(r.value))])
+    ], [h.span([h.Class('rk'), h.AriaHidden(true)], [String(r.rank)]), r.label, segments(h, r.digits, String(r.value))])
   }))])
 
 // ── faces: evidence ──
@@ -382,7 +382,7 @@ const inline = (h: H, ctx: Ctx, viewId: Id) => {
       h.div([h.Class('pv'), h.Inert(true)], [face(h, ctx, project(ctx.state, view), false)]),
     ])
   }
-  return h.keyed('button')(`token-${viewId}`, [h.Class('slip token'), h.AriaLabel(`${NAME[view.specimen]} on the board, ${where}`), h.OnClick(focusOn(view.refs.slice(0, 1)))], [
+  return h.keyed('button')(`token-${viewId}`, [h.Class('slip token'), h.OnClick(focusOn(view.refs.slice(0, 1)))], [
     h.span([h.Class('tk')], [h.i([h.Style({ background: COLOR[view.specimen] })]), `↗ ${NAME[view.specimen].toUpperCase()}`, h.small([], [`ON THE BOARD · ${where.toUpperCase()}`])]),
   ])
 }
@@ -590,12 +590,12 @@ export function view(model: Model, h: H): Document {
     lang: 'en',
     body: h.div([], [
       h.header([h.Class('bar')], [
-        h.span([], [h.b([], ['PANEL 01']), ' / TEENAGE WASTEBOARD']),
+        h.h1([], [h.b([], ['PANEL 01']), ' / TEENAGE WASTEBOARD']),
         h.span([h.Class('ladder')], steps.map(([sp, label]) => h.span([h.Class(present.has(sp as View['specimen']) ? 'on' : '')], [h.i([]), label]))),
         h.div([h.Class('ctl')], [h.button([h.Class('btn sm'), h.OnClick(Message.Reset())], [h.span([], ['Start over'])])]),
       ]),
-      h.div([h.Class('tabs'), h.Role('tablist')], (['chat', 'board'] as const).map((t) =>
-        h.button([h.Role('tab'), h.AriaSelected(model.ui.tab === t), h.OnClick(Message.SwitchedTab({ tab: t }))], [t === 'chat' ? 'Chat' : `Board · ${state.views.length}`]))),
+      h.nav([h.AriaLabel('Workspace')], [h.div([h.Class('tabs'), h.Role('tablist')], (['chat', 'board'] as const).map((t) =>
+        h.button([h.Role('tab'), h.AriaSelected(model.ui.tab === t), h.OnClick(Message.SwitchedTab({ tab: t }))], [t === 'chat' ? 'Chat' : `Board · ${state.views.length}`])))]),
       h.main([h.Attribute('data-tab', model.ui.tab)], [
         h.section([h.Class('chat')], [h.div([h.Class('screen')], [
           h.div([h.Class('shdr')], [
