@@ -23,8 +23,7 @@ export const weights = (state: State, overlay?: Scenario): Record<string, number
   return out
 }
 
-export const scores = (state: State, overlay?: Scenario): Score[] => {
-  const w = weights(state, overlay)
+const evaluateScores = (state: State, w: Readonly<Record<string, number>>): Score[] => {
   const criteria = atomsOf(state, 'criterion').map((c) => c.id)
   const qs = atomsOf(state, 'quantity').filter((q) => q.measure === 'score' && q.criterion !== null && q.status === 'accepted')
   const out: Score[] = []
@@ -41,3 +40,7 @@ export const scores = (state: State, overlay?: Scenario): Score[] => {
   }
   return out.sort((x, y) => y.value - x.value || byId(x.entity, y.entity))
 }
+
+export const scores = (state: State, overlay?: Scenario): Score[] => evaluateScores(state, weights(state, overlay))
+
+export const equalWeightScores = (state: State): Score[] => evaluateScores(state, {})

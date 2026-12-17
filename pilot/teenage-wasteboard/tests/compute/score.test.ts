@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { scores } from '../../src/compute/score.ts'
+import { equalWeightScores, scores } from '../../src/compute/score.ts'
 import { assumption, base, entity, setAssumption } from './fixture.ts'
 
 const byLabel = (s: ReturnType<typeof base>, r: ReturnType<typeof scores>) =>
@@ -31,4 +31,13 @@ test('parts sum to the value and follow criteria order', () => {
     assert.equal(r.parts.length, 4)
     assert.equal(Math.round(r.parts.reduce((a, b) => a + b, 0)), r.value)
   }
+})
+
+test('equal-weight comparison stays fixed under a host weight edit', () => {
+  const original = base()
+  const edited = setAssumption(original, assumption(original, 'TEACH weight'), 3)
+  const reference = equalWeightScores(edited)
+  assert.deepEqual(reference, scores(original))
+  assert.equal(scores(edited).find((row) => row.entity === entity(edited, 'Lumen'))!.value, 80)
+  assert.equal(reference.find((row) => row.entity === entity(edited, 'Lumen'))!.value, 70)
 })
