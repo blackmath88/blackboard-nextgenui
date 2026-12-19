@@ -1,0 +1,77 @@
+// The journal: the one authoritative record of a workspace. Every input the host accepted, in order: human decisions,
+// questions sent, replies received (applied or not), failures, layout changes and dismissed proposals.
+// The board, the transcript, the layout and the receipts are all *derived* by replaying it (src/workspace/derive.ts).
+// Persisting a workspace means persisting this list; restoring means replaying it. Effect 4.2 Schema; plain data only.
+import { Schema } from 'effect'
+
+export const ModuleId = Schema.Literals(['conversation', 'comparison', 'timeline', 'decisions', 'evidence', 'tasks', 'summary', 'activity'])
+export type ModuleId = typeof ModuleId.Type
+export const Mode = Schema.Literals(['full', 'compact'])
+export type Mode = typeof Mode.Type
+/** Where an instance sits in the Surround. `inline` = inside the conversation, after the answer that brought it. */
+export const Region = Schema.Literals(['left', 'right', 'inline'])
+export type Region = typeof Region.Type
+
+/** A change a human made to the board, through a module. One engine human action each. */
+export const HumanDecision = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal('assumption'), assumption: Schema.String, value: Schema.Number }),
+  Schema.Struct({ kind: Schema.Literal('select'), entity: Schema.NullOr(Schema.String) }),
+  Schema.Struct({ kind: Schema.Literal('decision'), decision: Schema.String, accept: Schema.Boolean }),
+  Schema.Struct({ kind: Schema.Literal('fact'), fact: Schema.String, accept: Schema.Boolean }),
+  Schema.Struct({ kind: Schema.Literal('adopt-project') }),
+  Schema.Struct({ kind: Schema.Literal('task'), task: Schema.String, status: Schema.Literals(['todo', 'doing', 'done']) }),
+])
+export type HumanDecision = typeof HumanDecision.Type
+
+/** A change to the composition. The same vocabulary for the user's own controls and for accepted model proposals. */
+export const LayoutOp = Schema.Union([
+  Schema.Struct({ op: Schema.Literal('mount'), module: ModuleId, mode: Mode, region: Region }),
+  Schema.Struct({ op: Schema.Literal('unmount'), instance: Schema.String }),
+  Schema.Struct({ op: Schema.Literal('present'), instance: Schema.String, mode: Mode, region: Region }),
+])
+export type LayoutOp = typeof LayoutOp.Type
+
+const base = { id: Schema.String, at: Schema.String }
+
+export const Entry = Schema.Union([
+  Schema.Struct({
+    ...base, kind: Schema.Literal('human'), by: ModuleId, decision: HumanDecision,
+    /** `user` when made directly in a module; otherwise the assistant proposal id the user accepted. */
+    source: Schema.String,
+  }),
+  Schema.Struct({
+    ...base, kind: Schema.Literal('sent'),
+    requestId: Schema.String, messageId: Schema.String, replyId: Schema.String,
+    question: Schema.String,
+    recent: Schema.Array(Schema.Struct({ from: Schema.Literals(['human', 'model']), text: Schema.String })),
+    /** Atom ids the user chose to leave out of this request's context. */
+    excluded: Schema.Array(Schema.String),
+  }),
+  /** The assistant's untrusted output, kept verbatim so replay re-runs the same checks. */
+  Schema.Struct({ ...base, kind: Schema.Literal('reply'), requestId: Schema.String, raw: Schema.Unknown }),
+  Schema.Struct({ ...base, kind: Schema.Literal('failed'), requestId: Schema.String, failure: Schema.String, message: Schema.String }),
+  Schema.Struct({ ...base, kind: Schema.Literal('cancelled'), requestId: Schema.String }),
+  Schema.Struct({
+    ...base, kind: Schema.Literal('layout'), op: LayoutOp,
+    /** `user` for the user's own controls; otherwise the proposal id (`<replyId>#w<i>`) the user or the policy applied. */
+    source: Schema.String,
+  }),
+  Schema.Struct({ ...base, kind: Schema.Literal('dismissed'), proposal: Schema.String }),
+])
+export type Entry = typeof Entry.Type
+
+/** What is persisted. `experience` guards against restoring one experience's record into another. */
+export const Snapshot = Schema.Struct({
+  version: Schema.Literal(1),
+  experience: Schema.String,
+  journal: Schema.Array(Entry),
+})
+export type Snapshot = typeof Snapshot.Type
+
+/** A logical clock: entry n happens at BASE + n minutes. Replay-safe; nothing reads wall time. */
+const BASE = Date.parse('2027-01-04T09:00:00.000Z')
+export const clock = (n: number): string => new Date(BASE + n * 60_000).toISOString()
+
+/** Append, refusing a duplicate id: the second delivery of the same message changes nothing. */
+export const append = (journal: ReadonlyArray<Entry>, entry: Entry): ReadonlyArray<Entry> =>
+  journal.some((e) => e.id === entry.id) ? journal : [...journal, entry]

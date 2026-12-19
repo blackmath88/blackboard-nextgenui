@@ -1,0 +1,676 @@
+{
+ "scenario": "event-planning",
+ "optionNoun": "Venue",
+ "title": "Community repair café festival",
+ "note": "Synthetic, fictional fixture. Facts only; local keys; the host mints every id. Responsibilities live in task titles (the schema has no owner field).",
+ "entities": [
+  {
+   "key": "depot",
+   "label": "Old Tram Depot",
+   "role": "option"
+  },
+  {
+   "key": "riverside",
+   "label": "Riverside Hall",
+   "role": "option"
+  },
+  {
+   "key": "courtyard",
+   "label": "Library Courtyard",
+   "role": "option"
+  }
+ ],
+ "criteria": [
+  {
+   "key": "capacity",
+   "label": "CAPACITY"
+  },
+  {
+   "key": "access",
+   "label": "ACCESS"
+  },
+  {
+   "key": "cost",
+   "label": "COST"
+  },
+  {
+   "key": "noise",
+   "label": "NOISE"
+  }
+ ],
+ "quantities": [
+  {
+   "key": "depot-capacity",
+   "subject": "depot",
+   "measure": "score",
+   "criterion": "capacity",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "depot-access",
+   "subject": "depot",
+   "measure": "score",
+   "criterion": "access",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "depot-cost",
+   "subject": "depot",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "depot-noise",
+   "subject": "depot",
+   "measure": "score",
+   "criterion": "noise",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "riverside-capacity",
+   "subject": "riverside",
+   "measure": "score",
+   "criterion": "capacity",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "riverside-access",
+   "subject": "riverside",
+   "measure": "score",
+   "criterion": "access",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "riverside-cost",
+   "subject": "riverside",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "riverside-noise",
+   "subject": "riverside",
+   "measure": "score",
+   "criterion": "noise",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-capacity",
+   "subject": "courtyard",
+   "measure": "score",
+   "criterion": "capacity",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-access",
+   "subject": "courtyard",
+   "measure": "score",
+   "criterion": "access",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-cost",
+   "subject": "courtyard",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-noise",
+   "subject": "courtyard",
+   "measure": "score",
+   "criterion": "noise",
+   "value": 1,
+   "unit": "1-5",
+   "source": {
+    "who": "Venue scouting sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "depot-fitout",
+   "subject": "depot",
+   "measure": "fitout",
+   "criterion": null,
+   "value": 6,
+   "unit": "weeks",
+   "source": {
+    "who": "Old Tram Depot (venue manager)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "riverside-fitout",
+   "subject": "riverside",
+   "measure": "fitout",
+   "criterion": null,
+   "value": 2,
+   "unit": "weeks",
+   "source": {
+    "who": "Riverside Hall (booking office)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-fitout",
+   "subject": "courtyard",
+   "measure": "fitout",
+   "criterion": null,
+   "value": 4,
+   "unit": "weeks",
+   "source": {
+    "who": "Library Courtyard (library events desk)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "depot-fitout-fire",
+   "subject": "depot",
+   "measure": "fitout",
+   "criterion": null,
+   "value": 9,
+   "unit": "weeks",
+   "source": {
+    "who": "Fire safety officer",
+    "kind": "reference"
+   },
+   "status": "proposed"
+  },
+  {
+   "key": "booking-duration",
+   "subject": "booking",
+   "measure": "duration",
+   "criterion": null,
+   "value": 3,
+   "unit": "weeks",
+   "source": {
+    "who": "Organising committee",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "repairers-duration",
+   "subject": "repairers",
+   "measure": "duration",
+   "criterion": null,
+   "value": 4,
+   "unit": "weeks",
+   "source": {
+    "who": "Volunteer coordinator",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "publicity-duration",
+   "subject": "publicity",
+   "measure": "duration",
+   "criterion": null,
+   "value": 4,
+   "unit": "weeks",
+   "source": {
+    "who": "Comms team",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "setup-duration",
+   "subject": "setup",
+   "measure": "duration",
+   "criterion": null,
+   "value": 1,
+   "unit": "weeks",
+   "source": {
+    "who": "Logistics crew",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  }
+ ],
+ "claims": [
+  {
+   "key": "depot-access-v",
+   "subject": "depot",
+   "point": "step-free access",
+   "text": "Step-free access via the loading ramp",
+   "polarity": "pro",
+   "source": {
+    "who": "Old Tram Depot (venue manager)",
+    "kind": "vendor"
+   },
+   "contradicts": "depot-access-r",
+   "status": "accepted"
+  },
+  {
+   "key": "depot-access-r",
+   "subject": "depot",
+   "point": "step-free access",
+   "text": "Ramp is too steep for wheelchair users",
+   "polarity": "con",
+   "source": {
+    "who": "Accessibility audit group",
+    "kind": "reference"
+   },
+   "contradicts": "depot-access-v",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "depot",
+   "point": "Room for 40 repair benches",
+   "text": "Room for 40 repair benches",
+   "polarity": "pro",
+   "source": {
+    "who": "Old Tram Depot (venue manager)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "depot",
+   "point": "Industrial power on every pillar",
+   "text": "Industrial power on every pillar",
+   "polarity": "pro",
+   "source": {
+    "who": "Old Tram Depot (venue manager)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "depot",
+   "point": "Unheated in early spring",
+   "text": "Unheated in early spring",
+   "polarity": "con",
+   "source": {
+    "who": "Last year’s organisers",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "depot",
+   "point": "Needs a temporary event permit",
+   "text": "Needs a temporary event permit",
+   "polarity": "con",
+   "source": {
+    "who": "Fire safety officer",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "riverside-park-v",
+   "subject": "riverside",
+   "point": "parking",
+   "text": "Free weekend parking for visitors",
+   "polarity": "pro",
+   "source": {
+    "who": "Riverside Hall (booking office)",
+    "kind": "vendor"
+   },
+   "contradicts": "riverside-park-r",
+   "status": "accepted"
+  },
+  {
+   "key": "riverside-park-r",
+   "subject": "riverside",
+   "point": "parking",
+   "text": "Car park is shared with the Saturday market",
+   "polarity": "con",
+   "source": {
+    "who": "Last year’s organisers",
+    "kind": "reference"
+   },
+   "contradicts": "riverside-park-v",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "riverside",
+   "point": "Fully step-free, lift to both floors",
+   "text": "Fully step-free, lift to both floors",
+   "polarity": "pro",
+   "source": {
+    "who": "Accessibility audit group",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "riverside",
+   "point": "Kitchen for the café corner",
+   "text": "Kitchen for the café corner",
+   "polarity": "pro",
+   "source": {
+    "who": "Riverside Hall (booking office)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "riverside",
+   "point": "Highest hire fee of the three",
+   "text": "Highest hire fee of the three",
+   "polarity": "con",
+   "source": {
+    "who": "Last year’s organisers",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "riverside",
+   "point": "Fits about 25 benches",
+   "text": "Fits about 25 benches",
+   "polarity": "con",
+   "source": {
+    "who": "Last year’s organisers",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-rain-v",
+   "subject": "courtyard",
+   "point": "rain cover",
+   "text": "Fully covered if it rains",
+   "polarity": "pro",
+   "source": {
+    "who": "Library Courtyard (library events desk)",
+    "kind": "vendor"
+   },
+   "contradicts": "courtyard-rain-r",
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-rain-r",
+   "subject": "courtyard",
+   "point": "rain cover",
+   "text": "Only a third of the courtyard is covered",
+   "polarity": "con",
+   "source": {
+    "who": "Last year’s organisers",
+    "kind": "reference"
+   },
+   "contradicts": "courtyard-rain-v",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "courtyard",
+   "point": "Free for community groups",
+   "text": "Free for community groups",
+   "polarity": "pro",
+   "source": {
+    "who": "Library Courtyard (library events desk)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "courtyard",
+   "point": "Library visitors walk straight in",
+   "text": "Library visitors walk straight in",
+   "polarity": "pro",
+   "source": {
+    "who": "Last year’s organisers",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "courtyard",
+   "point": "Echo makes conversation hard",
+   "text": "Echo makes conversation hard",
+   "polarity": "con",
+   "source": {
+    "who": "Accessibility audit group",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "courtyard",
+   "point": "Must close by 17:00",
+   "text": "Must close by 17:00",
+   "polarity": "neutral",
+   "source": {
+    "who": "Library Courtyard (library events desk)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "courtyard-hours",
+   "subject": "courtyard",
+   "point": "opening hours",
+   "text": "Library may extend Saturday hours for the festival",
+   "polarity": "neutral",
+   "source": {
+    "who": "You",
+    "kind": "user"
+   },
+   "contradicts": null,
+   "status": "proposed"
+  }
+ ],
+ "assumptions": [
+  {
+   "key": "w-capacity",
+   "label": "CAPACITY weight",
+   "subject": "capacity",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-access",
+   "label": "ACCESS weight",
+   "subject": "access",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-cost",
+   "label": "COST weight",
+   "subject": "cost",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-noise",
+   "label": "NOISE weight",
+   "subject": "noise",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "repairers-shift",
+   "label": "Recruiting shift",
+   "subject": "repairers",
+   "proposed": 0,
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "unit": "wks"
+  }
+ ],
+ "tasks": [
+  {
+   "key": "booking",
+   "title": "Book venue (committee)",
+   "durationFrom": null,
+   "dependsOn": [],
+   "flexible": false
+  },
+  {
+   "key": "fitout",
+   "title": "Permits & fit-out (venue lead)",
+   "durationFrom": "fitout",
+   "dependsOn": [
+    "booking"
+   ],
+   "flexible": false
+  },
+  {
+   "key": "repairers",
+   "title": "Recruit repairers (coordinator)",
+   "durationFrom": null,
+   "dependsOn": [
+    "fitout"
+   ],
+   "flexible": true
+  },
+  {
+   "key": "publicity",
+   "title": "Publicity (comms team)",
+   "durationFrom": null,
+   "dependsOn": [
+    "repairers"
+   ],
+   "flexible": false
+  },
+  {
+   "key": "setup",
+   "title": "Setup & briefing (crew)",
+   "durationFrom": null,
+   "dependsOn": [
+    "publicity"
+   ],
+   "flexible": false
+  }
+ ],
+ "milestones": [
+  {
+   "key": "start",
+   "label": "Planning starts",
+   "date": "2027-02-01",
+   "role": "start",
+   "source": {
+    "who": "Organising committee",
+    "kind": "reference"
+   }
+  },
+  {
+   "key": "deadline",
+   "label": "Festival day",
+   "date": "2027-06-12",
+   "role": "deadline",
+   "source": {
+    "who": "Neighbourhood council grant",
+    "kind": "requirement"
+   }
+  }
+ ],
+ "requirements": [
+  "Step-free access",
+  "Power for 25+ benches",
+  "Café corner"
+ ]
+}

@@ -1,0 +1,1109 @@
+.plain,
+.slip.token {
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+button.slip.token,
+button.conf,
+.composer input {
+  width: 100%;
+}
+.composer input {
+  padding: 4px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+}
+.fine,
+.screen .lab,
+.onboard,
+.tk small {
+  color: #60666b;
+}
+.lcd {
+  color: #8eb9d6;
+  font: 700 13px var(--mono);
+  letter-spacing: 0.2em;
+  padding: 5px 9px;
+}
+.side {
+  position: absolute;
+  top: 6px;
+  bottom: 22px;
+  width: calc((100% - clamp(600px, 48vw, 780px)) / 2 - 50px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.left {
+  left: 22px;
+  --dx: 34vw;
+}
+.right {
+  right: 22px;
+  --dx: -34vw;
+}
+.po.on {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.po.summary {
+  flex: 0 1 36%;
+  max-height: 320px;
+}
+.po.matrix {
+  flex: 0 1 55%;
+  min-height: 306px;
+}
+.po.evidence {
+  flex: 0 1 56%;
+}
+.po[data-face='compact'] {
+  flex: 0 0 89px;
+  min-height: 0;
+}
+.po.focused {
+  flex: 1;
+  max-height: none;
+}
+.po .face {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.po .compact {
+  font-size: 12px;
+}
+.po .pill {
+  padding: 0 7px;
+  justify-content: space-between;
+  gap: 3px;
+}
+.po .nm {
+  padding: 6px 0;
+}
+.po .lg,
+.po .mhead,
+.po .kc h4,
+.po .proj .meta {
+  color: #565e67;
+}
+.poh .mini {
+  background: #fff;
+}
+.proj .meta,
+.proj .ttl {
+  text-transform: uppercase;
+}
+.hf:focus-within,
+.grow:focus-within .flex {
+  outline: 2px solid #2f6fe4;
+}
+.grow input.shift {
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 22.222%;
+  height: 26px;
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0;
+  transform: scaleX(1.2);
+}
+.sem span {
+  left: -15px;
+}
+.bar2.ghost {
+  z-index: -1;
+}
+.grow {
+  isolation: isolate;
+}
+.props .prop .btn {
+  padding: 0 9px;
+}
+.decision {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  position: relative;
+  padding: 6px;
+  background: linear-gradient(#bbb, #bbb) center / 1px 90% no-repeat;
+}
+.decision button {
+  border: 0;
+  background: white;
+  padding: 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  box-shadow: var(--contact);
+  grid-column: 1/-1;
+  justify-self: center;
+}
+.decision .proposed,
+.decision .agreed {
+  grid-column: auto;
+  border: 1px dashed grey;
+  position: relative;
+}
+.decision .agreed {
+  background: var(--ink);
+  color: white;
+  border: 1px solid transparent;
+}
+.decision small {
+  display: block;
+  font: 9px var(--mono);
+  margin-top: 3px;
+}
+.kcard select {
+  width: 100%;
+  font: 10px var(--mono);
+  border: 0;
+  background: transparent;
+  color: #59606a;
+  margin-top: 5px;
+}
+.kcard small {
+  color: #62676e;
+}
+.kcard button {
+  text-decoration: underline;
+}
+.preview {
+  font: 11px var(--mono);
+  margin: 0 0 6px;
+}
+.preview + .kb {
+  height: calc(100% - 36px);
+}
+.ctx {
+  max-height: 76px;
+  overflow: auto;
+}
+.cx,
+.uctx span {
+  height: auto;
+  min-height: 22px;
+  overflow-wrap: anywhere;
+}
+.turn:focus {
+  background: var(--hl);
+}
+.slip.token small {
+  color: #63686d;
+}
+.slip .pv .kb {
+  height: 185px;
+}
+.slip .pv {
+  max-height: 320px;
+  overflow: hidden;
+}
+@media (min-width: 1100px) and (max-width: 1430px) {
+  .mrow,
+  .mhead {
+    grid-template-columns: 12px 1fr repeat(4, 25px) 33px;
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .mrow .dots {
+    gap: 1px;
+  }
+  .wts .lg {
+    letter-spacing: 0;
+    font-size: 8px;
+  }
+}
+@media (max-width: 1099px), (max-height: 640px) {
+  html,
+  body {
+    height: auto;
+    overflow: auto;
+  }
+  main {
+    height: auto;
+  }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 14px;
+    gap: 10px;
+  }
+  .ladder {
+    display: none;
+  }
+  .chat {
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    transform: none;
+    width: min(96%, 700px);
+    height: 80dvh;
+    min-height: 470px;
+    margin: 0 auto;
+  }
+  .board {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin: 14px auto 30px;
+    width: 96%;
+    max-width: 1000px;
+  }
+  .side {
+    position: static;
+    width: min(100%, 480px);
+    flex: 1 1 345px;
+    max-width: 600px;
+  }
+  .side:empty {
+    display: none;
+  }
+  .side.right {
+    order: -1;
+  }
+  .side .po.on {
+    flex: 0 0 360px;
+    min-height: 0;
+    animation: none;
+  }
+  .side .po.summary {
+    flex-basis: 240px;
+  }
+  .side .po.tasks,
+  .side .po.timeline {
+    flex-basis: 490px;
+  }
+  .side .po[data-face='compact'] {
+    flex-basis: 92px;
+  }
+}
+@media (max-width: 540px) {
+  .thread {
+    padding: 18px 12px;
+  }
+  .turn {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .shdr {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .pips,
+  .onboard .pips,
+  .slip.token .tk small {
+    display: none;
+  }
+  .dock {
+    padding: 5px 12px 10px;
+  }
+  .slip .pv {
+    padding: 0;
+  }
+  .pv .face {
+    padding: 5px;
+  }
+  .hello {
+    padding-top: 6vh;
+  }
+  .lcd {
+    font-size: 10px;
+  }
+  .mhead,
+  .mrow {
+    grid-template-columns: 10px 1fr repeat(4, 24px) 36px;
+    gap: 3px;
+    padding: 0 4px;
+  }
+  .mrow .dots {
+    gap: 1px;
+  }
+  .wts .lg {
+    letter-spacing: 0;
+    font-size: 8px;
+  }
+}
+/* ── S2 additions (views on atoms) ── */
+.plain {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ent.plain {
+  border-bottom: 1px dotted var(--tx3);
+  display: inline;
+}
+.ent:hover {
+  background: var(--hl);
+  outline: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.tabs {
+  display: none;
+}
+.scbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--hl);
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--rule);
+}
+.scbar > span:nth-child(2) {
+  flex: 1;
+}
+.scbar .lg {
+  color: var(--orange);
+  font: 700 9px var(--mono);
+  letter-spacing: 0.18em;
+}
+.turn.sys {
+  padding-top: 0;
+}
+.sysline {
+  font: 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--tx3);
+  padding: 2px 0 10px;
+}
+details.saw {
+  margin-top: 6px;
+  font: 10.5px/1.5 var(--mono);
+  color: var(--tx3);
+  text-align: right;
+}
+details.saw[open] {
+  text-align: left;
+  background: var(--fill);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+details.saw summary {
+  cursor: pointer;
+  letter-spacing: 0.08em;
+}
+details.saw .lg {
+  font-size: 9px;
+}
+.poh .from {
+  display: inline-grid;
+  place-items: center;
+}
+.po.memory .poh .from {
+  background: none;
+}
+.bar2.flex .handle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.grow input.shift {
+  left: 0;
+  width: 30%;
+  transform: none;
+}
+.grow .gl.plain {
+  text-align: left;
+  font-size: 12px;
+}
+.gw.gpv {
+  margin-top: 22px;
+}
+.gw.gpv .bar2 {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+.gw.gpv .ms {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.pvwrap {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--plate-3);
+}
+.pvlabel {
+  font: 8.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--orange);
+}
+.gro .pvd {
+  opacity: 0.7;
+}
+.pvbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+.pvbar .chip {
+  height: 24px;
+  font-size: 11.5px;
+  background: #fff;
+  box-shadow: var(--edge);
+}
+.prop .acts {
+  display: flex;
+  gap: 4px;
+}
+.prop.fact {
+  background: #fffbea;
+}
+.pvtag {
+  font: 8px var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--orange);
+}
+.mrow.pre {
+  box-shadow: 0 0 0 2px var(--orange), inset 0 0 0 999px #fff8e6;
+}
+/* linked highlight by atom id: one quiet marker, no frames around whole rows */
+.ent.lit,
+.sum li.lit .plain,
+.grow.lit .gl,
+.card.lit,
+.conf.lit .card,
+.kcard.lit {
+  background: var(--hl);
+}
+.mrow.lit,
+.pill.lit {
+  box-shadow: var(--edge), inset 3px 0 0 var(--orange);
+}
+.mrow.sel.lit,
+.pill.sel.lit {
+  box-shadow: 0 0 0 2px var(--orange), inset 3px 0 0 var(--orange);
+}
+/* the thread stays anchored at the latest reply (no scroll command needed) */
+.scroll {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.scroll > .thread {
+  margin-bottom: auto;
+}
+.sum li.pvline {
+  color: var(--orange);
+}
+.sum li .plain {
+  text-align: left;
+}
+.card.plain {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.evd {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.evd i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.evd i.c {
+  background: var(--orange);
+}
+.evd i.o {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+.proj {
+  display: block;
+  text-align: left;
+}
+.decision > div {
+  grid-column: auto;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  border: 1px dashed grey;
+  background: #fff;
+}
+.decision > div.agreed {
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid transparent;
+}
+.decision > div button {
+  grid-column: auto;
+  justify-self: start;
+  box-shadow: none;
+  padding: 0;
+}
+.adopt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.kb {
+  height: auto;
+  min-height: 160px;
+}
+.kb.pv {
+  opacity: 0.75;
+}
+.why .wl {
+  margin: 0 0 4px;
+}
+@media (max-width: 540px) {
+  .tabs {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 8px;
+  }
+  .tabs button {
+    border: 0;
+    border-radius: 14px;
+    padding: 6px 14px;
+    font: 11px var(--mono);
+    letter-spacing: 0.1em;
+    background: var(--plate-2);
+    color: var(--ink);
+  }
+  .tabs button[aria-selected='true'] {
+    background: var(--orange);
+  }
+  main[data-tab='chat'] .board,
+  main[data-tab='board'] .chat {
+    display: none;
+  }
+  .scbar {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── S3 · parity ── */
+/* measured lift (src/ui/lift.ts): the panel flies above the chat; the inline specimen stays as a dimmed origin */
+.board.flying {
+  z-index: 9;
+}
+.po.flying {
+  z-index: 2;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(0 0 0 / 0.3), 0 30px 60px rgb(0 0 0 / 0.45);
+}
+.slip.lifting.departed .pv {
+  opacity: 0.18;
+  transition: opacity 240ms var(--ease);
+}
+.slip.lifting .sh b {
+  color: var(--orange);
+}
+/* panel heights from the reference crops (faces are absolutely placed, so heights are explicit); full faces shrink
+   when a column is crowded and scroll inside, the timeline takes what is left */
+.side .po.on[data-face='full'] {
+  flex: 0 1 var(--min, 300px);
+  max-height: none;
+  min-height: 110px;
+}
+.side .po.summary[data-face='full'] {
+  --min: 320px;
+}
+.side .po.comparison[data-face='full'] {
+  --min: 420px;
+}
+.side .po.evidence[data-face='full'] {
+  --min: 468px;
+}
+.side .po.timeline[data-face='full'] {
+  --min: 510px;
+  flex-grow: 1;
+}
+.side .po.tasks[data-face='full'] {
+  --min: 495px;
+}
+.side .po.decisions[data-face='full'] {
+  --min: 330px;
+}
+.side .po.on[data-face='compact'] {
+  flex: 0 0 var(--cmin, 76px);
+  min-height: 0;
+}
+.side .po.summary[data-face='compact'] {
+  --cmin: 91px;
+}
+.side .po.evidence[data-face='compact'] {
+  --cmin: 68px;
+}
+.po .fc {
+  display: contents;
+}
+.po .fc > .face {
+  animation: facein 260ms var(--ease);
+}
+@keyframes facein {
+  from {
+    opacity: 0;
+  }
+}
+/* focus path: one visible ring everywhere, drawn inside clipped panels */
+.po :focus-visible,
+.chat :focus-visible {
+  outline: 2px solid #2f6fe4;
+  outline-offset: -2px;
+}
+.kcard:focus {
+  outline: 2px solid #2f6fe4;
+  outline-offset: -2px;
+}
+.grow:focus-within .bar2.flex {
+  outline: 2px solid #2f6fe4;
+  outline-offset: 2px;
+}
+.bar2.flex .handle {
+  cursor: ew-resize;
+}
+/* living-summary "?" sheet: native disclosure over the panel body */
+.po.memory .mwhy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.po.memory .mwhy > summary {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  list-style: none;
+  pointer-events: auto;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.po.memory .mwhy > summary::-webkit-details-marker {
+  display: none;
+}
+.po.memory .poh .from {
+  margin-right: 26px;
+}
+.po.memory .mwhy[open] .why {
+  clip-path: inset(0);
+  pointer-events: auto;
+}
+/* lanes: one grid; lane plates are absolutely placed behind the cards */
+.kb.lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 8px;
+  row-gap: 6px;
+  align-content: start;
+  padding-bottom: 8px;
+  height: auto;
+  min-height: 160px;
+  grid-auto-flow: row dense;
+}
+.kb.lanes > .kc {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - 16px) / 3);
+  padding: 0;
+  overflow: visible;
+}
+.kb.lanes > .kc:nth-child(2) {
+  left: calc((100% - 16px) / 3 + 8px);
+}
+.kb.lanes > .kc:nth-child(3) {
+  left: calc(2 * (100% - 16px) / 3 + 16px);
+}
+.kb.lanes > .kh {
+  position: relative;
+  grid-row: 1;
+  margin: 8px 10px 2px;
+  display: flex;
+  justify-content: space-between;
+  font: 8.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: #565e67;
+  font-weight: 400;
+}
+.kb.lanes > .kcard {
+  position: relative;
+  margin: 0 4px;
+  padding-left: 8px;
+  padding-right: 6px;
+  font-size: 12px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.kcard.dragged {
+  opacity: 0.45;
+}
+.kb.lanes.dragging > .kc {
+  box-shadow: inset 0 0 0 1px #c2c7cc;
+}
+.kb.lanes.pv {
+  opacity: 0.75;
+}
+
+/* evidence: claim cards and the conflict pair keep the reference card look (buttons, not plain text) */
+button.card {
+  display: block;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.conf {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  padding: 20px 0 0;
+}
+button.conf::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 9px;
+  border-top: 1px dashed var(--orange);
+}
+.conf .card + .card {
+  margin-top: 0;
+}
+
+.kcard small span {
+  white-space: nowrap;
+}
+.gro .lg {
+  white-space: nowrap;
+}
+/* narrow surround (1100–1430): the compact score strip fits a ~280px side without clipping */
+@media (min-width: 1100px) and (max-width: 1430px) {
+  .po .strip {
+    gap: 4px;
+    min-width: 0;
+  }
+  .po .pill {
+    min-width: 0;
+    gap: 4px;
+    padding: 0 5px;
+    font-size: 11.5px;
+  }
+  .po .pill .seg7 {
+    height: 15px;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1430px) {
+  .gro .mg {
+    letter-spacing: 0.04em;
+    font-size: 8px;
+    max-width: 55%;
+  }
+  .sem span {
+    left: -30px;
+  }
+}
+.poh .nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.poh {
+  min-width: 0;
+}
+.gro .mg {
+  white-space: normal;
+  text-align: right;
+}
+
+/* ── N2 · B1 defects ── */
+/* go-live header: label blocks keep their width; the margin wraps to its own right-aligned line when it does not fit */
+.gro {
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 8px;
+}
+.gro > div {
+  flex: none;
+}
+.gro .mg {
+  flex: 0 1 auto;
+  margin-left: auto;
+  min-width: 10em;
+}
+@media (min-width: 1100px) and (max-width: 1430px) {
+  .gro .mg {
+    max-width: none;
+  }
+  /* narrow lanes: words like "Procurement" fit a card without a mid-word break */
+  .kb.lanes > .kcard {
+    margin: 0 1px;
+    font-size: 11px;
+    padding-left: 5px;
+    padding-right: 3px;
+  }
+  .po .poh .nm {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* ── N2 · B2 live-call states: same slip / mono-label language as the thinking slit ── */
+.slip.wait .sh {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.slip.wait .sh .prov {
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.slip.wait .el {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+.slip.wait .cancel {
+  font: 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--tx2);
+  padding: 4px 2px;
+}
+.slip.wait .slowline {
+  margin: 8px 12px 10px;
+  font-size: 12.5px;
+  color: var(--tx3);
+}
+/* a call that placed nothing: hollow marker, quiet plate, one coloured mono label */
+.mk.off {
+  background: var(--fill2);
+}
+.mk.off::after {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--tx3);
+}
+.turn.note .nt {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 14px 12px;
+}
+.turn.note .nh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--tx3);
+}
+.turn.note .nh b {
+  font-weight: 400;
+  color: var(--tx2);
+}
+.turn.note.refused .nh b {
+  color: var(--orange);
+}
+.turn.note.budget .nh b {
+  color: var(--navy);
+}
+.turn.note p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.turn.note p.nd {
+  font: 10.5px/1.5 var(--mono);
+  color: var(--tx3);
+  overflow-wrap: anywhere;
+}
+.turn.note .nact {
+  margin-top: 10px;
+}
+.turn.note details.saw {
+  text-align: left;
+}
+.turn.note details.saw[open] {
+  background: #fff;
+}
+pre.rawtext {
+  max-height: 220px;
+  overflow: auto;
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--fill);
+  font: 10px/1.45 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--tx2);
+}
+/* footer: the host line plus who answers (label exactly as the host passes it) */
+.dock .foot {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.dock .foot .fine {
+  margin-top: 8px;
+}
+.dock .foot .prov {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 9.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tx3);
+}
+.dock .foot .prov i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+/* ── N2 · B3 decision map graph (reference: .dm text / .dm .node in the north-star sheet) ── */
+.dm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  overflow: visible;
+}
+.dm .de {
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+.dm .de.dashed {
+  stroke: var(--plate-3);
+  stroke-dasharray: 3 3;
+}
+.dm .dn {
+  fill: var(--ink);
+}
+.dm .dn.late {
+  fill: var(--orange);
+}
+.dm .dn.navy {
+  fill: var(--navy);
+}
+.dm .dn.orange {
+  fill: var(--orange);
+}
+.dm .dn.prop {
+  fill: var(--plate);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.dm .dn.prop.on {
+  fill: var(--ink);
+  stroke-dasharray: none;
+}
+.dm .node {
+  outline: none;
+}
+.dm .node.lit .dn,
+.dm .node:focus-visible .dn {
+  stroke: #2f6fe4;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.dm .node.lit .dn {
+  stroke: var(--orange);
+}
+.dm .props {
+  margin-top: 6px;
+}
+.dm text {
+  font-size: 9.5px;
+}
+
+/* ── N2 · B revise: refusal disclosure frame, dot-matrix state display ── */
+.turn.note details.saw .sawbody {
+  max-height: min(300px, 40dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.turn.note details.saw .detail {
+  overflow-wrap: anywhere;
+  margin-bottom: 4px;
+}
+.turn.note pre.rawtext {
+  max-height: 160px;
+}
+.shdr .lcd {
+  display: inline-block;
+  padding: 4px 6px;
+  line-height: 0;
+  background: var(--display);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+/* reference canvas is 23x7 dots at pitch 3 (69x21 px); drawn at 1.5x for legibility */
+.shdr .lcd svg {
+  display: block;
+  width: 104px;
+  height: 32px;
+  max-width: none;
+}
+
+.score-reference {
+  display: inline-grid;
+  justify-items: end;
+  gap: 2px;
+}
+.score-delta {
+  color: var(--ink-2, #424849);
+  font: 600 10px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar h1 { font: inherit; letter-spacing: inherit; margin: 0; }
+.bar .ctl .btn span, .screen .no, .screen .saw > summary { color: #50565d; }
+.bar + nav { display: contents; }
+.dock .foot .prov, .screen .tk small, .screen .saw small {color:#50565d}
+.screen .slip.token .tk small { color:#50565d; }
