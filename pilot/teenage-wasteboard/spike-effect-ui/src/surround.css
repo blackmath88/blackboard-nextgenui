@@ -139,6 +139,10 @@ body { background: transparent; color: var(--ink); }
   .cmp-seg.is-rate .seg { width: 14px; height: 22px; }
   .ws .cmp-seg.is-rate { display: table-cell; } .ws-open .cmp-crit { display: table-cell; font-size: 9px; }
   .ws .inst:not(.inst-conversation) { overflow-x: auto; }
+  /* 01D · the comparison fits a phone: no "vs equal" column, no score bar, slimmer segments. */
+  .ws .cmp-vs, .ws .cmp-delta, .ws .cmp-bar { display: none; }
+  .cmp-seg.is-rate .seg { width: 10px; height: 20px; }
+  .cmp-table th[scope='row'] button, .cmp-table th[scope='row'] span { max-width: 6.5em; display: inline-block; }
 }
 
 /* 01D · undo list and remove control: quiet until needed, same plate vocabulary. */
@@ -152,3 +156,4 @@ body { background: transparent; color: var(--ink); }
 .cmp-row:hover .cmp-remove button, .cmp-remove button:focus-visible { opacity: 1; }
 @media (hover: none) { .cmp-remove button { opacity: .8; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cv-scroll:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 6px; }

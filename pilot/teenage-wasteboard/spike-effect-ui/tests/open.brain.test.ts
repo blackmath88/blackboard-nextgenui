@@ -31,6 +31,13 @@ test('P3 · only a stated number applies by itself; negation, hedges, mixed or "
   assert.equal(explicitRating({ value: 3, quote: 'a 3 or a 4' }), false, 'two numbers')
   assert.equal(explicitRating({ value: 5, quote: 'a 4 on price' }), false, 'number does not match')
   assert.equal(explicitRating({ value: 4, quote: 'it is not bad' }), false, 'adjective reading')
+  // From the independent evaluation: measurements are not ratings.
+  assert.equal(explicitRating({ value: 2, quote: 'Algarve is a 2.5h flight', criterion: 'travel time' }), false)
+  assert.equal(explicitRating({ value: 2, quote: 'saffron is 45 a head', criterion: 'price' }), false)
+  // Several stated numbers in one sentence: each cell applies when its own pair is explicit.
+  const gym = 'PureGym is 4 on price, 3 on equipment, 5 on distance'
+  assert.equal(explicitRating({ value: 3, quote: gym, criterion: 'equipment' }), true)
+  assert.equal(explicitRating({ value: 5, quote: gym, criterion: 'price' }), false)
 })
 
 test('P3 · a model reading of "not bad", "fine I guess" and mixed sentiment is proposed, never applied without the person', () => {

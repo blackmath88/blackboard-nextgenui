@@ -11,7 +11,7 @@
    "refusedReplies": 0,
    "ops": 40,
    "opsRefused": 0,
-   "opsAwaitingPerson": 15,
+   "opsAwaitingPerson": 13,
    "recoveredAfterInvalidOp": 0,
    "mountsApplied": 12,
    "unnecessaryActivation": 0,
@@ -53,7 +53,7 @@
    "refusedReplies": 0,
    "ops": 22,
    "opsRefused": 0,
-   "opsAwaitingPerson": 3,
+   "opsAwaitingPerson": 4,
    "recoveredAfterInvalidOp": 0,
    "mountsApplied": 5,
    "unnecessaryActivation": 0,
@@ -994,7 +994,7 @@
     },
     {
      "say": "Teaching: St Anne's is outstanding, Riverside is good, Oakfield is weak.",
-     "ms": 0,
+     "ms": 1,
      "decodes": true,
      "status": "applied",
      "prose": "My reading of your words: St Anne's 5/5 on teaching quality, Riverside Academy 4/5 on teaching quality and Oakfield 2/5 on teaching quality. They wait for you to accept or correct. If accepted that makes 3 of 9 ratings; you can change any of them on the board.",
@@ -2735,7 +2735,7 @@
      "ms": 0,
      "decodes": true,
      "status": "applied",
-     "prose": "My reading of your words: PureGym 4/5 on price. It waits for you to accept or correct. If accepted that makes 1 of 9 ratings; you can change any of them on the board.",
+     "prose": "I took a rating you stated from your words. If accepted that makes 1 of 9 ratings; you can change any of them on the board.",
      "sent": {
       "events": 0,
       "history": 0,
@@ -2745,7 +2745,7 @@
       {
        "op": "rate",
        "label": "rate PureGym 4/5 on price (you said “PureGym is 4 on price, 3 on equipment, 5 on distance”)",
-       "status": "open"
+       "status": "applied"
       }
      ],
      "mountedNow": [],
@@ -2764,13 +2764,17 @@
        "equipment",
        "distance"
       ],
-      "ratings": [],
+      "ratings": [
+       "PureGym×price=4"
+      ],
       "weights": [
        "PRICE=1",
        "EQUIPMENT=1",
        "DISTANCE=1"
       ],
-      "rows": [],
+      "rows": [
+       "#1 PureGym 80"
+      ],
       "chosen": null,
       "plan": []
      }
@@ -2780,9 +2784,9 @@
      "ms": 0,
      "decodes": true,
      "status": "applied",
-     "prose": "My reading of your words: Virgin Active 1/5 on price. It waits for you to accept or correct. If accepted that makes 1 of 9 ratings; you can change any of them on the board.",
+     "prose": "I took a rating you stated from your words. If accepted that makes 2 of 9 ratings; you can change any of them on the board.",
      "sent": {
-      "events": 0,
+      "events": 1,
       "history": 0,
       "withheld": 0
      },
@@ -2790,7 +2794,7 @@
       {
        "op": "rate",
        "label": "rate Virgin Active 1/5 on price (you said “Virgin Active is 1 on price, 5 on equipment, 2 on distance”)",
-       "status": "open"
+       "status": "applied"
       }
      ],
      "mountedNow": [],
@@ -2809,13 +2813,19 @@
        "equipment",
        "distance"
       ],
-      "ratings": [],
+      "ratings": [
+       "PureGym×price=4",
+       "Virgin Active×price=1"
+      ],
       "weights": [
        "PRICE=1",
        "EQUIPMENT=1",
        "DISTANCE=1"
       ],
-      "rows": [],
+      "rows": [
+       "#1 PureGym 80",
+       "#2 Virgin Active 20"
+      ],
       "chosen": null,
       "plan": []
      }
@@ -2825,10 +2835,10 @@
      "ms": 0,
      "decodes": true,
      "status": "applied",
-     "prose": "My reading of your words: council leisure centre 5/5 on price. It waits for you to accept or correct. If accepted that makes 1 of 9 ratings; you can change any of them on the board.",
+     "prose": "My reading of your words: council leisure centre 5/5 on price. It waits for you to accept or correct. If accepted that makes 3 of 9 ratings; you can change any of them on the board.",
      "sent": {
-      "events": 0,
-      "history": 0,
+      "events": 1,
+      "history": 1,
       "withheld": 0
      },
      "proposals": [
@@ -2854,13 +2864,19 @@
        "equipment",
        "distance"
       ],
-      "ratings": [],
+      "ratings": [
+       "PureGym×price=4",
+       "Virgin Active×price=1"
+      ],
       "weights": [
        "PRICE=1",
        "EQUIPMENT=1",
        "DISTANCE=1"
       ],
-      "rows": [],
+      "rows": [
+       "#1 PureGym 80",
+       "#2 Virgin Active 20"
+      ],
       "chosen": null,
       "plan": []
      }
@@ -2873,7 +2889,7 @@
      "prose": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
      "sent": {
       "events": 0,
-      "history": 0,
+      "history": 2,
       "withheld": 0
      },
      "proposals": [],
@@ -2893,13 +2909,19 @@
        "equipment",
        "distance"
       ],
-      "ratings": [],
+      "ratings": [
+       "PureGym×price=4",
+       "Virgin Active×price=1"
+      ],
       "weights": [
        "PRICE=1",
        "EQUIPMENT=1",
        "DISTANCE=1"
       ],
-      "rows": [],
+      "rows": [
+       "#1 PureGym 80",
+       "#2 Virgin Active 20"
+      ],
       "chosen": null,
       "plan": []
      }
@@ -2919,7 +2941,7 @@
      "prose": "You changed EQUIPMENT weight from ×1 to ×3. The ranking did not move: every score stayed the same.",
      "sent": {
       "events": 1,
-      "history": 0,
+      "history": 2,
       "withheld": 0
      },
      "proposals": [],
@@ -2939,13 +2961,19 @@
        "equipment",
        "distance"
       ],
-      "ratings": [],
+      "ratings": [
+       "PureGym×price=4",
+       "Virgin Active×price=1"
+      ],
       "weights": [
        "PRICE=1",
        "EQUIPMENT=3",
        "DISTANCE=1"
       ],
-      "rows": [],
+      "rows": [
+       "#1 PureGym 80",
+       "#2 Virgin Active 20"
+      ],
       "chosen": null,
       "plan": []
      }
@@ -6513,7 +6541,7 @@
      "ms": 0,
      "decodes": true,
      "status": "applied",
-     "prose": "I took a rating you stated from your words. If accepted that makes 1 of 9 ratings; you can change any of them on the board.",
+     "prose": "My reading of your words: Algarve 2/5 on travel time. It waits for you to accept or correct. If accepted that makes 1 of 9 ratings; you can change any of them on the board.",
      "sent": {
       "events": 0,
       "history": 0,
@@ -6523,7 +6551,7 @@
       {
        "op": "rate",
        "label": "rate Algarve 2/5 on travel time (you said “travel is 2.5h flight for algarve, 2h bled, brittany is a 9 hour drive ugh”)",
-       "status": "applied"
+       "status": "open"
       }
      ],
      "mountedNow": [],
@@ -6542,17 +6570,13 @@
        "things for kids",
        "travel time"
       ],
-      "ratings": [
-       "Algarve×travel time=2"
-      ],
+      "ratings": [],
       "weights": [
        "COST=1",
        "THINGS FOR KIDS=1",
        "TRAVEL TIME=1"
       ],
-      "rows": [
-       "#1 Algarve 40"
-      ],
+      "rows": [],
       "chosen": null,
       "plan": []
      }
@@ -6575,9 +6599,9 @@
      "ms": 0,
      "decodes": true,
      "status": "applied",
-     "prose": "Noted. Nothing can be ranked yet: 1 of 9 ratings are in.",
+     "prose": "Noted. Nothing can be ranked yet: 0 of 9 ratings are in.",
      "sent": {
-      "events": 2,
+      "events": 1,
       "history": 0,
       "withheld": 0
      },
@@ -6598,17 +6622,13 @@
        "things for kids",
        "travel time"
       ],
-      "ratings": [
-       "Algarve×travel time=2"
-      ],
+      "ratings": [],
       "weights": [
        "COST=3",
        "THINGS FOR KIDS=1",
        "TRAVEL TIME=1"
       ],
-      "rows": [
-       "#1 Algarve 40"
-      ],
+      "rows": [],
       "chosen": null,
       "plan": []
      }
@@ -6627,7 +6647,7 @@
      "prose": "Before your changes: nothing ranked. Now: nothing ranked.",
      "sent": {
       "events": 0,
-      "history": 2,
+      "history": 1,
       "withheld": 0
      },
      "proposals": [],
@@ -6647,17 +6667,13 @@
        "things for kids",
        "travel time"
       ],
-      "ratings": [
-       "Algarve×travel time=2"
-      ],
+      "ratings": [],
       "weights": [
        "COST=3",
        "THINGS FOR KIDS=1",
        "TRAVEL TIME=1"
       ],
-      "rows": [
-       "#1 Algarve 40"
-      ],
+      "rows": [],
       "chosen": null,
       "plan": []
      }
@@ -6672,10 +6688,10 @@
      "ms": 0,
      "decodes": true,
      "status": "applied",
-     "prose": "Nothing can be ranked yet: 1 of 9 ratings are in.",
+     "prose": "Nothing can be ranked yet: 0 of 9 ratings are in.",
      "sent": {
       "events": 0,
-      "history": 2,
+      "history": 1,
       "withheld": 0
      },
      "proposals": [],
@@ -6695,17 +6711,13 @@
        "things for kids",
        "travel time"
       ],
-      "ratings": [
-       "Algarve×travel time=2"
-      ],
+      "ratings": [],
       "weights": [
        "COST=3",
        "THINGS FOR KIDS=1",
        "TRAVEL TIME=1"
       ],
-      "rows": [
-       "#1 Algarve 40"
-      ],
+      "rows": [],
       "chosen": null,
       "plan": []
      }

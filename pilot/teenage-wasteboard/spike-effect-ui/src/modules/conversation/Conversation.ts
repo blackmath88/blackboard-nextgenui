@@ -117,7 +117,7 @@ export const Conversation = Html.component({
             ))),
           )
         : // column-reverse scroller: stays pinned to the newest turn, and keeps your place if you scroll back up.
-          h.div.class('cv-scroll').children(h.ol.class('cv-log').attr('aria-live', 'polite').children(...(p.mode === 'compact' ? p.turns.slice(-2) : p.turns).map(turn))),
+          h.div.class('cv-scroll').attrs({ tabindex: '0', role: 'region', 'aria-label': 'Conversation so far' }).children(h.ol.class('cv-log').attr('aria-live', 'polite').children(...(p.mode === 'compact' ? p.turns.slice(-2) : p.turns).map(turn))),
       h.slots.attached,
       p.contextChips && p.context.length
         ? h.div.class('cv-chips').attr('role', 'group').attr('aria-label', 'What you changed, sent with your next message').children(

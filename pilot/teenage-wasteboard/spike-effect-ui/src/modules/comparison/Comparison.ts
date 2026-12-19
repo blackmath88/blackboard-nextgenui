@@ -87,7 +87,7 @@ export const Comparison = Html.component({
             h.th.attr('scope', 'col').children(p.optionNoun.toUpperCase()),
             ...p.criteria.map((c) => h.th.attr('scope', 'col').class('cmp-crit').children(c.label)),
             h.th.attr('scope', 'col').children('SCORE'),
-            h.th.attr('scope', 'col').children('vs equal'),
+            h.th.attr('scope', 'col').class('cmp-vs').children('vs equal'),
             ...(p.mandate.remove ? [h.th.attr('scope', 'col').children(h.span.class('sr-only').children('Remove'))] : []),
           ),
         ),

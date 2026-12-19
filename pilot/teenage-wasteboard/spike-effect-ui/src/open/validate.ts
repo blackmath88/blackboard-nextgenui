@@ -108,11 +108,22 @@ export const namesModule = (text: string, m: ModuleId): boolean => (NAMES[m] ?? 
  * "a 2", "3/5") and name nothing else to rate. Anything interpreted (adjectives, negation, mixed sentiment) waits for
  * the person: a genuine quotation does not establish a correct interpretation.
  */
-export const explicitRating = (op: { readonly value: number; readonly quote: string }): boolean => {
+export const explicitRating = (op: { readonly value: number; readonly quote: string; readonly criterion?: string }): boolean => {
   const q = op.quote.toLowerCase()
-  const numbers = q.match(/\b[1-5](?:\s*(?:\/|out of)\s*5)?\b/g) ?? []
-  if (numbers.length !== 1) return false
-  if (/\b(not|isn'?t|no|never|hardly|maybe|perhaps|i guess|kind of|sort of|or)\b/.test(q)) return false
-  return Number.parseInt(numbers[0]!, 10) === op.value
+  if (/\b(not|isn'?t|no|never|hardly|maybe|perhaps|i guess|kind of|sort of|or|meant|sorry|actually)\b/.test(q)) return false
+  // Every small number in the quote, as a token: "2.5h", "45", "3pm" and "2nd" are measurements, not ratings.
+  const tokens = q.match(/\d+(?:[.,]\d+)?[a-z%£$€]*/g) ?? []
+  if (tokens.some((t) => !/^[1-5]$/.test(t) && !/^5$/.test(t))) {
+    // Allow only "N/5" and "N out of 5" around a bare 1–5.
+    const stripped = q.replace(/\b[1-5]\s*(?:\/|out of)\s*5\b/g, 'R')
+    if (/\d/.test(stripped.replace(/\b[1-5]\b/g, ''))) return false
+  }
+  // The rating form: "a 4", "is 4", "4/5", "4 out of 5", "4 on price", "price: 4", "rate it 4", "gets a 4".
+  const form = new RegExp(`(?:\\b(?:a|an|is|are|gets?|give(?:s)? (?:it )?(?:a )?|rate(?:d)? (?:it )?(?:a )?|score(?:s|d)? (?:a )?)\\s*${op.value}\\b|\\b${op.value}\\s*(?:\\/|out of)\\s*5\\b|\\b${op.value} on\\b|:\\s*${op.value}\\b)`)
+  const forms = q.match(/(?:\b(?:a|an|is|are|gets?|rated?|scores?d?)\s*[1-5]\b|\b[1-5]\s*(?:\/|out of)\s*5\b|\b[1-5] on\b|:\s*[1-5]\b)/g) ?? []
+  if (!form.test(q)) return false
+  // Several ratings in one quote count only if this cell's own pair is explicit ("4 on price").
+  if (forms.length > 1) return op.criterion !== undefined && new RegExp(`\\b${op.value} on (?:the )?${op.criterion.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b|${op.criterion.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:=]?\\s*${op.value}\\b`).test(q)
+  return true
 }
 
