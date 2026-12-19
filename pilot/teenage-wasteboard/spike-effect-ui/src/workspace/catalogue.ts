@@ -117,7 +117,7 @@ export const CATALOGUE: Readonly<Record<ModuleId, ModuleContract>> = {
     survivesRemoval: 'Adoption and every task status.',
     failure: 'Without a drafted project it says how to get one.',
     domain: 'projection-shaped',
-    files: ['src/modules/tasks/Tasks.ts', 'src/modules/tasks/schema.ts'],
+    files: ['src/modules/tasks/Tasks.ts'],
     tests: ['tests/modules.scene.test.ts'],
     singleton: false,
   },

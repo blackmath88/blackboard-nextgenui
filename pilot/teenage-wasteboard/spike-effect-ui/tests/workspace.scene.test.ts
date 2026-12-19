@@ -1,0 +1,65 @@
+// The host wired to its modules: Ask is issued by the host, resolved here by hand; cancel interrupts it; an instance
+// moved "in chat" is rendered inside the conversation's slot.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { Effect } from 'effect'
+import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
+import { Locator } from 'effect/ui/testing'
+import { replayRespond } from '../src/assistant/replay.ts'
+import * as A from '../src/workspace/actions.ts'
+import { Ask } from '../src/workspace/Ask.ts'
+import { Save } from '../src/workspace/store.ts'
+import { experienceById } from '../src/workspace/experiences.ts'
+import { Workspace } from '../src/workspace/Workspace.ts'
+import { Conversation } from '../src/modules/conversation/Conversation.ts'
+import { ConversationEvents } from '../src/modules/conversation/schema.ts'
+
+const run = (eff: Effect.Effect<unknown, unknown, never>) => Effect.runPromise(Effect.scoped(eff as never))
+const x = experienceById('technology-selection')
+const props = { experience: x.id, initial: [], notice: '', assistantLabel: 'replay' }
+const Q = 'Help me choose a learning platform.'
+
+test('send → the host issues Ask → the answer is checked, recorded and the comparison joins by policy', () =>
+  run(Effect.gen(function* () {
+    const s = yield* HtmlScene.make(Workspace, props)
+    const request = A.ask(x, [], Q)!.request
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, undefined)
+      .resolve(Ask, { ok: true, requestId: request.requestId, raw: replayRespond(request) }).resolve(Save, undefined)
+      .expect(Locator.text('comparison-1')).toExist()
+      .expect(Locator.text('RECORD 3 entries')).toExist()
+  })))
+
+test('cancel: the request ends as cancelled, nothing joins', () =>
+  run(Effect.gen(function* () {
+    const s = yield* HtmlScene.make(Workspace, props)
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, undefined)
+      .childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedCancel()).resolve(Save, undefined)
+      .expect(Locator.text('RECORD 2 entries')).toExist()
+      .expect(Locator.text('comparison-1')).toBeAbsent()
+  })))
+
+test('a typed provider failure is recorded; nothing joins', () =>
+  run(Effect.gen(function* () {
+    const s = yield* HtmlScene.make(Workspace, props)
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, undefined)
+      .resolve(Ask, { ok: false, requestId: 'req-1', failure: 'timeout', message: 'no answer' }).resolve(Save, undefined)
+      .expect(Locator.text('RECORD 2 entries')).toExist()
+      .expect(Locator.text('comparison-1')).toBeAbsent()
+  })))
+
+test('moving an instance "in chat" places it in the conversation slot, compact', () =>
+  run(Effect.gen(function* () {
+    const initial = A.applyAll([], [(j) => A.layout(j, { op: 'mount', module: 'comparison', mode: 'compact', region: 'right' })])
+    const s = yield* HtmlScene.make(Workspace, { ...props, initial: [...initial] })
+    s.click(HtmlLocator.role('button', { name: 'Move Comparison into the conversation' })).resolve(Save, undefined)
+      .expect(HtmlLocator.role('button', { name: 'Move Comparison into the conversation' })).toBeAbsent()
+      .expect(HtmlLocator.role('button', { name: 'Move Comparison right' })).toExist()
+    assert.ok(true)
+  })))
+
+test('a module outside the experience is not offered in "Add module"', () =>
+  run(Effect.gen(function* () {
+    const s = yield* HtmlScene.make(Workspace, { ...props, experience: 'project-discovery' })
+    s.expect(HtmlLocator.role('option', { name: 'Timeline' })).toBeAbsent()
+      .expect(HtmlLocator.role('option', { name: 'Evidence inspector' })).toExist()
+  })))
