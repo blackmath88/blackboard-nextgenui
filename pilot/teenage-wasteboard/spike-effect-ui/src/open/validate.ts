@@ -43,7 +43,11 @@ export const validateOpen = (op: OpenOp, ctx: OpenContext): Verdict => {
       if (unnamed.length) return no(`not named by you: ${unnamed.map((u) => `"${u}"`).join(', ')}`)
       const fresh = [...op.options.filter((o) => !resolve(ctx.frame?.options ?? [], o)), ...op.criteria.filter((c) => !resolve(ctx.frame?.criteria ?? [], c))]
       if (fresh.length === 0) return no('nothing new to lay out')
-      if ((ctx.frame?.options.length ?? 0) + op.options.length > 12) return no('too many alternatives for one comparison')
+      // Counted on the merged frame: at most 8 alternatives and 8 criteria in one comparison.
+      const opts = (ctx.frame?.options.length ?? 0) + op.options.filter((o) => !resolve(ctx.frame?.options ?? [], o)).length
+      const crits = (ctx.frame?.criteria.length ?? 0) + op.criteria.filter((c) => !resolve(ctx.frame?.criteria ?? [], c)).length
+      if (opts > 8) return no('too many alternatives for one comparison (8 at most)')
+      if (crits > 8) return no('too many criteria for one comparison (8 at most)')
       return ok
     }
     case 'rate': {

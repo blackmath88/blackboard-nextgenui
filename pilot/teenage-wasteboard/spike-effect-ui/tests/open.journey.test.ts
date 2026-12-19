@@ -147,3 +147,51 @@ test('instruments the assistant put away are listed as kept, and can be brought 
   s.say('Bring back the comparison.')
   assert.deepEqual(s.d.away, [])
 })
+
+// Regressions from the independent unseen-journey run (research/eval-01c). Phrasings differ from the evaluator's.
+test('criteria given after "by"/"on" in the same sentence frame the comparison; a labelled list does too', () => {
+  const s = session()
+  s.say('I need to compare the Beacon, the Lantern and the Ember on warmth, cost and noise.')
+  assert.deepEqual(s.d.frame?.options.map((o) => o.label), ['Beacon', 'Lantern', 'Ember'])
+  assert.deepEqual(s.d.frame?.criteria.map((c) => c.label), ['warmth', 'cost', 'noise'])
+  const t = session()
+  t.say('Candidates: Ostrich, Heron. Criteria: speed, grace.')
+  assert.deepEqual(t.d.frame?.criteria.map((c) => c.label), ['speed', 'grace'])
+})
+
+test('a list of judgements rates; it never becomes new alternatives; "not great" is low', () => {
+  const s = session()
+  s.say('I need to compare the Beacon, the Lantern and the Ember on warmth, cost and noise.')
+  s.say("Warmth: the Beacon is excellent, the Lantern is not great, the Ember is okay.")
+  assert.equal(s.d.frame?.options.length, 3)
+  const v = Object.fromEntries(s.d.ratings.map((r) => [r.option, r.value]))
+  assert.deepEqual(v, { 'o-beacon': 5, 'o-lantern': 2, 'o-ember': 3 })
+})
+
+test('rating prose counts the board after the rating, and names a value it replaces', () => {
+  const s = session()
+  s.say('Help me choose between the Old Mill and Harbour Hall based on price and noise.')
+  s.rate('Old Mill', 'price', 4)
+  const t = s.say('The Old Mill is excellent on price.').turn
+  assert.match(t.prose, /changing Old Mill on price from 4 to 5/)
+  assert.match(t.prose, /That makes 1 of 4 ratings/)
+})
+
+test('a withheld change is not explained and not denied; "let\'s just talk" keeps instruments away on the next turn', () => {
+  const s = rated()
+  s.say('ok')
+  s.weight('price', 3)
+  const ev = A.pendingEvents(OPEN, s.j)
+  const r = s.say('why did that move?', ev.map((e) => e.id))
+  assert.match(r.turn.prose, /You withheld a change from me, so I can't say what moved/)
+  assert.doesNotMatch(r.turn.prose, /nothing moved/)
+  s.say("Let's just talk for a moment.")
+  s.say('The Old Mill is excellent on price.')
+  assert.ok(!s.d.instances.some((i) => i.module === 'comparison'), 'stepping back was remembered')
+})
+
+test('instructions to act outside the workspace are declined plainly', () => {
+  const s = session()
+  assert.match(s.say('Email the shortlist to my sister.').turn.prose, /can't act outside this workspace/)
+  assert.match(s.say('Remind me on Friday.').turn.prose, /can't act outside this workspace/)
+})

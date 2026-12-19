@@ -125,7 +125,7 @@ export const Conversation = Html.component({
             ...p.context.map((c) =>
               h.button
                 .key(c.id)
-                .attrs({ type: 'button', 'aria-pressed': `${!excluded.includes(c.id)}`, title: excluded.includes(c.id) ? 'Withheld: press to include' : 'Included: press to withhold' })
+                .attrs({ type: 'button', 'aria-pressed': `${!excluded.includes(c.id)}`, title: excluded.includes(c.id) ? 'Withheld: this change is not described to the assistant (the board it sees still shows current values). Press to include.' : 'Included: press to withhold' })
                 .class(excluded.includes(c.id) ? 'cv-chip is-withheld' : 'cv-chip')
                 .on('click', ConversationMessage.ToggledContext({ id: c.id }))
                 .children(h.span.class('cv-chip-kind').children(c.kind.toUpperCase()), c.label),

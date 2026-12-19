@@ -7,14 +7,15 @@ import { explainChange } from './board.ts'
 import { norm } from './frame.ts'
 import type { BoardProjection, OpenOp, OpenReply, OpenRequest } from './protocol.ts'
 
-const NOUNS = ['place', 'places', 'venue', 'venues', 'option', 'options', 'tool', 'tools', 'supplier', 'suppliers', 'vendor', 'vendors', 'location', 'locations', 'candidate', 'candidates', 'route', 'routes', 'plan', 'plans', 'approach', 'approaches', 'product', 'products', 'platform', 'platforms', 'school', 'schools', 'flat', 'flats', 'apartment', 'apartments', 'car', 'cars', 'laptop', 'laptops', 'idea', 'ideas', 'name', 'names', 'city', 'cities', 'hotel', 'hotels', 'restaurant', 'restaurants', 'design', 'designs', 'alternative', 'alternatives', 'choice', 'choices', 'service', 'services', 'band', 'bands', 'date', 'dates']
+const NOUNS = ['offer', 'offers', 'job', 'jobs', 'bike', 'bikes', 'gym', 'gyms', 'dentist', 'dentists', 'phone', 'phones', 'contract', 'contracts', 'neighbourhood', 'neighbourhoods', 'university', 'universities', 'place', 'places', 'venue', 'venues', 'option', 'options', 'tool', 'tools', 'supplier', 'suppliers', 'vendor', 'vendors', 'location', 'locations', 'candidate', 'candidates', 'route', 'routes', 'plan', 'plans', 'approach', 'approaches', 'product', 'products', 'platform', 'platforms', 'school', 'schools', 'flat', 'flats', 'apartment', 'apartments', 'car', 'cars', 'laptop', 'laptops', 'idea', 'ideas', 'name', 'names', 'city', 'cities', 'hotel', 'hotels', 'restaurant', 'restaurants', 'design', 'designs', 'alternative', 'alternatives', 'choice', 'choices', 'service', 'services', 'band', 'bands', 'date', 'dates']
 const NUMBER: Readonly<Record<string, number>> = { two: 2, three: 3, four: 4, five: 5, six: 6, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, couple: 2 }
+// Checked in this order, so negations win over the word they negate ("not great" is 2, "not bad" is 3).
 const SCALE: ReadonlyArray<[RegExp, number]> = [
+  [/\b(not bad|ok|okay|fine|average|decent|so so|so-so|alright|acceptable|medium)\b/, 3],
+  [/\b(poor|weak|not great|not good|not very good|mediocre)\b/, 2],
+  [/\b(terrible|awful|the worst|worst|bad|hopeless|useless)\b/, 1],
   [/\b(excellent|perfect|ideal|the best|best|brilliant|superb|outstanding|great)\b/, 5],
   [/\b(very good|really good|good|strong|nice)\b/, 4],
-  [/\b(ok|okay|fine|average|decent|so so|so-so|alright|acceptable|medium)\b/, 3],
-  [/\b(poor|weak|not great|not good|mediocre)\b/, 2],
-  [/\b(terrible|awful|the worst|worst|bad|hopeless|useless)\b/, 1],
 ]
 
 const singular = (n: string) => (n.endsWith('ies') ? `${n.slice(0, -3)}y` : n.endsWith('es') && /(ch|sh|x|ss)es$/.test(n) ? n.slice(0, -2) : n.endsWith('s') ? n.slice(0, -1) : n)
@@ -24,6 +25,9 @@ const splitList = (s: string): string[] =>
 const list = (xs: ReadonlyArray<string>) => (xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 const place = (n: number | null) => (n === null ? 'unranked' : ['1st', '2nd', '3rd'][n - 1] ?? `${n}th`)
 const has = (q: string, re: RegExp) => re.test(q)
+
+/** A list item that is really a statement about something ("St Anne's is outstanding", "price 5"), not a name. */
+const STATEMENT = /\b(?:is|are|was|were|isn't|aren't|seems?|feels?|looks?|good|great|poor|okay|ok|fine|weak|strong|outstanding|excellent|bad|terrible|awful|cheap|expensive|better|worse|best|worst)\b|\b[0-9]\b/i
 
 /** Alternatives named in one message, by the shapes people use to list them. */
 export const findOptions = (text: string): { options: string[]; noun?: string; count?: number } => {
@@ -36,13 +40,17 @@ export const findOptions = (text: string): { options: string[]; noun?: string; c
     /\b(?:options|alternatives|choices|candidates|contenders|venues|places|shortlist)\s*(?:are|is|:|would be|include)\s*(.+?)(?:[.?!]|$)/i,
     /\b(?:compare|comparing|choosing|choose|decide|deciding|torn)\s+(?:between\s+)?(.+?\s(?:and|or|vs\.?|versus|with)\s.+?)(?:[.?!]|$)/i,
     /:\s*(.+?(?:,|\band\b|\bor\b).+?)(?:[.?!]|$)/,
+    // "two job offers, Northwind and Halcyon" / "three bikes — A, B and C"
+    new RegExp(`\\b(?:two|three|four|five|six|couple of|[2-6])\\s+(?:\\w+\\s+)?(?:${NOUNS.join('|')})\\s*(?:,|:|—|-|namely)\\s*(.+?)(?:[.?!]|,\\s*and\\s+(?:I|we)\\b|$)`, 'i'),
   ]
   for (const re of shapes) {
     const m = t.match(re)
     if (!m) continue
     // The list ends where the reasons begin ("… based on price", "… for a concert", "… because …").
-    const head = m[1]!.split(/\s*\b(?:based on|in terms of|considering|because|depending on|judging by|when it comes to|where|which|so that|but|for (?:a|an|the|our|my)|to (?:host|hold|use|run|buy|book)|on (?:price|cost))\b/i)[0]!
+    const head = m[1]!.split(/\s*\b(?:based on|in terms of|considering|because|depending on|judging by|when it comes to|where|which|so that|but|for (?:a|an|the|our|my|long|short)|to (?:host|hold|use|run|buy|book)|by|on|criteria)\b/i)[0]!
     const items = splitList(head)
+    // A list of statements is a set of ratings, not alternatives: leave it to the rating reader.
+    if (items.some((i) => STATEMENT.test(i))) continue
     if (items.length >= 2) return { options: items.slice(0, 8), ...(noun ? { noun: singular(noun.toLowerCase()) } : {}), ...(count ? { count } : {}) }
   }
   return { options: [], ...(noun ? { noun: singular(noun.toLowerCase()) } : {}), ...(count ? { count } : {}) }
@@ -60,12 +68,13 @@ export const findCriteria = (text: string): { criteria: string[]; heavier: strin
   const mostM = t.match(/\b(?:the\s+)?([\w' -]{2,40}?)\s+(?:matters|counts|is important)\s+(?:the\s+)?most\b/i) ?? t.match(/\b(?:most important(?: thing)?(?: is| are|:)|priority is|prioriti[sz]e)\s+(?:the\s+)?([\w' -]{2,40}?)(?:[.,!?;]|$)/i)
   if (mostM) { most = cleanItem(mostM[1]!); out.push(most) }
   const listShapes = [
-    /\b(?:care (?:most )?about|criteria (?:are|is|:)|based on|in terms of|judge (?:them )?(?:on|by)|what matters (?:is|are)|matters? (?:to us|to me)?\s*(?:is|are|:))\s+(.+?)(?:[.?!]|$)/i,
+    /\b(?:compar\w*|rank\w*|choos\w*|decid\w*|judg\w*)\b.*?\b(?:by|on)\s+((?:[\w' -]{2,30})(?:,|\band\b)\s*.+?)(?:[.?!]|$)/i,
+    /\b(?:care (?:most )?about|criteria\s*(?:are|is|:)|it'?s (?:mostly |mainly |all )?about|based on|in terms of|judge (?:them )?(?:on|by)|what matters (?:is|are)|matters? (?:to us|to me)?\s*(?:is|are|:))\s+(.+?)(?:[.?!]|$)/i,
     /\b(?:the\s+)?([\w' -]{2,40}?)\s+(?:matters|is important|is key|is crucial)(?![\w ]*\bmore\b)(?![\w ]*\bmost\b)/i,
   ]
   for (const re of listShapes) {
     const m = t.match(re)
-    if (m) out.push(...splitList(m[1]!))
+    if (m) out.push(...splitList(m[1]!.replace(/\s+for (?:me|us)$/i, '')).filter((c) => !STATEMENT.test(c)))
   }
   const crit = [...new Set(out.map((c) => c.replace(/^(?:also|really|just|mostly|mainly)\s+/i, '')).filter((c) => c && !/^(it|that|this|what|which|everything|anything|nothing|price-wise)$/i.test(c)))]
   return { criteria: crit.slice(0, 8), heavier, lighter, most }
@@ -88,9 +97,12 @@ const mentionedCriterion = (board: BoardProjection, text: string) => {
 /** Ratings stated in words: "<option> is great for <criterion>", "<option> 4 on <criterion>". Quote = their clause. */
 const findRatings = (board: BoardProjection, text: string): OpenOp[] => {
   const ops: OpenOp[] = []
+  // "Teaching: A is outstanding, B is good" — a leading criterion applies to every clause that names none.
+  const lead = text.match(/^\s*([^:]{2,40}):\s*\S/)
+  const leadCrit = lead ? mentionedCriterion(board, lead[1]!) : null
   for (const clause of text.split(/(?<=[.;!?])\s+|,\s*(?=(?:but|and|while)?\s*(?:the\s+)?[A-Z])|\s+but\s+|\s+while\s+/)) {
     const o = mentionedOption(board, clause)
-    const c = mentionedCriterion(board, clause)
+    const c = mentionedCriterion(board, clause) ?? leadCrit
     if (!o || !c) continue
     const lower = clause.toLowerCase()
     const num = lower.match(/\b([1-5])\s*(?:\/\s*5|out of 5|of 5|stars?)?\b/)
@@ -108,7 +120,14 @@ const standing = (b: BoardProjection) => {
   const unranked = b.options.filter((o) => o.rank === null)
   const tied = ranked.length > 1 && ranked.every((o) => o.score === ranked[0]!.score)
   if (tied && unranked.length === 0) return `With equal weights they are tied at ${ranked[0]!.score}. A weight, or a different rating, will separate them.`
-  return `${ranked.map((o) => `${o.label} ${o.score}`).join(', ')}${unranked.length ? `; ${list(unranked.map((o) => o.label))} still need${unranked.length === 1 ? 's' : ''} ratings` : ''}.`
+  // Equal scores are named as ties, in the order the comparison shows them.
+  const groups: string[] = []
+  for (let i = 0; i < ranked.length;) {
+    const same = ranked.filter((o) => o.score === ranked[i]!.score)
+    groups.push(same.length > 1 ? `${list(same.map((o) => o.label))} tied at ${same[0]!.score}` : `${same[0]!.label} ${same[0]!.score}`)
+    i += same.length
+  }
+  return `${groups.join(', ')}${unranked.length ? `; ${list(unranked.map((o) => o.label))} still need${unranked.length === 1 ? 's' : ''} ratings` : ''}.`
 }
 
 const why = (b: BoardProjection, label: string) => {
@@ -121,8 +140,9 @@ const why = (b: BoardProjection, label: string) => {
   return `${label} is ${place(o.rank)} with ${o.score}: ${parts.join(', ')} (rating × weight, averaged and scaled to 100).`
 }
 
-const mountComparison = (req: OpenRequest): OpenOp[] =>
-  req.workspace.mounted.some((m) => m.module === 'comparison') || !req.workspace.available.includes('comparison') ? [] : [{ op: 'mount', module: 'comparison', mode: 'full', region: 'right' }]
+const mountComparison = (req: OpenRequest, asked = false): OpenOp[] =>
+  req.workspace.mounted.some((m) => m.module === 'comparison') || !req.workspace.available.includes('comparison') || (!asked && req.workspace.declined.includes('comparison'))
+    ? [] : [{ op: 'mount', module: 'comparison', mode: 'full', region: 'right' }]
 
 export const openRespond = (req: OpenRequest): OpenReply => {
   const say = (s: string, ops: OpenOp[] = []): OpenReply => ({ say: s, ops, basis: { layout: req.workspace.layout } })
@@ -131,6 +151,11 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   const b = req.board
   const lastModel = [...req.transcript].reverse().find((t) => t.from === 'model')?.text ?? ''
   const instruments = req.workspace.mounted.filter((m) => m.module !== 'conversation')
+
+  // 0 · Things this workspace cannot do, asked plainly or as an instruction.
+  if (has(lq, /^(?:please\s+)?(?:book|reserve|send|email|e-mail|text|call|buy|order|pay|post|publish|invite|remind|set up a reminder|schedule)\b/) ||
+      (has(lq, /\b(?:book|reserve|send|email|e-mail|text|call|buy|order|pay|post|publish|invite|remind|reminder)\b/) && has(lq, /\b(?:can you|could you|please|for me|go ahead)\b/)))
+    return say("I can't act outside this workspace: no booking, sending, reminders or paying. I can keep track of what you decide here, and you take it from there.")
 
   // 1 · "Why did that move?" — from the events the person's own changes produced (the engine's numbers).
   if (has(lq, /\bwhy\b|what (?:changed|happened|did that do)|how come|explain (?:the|that|this)/) && b) {
@@ -145,7 +170,8 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     }
     if (named) return say(why(b, named.label))
     const lead = b.options.find((o) => o.rank === 1)
-    if (has(lq, /move|chang|jump|drop|climb/)) return say(`You haven't changed anything on the board since your last message${req.omitted.withheldEvents ? ' (or you withheld it from me)' : ''}, so nothing moved. ${standing(b)}`)
+    if (req.omitted.withheldEvents) return say(`You withheld ${req.omitted.withheldEvents === 1 ? 'a change' : `${req.omitted.withheldEvents} changes`} from me, so I can't say what moved or why. As the board stands now: ${standing(b)}`)
+    if (has(lq, /move|chang|jump|drop|climb/)) return say(`You haven't changed anything on the board since your last message, so nothing moved. ${standing(b)}`)
     if (lead) return say(why(b, lead.label))
   }
 
@@ -163,7 +189,8 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   // 3 · Bring something back.
   if (has(lq, /\b(?:bring (?:back|up)|show (?:me )?(?:the|our|it|that)|reopen|re-open|open (?:the|our|up)|back to (?:the|our)|get (?:the|it) back|where (?:is|was|did) (?:the|our))\b/) && has(lq, /compar|rank|table|scores|weights|it\b|that\b|what we had|we were working on/)) {
     if (!b) return say("There's no comparison to bring back yet. Tell me what you're choosing between.")
-    const ops = mountComparison(req)
+    if (b.criteria.length === 0 || b.options.length < 2) return say(`There's not enough to compare yet: ${b.options.length} alternative${b.options.length === 1 ? '' : 's'} and ${b.criteria.length} criteria. What matters to you in choosing?`)
+    const ops = mountComparison(req, true)
     return say(ops.length ? `Here it is again, as you left it. ${standing(b)}` : `The comparison is already open. ${standing(b)}`, ops)
   }
 
@@ -218,11 +245,22 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     else if (newOpts.length) parts.push(`Noted: ${list(newOpts)}.`)
     else if (newCrit.length) parts.push(`Added ${list(newCrit)} as ${newCrit.length > 1 ? 'criteria' : 'a criterion'}.`)
     if (weighs.length) parts.push(`You said ${crit.heavier ?? crit.most} matters ${crit.heavier ? `more than ${crit.lighter}` : 'most'}; I suggest weighting it ×${crit.heavier ? 2 : 3}. That changes the ranking only if you apply it.`)
-    if (rates.length) parts.push(`I took ${rates.length === 1 ? 'a rating' : `${rates.length} ratings`} from your words (you can change ${rates.length === 1 ? 'it' : 'them'} on the board).`)
+    if (rates.length) {
+      // Described against the board as these ratings will leave it, and any value they replace is named.
+      const keyOf = (xs: ReadonlyArray<{ key: string; label: string }>, l: string) => xs.find((x) => norm(x.label) === norm(l))?.key
+      const replaced = rates.flatMap((r) => {
+        if (r.op !== 'rate' || !b) return []
+        const prev = b.ratings.find((x) => x.option === keyOf(b.options, r.option) && x.criterion === keyOf(b.criteria, r.criterion))
+        return prev && prev.value !== r.value ? [`${r.option} on ${r.criterion} from ${prev.value} to ${r.value}`] : []
+      })
+      const fresh = rates.length - rates.filter((r) => r.op === 'rate' && b?.ratings.some((x) => x.option === keyOf(b.options, r.option) && x.criterion === keyOf(b.criteria, r.criterion))).length
+      const total = virtual!.options.length * virtual!.criteria.length
+      parts.push(`I took ${rates.length === 1 ? 'a rating' : `${rates.length} ratings`} from your words${replaced.length ? `, changing ${list(replaced)}` : ''}. That makes ${(b?.ratings.length ?? 0) + fresh} of ${total} ratings; you can change any of them on the board.`)
+    }
     if (critCount === 0 && optCount >= 2) parts.push('What matters most to you in choosing between them?')
     else if (optCount < 2 && critCount > 0) parts.push(`Which ${found.noun ?? b?.noun ?? 'option'}s are you choosing between?`)
     else if (optCount >= 2 && critCount >= 1 && !rates.length && (b?.ratings.length ?? 0) === 0) parts.push(`Nothing is rated yet. Rate each one on the board, or tell me in your own words, like "${newOpts[0] ?? b?.options[0]?.label} is good for ${newCrit[0] ?? b?.criteria[0]?.label}".`)
-    else if (b && !newOpts.length && !newCrit.length) parts.push(standing(b))
+    else if (b && !newOpts.length && !newCrit.length && !rates.length) parts.push(standing(b))
     return say(parts.join(' '), [...ops, ...weighs, ...rates])
   }
 
@@ -237,9 +275,7 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   }
 
   // 7 · Honest limits.
-  if (has(lq, /\b(?:book|reserve|send|email|e-mail|text|call|buy|order|pay|post|publish|invite)\b/) && has(lq, /\b(?:can you|could you|please|for me|go ahead)\b/))
-    return say("I can't act outside this workspace: no booking, sending or paying. I can keep track of what you decide here, and you take it from there.")
-  if (has(lq, /\b(?:when|timeline|schedule|deadline|how long|by when|what time|leave|arrive|dates?)\b/))
+  if (has(lq, /^(?:when|how long|by when|what time)\b/) || (has(lq, /\b(?:timeline|schedule|deadline|leave|arrive|dates?)\b/) && /\?\s*$/.test(q)))
     return say(`I can't lay out a schedule in an open conversation yet: there's no timeline instrument for things we frame here (the guided examples have one). Tell me the times you know and I'll keep them in the conversation.${b ? ' The comparison stays as it is.' : ''}`)
   if (has(lq, /\b(?:remove|delete|drop|get rid of|take out)\b/) && b)
     return say("I can't remove alternatives or criteria yet. Set a criterion's weight to ×0 to ignore it; an alternative you leave unrated stays out of the ranking.")

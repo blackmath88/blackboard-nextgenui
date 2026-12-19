@@ -34,7 +34,7 @@ mission found no authorized preview infrastructure to use.
 npm --prefix spike-effect-ui run check
 ```
 
-`check` runs typecheck (src and tests), 79 tests (`node --test`) and a production build.
+`check` runs typecheck (src and tests), 84 tests (`node --test`) and a production build.
 
 | URL | What |
 |---|---|

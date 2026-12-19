@@ -67,7 +67,7 @@ provider recomputes nothing.
 
 ## 3 · Verification
 
-- `npm --prefix spike-effect-ui run check`: typecheck (src and tests), **79 tests**, build. The pilot's
+- `npm --prefix spike-effect-ui run check`: typecheck (src and tests), **84 tests**, build. The pilot's
   `npm run check`: **440 tests** (proxy included), build.
 - New suites:
   - `tests/open.journey.test.ts`: the experiment twice with different edits; no-move and withheld cases; recede and
@@ -85,7 +85,30 @@ provider recomputes nothing.
 
 See `research/eval-01c/REPORT.md`. Summary below.
 
-UNSEEN_SUMMARY
+An independent agent wrote 22 journeys. Pass 1 was 14 journeys written blind, without reading `rules.ts` or the
+journey tests. Pass 2 was 8 journeys that knowingly reused one working sentence shape. It scored them 0–2 on 9
+dimensions:
+
+- **196/298 overall (66%)**: pass 1 103/178 (58%), pass 2 93/120 (78%).
+- The honest pass-1 numbers are **relevance 3/28** and **timing 11/28**.
+- The evaluator notes that "nothing happened" earns full marks on interruptions, preservation and stability, so the
+  totals flatter the system.
+
+**What held in every journey (host guarantees):** pins, dismissals, choices waiting for the person, a manual close
+being respected, work preserved across layout and topic changes. Explanations after manual edits were exact; the
+evaluator checked 76/72/56 by hand.
+
+**What failed:**
+- Natural framing phrasings (F1).
+- Rating sentences becoming alternatives (F2).
+- Prose describing the board before its own ops landed (F3).
+- "Nothing moved" next to a withheld change's visible effect (F4).
+- A spoken step-back not being remembered (F5).
+- Elliptical and paraphrased follow-ups falling to a canned reply (F6).
+
+F1–F5, F7 and F9 were then fixed; F6 and F8 remain open (`research/eval-01c/FIXES.md`, plus 5 regression tests). No
+re-scoring was done. After the fixes, the same script still hits the canned fallback on **38 of 109** turns (41
+before). That is the ceiling of a rule-based provider, and the reason live evaluation matters.
 
 ## 5 · Live model: blocker
 

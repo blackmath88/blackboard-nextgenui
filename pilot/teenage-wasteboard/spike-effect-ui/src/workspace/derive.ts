@@ -354,6 +354,9 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
           if (e.op.op === 'mount') { declined.delete(e.op.module); away.delete(e.op.module) }
           if (e.op.op === 'present') { const m = inst(e.op.instance)?.module; if (m) away.delete(m) }
           if (e.op.op === 'unmount') { const g = beforeLayout.find((i) => i.id === (e.op as { instance: string }).instance); if (g && !instances.some((i) => i.module === g.module)) away.add(g.module) }
+          // You asked for the instruments to go away ("let's just talk"): that counts as declining them, so the next
+          // unrelated turn does not put them back. Asking for them by name still does.
+          if (e.source !== 'user' && p && e.op.op === 'unmount') { const g = beforeLayout.find((i) => i.id === (e.op as { instance: string }).instance); if (g) declined.add(g.module) }
           if (e.source === 'user') {
             if (e.op.op === 'unmount') {
               const gone = beforeLayout.find((i) => i.id === (e.op as { instance: string }).instance)
