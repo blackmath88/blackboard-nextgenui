@@ -104,7 +104,13 @@ SSE_PROJECT=move-flat node dev/sse-probe.js listen 4920 1200 "$T/sseC.jsonl" & P
 node -e 'const f="'$HOMED'/move-flat/state.json",fs=require("fs"),s=JSON.parse(fs.readFileSync(f));s.items[0].text="buy packing tape";fs.writeFileSync(f,JSON.stringify(s,null,2))'
 wait $PC
 check "a tab opening it again starts the watcher again (the change is pushed)" "$(qa 'x.some(e=>e.event==="change"&&e.data.file==="state.json")' < "$T/sseC.jsonl")"
-SSE_PROJECT=move-flat node dev/sse-probe.js listen 4920 1200 "$T/sseD.jsonl" & PD=$!; PIDS+=($PD); sleep 0.4
+SSE_PROJECT=move-flat node dev/sse-probe.js listen 4920 2500 "$T/sseD.jsonl" & PD=$!; PIDS+=($PD)
+# Start the rename only once the probe has actually subscribed.
+for attempt in {1..40}; do
+  grep -q '"event":"hello"' "$T/sseD.jsonl" 2>/dev/null && break
+  sleep 0.05
+done
+check "project list listener received hello before rename" "$(qa 'x[0]?.event==="hello"' < "$T/sseD.jsonl")"
 cmd '/project rename Moving house' move-flat > /dev/null; wait $PD
 check "a projects.json change is pushed to every open tab (change projects.json)" "$(qa 'x.some(e=>e.event==="change"&&e.data.file==="projects.json")' < "$T/sseD.jsonl")"
 

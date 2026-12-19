@@ -1625,7 +1625,15 @@ async function v13(page) {
   check('tab 2 at ?project=health-insurance-claim&chat=c-invoices shows that project and chat', await where(tab2) === '/?project=health-insurance-claim&chat=c-invoices' && await tab2.eval(`document.getElementById('log').textContent.includes('pharmacy receipts')`));
 
   // ---- + new chat inside another project ----
-  await click('.new-chat-in[data-project="move-flat"]');
+  // Returning from tab 2 can leave a finished View Transition intercepting input for one more frame.
+  const newChat = '.new-chat-in[data-project="move-flat"]';
+  await requireReady(page, 'v13 new chat receives pointer input after switching tabs', `(() => {
+    const el = document.querySelector(${JSON.stringify(newChat)});
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)));
+  })()`, [newChat]);
+  await click(newChat);
   await waitFor(`/^\\?project=move-flat&chat=c-[0-9a-f]{6}$/.test(location.search)`);
   const nc = (await where()).split('chat=')[1];
   check('"+ new chat" under move flat: tab 1 opens move flat at a new chat (?project=move-flat&chat=c-…); its chats.json lists it, the other project\'s does not', /^c-[0-9a-f]{6}$/.test(nc || '') && JSON.parse(fs.readFileSync(file('move-flat', 'chats.json'))).chats.some((c) => c.id === nc) && !JSON.parse(fs.readFileSync(file('health-insurance-claim', 'chats.json'))).chats.some((c) => c.id === nc));
