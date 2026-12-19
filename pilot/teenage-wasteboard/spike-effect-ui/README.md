@@ -9,8 +9,11 @@ experimental preview). A conversation and a catalogue of instruments (comparison
 evidence, tasks, summary, activity) compose around one decision. Instruments join and leave as the activity
 changes. **Accepted state lives in one record, never in the instruments.**
 
-Status: **built, not verified** in the grimoire's sense. There was no axe run and no independent reviewer verdict.
-Everything runs offline with a deterministic replay assistant. No live model was called.
+Status (Mission 01C): the default route is now an **open conversation** that starts empty. Both directions of the
+loop work end to end with an **offline rule-based provider** (`src/open/rules.ts`), which is not a model and is
+labelled so in the UI. axe reports 0 violations at 390, 768 and 1440 px. **No live model was reachable**, so live
+language understanding is unverified. See [§ Open conversation](#open-conversation-mission-01c) and
+[research/01c/FINDINGS-01C.md](research/01c/FINDINGS-01C.md).
 
 ## Run it
 
@@ -31,11 +34,12 @@ mission found no authorized preview infrastructure to use.
 npm --prefix spike-effect-ui run check
 ```
 
-`check` runs typecheck (src), 61 tests (`node --test`) and a production build.
+`check` runs typecheck (src and tests), 79 tests (`node --test`) and a production build.
 
 | URL | What |
 |---|---|
-| `/` or `?experience=technology-selection` | Workspace A: choose a learning platform |
+| `/` | **Open conversation**: empty, instruments emerge from what you say (offline rule-based provider) |
+| `?experience=technology-selection` | Guided example A: choose a learning platform (replay) |
 | `?experience=event-planning` | Workspace B: repair café festival (weights fixed by the committee) |
 | `?experience=project-discovery` | Workspace C: library tool lending (evidence-led; nothing auto-applies) |
 | `?app=comparison&experience=…` | The comparison as a standalone app over **the same saved record** |
@@ -46,7 +50,30 @@ npm --prefix spike-effect-ui run check
 
 The record is saved per experience in `localStorage`. **Reset** in the footer clears it after a confirm.
 
-## What to try first
+## Open conversation (Mission 01C)
+
+Open `/`. Nothing is preloaded. Try this, in your own words if you like (the rules match families of phrasing, not
+these sentences):
+
+1. *We have three places for a neighbourhood concert. Can we talk it through?* It asks which places. No instrument
+   appears yet.
+2. Name them, then say what matters (*the last train matters more than price*). The comparison emerges on the right,
+   and **Established** appears on the left. The weight it suggests waits for your click.
+3. Rate each place by pressing the segments, or say *Harbour Hall is great for the last train*. Ratings from
+   your words carry your quote.
+4. Drag a weight. Nothing is sent while you drag. On release, a chip appears above the composer:
+   `WEIGHT LAST TRAIN ×1 → ×3 · SENT WITH YOUR NEXT MESSAGE`. Press the chip to withhold it.
+5. Ask *Why did that one move up?* The answer names the change, the before and after ranks and scores, and the
+   ratings that caused it. These are the engine's numbers, recorded when you moved the fader. Change a different
+   weight, ask again, and you get a different answer. If nothing moved, it says so.
+6. *Let's just talk for a moment.* Unpinned instruments recede. Established keeps the record and offers
+   **Bring back comparison**. *Bring back the comparison* restores it with the same state. Pin it first, and it stays.
+7. Close an instrument yourself and it won't be re-placed on an unrelated turn, only when you ask for it.
+   **New conversation…** is the only delete, and it asks first.
+
+Live models use the same protocol through the proxy's `/open` route (see [Commissioning](#commissioning-a-live-model)).
+
+## What to try first (guided example A)
 
 1. Open `/` and pick **Help me choose a learning platform**. The comparison joins on the right. The answer shows the
    proposal `add comparison … applied`, because this experience lets layout proposals apply by policy.
@@ -105,8 +132,22 @@ the footer always says which one does.
 
 #### Commissioning a live model
 
-This mission did not commission one. No key was read, no paid request was sent, and the proxy was not started. A
-check found no local model endpoint on 127.0.0.1:11434. To commission one, the owner would:
+Not commissioned. No key was read, no paid request was sent, and the proxy was not started. On 2026-12-19 a probe of
+loopback ports 11434, 1234, 8080, 8000, 5001 and 4350 found nothing listening, and no `ollama` or `lms` binary was
+installed. The documented host `nebuchadnezzar:11434` doesn't resolve from this machine and isn't a tailnet peer.
+Network configuration was not changed. To commission a local model (no key, no cost), from `pilot/teenage-wasteboard/`:
+
+```bash
+OPENAI_COMPAT_URL=http://127.0.0.1:11434/v1 node proxy/server.mjs
+```
+
+```bash
+curl -s http://127.0.0.1:4350/health
+```
+
+Then open `http://127.0.0.1:4342/?assistant=live&provider=openai-compat&model=qwen3:14b` (any model name the
+endpoint serves). Open sessions post to `/open`, which has its own prompt (`proxy/open-prompt.md`) and schema
+(`proxy/open.schema.json`). Guided experiences post to `/reply`. In general, the owner would:
 
 1. Choose an adapter and set its environment in the shell that runs the proxy.
    - **Local model (Ollama or LM Studio), no key, no cost:** set `OPENAI_COMPAT_URL`, for example

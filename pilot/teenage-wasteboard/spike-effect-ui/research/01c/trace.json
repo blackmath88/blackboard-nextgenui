@@ -1,0 +1,275 @@
+{
+  "provider": "offline · rule-based (src/open/rules.ts) — not a model",
+  "a": {
+    "manualEdit": "last train weight ×1 → ×3 (by hand, on the comparison)",
+    "request": {
+      "question": "Why did that one move up?",
+      "board": {
+        "noun": "option",
+        "options": [
+          {
+            "key": "o-harbour-hall",
+            "label": "Harbour Hall",
+            "score": 85,
+            "rank": 1,
+            "ratedCount": 2
+          },
+          {
+            "key": "o-park-stage",
+            "label": "Park Stage",
+            "score": 65,
+            "rank": 2,
+            "ratedCount": 2
+          },
+          {
+            "key": "o-old-mill",
+            "label": "Old Mill",
+            "score": 55,
+            "rank": 3,
+            "ratedCount": 2
+          }
+        ],
+        "criteria": [
+          {
+            "key": "c-last-train",
+            "label": "last train",
+            "weight": 3
+          },
+          {
+            "key": "c-price",
+            "label": "price",
+            "weight": 1
+          }
+        ],
+        "ratings": [
+          {
+            "option": "o-old-mill",
+            "criterion": "c-last-train",
+            "value": 2
+          },
+          {
+            "option": "o-old-mill",
+            "criterion": "c-price",
+            "value": 5
+          },
+          {
+            "option": "o-harbour-hall",
+            "criterion": "c-last-train",
+            "value": 5
+          },
+          {
+            "option": "o-harbour-hall",
+            "criterion": "c-price",
+            "value": 2
+          },
+          {
+            "option": "o-park-stage",
+            "criterion": "c-last-train",
+            "value": 3
+          },
+          {
+            "option": "o-park-stage",
+            "criterion": "c-price",
+            "value": 4
+          }
+        ],
+        "chosen": null
+      },
+      "events": [
+        {
+          "origin": "comparison",
+          "kind": "weight",
+          "subject": "LAST TRAIN",
+          "before": "1",
+          "after": "3",
+          "ranking": {
+            "before": [
+              {
+                "key": "o-harbour-hall",
+                "label": "Harbour Hall",
+                "score": 70,
+                "rank": 1
+              },
+              {
+                "key": "o-old-mill",
+                "label": "Old Mill",
+                "score": 70,
+                "rank": 2
+              },
+              {
+                "key": "o-park-stage",
+                "label": "Park Stage",
+                "score": 70,
+                "rank": 3
+              }
+            ],
+            "after": [
+              {
+                "key": "o-harbour-hall",
+                "label": "Harbour Hall",
+                "score": 85,
+                "rank": 1
+              },
+              {
+                "key": "o-park-stage",
+                "label": "Park Stage",
+                "score": 65,
+                "rank": 2
+              },
+              {
+                "key": "o-old-mill",
+                "label": "Old Mill",
+                "score": 55,
+                "rank": 3
+              }
+            ]
+          },
+          "id": "ev-17",
+          "at": "2027-01-04T09:18:00.000Z",
+          "revision": 9
+        }
+      ],
+      "omitted": {
+        "withheldEvents": 0,
+        "olderTurns": 0
+      }
+    },
+    "answer": "You changed LAST TRAIN weight from ×1 to ×3. Before, all 3 were tied at 70, so the order shown was alphabetical. Harbour Hall stays 1st (70 → 85); Park Stage 3rd → 2nd (70 → 65); Old Mill 2nd → 3rd (70 → 55). On last train Harbour Hall rates 5 and Old Mill rates 2, so raising that weight favours Harbour Hall most. Harbour Hall now leads with 85."
+  },
+  "b": {
+    "manualEdit": "price weight ×1 → ×3 (by hand, on the comparison)",
+    "request": {
+      "question": "Why did that one move up?",
+      "board": {
+        "noun": "option",
+        "options": [
+          {
+            "key": "o-old-mill",
+            "label": "Old Mill",
+            "score": 85,
+            "rank": 1,
+            "ratedCount": 2
+          },
+          {
+            "key": "o-park-stage",
+            "label": "Park Stage",
+            "score": 75,
+            "rank": 2,
+            "ratedCount": 2
+          },
+          {
+            "key": "o-harbour-hall",
+            "label": "Harbour Hall",
+            "score": 55,
+            "rank": 3,
+            "ratedCount": 2
+          }
+        ],
+        "criteria": [
+          {
+            "key": "c-last-train",
+            "label": "last train",
+            "weight": 1
+          },
+          {
+            "key": "c-price",
+            "label": "price",
+            "weight": 3
+          }
+        ],
+        "ratings": [
+          {
+            "option": "o-old-mill",
+            "criterion": "c-last-train",
+            "value": 2
+          },
+          {
+            "option": "o-old-mill",
+            "criterion": "c-price",
+            "value": 5
+          },
+          {
+            "option": "o-harbour-hall",
+            "criterion": "c-last-train",
+            "value": 5
+          },
+          {
+            "option": "o-harbour-hall",
+            "criterion": "c-price",
+            "value": 2
+          },
+          {
+            "option": "o-park-stage",
+            "criterion": "c-last-train",
+            "value": 3
+          },
+          {
+            "option": "o-park-stage",
+            "criterion": "c-price",
+            "value": 4
+          }
+        ],
+        "chosen": null
+      },
+      "events": [
+        {
+          "origin": "comparison",
+          "kind": "weight",
+          "subject": "PRICE",
+          "before": "1",
+          "after": "3",
+          "ranking": {
+            "before": [
+              {
+                "key": "o-harbour-hall",
+                "label": "Harbour Hall",
+                "score": 70,
+                "rank": 1
+              },
+              {
+                "key": "o-old-mill",
+                "label": "Old Mill",
+                "score": 70,
+                "rank": 2
+              },
+              {
+                "key": "o-park-stage",
+                "label": "Park Stage",
+                "score": 70,
+                "rank": 3
+              }
+            ],
+            "after": [
+              {
+                "key": "o-old-mill",
+                "label": "Old Mill",
+                "score": 85,
+                "rank": 1
+              },
+              {
+                "key": "o-park-stage",
+                "label": "Park Stage",
+                "score": 75,
+                "rank": 2
+              },
+              {
+                "key": "o-harbour-hall",
+                "label": "Harbour Hall",
+                "score": 55,
+                "rank": 3
+              }
+            ]
+          },
+          "id": "ev-17",
+          "at": "2027-01-04T09:18:00.000Z",
+          "revision": 9
+        }
+      ],
+      "omitted": {
+        "withheldEvents": 0,
+        "olderTurns": 0
+      }
+    },
+    "answer": "You changed PRICE weight from ×1 to ×3. Before, all 3 were tied at 70, so the order shown was alphabetical. Old Mill 2nd → 1st (70 → 85); Park Stage 3rd → 2nd (70 → 75); Harbour Hall 1st → 3rd (70 → 55). On price Old Mill rates 5 and Harbour Hall rates 2, so raising that weight favours Old Mill most. Old Mill now leads with 85."
+  }
+}

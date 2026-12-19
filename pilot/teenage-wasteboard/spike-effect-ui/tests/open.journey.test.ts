@@ -9,37 +9,7 @@ import { openRespond } from '../src/open/rules.ts'
 import type { OpenRequest } from '../src/open/protocol.ts'
 import type { Entry } from '../src/workspace/journal.ts'
 import * as B from '../src/bridge/engine.ts'
-
-export const session = () => {
-  let j: ReadonlyArray<Entry> = []
-  const api = {
-    get j() { return j },
-    get d() { return derive(OPEN, j) },
-    say(q: string, withheld: ReadonlyArray<string> = []) {
-      const r = A.ask(OPEN, j, q, withheld)
-      assert.ok(r, `could not ask: ${q}`)
-      j = [...j, r.entry]
-      j = [...j, A.reply(j, r.request.requestId, openRespond(r.request as OpenRequest))]
-      j = A.applyAll(j, A.autoApplicable(OPEN, j, r.request.requestId).map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(OPEN, jj, id)))
-      return { turn: derive(OPEN, j).turns.at(-1)!, request: r.request as OpenRequest }
-    },
-    apply(id: string) { const e = A.acceptProposal(OPEN, j, id); assert.ok(e); j = [...j, e] },
-    dismiss(id: string) { j = [...j, A.dismissed(j, id)] },
-    weight(criterion: string, value: number) {
-      const w = B.comparisonData(api.d.state).weights.find((x) => x.label === criterion.toUpperCase())!
-      j = [...j, A.human(j, 'comparison', { kind: 'assumption', assumption: w.assumption, value })]
-    },
-    rate(option: string, criterion: string, value: number) {
-      const f = api.d.frame!
-      const o = f.options.find((x) => x.label === option)!, c = f.criteria.find((x) => x.label === criterion)!
-      j = [...j, A.human(j, 'comparison', { kind: 'rate', option: o.key, criterion: c.key, value, basis: 'you' })]
-    },
-    layout(op: Parameters<typeof A.layout>[1]) { j = [...j, A.layout(j, op)] },
-    ranking() { return api.d.frame ? api.d.events.length >= 0 && rankingOf(api.d) : [] },
-  }
-  return api
-}
-const rankingOf = (d: ReturnType<typeof derive>) => B.comparisonData(d.state).rows.map((r) => `${r.label}:${r.value}`)
+import { rankingOf, session } from './open.support.ts'
 
 const rated = () => {
   const s = session()
