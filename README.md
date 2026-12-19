@@ -1,6 +1,10 @@
 # blackboard-nextgenui
 
-Four explainers and one build plan from a single human–AI design conversation about interfaces for language models: Miro ([blackmath88](https://github.com/blackmath88)) with Claude.
+**[Product vision](VISION.md) · [Current implementation brief](DYNAMIC-WORKSPACE.md) · [Effect UI workspace PR](https://github.com/blackmath88/blackboard-nextgenui/pull/35)**
+
+Start with a conversation. Let the right instrument appear when it becomes useful. Move a control and ask “Why did that change?” The answer should reflect the edit. Close the instrument and keep the decision. This two-way interaction is the product goal. Guided replay is one test of it.
+
+## Origins\n\nFour explainers and one build plan from a single human–AI design conversation about interfaces for language models: Miro ([blackmath88](https://github.com/blackmath88)) with Claude.
 
 Chat became the default interface for working with language models. It is good for curiosity and bad for ongoing work. This collection asks who decides an interface's form, where its state lives, and who holds authority over it. Each piece answers one question and hands the next one on.
 
