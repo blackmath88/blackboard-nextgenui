@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["say", "ops", "basis"],
+  "properties": {
+    "say": { "type": "string", "maxLength": 2400 },
+    "basis": { "type": "object", "additionalProperties": false, "required": ["layout"], "properties": { "layout": { "type": "number" } } },
+    "ops": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "anyOf": [
+          { "type": "object", "additionalProperties": false, "required": ["op", "options", "criteria"], "properties": { "op": { "const": "frame" }, "options": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }, "criteria": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 60 } } } },
+          { "type": "object", "additionalProperties": false, "required": ["op", "option", "criterion", "value", "quote"], "properties": { "op": { "const": "rate" }, "option": { "type": "string" }, "criterion": { "type": "string" }, "value": { "type": "integer", "minimum": 1, "maximum": 5 }, "quote": { "type": "string", "minLength": 2, "maxLength": 200 } } },
+          { "type": "object", "additionalProperties": false, "required": ["op", "criterion", "value"], "properties": { "op": { "const": "weigh" }, "criterion": { "type": "string" }, "value": { "type": "integer", "minimum": 0, "maximum": 3 } } },
+          { "type": "object", "additionalProperties": false, "required": ["op", "option"], "properties": { "op": { "const": "choose" }, "option": { "type": "string" } } },
+          { "type": "object", "additionalProperties": false, "required": ["op", "module", "mode", "region"], "properties": { "op": { "const": "mount" }, "module": { "enum": ["comparison", "summary", "activity"] }, "mode": { "enum": ["full", "compact"] }, "region": { "enum": ["left", "right", "inline"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["op", "instance"], "properties": { "op": { "const": "unmount" }, "instance": { "type": "string" } } },
+          { "type": "object", "additionalProperties": false, "required": ["op", "instance", "mode", "region"], "properties": { "op": { "const": "present" }, "instance": { "type": "string" }, "mode": { "enum": ["full", "compact"] }, "region": { "enum": ["left", "right", "inline"] } } }
+        ]
+      }
+    }
+  }
+}

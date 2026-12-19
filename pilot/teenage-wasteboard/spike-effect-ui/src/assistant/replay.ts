@@ -2,6 +2,8 @@
 //   board channel     — the Wasteboard engine's own template provider (src/provider/mock.ts), unchanged;
 //   workspace channel — keyword intents over the question → workspace proposals, built only from the request.
 // It reads nothing but the request: same request, same answer; no turn counter, no clock, no randomness.
+import { isOpenRequest } from '../open/protocol.ts'
+import { openRespond } from '../open/rules.ts'
 import { Effect, Layer } from 'effect'
 import { templateIntent, templateReply } from '../bridge/engine.ts'
 import { Assistant } from './Assistant.ts'
@@ -68,5 +70,6 @@ export const replayRespond = (req: AssistantRequest): AssistantReply => {
 
 export const replayLayer = Layer.succeed(Assistant)({
   label: 'replay',
-  respond: (req) => Effect.sync(() => replayRespond(req)),
+  // Open sessions speak the open protocol; their offline provider is rule-based (src/open/rules.ts), not a model.
+  respond: (req) => Effect.sync(() => (isOpenRequest(req) ? openRespond(req) : replayRespond(req as AssistantRequest))),
 })

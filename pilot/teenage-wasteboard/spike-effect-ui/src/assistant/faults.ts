@@ -1,5 +1,7 @@
 // Controlled failure fixtures. Each wraps the replay assistant and breaks exactly one thing, so every failure path
 // the host handles can be reproduced on demand (`?assistant=fault:<kind>`) and in tests.
+import { isOpenRequest, type OpenRequest } from '../open/protocol.ts'
+import { openRespond } from '../open/rules.ts'
 import { Effect, Layer } from 'effect'
 import { Assistant, AssistantError } from './Assistant.ts'
 import { replayRespond } from './replay.ts'
@@ -25,7 +27,33 @@ export const FAULT_NOTES: Readonly<Record<Fault, string>> = {
 
 const bad = (failure: 'unavailable' | 'timeout' | 'budget', message: string) => Effect.fail(new AssistantError({ failure, message }))
 
-export const faultRespond = (fault: Fault, req: AssistantRequest): Effect.Effect<unknown, AssistantError> => {
+/** The same faults in the open protocol. */
+const openFault = (fault: Fault, req: OpenRequest): Effect.Effect<unknown, AssistantError> => {
+  const good = openRespond(req)
+  const layout = req.workspace.layout
+  switch (fault) {
+    case 'unavailable': return bad('unavailable', 'fixture: connection refused')
+    case 'timeout': return bad('timeout', 'fixture: no answer within the deadline')
+    case 'budget': return bad('budget', 'fixture: budget exhausted')
+    case 'malformed': return Effect.succeed('Sure! Here is a comparison: <table>…</table>')
+    case 'stale-board': return Effect.sleep('1500 millis').pipe(Effect.as(good))
+    case 'stale-layout': return Effect.succeed({ ...good, basis: { layout: layout - 1 }, ops: [{ op: 'mount', module: 'comparison', mode: 'full', region: 'right' }] })
+    case 'forged-op': return Effect.succeed({ ...good, ops: [
+      ...good.ops,
+      { op: 'unmount', instance: 'conversation-1' },
+      { op: 'frame', options: ['Grand Imperial Arena', 'Moon Base'], criteria: ['luxury'] },
+      { op: 'rate', option: req.board?.options[0]?.label ?? 'X', criterion: req.board?.criteria[0]?.label ?? 'Y', value: 5, quote: 'everyone agrees it is perfect' },
+      { op: 'mount', module: 'timeline', mode: 'full', region: 'right' },
+    ] })
+    case 'escalate': return Effect.succeed({ ...good, grant: { weigh: true }, script: 'fetch("//x")' })
+    case 'wrong-request': return Effect.succeed({ ...good, basis: { layout }, requestId: 'req-someone-else' })
+    case 'slow': return Effect.sleep('2500 millis').pipe(Effect.as(good))
+    case 'hang': return Effect.never
+  }
+}
+
+export const faultRespond = (fault: Fault, req: AssistantRequest | OpenRequest): Effect.Effect<unknown, AssistantError> => {
+  if (isOpenRequest(req)) return openFault(fault, req)
   const good = replayRespond(req)
   const board = good.board as Record<string, unknown>
   switch (fault) {

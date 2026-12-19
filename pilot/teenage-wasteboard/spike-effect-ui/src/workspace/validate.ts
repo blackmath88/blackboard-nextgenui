@@ -6,7 +6,7 @@ import { CATALOGUE } from './catalogue.ts'
 import type { ExperienceDefinition } from './experiences.ts'
 import type { Mode, ModuleId, Region } from './journal.ts'
 
-export interface Instance { readonly id: string; readonly module: ModuleId; readonly mode: Mode; readonly region: Region }
+export interface Instance { readonly id: string; readonly module: ModuleId; readonly mode: Mode; readonly region: Region; readonly pinned?: boolean }
 
 /** What the validator may consult about the board. Supplied by the host from the engine bridge. */
 export interface BoardFacts {
@@ -47,6 +47,7 @@ export const validateOp = (op: WorkspaceOp, ctx: Context): Verdict => {
       const i = inst(op.instance)
       if (!i) return no(`unknown instance ${op.instance}`)
       if (i.module === 'conversation') return no('the conversation stays: only the user can close it')
+      if (i.pinned) return no('pinned by you: only you can put it away')
       return ok
     }
     case 'present': {

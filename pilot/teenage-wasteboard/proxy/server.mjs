@@ -20,6 +20,8 @@ import { configuredSecrets } from './credentials.mjs'
 export const HOST = '127.0.0.1'
 export const DEFAULT_PORT = 4350
 export const ALLOWED_ORIGIN = 'http://127.0.0.1:4341'
+/** The Foldkit app (4341) and the Effect UI workspace (4342), both loopback. */
+export const ALLOWED_ORIGINS = new Set([ALLOWED_ORIGIN, 'http://127.0.0.1:4342'])
 export const TIMEOUT_MS = 30_000
 export const MAX_BODY_BYTES = 64 * 1024
 export const NAME = /^[A-Za-z0-9._:-]{1,64}$/
@@ -35,6 +37,11 @@ const decodeHint = (raw) => {
   return r._tag === 'Success' ? null : String(r.failure?.message ?? r.failure).slice(0, 600)
 }
 export const REPLY_SCHEMA = JSON.parse(readFileSync(here('./reply.schema.json'), 'utf8'))
+// The open-conversation protocol (spike-effect-ui/src/open/protocol.ts): its own prompt and reply schema. The
+// workspace decodes and validates every reply again on arrival; the schema here only shapes the provider's output.
+export const OPEN_PROMPT = readFileSync(here('./open-prompt.md'), 'utf8')
+export const OPEN_SCHEMA = JSON.parse(readFileSync(here('./open.schema.json'), 'utf8'))
+const openHint = (raw) => (raw && typeof raw === 'object' && typeof raw.say === 'string' && Array.isArray(raw.ops) ? null : 'expected {"say": string, "ops": [...], "basis": {"layout": number}}')
 
 const STATUS = { config: 400, budget: 429, timeout: 504, malformed: 502, http: 502, network: 502, 'schema-rejected': 502, cancelled: 499 }
 
@@ -127,10 +134,10 @@ export const createProxy = (o = {}) => {
 
   const handle = async (req, res) => {
     const origin = req.headers.origin
-    const cors = origin === ALLOWED_ORIGIN ? { 'access-control-allow-origin': ALLOWED_ORIGIN, vary: 'Origin' } : {}
+    const cors = origin !== undefined && ALLOWED_ORIGINS.has(origin) ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {}
     const host = String(req.headers.host ?? '')
     if (host !== `${HOST}:${port}` && host !== `localhost:${port}`) return fail(res, {}, 'config', 'unexpected Host header', 421)
-    if (origin !== undefined && origin !== ALLOWED_ORIGIN) return fail(res, {}, 'config', 'origin not allowed', 403)
+    if (origin !== undefined && !ALLOWED_ORIGINS.has(origin)) return fail(res, {}, 'config', 'origin not allowed', 403)
     const url = new URL(req.url ?? '/', `http://${HOST}`)
 
     if (req.method === 'OPTIONS') {
@@ -141,7 +148,8 @@ export const createProxy = (o = {}) => {
       const status = Object.fromEntries(Object.keys(adapters).map((id) => [id, { ready: adapterFor(id, 'health')?.ready?.() === null }]))
       return send(res, 200, { ok: true, adapters: status }, cors)
     }
-    if (req.method !== 'POST' || url.pathname !== '/reply') return fail(res, cors, 'config', 'not found', 404)
+    if (req.method !== 'POST' || (url.pathname !== '/reply' && url.pathname !== '/open')) return fail(res, cors, 'config', 'not found', 404)
+    const route = url.pathname === '/open' ? { system: OPEN_PROMPT, schema: OPEN_SCHEMA, validate: openHint } : { system: SYSTEM_PROMPT, schema: REPLY_SCHEMA, validate: decodeHint }
 
     const provider = url.searchParams.get('provider') ?? ''
     const model = url.searchParams.get('model') ?? ''
@@ -173,7 +181,7 @@ export const createProxy = (o = {}) => {
       const key = `${provider}/${model}`
       const effective = narrowed(key, adapter)
       const seen = { usageMissing: false }
-      const out = await runAdapter(withBudget(effective, seen), { system: SYSTEM_PROMPT, user: JSON.stringify(packet), schema: REPLY_SCHEMA, signal: ctrl.signal, validate: decodeHint })
+      const out = await runAdapter(withBudget(effective, seen), { system: route.system, user: JSON.stringify(packet), schema: route.schema, signal: ctrl.signal, validate: route.validate })
       learn(key, effective, out.capability)
       const latencyMs = Math.round(performance.now() - started)
       // A reply that echoes a configured secret is never forwarded (and so never recorded): fixed text, kind malformed.

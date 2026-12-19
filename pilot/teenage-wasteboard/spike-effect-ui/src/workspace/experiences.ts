@@ -5,10 +5,12 @@ import events from '../../../fixtures/event-planning.json' with { type: 'json' }
 import discovery from '../../../fixtures/project-discovery.json' with { type: 'json' }
 import type { WorkspaceOp } from '../assistant/contract.ts'
 import type { ModuleId } from './journal.ts'
+import type { OpenOp } from '../open/protocol.ts'
+import { EMPTY_FIXTURE } from '../open/frame.ts'
 
 export interface Mandates {
   readonly conversation: { readonly ask: boolean; readonly accept: boolean }
-  readonly comparison: { readonly select: boolean; readonly weigh: boolean }
+  readonly comparison: { readonly select: boolean; readonly weigh: boolean; readonly rate?: boolean }
   readonly timeline: { readonly shift: boolean }
   readonly decisions: { readonly decide: boolean }
   readonly evidence: { readonly judge: boolean }
@@ -25,11 +27,13 @@ export interface ExperienceDefinition {
   readonly mandates: Mandates
   readonly assistant: {
     /** What the assistant may propose at all. */
-    readonly propose: ReadonlyArray<WorkspaceOp['op']>
-    /** Proposals applied as soon as they validate. Everything else waits for the user. adjust/select never auto-apply. */
-    readonly autoApply: ReadonlyArray<'mount' | 'present' | 'unmount'>
+    readonly propose: ReadonlyArray<WorkspaceOp['op'] | OpenOp['op']>
+    /** Proposals applied as soon as they validate. Everything else waits for the user. adjust/select/weigh/choose never auto-apply. */
+    readonly autoApply: ReadonlyArray<'mount' | 'present' | 'unmount' | 'frame' | 'rate'>
   }
   readonly starters: ReadonlyArray<string>
+  /** `open`: no fixture and no scenario; the board is framed from the conversation (src/open). */
+  readonly kind?: 'open'
 }
 
 const ALL: Mandates = {
@@ -97,4 +101,21 @@ export const EXPERIENCES: ReadonlyArray<ExperienceDefinition> = [
   },
 ]
 
-export const experienceById = (id: string | null): ExperienceDefinition => EXPERIENCES.find((x) => x.id === id) ?? EXPERIENCES[0]!
+/**
+ * The default: an empty conversation. No scenario, no starters, no instruments. A comparison is framed only from
+ * alternatives and criteria the person names; ratings only from their words or the instrument. Layout follows policy
+ * (instruments may appear and recede), but weights and choices always wait for the person.
+ */
+export const OPEN: ExperienceDefinition = {
+  id: 'open',
+  title: 'Open conversation',
+  purpose: '',
+  fixture: EMPTY_FIXTURE,
+  modules: ['conversation', 'comparison', 'summary', 'activity'],
+  mandates: { ...ALL, comparison: { select: true, weigh: true, rate: true } },
+  assistant: { propose: ['frame', 'rate', 'weigh', 'choose', 'mount', 'unmount', 'present'], autoApply: ['frame', 'rate', 'mount', 'present', 'unmount'] },
+  starters: [],
+  kind: 'open',
+}
+
+export const experienceById = (id: string | null): ExperienceDefinition => (id === 'open' ? OPEN : EXPERIENCES.find((x) => x.id === id)) ?? EXPERIENCES[0]!

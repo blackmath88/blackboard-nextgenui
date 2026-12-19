@@ -1,5 +1,6 @@
 // The offline AI-composition journey, end to end through the pure host: ask → replay assistant → validate → apply.
 import { test } from 'node:test'
+import { guided } from './support.ts'
 import assert from 'node:assert/strict'
 import { replayRespond } from '../src/assistant/replay.ts'
 import * as A from '../src/workspace/actions.ts'
@@ -11,7 +12,7 @@ import type { Entry } from '../src/workspace/journal.ts'
 const turn = (x = experienceById('technology-selection'), j: ReadonlyArray<Entry>, q: string, auto = true) => {
   const a = A.ask(x, j, q)
   assert.ok(a, `ask refused: ${q}`)
-  let out = [...j, a.entry, A.reply([...j, a.entry], a.request.requestId, replayRespond(a.request))]
+  let out = [...j, a.entry, A.reply([...j, a.entry], a.request.requestId, replayRespond(guided(a.request)))]
   if (auto) for (const id of A.autoApplicable(x, out, a.request.requestId)) out = [...out, A.acceptProposal(x, out, id)!]
   return out
 }

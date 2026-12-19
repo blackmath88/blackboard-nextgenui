@@ -8,12 +8,16 @@ import { CATALOGUE } from './catalogue.ts'
 import type { ExperienceDefinition } from './experiences.ts'
 import type { Entry, HumanDecision, LayoutOp, ModuleId } from './journal.ts'
 import { type Instance, validateOp } from './validate.ts'
+import { decodeOpenReply, type InteractionEvent, type OpenOp } from '../open/protocol.ts'
+import { type FrameSpec, frameFixture, mergeFrame, type Rating, saidBy } from '../open/frame.ts'
+import { ranking } from '../open/board.ts'
+import { validateOpen } from '../open/validate.ts'
 
 export type TurnStatus = 'pending' | 'applied' | 'rejected' | 'failed' | 'cancelled' | 'dropped' | 'refused'
 
 export interface Proposal {
   readonly id: string
-  readonly op: WorkspaceOp
+  readonly op: WorkspaceOp | OpenOp
   readonly label: string
   readonly status: 'open' | 'applied' | 'dismissed' | 'refused'
   readonly reason: string
@@ -29,6 +33,10 @@ export interface Turn {
   readonly minted: ReadonlyArray<string>
   readonly proposals: ReadonlyArray<Proposal>
   readonly context: { readonly sent: number; readonly omitted: number; readonly excluded: number; readonly summaryOnly: boolean }
+  /** Open sessions: the board revision when the question left; a reply composed before a later edit is stale. */
+  readonly boardAtSend: number
+  /** Journal index of the sent entry (events after it are new to the next question). */
+  readonly index: number
 }
 
 export interface Receipt {
@@ -49,6 +57,14 @@ export interface Derived {
   readonly pending: Turn | null
   /** The decision the user opened for review from a proposal, if any. */
   readonly review: string | null
+  /** Open sessions: the framed comparison, its ratings, the interaction events, and what the person declined. */
+  readonly frame: FrameSpec | null
+  readonly ratings: ReadonlyArray<Rating>
+  readonly events: ReadonlyArray<InteractionEvent & { readonly index: number }>
+  readonly declined: ReadonlyArray<ModuleId>
+  readonly boardRevision: number
+  /** Everything the person typed, in order. */
+  readonly said: ReadonlyArray<string>
 }
 
 /** Which mandate a human decision needs, made through which module. */
@@ -62,6 +78,7 @@ export const allowed = (x: ExperienceDefinition, by: ModuleId, d: HumanDecision)
     case 'fact': return by === 'evidence' ? m.evidence.judge : by === 'conversation' ? m.conversation.accept : false
     case 'adopt-project': return by === 'tasks' ? m.tasks.adopt : by === 'conversation' ? m.conversation.accept : false
     case 'task': return by === 'tasks' && m.tasks.move
+    case 'rate': return by === 'comparison' ? m.comparison.rate === true : by === 'conversation' ? m.conversation.accept : false
   }
 }
 
@@ -73,10 +90,11 @@ export const describeDecision = (s: B.State, d: HumanDecision): string => {
     case 'fact': return `${d.accept ? 'accept' : 'reject'} "${B.labelOf(s, d.fact)}"`
     case 'adopt-project': return 'adopt the drafted project'
     case 'task': return `move "${B.labelOf(s, d.task)}" to ${d.status}`
+    case 'rate': return `rate ${d.option} ${d.value}/5 on ${d.criterion}`
   }
 }
 
-export const describeOp = (s: B.State, op: WorkspaceOp | LayoutOp, instances: ReadonlyArray<Instance>): string => {
+export const describeOp = (s: B.State, op: WorkspaceOp | LayoutOp | OpenOp, instances: ReadonlyArray<Instance>): string => {
   const name = (id: string) => { const i = instances.find((x) => x.id === id); return i ? CATALOGUE[i.module].title.toLowerCase() : id }
   const where = (r: string) => (r === 'inline' ? 'in the conversation' : `on the ${r}`)
   switch (op.op) {
@@ -86,6 +104,11 @@ export const describeOp = (s: B.State, op: WorkspaceOp | LayoutOp, instances: Re
     case 'adjust': return `set ${B.labelOf(s, op.assumption)} to ${op.value}`
     case 'select': return `select ${B.labelOf(s, op.entity)}`
     case 'review': return `review "${B.labelOf(s, op.decision)}"`
+    case 'pin': return `${op.pinned ? 'pin' : 'unpin'} ${name(op.instance)}`
+    case 'frame': return `lay out ${[...op.options].join(', ') || 'the comparison'}${op.criteria.length ? ` by ${op.criteria.join(', ')}` : ''}`
+    case 'rate': return `rate ${op.option} ${op.value}/5 on ${op.criterion} (you said “${op.quote}”)`
+    case 'weigh': return `set the ${op.criterion} weight to ×${op.value}`
+    case 'choose': return `record ${op.option} as the choice`
   }
 }
 
@@ -111,6 +134,25 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
   const mounts: Partial<Record<ModuleId, number>> = { conversation: 1 }
   let layoutRevision = 0
   let review: string | null = null
+  // Open sessions. The board is rebuilt from the frame and ratings, then every board decision since is re-applied.
+  const open = x.kind === 'open'
+  // (`as`: assigned inside frameEntry below; keeps control-flow narrowing from pinning it to null)
+  let frame = null as FrameSpec | null
+  let ratings: Rating[] = []
+  const boardDecisions: { d: HumanDecision; at: string }[] = []
+  let boardRevision = 0
+  const events: (InteractionEvent & { index: number })[] = []
+  const declined = new Set<ModuleId>()
+  const said: string[] = []
+  const rebuild = (at: string) => {
+    if (!frame) return
+    state = B.boot(frameFixture(frame, ratings), '2027-01-04T09:00:00.000Z')
+    for (const b of boardDecisions) { const r = B.decide(state, b.d, b.at); if (typeof r !== 'string') state = r }
+    void at
+  }
+  const weightOf = (assumption: string) => B.comparisonData(state).weights.find((w) => w.assumption === assumption)?.value ?? null
+  const event = (index: number, at: string, e: Omit<InteractionEvent, 'id' | 'at' | 'revision'>) =>
+    events.push({ ...e, id: `ev-${index}`, at, revision: boardRevision, index })
   // While replaying, a turn holds proposal ids; proposals keep changing status until the end, then are resolved.
   type Draft = Omit<Turn, 'proposals'> & { readonly proposals: ReadonlyArray<string> }
   const turns = new Map<string, Draft>()
@@ -123,13 +165,18 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
 
   const applyLayout = (op: LayoutOp): string | null => {
     switch (op.op) {
+      case 'pin': {
+        if (!instances.some((i) => i.id === op.instance)) return `unknown instance ${op.instance}`
+        instances = instances.map((v) => (v.id === op.instance ? { ...v, pinned: op.pinned } : v))
+        return null
+      }
       case 'mount': {
         if (!x.modules.includes(op.module)) return `${op.module} is not part of this experience`
         if (CATALOGUE[op.module].singleton && instances.some((i) => i.module === op.module)) return `only one ${op.module}`
         if (!CATALOGUE[op.module].modes.includes(op.mode)) return `${op.module} has no ${op.mode} mode`
         const n = (mounts[op.module] ?? 0) + 1
         mounts[op.module] = n
-        instances = [...instances, { id: `${op.module}-${n}`, module: op.module, mode: op.mode, region: op.region }]
+        instances = [...instances, { id: `${op.module}-${n}`, module: op.module, mode: op.mode, region: op.region, pinned: false }]
         return null
       }
       case 'unmount': {
@@ -147,33 +194,94 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
     }
   }
 
-  for (const e of journal) {
+  for (const [index, e] of journal.entries()) {
     switch (e.kind) {
       case 'human': {
         const what = describeDecision(state, e.decision)
         const actor = e.source === 'user' ? 'you' : 'you'
         if (!allowed(x, e.by, e.decision)) { receipt({ at: e.at, actor, module: e.by, request: what, verdict: 'refused', reason: 'outside the module\'s mandate' }); break }
+        const origin = e.source === 'user' ? e.by : `${e.by} (accepted suggestion)`
+        if (e.decision.kind === 'rate') {
+          const d = e.decision
+          const o = frame?.options.find((v) => v.key === d.option)
+          const c = frame?.criteria.find((v) => v.key === d.criterion)
+          if (!open || !o || !c || !Number.isInteger(d.value) || d.value < 1 || d.value > 5) { receipt({ at: e.at, actor, module: e.by, request: what, verdict: 'refused', reason: 'unknown alternative or criterion, or a value outside 1–5' }); break }
+          const before = ranking(state, frame)
+          const old = ratings.find((v) => v.option === d.option && v.criterion === d.criterion)
+          ratings = [...ratings.filter((v) => v !== old), { option: d.option, criterion: d.criterion, value: d.value, basis: d.basis }]
+          rebuild(e.at)
+          boardRevision++
+          if (e.source !== 'user') setProposal(e.source, { status: 'applied' })
+          event(index, e.at, { origin, kind: 'rating', subject: `${o.label} on ${c.label}`, before: old ? String(old.value) : null, after: String(d.value), ranking: { before, after: ranking(state, frame) } })
+          receipt({ at: e.at, actor, module: e.by, request: `rate ${o.label} ${d.value}/5 on ${c.label}`, verdict: 'applied', reason: d.basis === 'you' ? '' : `from your words: “${d.basis}”` })
+          break
+        }
+        const before = open ? ranking(state, frame) : []
+        const oldWeight = e.decision.kind === 'assumption' ? weightOf(e.decision.assumption) : null
+        const oldChoice = B.selected(state)
         const r = B.decide(state, e.decision, e.at)
         if (typeof r === 'string') { receipt({ at: e.at, actor, module: e.by, request: what, verdict: 'refused', reason: r }); break }
         state = r
+        if (open) {
+          boardDecisions.push({ d: e.decision, at: e.at })
+          boardRevision++
+          const after = ranking(state, frame)
+          if (e.decision.kind === 'assumption')
+            event(index, e.at, { origin, kind: 'weight', subject: B.labelOf(state, e.decision.assumption).replace(/ weight$/i, ''), before: oldWeight === null ? null : String(oldWeight), after: String(e.decision.value), ranking: { before, after } })
+          else if (e.decision.kind === 'select')
+            event(index, e.at, { origin, kind: 'choice', subject: 'choice', before: oldChoice ? B.labelOf(state, oldChoice) : null, after: e.decision.entity ? B.labelOf(state, e.decision.entity) : null })
+        }
         if (e.source !== 'user') setProposal(e.source, { status: 'applied' })
         receipt({ at: e.at, actor, module: e.by, request: what, verdict: 'applied', reason: e.source === 'user' ? '' : 'accepted assistant proposal' })
         break
       }
       case 'sent': {
         if (pendingTurn()) { receipt({ at: e.at, actor: 'you', module: 'conversation', request: `ask "${e.question}"`, verdict: 'refused', reason: 'a request is already in flight' }); break }
-        const out = B.send(state, { ...e })
-        state = out.state
+        said.push(e.question)
+        // Open sessions do not use the engine's packet: the request is the open protocol's projection (actions.ts).
+        const context = open
+          ? { sent: (frame?.options.length ?? 0) + (frame?.criteria.length ?? 0) + ratings.length, omitted: 0, excluded: e.excluded.length, summaryOnly: false }
+          : (() => { const out = B.send(state, { ...e }); state = out.state; return B.packetContext(out.packet, e.excluded.length) })()
         turns.set(e.requestId, {
           requestId: e.requestId, messageId: e.messageId, replyId: e.replyId, question: e.question, excluded: e.excluded, recent: e.recent,
           at: e.at, capturedLayout: layoutRevision, status: 'pending', prose: '', detail: '', failure: '', suggestions: [], minted: [], proposals: [],
-          context: B.packetContext(out.packet, e.excluded.length),
+          context, boardAtSend: boardRevision, index,
         })
         break
       }
       case 'reply': {
         const t = turns.get(e.requestId)
         if (!t || t.status !== 'pending') { receipt({ at: e.at, actor: 'host', module: 'conversation', request: 'deliver a reply', verdict: 'refused', reason: 'no request in flight with that id (late or duplicate)' }); break }
+        if (open) {
+          const env = decodeOpenReply(e.raw)
+          if (env._tag === 'Failure') {
+            setTurn(t.requestId, { status: 'refused', detail: 'the reply did not match the contract (unknown keys or operations)' })
+            receipt({ at: e.at, actor: 'assistant', module: 'conversation', request: `answer "${t.question}"`, verdict: 'refused', reason: 'decode: the reply did not match the contract' })
+            break
+          }
+          if (boardRevision !== t.boardAtSend) {
+            setTurn(t.requestId, { status: 'rejected', detail: 'stale: you changed the board while it was answering, so nothing from that answer was applied.' })
+            receipt({ at: e.at, actor: 'host', module: 'conversation', request: `answer "${t.question}"`, verdict: 'refused', reason: 'stale: the board changed after the question was sent' })
+            break
+          }
+          const reply = env.success
+          const weights = B.comparisonData(state).weights.map((w) => ({ label: w.label, value: w.value }))
+          // Operations are checked in order against the board as the earlier ones in the same reply would leave it
+          // (a frame then a weight for its new criterion). Each is still applied separately, and checked again then.
+          let vframe = frame
+          const ps: Proposal[] = reply.ops.map((op, i) => {
+            const v = validateOpen(op, { experience: x, instances, capturedLayout: t.capturedLayout, basisLayout: reply.basis.layout, currentLayout: layoutRevision, board: B.boardFacts(state), frame: vframe, said, weights })
+            if (v.ok && op.op === 'frame') vframe = mergeFrame(vframe, { ...(op.noun ? { noun: op.noun } : {}), options: op.options, criteria: op.criteria })
+            return { id: `${t.replyId}#w${i}`, op, label: describeOp(state, op, instances), status: v.ok ? 'open' : 'refused', reason: v.reason }
+          })
+          for (const p of ps) {
+            proposals.set(p.id, p)
+            receipt({ at: e.at, actor: 'assistant', module: 'workspace', request: p.label, verdict: p.status === 'refused' ? 'refused' : 'proposed', reason: p.reason })
+          }
+          setTurn(t.requestId, { status: 'applied', prose: reply.say, proposals: ps.map((p) => p.id) })
+          receipt({ at: e.at, actor: 'assistant', module: 'conversation', request: `answer "${t.question}"`, verdict: 'applied', reason: '' })
+          break
+        }
         const env = decodeAssistantReply(e.raw)
         if (env._tag === 'Failure') {
           state = B.cancel(state)
@@ -213,7 +321,7 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
       case 'failed': {
         const t = turns.get(e.requestId)
         if (!t || t.status !== 'pending') break
-        state = B.cancel(state)
+        if (!open) state = B.cancel(state)
         setTurn(e.requestId, { status: 'failed', failure: e.failure, detail: e.message })
         receipt({ at: e.at, actor: 'host', module: 'conversation', request: `answer "${t.question}"`, verdict: 'failed', reason: `${e.failure}: ${e.message}` })
         break
@@ -221,7 +329,7 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
       case 'cancelled': {
         const t = turns.get(e.requestId)
         if (!t || t.status !== 'pending') break
-        state = B.cancel(state)
+        if (!open) state = B.cancel(state)
         setTurn(e.requestId, { status: 'cancelled' })
         receipt({ at: e.at, actor: 'you', module: 'conversation', request: `cancel "${t.question}"`, verdict: 'cancelled', reason: '' })
         break
@@ -230,25 +338,58 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
         const what = describeOp(state, e.op, instances)
         const p = e.source === 'user' ? null : proposals.get(e.source)
         if (p && p.status !== 'open') { receipt({ at: e.at, actor: 'you', module: 'workspace', request: what, verdict: 'refused', reason: `proposal already ${p.status}` }); break }
+        const beforeLayout = instances
         const err = applyLayout(e.op)
         if (err) { receipt({ at: e.at, actor: e.source === 'user' ? 'you' : 'host', module: 'workspace', request: what, verdict: 'refused', reason: err }); if (p) setProposal(p.id, { status: 'refused', reason: err }); break }
-        layoutRevision++
+        if (e.op.op !== 'pin') layoutRevision++
         if (p) {
           setProposal(p.id, { status: 'applied' })
           if (p.op.op === 'review') review = p.op.decision
         }
-        receipt({ at: e.at, actor: e.source === 'user' ? 'you' : x.assistant.autoApply.includes(e.op.op) ? 'host' : 'you', module: 'workspace', request: what, verdict: 'applied', reason: p ? (x.assistant.autoApply.includes(e.op.op) ? 'assistant proposal, applied by policy' : 'accepted assistant proposal') : '' })
+        if (open) {
+          const inst = (id: string) => instances.find((i) => i.id === id)
+          if (e.op.op === 'mount') declined.delete(e.op.module)
+          if (e.source === 'user') {
+            if (e.op.op === 'unmount') {
+              const gone = beforeLayout.find((i) => i.id === (e.op as { instance: string }).instance)
+              if (gone) { declined.add(gone.module); event(index, e.at, { origin: 'workspace', kind: 'hid', subject: CATALOGUE[gone.module].title, before: null, after: null }) }
+            } else if (e.op.op === 'mount') event(index, e.at, { origin: 'workspace', kind: 'showed', subject: CATALOGUE[e.op.module].title, before: null, after: null })
+            else if (e.op.op === 'pin') { const i = inst(e.op.instance); if (i) event(index, e.at, { origin: 'workspace', kind: e.op.pinned ? 'pinned' : 'unpinned', subject: CATALOGUE[i.module].title, before: null, after: null }) }
+          }
+        }
+        receipt({ at: e.at, actor: e.source === 'user' ? 'you' : (x.assistant.autoApply as ReadonlyArray<string>).includes(e.op.op) ? 'host' : 'you', module: 'workspace', request: what, verdict: 'applied', reason: p ? ((x.assistant.autoApply as ReadonlyArray<string>).includes(e.op.op) ? 'assistant proposal, applied by policy' : 'accepted assistant proposal') : '' })
         break
       }
+      case 'frame':
+        frameEntry(e)
+        break
       case 'dismissed': {
         const p = proposals.get(e.proposal)
         if (!p || p.status !== 'open') break
         setProposal(e.proposal, { status: 'dismissed' })
+        if (open && p.op.op === 'mount') { declined.add(p.op.module); event(index, e.at, { origin: 'conversation', kind: 'dismissed', subject: p.label, before: null, after: null }) }
         receipt({ at: e.at, actor: 'you', module: 'workspace', request: p.label, verdict: 'dismissed', reason: '' })
         break
       }
     }
   }
+  function frameEntry(e: Extract<Entry, { kind: 'frame' }>) {
+    const what = `lay out ${[...e.options].join(', ')}${e.criteria.length ? ` by ${e.criteria.join(', ')}` : ''}`
+    const p = e.source === 'user' ? null : proposals.get(e.source)
+    if (!open) { receipt({ at: e.at, actor: 'host', module: 'workspace', request: what, verdict: 'refused', reason: 'only open sessions are framed from the conversation' }); return }
+    if (p && p.status !== 'open') { receipt({ at: e.at, actor: 'host', module: 'workspace', request: what, verdict: 'refused', reason: `proposal already ${p.status}` }); return }
+    // Re-checked on every replay: a tampered record cannot add alternatives the person never named.
+    const unnamed = [...e.options, ...e.criteria].filter((l) => !saidBy(l, said))
+    if (unnamed.length) { receipt({ at: e.at, actor: 'host', module: 'workspace', request: what, verdict: 'refused', reason: `not named by you: ${unnamed.join(', ')}` }); if (p) setProposal(p.id, { status: 'refused', reason: 'not named by you' }); return }
+    frame = mergeFrame(frame, { noun: e.noun, options: e.options, criteria: e.criteria })
+    rebuild(e.at)
+    boardRevision++
+    if (p) setProposal(p.id, { status: 'applied' })
+    receipt({ at: e.at, actor: e.source === 'user' ? 'you' : 'host', module: 'workspace', request: what, verdict: 'applied', reason: p ? 'from your words, applied by policy' : '' })
+  }
   const all: Turn[] = [...turns.values()].map((t) => ({ ...t, proposals: t.proposals.flatMap((id) => proposals.get(id) ?? []) }))
-  return { state, turns: all, instances, layoutRevision, receipts, pending: all.find((t) => t.status === 'pending') ?? null, review }
+  return {
+    state, turns: all, instances, layoutRevision, receipts, pending: all.find((t) => t.status === 'pending') ?? null, review,
+    frame, ratings, events, declined: [...declined], boardRevision, said,
+  }
 }

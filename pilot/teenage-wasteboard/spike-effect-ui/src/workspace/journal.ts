@@ -20,6 +20,8 @@ export const HumanDecision = Schema.Union([
   Schema.Struct({ kind: Schema.Literal('fact'), fact: Schema.String, accept: Schema.Boolean }),
   Schema.Struct({ kind: Schema.Literal('adopt-project') }),
   Schema.Struct({ kind: Schema.Literal('task'), task: Schema.String, status: Schema.Literals(['todo', 'doing', 'done']) }),
+  /** Open sessions: a 1–5 rating of one alternative on one criterion (frame keys). `basis` is `you` or the quoted words. */
+  Schema.Struct({ kind: Schema.Literal('rate'), option: Schema.String, criterion: Schema.String, value: Schema.Number, basis: Schema.String }),
 ])
 export type HumanDecision = typeof HumanDecision.Type
 
@@ -28,6 +30,8 @@ export const LayoutOp = Schema.Union([
   Schema.Struct({ op: Schema.Literal('mount'), module: ModuleId, mode: Mode, region: Region }),
   Schema.Struct({ op: Schema.Literal('unmount'), instance: Schema.String }),
   Schema.Struct({ op: Schema.Literal('present'), instance: Schema.String, mode: Mode, region: Region }),
+  /** A pinned instrument is never removed implicitly (by policy or by "let's just talk"); only by the person. */
+  Schema.Struct({ op: Schema.Literal('pin'), instance: Schema.String, pinned: Schema.Boolean }),
 ])
 export type LayoutOp = typeof LayoutOp.Type
 
@@ -57,6 +61,13 @@ export const Entry = Schema.Union([
     source: Schema.String,
   }),
   Schema.Struct({ ...base, kind: Schema.Literal('dismissed'), proposal: Schema.String }),
+  /** Open sessions: alternatives and criteria added to the board, from the person's words. Never removes anything. */
+  Schema.Struct({
+    ...base, kind: Schema.Literal('frame'),
+    noun: Schema.String, options: Schema.Array(Schema.String), criteria: Schema.Array(Schema.String),
+    /** `user` or the proposal id that carried it. */
+    source: Schema.String,
+  }),
 ])
 export type Entry = typeof Entry.Type
 
