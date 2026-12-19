@@ -30,3 +30,13 @@ test('a weight request outside the mandate comes back REFUSED', () =>
     s.childEmit(Comparison, ComparisonEvents.RequestedWeight({ assumption: w.assumption, value: w.max }))
       .expect(Locator.text('REFUSED')).toExist()
   })))
+
+import { Timeline } from '../src/modules/timeline/Timeline.ts'
+import { TimelineEvents } from '../src/modules/timeline/schema.ts'
+
+test('the timeline module is wired to the host: its shift request is refused in the typeface experience', () =>
+  run(Effect.gen(function* () {
+    const s = yield* HtmlScene.make(Experience, props(typeface))
+    s.childEmit(Timeline, TimelineEvents.RequestedShift({ assumption: 'any', value: 2 }))
+      .expect(Locator.text('REFUSED')).toExist()
+  })))

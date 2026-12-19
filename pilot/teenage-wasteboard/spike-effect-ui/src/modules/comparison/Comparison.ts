@@ -31,15 +31,19 @@ export const Comparison = Html.component({
         ...p.weights.map((w) =>
           h.label.class('cmp-fader').children(
             h.span.class('cmp-fader-label').children(w.label.toUpperCase()),
-            h.input
-              .attrs({
-                type: 'range', min: String(w.min), max: String(w.max), step: String(w.step),
-                'aria-label': `Weight for ${w.label}`,
-                'aria-disabled': p.mandate.weigh ? undefined : 'true',
-                'aria-valuetext': `×${w.value}`,
-              })
-              .value(String(w.value))
-              .on('input', ({ value }) => ComparisonMessage.MovedFader({ assumption: w.assumption, value: Number(value) })),
+            // Outside the mandate the fader is not offered: a read-only value, not a control that ignores input.
+            p.mandate.weigh
+              ? h.input
+                  .attrs({
+                    type: 'range', min: String(w.min), max: String(w.max), step: String(w.step),
+                    'aria-label': `Weight for ${w.label}`,
+                    'aria-valuetext': `×${w.value}`,
+                  })
+                  .value(String(w.value))
+                  .on('input', ({ value }) => ComparisonMessage.MovedFader({ assumption: w.assumption, value: Number(value) }))
+              : h.span.class('cmp-fader-fixed').attr('aria-hidden', 'true').children(
+                  ...Array.from({ length: w.max - w.min + 1 }, (_, i) => h.span.class(i + w.min <= w.value ? 'pip on' : 'pip')),
+                ),
             h.span.class('cmp-fader-value').children(`×${w.value}`),
           ),
         ),

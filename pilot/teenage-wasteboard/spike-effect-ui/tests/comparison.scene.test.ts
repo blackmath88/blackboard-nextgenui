@@ -27,5 +27,6 @@ test('without a select mandate the option is text, not a button', () =>
   run(Effect.gen(function* () {
     const s = yield* HtmlScene.make(Comparison, props({ select: false, weigh: false }))
     assert.throws(() => s.expect(HtmlLocator.role('button', { name: 'Harbor' })).toExist())
-    s.expect(HtmlLocator.role('slider', { name: 'Weight for Teach' })).toExist()
+    // Weights are shown, not offered: no slider to move.
+    assert.throws(() => s.expect(HtmlLocator.role('slider', { name: 'Weight for Teach' })).toExist())
   })))

@@ -57,3 +57,53 @@ test('the board is a pure replay of accepted decisions', () => {
   const again = comparisonProps(replay(learning.fixture, s.model.decisions as never), learning.modules.comparison)
   assert.deepEqual(again, board(learning, s))
 })
+
+// ── two modules, one board ──
+import { timelineProps } from '../src/experience/engine.ts'
+const tl = (x: typeof learning, s: { model: { decisions: ReadonlyArray<unknown> } }) =>
+  timelineProps(replay(x.fixture, s.model.decisions as never), x.modules.timeline!)
+
+test('the timeline waits for the comparison: no plan until an option is selected', () => {
+  const s = Story.start(Experience, props(learning))
+  const t = tl(learning, s)
+  assert.equal(t.plan, null)
+  assert.equal(t.unavailable, 'Select an option to see its timeline.')
+})
+
+test('journey turn 3: Lumen goes live 30 Aug (15 days early); the pilot +4 weeks moves it to 27 Sep (13 days late)', () => {
+  const s = Story.start(Experience, props(learning))
+  const lumen = board(learning, s).rows.find((r) => r.label === 'Lumen')!
+  s.send(ExperienceMessage.RequestedSelect({ entity: lumen.entity }))
+  const before = tl(learning, s)
+  assert.equal(before.subjectLabel, 'Lumen')
+  assert.deepEqual([before.plan?.launch.label, before.plan?.marginText, before.plan?.late], ['30 Aug', '15 days early', false])
+  s.send(ExperienceMessage.RequestedShift({ assumption: before.shift!.assumption, value: 4 }))
+  const after = tl(learning, s)
+  assert.deepEqual([after.plan?.launch.label, after.plan?.marginText, after.plan?.late], ['27 Sep', '13 days late', true])
+  assert.equal(after.shift?.value, 4)
+  assert.deepEqual(s.model.receipts.map((r) => [r.module, r.verdict, r.request]), [
+    ['comparison', 'applied', 'select Lumen'],
+    ['timeline', 'applied', 'shift Pilot by 4 weeks'],
+  ])
+})
+
+test('a selection made in the comparison changes what the timeline shows', () => {
+  const s = Story.start(Experience, props(learning))
+  const rows = board(learning, s).rows
+  s.send(ExperienceMessage.RequestedSelect({ entity: rows.find((r) => r.label === 'Lumen')!.entity }))
+  const lumen = tl(learning, s).plan!
+  s.send(ExperienceMessage.RequestedSelect({ entity: rows.find((r) => r.label === 'Harbor')!.entity }))
+  const harbor = tl(learning, s)
+  assert.equal(harbor.subjectLabel, 'Harbor')
+  assert.notDeepEqual(harbor.plan!.bars, lumen.bars)
+})
+
+test('typeface: the timeline is installed read-only; a shift request is refused and the plan is unchanged', () => {
+  const s = Story.start(Experience, props(typeface))
+  s.send(ExperienceMessage.RequestedSelect({ entity: board(typeface, s).rows[0]!.entity }))
+  const before = tl(typeface, s)
+  assert.notEqual(before.plan, null)
+  s.send(ExperienceMessage.RequestedShift({ assumption: before.shift!.assumption, value: before.shift!.max }))
+  assert.deepEqual(tl(typeface, s), before)
+  assert.deepEqual(s.model.receipts.at(-1), { n: 2, module: 'timeline', request: s.model.receipts.at(-1)!.request, verdict: 'refused', reason: "outside the module's mandate" })
+})

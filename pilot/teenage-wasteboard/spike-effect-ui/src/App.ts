@@ -1,4 +1,4 @@
-// The page: the same comparison module installed into two experiences with different mandates.
+// The page: the same modules installed into two experiences with different mandates.
 import { Schema } from 'effect'
 import { UiSchema } from 'effect/ui'
 import { Html } from 'effect/ui/html'
@@ -16,7 +16,7 @@ export const App = Html.component({
     h.main.class('app').children(
       h.header.class('app-head').children(
         h.h1.children('Teenage Wasteboard · Effect UI spike'),
-        h.p.children('One comparison module, two experiences. The module asks; each host decides and leaves a receipt.'),
+        h.p.children('Two modules, two experiences. Modules ask; each host decides by mandate and engine, and leaves a receipt.'),
       ),
       h.div.class('app-grid').children(
         ...experiences.map((x) =>

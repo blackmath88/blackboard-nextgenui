@@ -1,20 +1,23 @@
-// The host. It installs the comparison module, hands it a mandate, and decides every request the module makes.
+// The host. It installs the modules its definition names, hands each a mandate, and decides every request.
 // Accepted requests become decisions (the board replays from them); every request leaves a receipt.
+// Modules never talk to each other: the timeline follows the comparison because both read the same board.
 import { Schema } from 'effect'
 import { UiSchema } from 'effect/ui'
 import { Html } from 'effect/ui/html'
 import { Comparison } from '../modules/comparison/Comparison.ts'
 import { Mandate } from '../modules/comparison/schema.ts'
-import { check, comparisonProps, type Decision, labelOf, replay } from './engine.ts'
+import { Timeline } from '../modules/timeline/Timeline.ts'
+import { TimelineMandate } from '../modules/timeline/schema.ts'
+import { check, comparisonProps, type Decision, labelOf, replay, timelineProps } from './engine.ts'
 
 const DecisionSchema = Schema.Union([
-  Schema.Struct({ kind: Schema.Literal('weight'), assumption: Schema.String, value: Schema.Number }),
+  Schema.Struct({ kind: Schema.Literal('assumption'), assumption: Schema.String, value: Schema.Number }),
   Schema.Struct({ kind: Schema.Literal('select'), entity: Schema.NullOr(Schema.String) }),
 ])
 
 const Receipt = Schema.Struct({
   n: Schema.Number,
-  module: Schema.String,
+  module: Schema.Literals(['comparison', 'timeline']),
   request: Schema.String,
   verdict: Schema.Literals(['applied', 'refused']),
   reason: Schema.String,
@@ -24,19 +27,38 @@ export type Receipt = typeof Receipt.Type
 export const ExperienceMessage = UiSchema.TaggedEnum({
   RequestedWeight: { assumption: Schema.String, value: Schema.Number },
   RequestedSelect: { entity: Schema.NullOr(Schema.String) },
-  FailedComparison: {},
+  RequestedShift: { assumption: Schema.String, value: Schema.Number },
+  FailedModule: { module: Schema.String },
 })
+type Request = Exclude<typeof ExperienceMessage.Type, { readonly _tag: 'FailedModule' }>
 
 export const ExperienceProps = Schema.Struct({
   id: Schema.String,
   purpose: Schema.String,
   fixture: Schema.Unknown,
-  modules: Schema.Struct({ comparison: Mandate }),
+  modules: Schema.Struct({ comparison: Mandate, timeline: Schema.NullOr(TimelineMandate) }),
 })
+type Modules = typeof ExperienceProps.Type['modules']
 
-const describe = (fixture: unknown, decisions: ReadonlyArray<Decision>, d: Decision): string => {
+/** Which module asked, what it would change, and whether its mandate in this experience covers it. */
+const triage = (r: Request, modules: Modules): { module: Receipt['module']; decision: Decision; allowed: boolean } => {
+  switch (r._tag) {
+    case 'RequestedWeight':
+      return { module: 'comparison', decision: { kind: 'assumption', assumption: r.assumption, value: r.value }, allowed: modules.comparison.weigh }
+    case 'RequestedSelect':
+      return { module: 'comparison', decision: { kind: 'select', entity: r.entity }, allowed: modules.comparison.select }
+    case 'RequestedShift':
+      return { module: 'timeline', decision: { kind: 'assumption', assumption: r.assumption, value: r.value }, allowed: modules.timeline?.shift ?? false }
+  }
+}
+
+const describe = (r: Request, fixture: unknown, decisions: ReadonlyArray<Decision>): string => {
   const s = replay(fixture, decisions)
-  return d.kind === 'weight' ? `set ${labelOf(s, d.assumption)} to ×${d.value}` : `select ${labelOf(s, d.entity)}`
+  switch (r._tag) {
+    case 'RequestedWeight': return `set ${labelOf(s, r.assumption)} to ×${r.value}`
+    case 'RequestedSelect': return `select ${labelOf(s, r.entity)}`
+    case 'RequestedShift': return `shift ${labelOf(s, r.assumption)} by ${r.value} weeks`
+  }
 }
 
 export const Experience = Html.component({
@@ -47,30 +69,30 @@ export const Experience = Html.component({
 }).make({
   init: () => ({ decisions: [], receipts: [] }),
   update: ($, msg) => {
-    if (msg._tag === 'FailedComparison') return $.model
-    const d: Decision = msg._tag === 'RequestedWeight'
-      ? { kind: 'weight', assumption: msg.assumption, value: msg.value }
-      : { kind: 'select', entity: msg.entity }
+    if (msg._tag === 'FailedModule') return $.model
     const { decisions, receipts } = $.model
-    const request = describe($.props.fixture, decisions, d)
+    const { module, decision, allowed } = triage(msg, $.props.modules)
     const receipt = (verdict: Receipt['verdict'], reason: string): Receipt =>
-      ({ n: receipts.length + 1, module: 'comparison', request, verdict, reason })
+      ({ n: receipts.length + 1, module, request: describe(msg, $.props.fixture, decisions), verdict, reason })
     // Governance first: the mandate this experience gave the module. Then legality: the engine's own checks.
-    const mandate = $.props.modules.comparison
-    const outOfMandate = d.kind === 'weight' ? !mandate.weigh : !mandate.select
-    if (outOfMandate) return $.evolve({ receipts: [...receipts, receipt('refused', 'outside the module\'s mandate')] })
-    const refusal = check(replay($.props.fixture, decisions), d)
+    if (!allowed) return $.evolve({ receipts: [...receipts, receipt('refused', 'outside the module\'s mandate')] })
+    const refusal = check(replay($.props.fixture, decisions), decision)
     if (refusal !== null) return $.evolve({ receipts: [...receipts, receipt('refused', refusal)] })
-    return $.evolve({ decisions: [...decisions, d], receipts: [...receipts, receipt('applied', '')] })
+    return $.evolve({ decisions: [...decisions, decision], receipts: [...receipts, receipt('applied', '')] })
   },
   view: (h, model) => {
     const p = h.props
     const state = replay(p.fixture, model.decisions)
+    const may = (m: string, rights: ReadonlyArray<string | false>) => `${m}: ${rights.filter(Boolean).join(', ') || 'read only'}`
+    const fallback = (what: string) => () => h.p.attr('role', 'alert').children(`The ${what} could not be shown.`)
     return h.article.class('exp').attr('aria-labelledby', `${p.id}-title`).children(
       h.header.class('exp-head').children(
         h.h2.attr('id', `${p.id}-title`).children(p.purpose),
         h.p.class('exp-mandate').children(
-          `Comparison may: ${[p.modules.comparison.select && 'select', p.modules.comparison.weigh && 'weigh'].filter(Boolean).join(', ') || 'nothing'}`,
+          [
+            may('comparison', [p.modules.comparison.select && 'select', p.modules.comparison.weigh && 'weigh']),
+            p.modules.timeline && may('timeline', [p.modules.timeline.shift && 'shift']),
+          ].filter(Boolean).join(' · '),
         ),
       ),
       Comparison(h, {
@@ -79,9 +101,17 @@ export const Experience = Html.component({
           RequestedWeight: (e) => ExperienceMessage.RequestedWeight({ assumption: e.assumption, value: e.value }),
           RequestedSelect: (e) => ExperienceMessage.RequestedSelect({ entity: e.entity }),
         },
-        onFailure: () => ExperienceMessage.FailedComparison(),
-        fallback: () => h.p.attr('role', 'alert').children('The comparison could not be shown.'),
+        onFailure: () => ExperienceMessage.FailedModule({ module: 'comparison' }),
+        fallback: fallback('comparison'),
       }),
+      p.modules.timeline
+        ? Timeline(h, {
+            props: timelineProps(state, p.modules.timeline),
+            onEmit: { RequestedShift: (e) => ExperienceMessage.RequestedShift({ assumption: e.assumption, value: e.value }) },
+            onFailure: () => ExperienceMessage.FailedModule({ module: 'timeline' }),
+            fallback: fallback('timeline'),
+          })
+        : null,
       h.section.class('exp-receipts').attr('aria-label', 'Receipts').children(
         h.h3.children('RECEIPTS'),
         model.receipts.length === 0
