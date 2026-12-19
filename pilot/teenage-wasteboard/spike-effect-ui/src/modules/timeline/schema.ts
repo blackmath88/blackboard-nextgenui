@@ -46,6 +46,8 @@ export const TimelineProps = Schema.Struct({
   months: Schema.Array(Schema.Struct({ label: Schema.String, week: Schema.Number })),
   shift: Schema.NullOr(Shift),
   mandate: TimelineMandate,
+  /** full: the instrument. compact: a reading (and, for comparison, selection) sized for the conversation. */
+  mode: Schema.Literals(['full', 'compact']),
 })
 export type TimelineProps = typeof TimelineProps.Type
 

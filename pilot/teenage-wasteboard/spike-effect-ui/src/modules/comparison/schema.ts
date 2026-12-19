@@ -35,6 +35,8 @@ export const ComparisonProps = Schema.Struct({
   weights: Schema.Array(Weight),
   rows: Schema.Array(Row),
   mandate: Mandate,
+  /** full: the instrument. compact: a reading (and, for comparison, selection) sized for the conversation. */
+  mode: Schema.Literals(['full', 'compact']),
 })
 export type ComparisonProps = typeof ComparisonProps.Type
 

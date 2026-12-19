@@ -16,7 +16,7 @@ const props: TimelineProps = {
   },
   unavailable: '', spanWeeks: 30, months: [],
   shift: { assumption: 'a5', taskLabel: 'Pilot', value: 0, min: 0, max: 8, step: 1 },
-  mandate: { shift: true },
+  mandate: { shift: true }, mode: 'full' as const,
 }
 
 test('status, dates as text, and a named shift handle that asks the host', () =>
@@ -31,7 +31,7 @@ test('status, dates as text, and a named shift handle that asks the host', () =>
 
 test('without the shift mandate there is no handle to move, only the value', () =>
   run(Effect.gen(function* () {
-    const s = yield* HtmlScene.make(Timeline, { ...props, mandate: { shift: false } })
+    const s = yield* HtmlScene.make(Timeline, { ...props, mandate: { shift: false }, mode: 'full' as const })
     s.expect(HtmlLocator.role('slider', { name: 'Shift Pilot by weeks' })).toBeAbsent()
       .expect(Locator.text('fixed by the host')).toExist()
   })))

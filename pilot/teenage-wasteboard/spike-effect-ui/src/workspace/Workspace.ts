@@ -1,0 +1,268 @@
+// The Workspace host. It owns the journal (the one authoritative record) and nothing else that matters: every module
+// is a controlled view of data derived from it. It decides every request — by the experience's mandates, the engine's
+// checks and the proposal validator — and leaves a receipt. It issues the Ask command and persists the journal.
+// Layout ("Surround"): conversation and left instances in one column, instruments on the right; `inline` instances
+// are placed into the conversation's `attached` slot.
+import { Schema } from 'effect'
+import { Command, UiSchema, type View } from 'effect/ui'
+import { Html } from 'effect/ui/html'
+import { Activity } from '../modules/activity/Activity.ts'
+import { Comparison } from '../modules/comparison/Comparison.ts'
+import { Conversation } from '../modules/conversation/Conversation.ts'
+import type { ConversationProps } from '../modules/conversation/schema.ts'
+import { Decisions } from '../modules/decisions/Decisions.ts'
+import { Evidence } from '../modules/evidence/Evidence.ts'
+import { Summary } from '../modules/summary/Summary.ts'
+import { Tasks } from '../modules/tasks/Tasks.ts'
+import { Timeline } from '../modules/timeline/Timeline.ts'
+import * as A from './actions.ts'
+import { Ask, AskResult } from './Ask.ts'
+import { CATALOGUE } from './catalogue.ts'
+import { derive } from './derive.ts'
+import { EXPERIENCES, experienceById } from './experiences.ts'
+import { Entry, HumanDecision, LayoutOp, ModuleId, type Region } from './journal.ts'
+import * as P from './props.ts'
+import { Save } from './store.ts'
+import type { Instance } from './validate.ts'
+
+export const WorkspaceProps = Schema.Struct({
+  experience: Schema.String,
+  initial: Schema.Array(Entry),
+  notice: Schema.String,
+  assistantLabel: Schema.String,
+})
+
+export const WorkspaceMessage = UiSchema.TaggedEnum({
+  RequestedSend: { question: Schema.String, excluded: Schema.Array(Schema.String) },
+  RequestedCancel: {},
+  RequestedProposal: { id: Schema.String, accept: Schema.Boolean },
+  RequestedProposals: { ids: Schema.Array(Schema.String) },
+  Received: { result: AskResult },
+  Decided: { by: ModuleId, decision: HumanDecision },
+  ChangedLayout: { op: LayoutOp },
+  PickedSubject: { instance: Schema.String, subject: Schema.String },
+  PickedAdd: { module: Schema.String },
+  ClickedAdd: {},
+  ClickedReset: {},
+  ConfirmedReset: { confirm: Schema.Boolean },
+  FailedModule: { instance: Schema.String },
+})
+type Msg = typeof WorkspaceMessage.Type
+
+export const Workspace = Html.component({
+  name: 'Workspace',
+  props: WorkspaceProps,
+  model: Schema.Struct({
+    journal: Schema.Array(Entry),
+    /** Presentation only (not journaled): which option each evidence instance inspects. */
+    subjects: Schema.Record(Schema.String, Schema.String),
+    adding: Schema.String,
+    confirmReset: Schema.Boolean,
+    failed: Schema.Array(Schema.String),
+  }),
+  message: WorkspaceMessage,
+}).make({
+  init: ({ props }) => ({ journal: props.initial, subjects: {}, adding: '', confirmReset: false, failed: [] }),
+  update: ($, msg) => {
+    const x = experienceById($.props.experience)
+    const j = $.model.journal
+    const save = (next: ReadonlyArray<Entry>) => Save.make({ experience: x.id, journal: next }).pipe(Command.asNoop)
+    const commit = (next: ReadonlyArray<Entry>) => (next === j ? $.model : $.evolve({ journal: () => next }).run(save(next)))
+    const pending = () => derive(x, j).pending
+    switch (msg._tag) {
+      case 'RequestedSend': {
+        const a = A.ask(x, j, msg.question, msg.excluded)
+        if (!a) return $.model
+        const next = [...j, a.entry]
+        return $.evolve({ journal: () => next }).run(save(next)).run(
+          Ask.make({ request: a.request }).pipe(Command.map((result) => WorkspaceMessage.Received({ result }))),
+        )
+      }
+      case 'RequestedCancel': {
+        const p = pending()
+        if (!p) return $.model
+        const next = [...j, A.cancelled(j, p.requestId)]
+        return $.evolve({ journal: () => next }).run(save(next)).run(Command.interrupt(Ask))
+      }
+      case 'Received': {
+        const r = msg.result
+        let next: ReadonlyArray<Entry> = [...j, r.ok ? A.reply(j, r.requestId, r.raw) : A.failed(j, r.requestId, r.failure, r.message)]
+        if (r.ok) for (const id of A.autoApplicable(x, next, r.requestId)) { const e = A.acceptProposal(x, next, id); if (e) next = [...next, e] }
+        return commit(next)
+      }
+      case 'RequestedProposal': {
+        const e = msg.accept ? A.acceptProposal(x, j, msg.id) : A.dismissed(j, msg.id)
+        return e ? commit([...j, e]) : $.model
+      }
+      case 'RequestedProposals':
+        return commit(A.applyAll(j, msg.ids.map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(x, jj, id))))
+      case 'Decided':
+        return commit([...j, A.human(j, msg.by, msg.decision)])
+      case 'ChangedLayout': {
+        const d = derive(x, j)
+        let next: ReadonlyArray<Entry> = j
+        // Closing the conversation while it waits cancels the request: the answer would have nowhere to land.
+        const closingConversation = msg.op.op === 'unmount' && d.instances.find((i) => i.id === (msg.op as { instance: string }).instance)?.module === 'conversation'
+        if (closingConversation && d.pending) next = [...next, A.cancelled(next, d.pending.requestId)]
+        next = [...next, A.layout(next, msg.op)]
+        const t = $.evolve({ journal: () => next }).run(save(next))
+        return closingConversation && d.pending ? t.run(Command.interrupt(Ask)) : t
+      }
+      case 'PickedSubject':
+        return $.evolve({ subjects: (s) => ({ ...s, [msg.instance]: msg.subject }) })
+      case 'PickedAdd':
+        return $.evolve({ adding: () => msg.module })
+      case 'ClickedAdd': {
+        const m = $.model.adding as ModuleId
+        if (!x.modules.includes(m)) return $.model
+        const region = CATALOGUE[m].regions[0]!
+        return $.evolve({ adding: () => '', journal: () => [...j, A.layout(j, { op: 'mount', module: m, mode: 'full', region })] }).run(save([...j, A.layout(j, { op: 'mount', module: m, mode: 'full', region })]))
+      }
+      case 'ClickedReset':
+        return $.evolve({ confirmReset: () => true })
+      case 'ConfirmedReset':
+        return msg.confirm
+          ? $.evolve({ confirmReset: () => false, journal: () => [], subjects: () => ({}), failed: () => [] }).run(save([])).run(Command.interrupt(Ask))
+          : $.evolve({ confirmReset: () => false })
+      case 'FailedModule':
+        return $.evolve({ failed: (f) => (f.includes(msg.instance) ? f : [...f, msg.instance]) })
+    }
+  },
+  view: (h, model) => {
+    const x = experienceById(h.props.experience)
+    const d = derive(x, model.journal)
+    const decided = (by: ModuleId) => (decision: typeof HumanDecision.Type): Msg => WorkspaceMessage.Decided({ by, decision })
+    const layout = (op: typeof LayoutOp.Type): Msg => WorkspaceMessage.ChangedLayout({ op })
+    const fallback = (title: string) => () => h.p.class('mod-fail').attr('role', 'alert').children(`${title} stopped working. The rest of the workspace is unaffected.`)
+
+    const body = (i: Instance) => {
+      const common = { key: i.id, onFailure: () => WorkspaceMessage.FailedModule({ instance: i.id }), fallback: fallback(CATALOGUE[i.module].title) }
+      switch (i.module) {
+        case 'conversation': return null // placed separately (it carries the slot)
+        case 'comparison': return Comparison(h, { ...common, props: P.comparisonProps(x, d, i.mode), onEmit: {
+          RequestedWeight: (e) => decided('comparison')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
+          RequestedSelect: (e) => decided('comparison')({ kind: 'select', entity: e.entity }),
+        } })
+        case 'timeline': return Timeline(h, { ...common, props: P.timelineProps(x, d, i.mode), onEmit: {
+          RequestedShift: (e) => decided('timeline')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
+        } })
+        case 'decisions': return Decisions(h, { ...common, props: P.decisionsProps(x, d, i.mode), onEmit: {
+          RequestedDecision: (e) => decided('decisions')({ kind: 'decision', decision: e.decision, accept: e.accept }),
+        } })
+        case 'evidence': return Evidence(h, { ...common, props: P.evidenceProps(x, d, i.mode, model.subjects[i.id] ?? null), onEmit: {
+          RequestedSubject: (e) => WorkspaceMessage.PickedSubject({ instance: i.id, subject: e.subject }),
+          RequestedFact: (e) => decided('evidence')({ kind: 'fact', fact: e.fact, accept: e.accept }),
+        } })
+        case 'tasks': return Tasks(h, { ...common, props: P.tasksProps(x, d, i.mode), onEmit: {
+          RequestedAdopt: () => decided('tasks')({ kind: 'adopt-project' }),
+          RequestedMove: (e) => decided('tasks')({ kind: 'task', task: e.task, status: e.status }),
+        } })
+        case 'summary': return Summary(h, { ...common, props: P.summaryProps(x, d, i.mode) })
+        case 'activity': return Activity(h, { ...common, props: P.activityProps(d, i.mode) })
+      }
+    }
+
+    // The same LayoutOp vocabulary as the assistant's proposals; here the user is the source.
+    const chrome = (i: Instance) => {
+      const c = CATALOGUE[i.module]
+      const move = (region: Region, label: string) =>
+        c.regions.includes(region) && i.region !== region
+          ? h.button.attrs({ type: 'button', 'aria-label': `Move ${c.title} ${label}` }).on('click', layout({ op: 'present', instance: i.id, mode: i.mode, region })).children(label === 'into the conversation' ? 'IN CHAT' : label === 'left' ? '◀' : '▶')
+          : null
+      return h.div.class('inst-bar').children(
+        h.span.class('inst-title').children(c.title.toUpperCase()),
+        h.span.class('inst-id').children(i.id),
+        h.span.class('inst-tools').children(
+          c.modes.length > 1
+            ? h.button.attrs({ type: 'button', 'aria-pressed': `${i.mode === 'compact'}`, 'aria-label': `Compact ${c.title}` }).on('click', layout({ op: 'present', instance: i.id, mode: i.mode === 'full' ? 'compact' : 'full', region: i.region })).children(i.mode === 'full' ? 'COMPACT' : 'FULL')
+            : null,
+          move('left', 'left'), move('inline', 'into the conversation'), move('right', 'right'),
+          h.button.attrs({ type: 'button', 'aria-label': `Remove ${c.title}` }).on('click', layout({ op: 'unmount', instance: i.id })).children('×'),
+        ),
+      )
+    }
+    const placed = (i: Instance) => h.div.key(i.id).class(`inst inst-${i.module} is-${i.mode}`).children(chrome(i), body(i))
+
+    const conv = d.instances.find((i) => i.module === 'conversation')
+    const convProps: ConversationProps = P.conversationProps(x, d, conv?.mode ?? 'full', h.props.assistantLabel)
+    const left = d.instances.filter((i) => i.region === 'left' && i.module !== 'conversation')
+    const right = d.instances.filter((i) => i.region === 'right' && i.module !== 'conversation')
+    const inline = d.instances.filter((i) => i.region === 'inline')
+    const attached = (inline.length ? h.div.class('cv-attached').children(...inline.map(placed)) : null) as View.Input<Msg, never>
+    const addable = x.modules.filter((m) => m !== 'conversation' && !d.instances.some((i) => i.module === m))
+    const params = (experience: string) => `?experience=${experience}`
+
+    return h.div.class(`ws ${right.length ? 'has-right' : 'no-right'}`).children(
+      h.header.class('ws-bar').children(
+        h.span.class('ws-brand').children('TEENAGE WASTEBOARD'),
+        h.nav.class('ws-exp').attr('aria-label', 'Experiences').children(
+          ...EXPERIENCES.map((e) => h.a.key(e.id).attrs({ href: params(e.id), 'aria-current': e.id === x.id ? 'page' : 'false' }).children(e.title)),
+        ),
+        h.nav.class('ws-views').attr('aria-label', 'Views').children(
+          h.a.attrs({ href: `?view=scales` }).children('Scales'),
+          h.a.attrs({ href: `?view=matrix` }).children('Matrix'),
+          h.a.attrs({ href: `?app=comparison&experience=${x.id}` }).children('Comparison app'),
+        ),
+      ),
+      h.p.class('ws-purpose').children(x.purpose),
+      h.props.notice ? h.p.class('ws-notice').attr('role', 'status').children(h.props.notice) : null,
+      h.main.class('ws-grid').children(
+        h.div.class('ws-col ws-left').children(
+          conv
+            ? h.div.key(conv.id).class(`inst inst-conversation is-${conv.mode}`).children(
+                h.div.class('inst-bar').children(
+                  h.span.class('inst-title').children('CONVERSATION'),
+                  h.span.class('inst-id').children(conv.id),
+                  h.span.class('inst-tools').children(
+                    h.button.attrs({ type: 'button', 'aria-label': 'Close the conversation' }).on('click', layout({ op: 'unmount', instance: conv.id })).children('×'),
+                  ),
+                ),
+                Conversation(h, {
+                  key: conv.id,
+                  props: convProps,
+                  onEmit: {
+                    RequestedSend: (e) => WorkspaceMessage.RequestedSend({ question: e.question, excluded: e.excluded }),
+                    RequestedCancel: () => WorkspaceMessage.RequestedCancel(),
+                    RequestedProposal: (e) => WorkspaceMessage.RequestedProposal({ id: e.id, accept: e.accept }),
+                    RequestedProposals: (e) => WorkspaceMessage.RequestedProposals({ ids: e.ids }),
+                  },
+                  onFailure: () => WorkspaceMessage.FailedModule({ instance: conv.id }),
+                  fallback: fallback('Conversation'),
+                  // TS2589 ("excessively deep") when slot content is typed against this host's message union; see README findings.
+                  slots: { attached: attached as never },
+                }),
+              )
+            : h.div.class('ws-reopen').children(
+                h.p.children('The conversation is closed. Its transcript is kept in the record.'),
+                h.button.attrs({ type: 'button' }).on('click', layout({ op: 'mount', module: 'conversation', mode: 'full', region: 'left' })).children('Reopen conversation'),
+                ...inline.map(placed),
+              ),
+          ...left.map(placed),
+        ),
+        right.length ? h.div.class('ws-col ws-right').children(...right.map(placed)) : null,
+      ),
+      h.footer.class('ws-foot').children(
+        h.span.children(`ASSISTANT ${h.props.assistantLabel}`),
+        h.span.children(`BOARD rev ${d.state.revision}`),
+        h.span.children(`LAYOUT rev ${d.layoutRevision}`),
+        h.span.children(`RECORD ${model.journal.length} entries`),
+        addable.length
+          ? h.span.class('ws-add').children(
+              h.select.attrs({ 'aria-label': 'Add a module' }).value(model.adding).on('change', ({ value }) => WorkspaceMessage.PickedAdd({ module: value })).children(
+                h.option.attrs({ value: '' }).children('Add module…'),
+                ...addable.map((m) => h.option.key(m).attrs({ value: m }).children(CATALOGUE[m].title)),
+              ),
+              h.button.attrs({ type: 'button' }).disabled(model.adding === '').on('click', WorkspaceMessage.ClickedAdd()).children('Add'),
+            )
+          : null,
+        model.confirmReset
+          ? h.span.class('ws-reset').children(
+              'Clear this experience\'s saved record?',
+              h.button.attrs({ type: 'button' }).on('click', WorkspaceMessage.ConfirmedReset({ confirm: true })).children('Clear'),
+              h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ConfirmedReset({ confirm: false })).children('Keep'),
+            )
+          : h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ClickedReset()).children('Reset'),
+      ),
+    )
+  },
+})

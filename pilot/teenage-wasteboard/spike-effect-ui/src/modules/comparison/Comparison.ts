@@ -26,6 +26,22 @@ export const Comparison = Html.component({
   view: (h, model) => {
     const p = h.props
     const top = Math.max(1, ...p.rows.map((r) => r.value))
+    if (p.mode === 'compact')
+      return h.section.class('cmp cmp-compact').attr('aria-label', `${p.optionNoun} comparison, compact`).children(
+        h.ol.class('cmp-mini').children(
+          ...p.rows.map((r) =>
+            h.li.key(r.entity).class(r.selected ? 'is-selected' : '').children(
+              h.span.class('cmp-mini-rank').children(String(r.rank)),
+              p.mandate.select
+                ? h.button.attrs({ type: 'button', 'aria-pressed': `${r.selected}` }).on('click', ComparisonMessage.ClickedOption({ entity: r.entity })).children(r.label)
+                : h.span.class('cmp-mini-name').children(r.label),
+              h.span.class('cmp-bar').attr('style', `--w:${(100 * r.value) / top}%`),
+              h.strong.children(String(r.value)),
+            ),
+          ),
+        ),
+        h.p.class('cmp-mini-weights').children(p.weights.filter((w) => w.value !== 1).map((w) => `${w.label} ×${w.value}`).join(' · ') || 'Equal weights'),
+      )
     return h.section.class('cmp').attr('aria-label', `${p.optionNoun} comparison`).children(
       h.div.class('cmp-weights').attr('role', 'group').attr('aria-label', 'Weights').children(
         ...p.weights.map((w) =>

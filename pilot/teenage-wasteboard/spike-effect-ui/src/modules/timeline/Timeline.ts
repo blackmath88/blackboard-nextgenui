@@ -22,6 +22,19 @@ export const Timeline = Html.component({
   view: (h) => {
     const p = h.props
     const plan = p.plan
+    if (p.mode === 'compact')
+      return h.section.class('tl tl-compact').attr('aria-label', 'Timeline, compact').children(
+        h.span.class('tl-subject').children(p.subjectLabel.toUpperCase()),
+        plan
+          ? h.span.class(plan.late ? 'tl-margin is-late' : 'tl-margin').attr('role', 'status').children(`Go-live ${plan.launch.label} · ${plan.marginText}`)
+          : h.span.class('tl-empty').children(p.unavailable),
+        plan
+          ? h.span.class('tl-strip').attr('aria-hidden', 'true').children(
+              ...plan.bars.map((b) => h.span.key(b.task).class(b.critical ? 'is-critical' : '').attr('style', `left:${pct(b.startWeek, p.spanWeeks)};width:${pct(b.endWeek - b.startWeek, p.spanWeeks)}`)),
+              h.span.class('tl-strip-deadline').attr('style', `left:${pct(plan.deadline.week, p.spanWeeks)}`),
+            )
+          : null,
+      )
     return h.section.class('tl').attr('aria-label', 'Timeline').children(
       h.header.class('tl-head').children(
         h.span.class('tl-subject').children(p.subjectLabel.toUpperCase()),
