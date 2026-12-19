@@ -1,3 +1,11 @@
+# Integration handoff · 19 December 2026
+
+Prepared for review from main `2439850` and the retired-01B checkpoint `f7fe1e1`. [Inventory](consolidation/INVENTORY.md) records the inputs. [Decisions](consolidation/DECISIONS.md) separates the product, migration reference and optional fixture work. [Verification](consolidation/VERIFICATION.md) records evidence and limitations. Next, compare the latest Mission 01C work against the pin before the [operator steps](consolidation/CLEANUP-PLAN.md). No merge or deletion authorized by this document.
+
+Development Practice v0.1 working draft at `8a416833d269475653861964984cb8cfb6aa37c1` was advisory. Applied the baseline, decision ledger, prototype profile and review method to source comparison, isolated synthetic checks and evidence reporting. Blackboard's own instructions govern the implementation. No external promotion or change of mission.
+
+---
+
 # Experience 01 — persistent generative design conversation, 2026-11-29
 
 Branch `fable/persistent-experience-01`, draft PR (see below); base `codex/studio-integration-02@2b61100` (PR #20, studio source `2d146c2`). Separate clones: Mac `~/Developer/blackboard-exp01`, linuc `~/Projects/mcp/.lab/blackboard-experience-01`. PR #20's worktree (uncommitted follow-up harness edits) and `blackboard.service` were not touched. No merge, inference, UniBas or deployment.
