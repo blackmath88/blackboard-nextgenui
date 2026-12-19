@@ -8,9 +8,12 @@
   },
   "scripts": {
     "dev": "../node_modules/.bin/vite --host 127.0.0.1 --port 4342 --strictPort",
-    "check": "../node_modules/.bin/tsc -p . --noEmit && node --test 'tests/*.test.ts' && ../node_modules/.bin/vite build"
+    "check": "../node_modules/.bin/tsc -p tsconfig.tests.json --noEmit && node --test 'tests/*.test.ts' && ../node_modules/.bin/vite build"
   },
   "dependencies": {
     "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
   }
 }

@@ -14,6 +14,7 @@ const props = (mandate: ComparisonProps['mandate']): ComparisonProps => ({
     { entity: 'e2', label: 'Lumen', rank: 2, value: 70, equalValue: 70, scores: [{ criterion: 'c1', value: 5 }], selected: true },
   ],
   mandate,
+  mode: 'full',
 })
 
 test('a fader move becomes a weight request; the prop is untouched', () => {

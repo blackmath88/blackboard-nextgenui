@@ -3,6 +3,7 @@
 // checks and the proposal validator — and leaves a receipt. It issues the Ask command and persists the journal.
 // Layout ("Surround"): conversation and left instances in one column, instruments on the right; `inline` instances
 // are placed into the conversation's `attached` slot.
+import { slotContent } from './slot.ts'
 import { Schema } from 'effect'
 import { Command, UiSchema, type View } from 'effect/ui'
 import { Html } from 'effect/ui/html'
@@ -193,7 +194,7 @@ export const Workspace = Html.component({
     const left = d.instances.filter((i) => i.region === 'left' && i.module !== 'conversation')
     const right = d.instances.filter((i) => i.region === 'right' && i.module !== 'conversation')
     const inline = d.instances.filter((i) => i.region === 'inline')
-    const attached = (inline.length ? h.div.class('cv-attached').children(...inline.map(placed)) : null) as View.Input<Msg, never>
+    const attached: View.Content<Msg, never> | null = inline.length ? h.div.class('cv-attached').children(...inline.map(placed)) : null
     const addable = x.modules.filter((m) => m !== 'conversation' && !d.instances.some((i) => i.module === m))
     const params = (experience: string) => `?experience=${experience}`
 
@@ -233,8 +234,7 @@ export const Workspace = Html.component({
                   },
                   onFailure: () => WorkspaceMessage.FailedModule({ instance: conv.id }),
                   fallback: fallback('Conversation'),
-                  // TS2589 ("excessively deep") when slot content is typed against this host's message union; see README findings.
-                  slots: { attached: attached as never },
+                  slots: { attached: slotContent<Msg>(attached) },
                 }),
               )
             : h.div.class('ws-reopen').children(

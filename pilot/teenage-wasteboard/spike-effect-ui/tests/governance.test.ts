@@ -72,6 +72,7 @@ test('stale decision: a proposal accepted twice applies once; a forged re-applic
   const p = derive(tech, j).turns[0]!.proposals[0]!
   j = [...j, A.acceptProposal(tech, j, p.id)!]
   assert.equal(A.acceptProposal(tech, j, p.id), null)
+  // Deliberately forged: re-applies an already-applied proposal (the cast builds an entry no host would).
   const forged = [...j, A.layout(j, p.op as never, p.id)]
   assert.match(derive(tech, forged).receipts.at(-1)!.reason, /already applied/)
   assert.equal(derive(tech, forged).instances.length, 2)

@@ -1,5 +1,6 @@
 // Tasks, summary and activity as a user meets them.
 import { test } from 'node:test'
+import { run } from './support.ts'
 import { Effect } from 'effect'
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
 import { Locator } from 'effect/ui/testing'
@@ -7,7 +8,6 @@ import { Activity } from '../src/modules/activity/Activity.ts'
 import { Summary } from '../src/modules/summary/Summary.ts'
 import { Tasks, TasksEvents } from '../src/modules/tasks/Tasks.ts'
 
-const run = (eff: Effect.Effect<unknown, unknown, never>) => Effect.runPromise(Effect.scoped(eff as never))
 const cards = [{ id: 't1', title: 'Request trial access', status: 'todo' as const, fromMessage: 'rep-5' }]
 
 test('a drafted project is adopted by an explicit request; cards move only once adopted', () =>

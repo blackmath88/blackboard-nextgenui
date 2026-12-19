@@ -1,6 +1,7 @@
 // What a user (and a screen reader) meets: controls by role and name, and what the mandate hides.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { run } from './support.ts'
 import { Effect } from 'effect'
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
 import { Comparison } from '../src/modules/comparison/Comparison.ts'
@@ -12,8 +13,8 @@ const props = (mandate: ComparisonProps['mandate']): ComparisonProps => ({
   weights: [{ assumption: 'a1', label: 'Teach', value: 1, min: 0, max: 3, step: 1 }],
   rows: [{ entity: 'e1', label: 'Harbor', rank: 1, value: 75, equalValue: 70, scores: [{ criterion: 'c1', value: 4 }], selected: false }],
   mandate,
+  mode: 'full',
 })
-const run = (eff: Effect.Effect<unknown, unknown, never>) => Effect.runPromise(Effect.scoped(eff as never))
 
 test('pressing an option asks the host to select it', () =>
   run(Effect.gen(function* () {

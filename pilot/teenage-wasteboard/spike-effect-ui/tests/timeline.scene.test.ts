@@ -1,12 +1,12 @@
 // What a user meets in the timeline: the status line, the bars as text, the named handle.
 import { test } from 'node:test'
+import { run } from './support.ts'
 import { Effect } from 'effect'
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
 import { Locator } from 'effect/ui/testing'
 import { Timeline } from '../src/modules/timeline/Timeline.ts'
 import { TimelineEvents, type TimelineProps } from '../src/modules/timeline/schema.ts'
 
-const run = (eff: Effect.Effect<unknown, unknown, never>) => Effect.runPromise(Effect.scoped(eff as never))
 const props: TimelineProps = {
   subjectLabel: 'Lumen',
   plan: {

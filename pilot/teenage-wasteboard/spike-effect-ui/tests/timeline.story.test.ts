@@ -21,6 +21,7 @@ const props = (shift: boolean, withPlan = true): TimelineProps => ({
   months: [],
   shift: withPlan ? { assumption: 'a5', taskLabel: 'Pilot', value: 0, min: 0, max: 8, step: 1 } : null,
   mandate: { shift },
+  mode: 'full',
 })
 
 test('moving the handle requests a shift; the value stays the host\'s', () => {

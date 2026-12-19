@@ -1,6 +1,7 @@
 // The host wired to its modules: Ask is issued by the host, resolved here by hand; cancel interrupts it; an instance
 // moved "in chat" is rendered inside the conversation's slot.
 import { test } from 'node:test'
+import { run } from './support.ts'
 import assert from 'node:assert/strict'
 import { Effect } from 'effect'
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
@@ -14,7 +15,6 @@ import { Workspace } from '../src/workspace/Workspace.ts'
 import { Conversation } from '../src/modules/conversation/Conversation.ts'
 import { ConversationEvents } from '../src/modules/conversation/schema.ts'
 
-const run = (eff: Effect.Effect<unknown, unknown, never>) => Effect.runPromise(Effect.scoped(eff as never))
 const x = experienceById('technology-selection')
 const props = { experience: x.id, initial: [], notice: '', assistantLabel: 'replay' }
 const Q = 'Help me choose a learning platform.'

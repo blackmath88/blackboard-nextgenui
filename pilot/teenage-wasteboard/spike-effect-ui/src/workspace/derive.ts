@@ -110,11 +110,13 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
   const mounts: Partial<Record<ModuleId, number>> = { conversation: 1 }
   let layoutRevision = 0
   let review: string | null = null
-  const turns = new Map<string, Turn>()
+  // While replaying, a turn holds proposal ids; proposals keep changing status until the end, then are resolved.
+  type Draft = Omit<Turn, 'proposals'> & { readonly proposals: ReadonlyArray<string> }
+  const turns = new Map<string, Draft>()
   const proposals = new Map<string, Proposal>()
   const receipts: Receipt[] = []
   const receipt = (r: Omit<Receipt, 'n'>) => receipts.push({ ...r, n: receipts.length + 1 })
-  const setTurn = (id: string, patch: Partial<Turn>) => { const t = turns.get(id); if (t) turns.set(id, { ...t, ...patch }) }
+  const setTurn = (id: string, patch: Partial<Draft>) => { const t = turns.get(id); if (t) turns.set(id, { ...t, ...patch }) }
   const setProposal = (id: string, patch: Partial<Proposal>) => { const p = proposals.get(id); if (p) proposals.set(id, { ...p, ...patch }) }
   const pendingTurn = () => [...turns.values()].find((t) => t.status === 'pending') ?? null
 
@@ -201,7 +203,7 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
           proposals.set(p.id, p)
           receipt({ at: e.at, actor: 'assistant', module: 'workspace', request: p.label, verdict: p.status === 'refused' ? 'refused' : 'proposed', reason: p.reason })
         }
-        setTurn(t.requestId, { status: 'applied', prose: r.outcome.prose, suggestions: r.outcome.suggestions, minted: r.outcome.minted, proposals: ps.map((p) => p.id) as never })
+        setTurn(t.requestId, { status: 'applied', prose: r.outcome.prose, suggestions: r.outcome.suggestions, minted: r.outcome.minted, proposals: ps.map((p) => p.id) })
         receipt({ at: e.at, actor: 'assistant', module: 'conversation', request: `answer "${t.question}"`, verdict: 'applied', reason: '' })
         break
       }
@@ -244,6 +246,6 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
       }
     }
   }
-  const all = [...turns.values()].map((t) => ({ ...t, proposals: (t.proposals as unknown as string[]).map((id) => proposals.get(id)!).filter(Boolean) }))
+  const all: Turn[] = [...turns.values()].map((t) => ({ ...t, proposals: t.proposals.flatMap((id) => proposals.get(id) ?? []) }))
   return { state, turns: all, instances, layoutRevision, receipts, pending: all.find((t) => t.status === 'pending') ?? null, review }
 }

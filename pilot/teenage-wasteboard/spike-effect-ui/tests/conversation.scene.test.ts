@@ -1,12 +1,12 @@
 // What a user meets: the log, proposals with their verdicts, a refusal that says nothing changed, keyboard send.
 import { test } from 'node:test'
+import { run } from './support.ts'
 import { Effect } from 'effect'
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
 import { Locator } from 'effect/ui/testing'
 import { Conversation } from '../src/modules/conversation/Conversation.ts'
 import { ConversationEvents, type ConversationProps } from '../src/modules/conversation/schema.ts'
 
-const run = (eff: Effect.Effect<unknown, unknown, never>) => Effect.runPromise(Effect.scoped(eff as never))
 const base: ConversationProps = {
   turns: [
     { requestId: 'req-1', question: 'Compare', status: 'applied', prose: 'Here is the comparison.', detail: '', failure: '', excludedCount: 0, proposals: [
