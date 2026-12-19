@@ -140,3 +140,15 @@ body { background: transparent; color: var(--ink); }
   .ws .cmp-seg.is-rate { display: table-cell; } .ws-open .cmp-crit { display: table-cell; font-size: 9px; }
   .ws .inst:not(.inst-conversation) { overflow-x: auto; }
 }
+
+/* 01D · undo list and remove control: quiet until needed, same plate vocabulary. */
+.est-changes { padding: 0 16px 12px; }
+.est-changes ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.est-changes li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--ink-2, #3a3f45); }
+.est-changes li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.est-changes button, .cmp-remove button { font: 10px var(--mono); letter-spacing: .08em; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--plate-3); background: var(--cap); color: var(--navy); cursor: pointer; }
+.cmp-remove { width: 1%; text-align: right; }
+.cmp-remove button { padding: 2px 6px; opacity: .45; transition: opacity .15s; }
+.cmp-row:hover .cmp-remove button, .cmp-remove button:focus-visible { opacity: 1; }
+@media (hover: none) { .cmp-remove button { opacity: .8; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

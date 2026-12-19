@@ -27,7 +27,7 @@ export const Row = Schema.Struct({
 export type Row = typeof Row.Type
 
 /** What the host lets this instance ask for. The module hides what it may not ask; the host still enforces. */
-export const Mandate = Schema.Struct({ select: Schema.Boolean, weigh: Schema.Boolean, rate: Schema.optionalKey(Schema.Boolean) })
+export const Mandate = Schema.Struct({ select: Schema.Boolean, weigh: Schema.Boolean, rate: Schema.optionalKey(Schema.Boolean), remove: Schema.optionalKey(Schema.Boolean) })
 export type Mandate = typeof Mandate.Type
 
 export const ComparisonProps = Schema.Struct({
@@ -50,6 +50,7 @@ export const ComparisonMessage = UiSchema.TaggedEnum({
   ClickedRating: { entity: Schema.String, criterion: Schema.String, value: Schema.Number },
   ClickedOption: { entity: Schema.String },
   HoveredOption: { entity: Schema.NullOr(Schema.String) },
+  ClickedRemove: { entity: Schema.String },
 })
 
 // Events are requests to the host. The module never applies them itself: weights and selection are controlled props.
@@ -57,4 +58,6 @@ export const ComparisonEvents = UiSchema.TaggedEnum({
   RequestedWeight: { assumption: Schema.String, value: Schema.Number },
   RequestedSelect: { entity: Schema.NullOr(Schema.String) },
   RequestedRate: { entity: Schema.String, criterion: Schema.String, value: Schema.Number },
+  /** Remove an alternative (open sessions, under the `remove` mandate). */
+  RequestedRemove: { entity: Schema.String },
 })

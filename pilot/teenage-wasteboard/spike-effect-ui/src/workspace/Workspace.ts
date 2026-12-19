@@ -43,6 +43,8 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   Decided: { by: ModuleId, decision: HumanDecision },
   /** A rating cell pressed in an open session's comparison: engine ids, mapped to the frame here. */
   Rated: { entity: Schema.String, criterion: Schema.String, value: Schema.Number },
+  Removed: { entity: Schema.String },
+  Reverted: { event: Schema.String },
   ChangedLayout: { op: LayoutOp },
   PickedSubject: { instance: Schema.String, subject: Schema.String },
   PickedAdd: { module: Schema.String },
@@ -117,6 +119,15 @@ export const Workspace = Html.component({
         if (!o || !c) return $.model
         return commit([...j, A.human(j, 'comparison', { kind: 'rate', option: o.key, criterion: c.key, value: msg.value, basis: 'you' })])
       }
+      case 'Removed': {
+        const d = derive(x, j)
+        const o = d.frame?.options.find((f) => f.label === B.labelOf(d.state, msg.entity))
+        return o ? commit([...j, A.drop(j, o.key)]) : $.model
+      }
+      case 'Reverted': {
+        const e = A.revertEntry(x, j, msg.event)
+        return e ? commit([...j, e]) : $.model
+      }
       case 'ChangedLayout': {
         const d = derive(x, j)
         let next: ReadonlyArray<Entry> = j
@@ -163,6 +174,7 @@ export const Workspace = Html.component({
           RequestedWeight: (e) => decided('comparison')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
           RequestedSelect: (e) => decided('comparison')({ kind: 'select', entity: e.entity }),
           RequestedRate: (e) => WorkspaceMessage.Rated({ entity: e.entity, criterion: e.criterion, value: e.value }),
+          RequestedRemove: (e) => WorkspaceMessage.Removed({ entity: e.entity }),
         } })
         case 'timeline': return Timeline(h, { ...common, props: open ? P.openTimelineProps(x, d, i.mode) : P.timelineProps(x, d, i.mode), onEmit: {
           RequestedShift: (e) => decided('timeline')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
@@ -249,6 +261,8 @@ export const Workspace = Html.component({
       const chosen = B.selected(d.state)
       const weighted = data.weights.filter((w) => w.value !== 1)
       const putAway = d.away.filter((m) => !d.instances.some((i) => i.module === m))
+      // The last few board changes that can be undone (newest first). Undo is a new change; history is never rewritten.
+      const recentChanges = d.events.filter((e) => (e.kind === 'weight' || e.kind === 'rating') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed').slice(-3).reverse()
       return h.section.key('established').class('inst est').attr('aria-label', 'Established').children(
         h.div.class('inst-bar').children(h.span.class('inst-title').children('ESTABLISHED'), h.span.class('inst-id').children(`rev ${d.state.revision}`)),
         h.dl.class('est-list').children(
@@ -258,6 +272,15 @@ export const Workspace = Html.component({
           h.dt.children('RATINGS'), h.dd.children(`${d.ratings.length} of ${f.options.length * f.criteria.length}, all from you`),
           h.dt.children('CHOICE'), h.dd.class(chosen ? 'est-chosen' : '').children(chosen ? `${B.labelOf(d.state, chosen)} · chosen by you` : 'not decided'),
         ),
+        recentChanges.length
+          ? h.div.class('est-changes').children(
+              h.span.class('est-away-label').children('YOUR RECENT CHANGES'),
+              h.ul.children(...recentChanges.map((e) => h.li.key(e.id).children(
+                h.span.children(e.kind === 'removed' ? `removed ${e.subject}` : e.kind === 'choice' ? `chose ${e.after ?? 'nothing'}` : `${e.subject.replace(/ on /, ' · ')} ${e.before ?? '–'} → ${e.after}`),
+                h.button.attrs({ type: 'button', 'aria-label': `Undo: ${e.kind === 'removed' ? `removed ${e.subject}` : `${e.subject} ${e.before ?? ''} to ${e.after ?? ''}`}` }).on('click', WorkspaceMessage.Reverted({ event: e.id })).children('Undo'),
+              ))),
+            )
+          : null,
         putAway.length
           ? h.div.class('est-away').children(
               h.span.class('est-away-label').children('PUT AWAY · WORK KEPT'),

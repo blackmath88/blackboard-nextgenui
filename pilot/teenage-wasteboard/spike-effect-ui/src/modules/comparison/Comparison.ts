@@ -32,6 +32,7 @@ export const Comparison = Html.component({
       return $.emit(ComparisonEvents.RequestedSelect({ entity: current === entity ? null : entity }))
     },
     HoveredOption: ($, { entity }) => $.evolve({ hovered: entity }),
+    ClickedRemove: ($, { entity }) => ($.props.mandate.remove ? $.emit(ComparisonEvents.RequestedRemove({ entity })) : $.model),
   },
   view: (h, model) => {
     const p = h.props
@@ -87,6 +88,7 @@ export const Comparison = Html.component({
             ...p.criteria.map((c) => h.th.attr('scope', 'col').class('cmp-crit').children(c.label)),
             h.th.attr('scope', 'col').children('SCORE'),
             h.th.attr('scope', 'col').children('vs equal'),
+            ...(p.mandate.remove ? [h.th.attr('scope', 'col').children(h.span.class('sr-only').children('Remove'))] : []),
           ),
         ),
         h.tbody.children(
@@ -129,6 +131,12 @@ export const Comparison = Html.component({
                   h.strong.children(r.value === null ? '–' : String(r.value)),
                 ),
                 h.td.class('cmp-delta').children(delta === null ? '' : delta === 0 ? '±0' : delta > 0 ? `+${delta}` : String(delta)),
+                ...(p.mandate.remove
+                  ? [h.td.class('cmp-remove').children(
+                      h.button.attrs({ type: 'button', 'aria-label': `Remove ${r.label}`, title: `Remove ${r.label} (undo from Established)` })
+                        .on('click', ComparisonMessage.ClickedRemove({ entity: r.entity })).children('✕'),
+                    )]
+                  : []),
               )
           }),
         ),

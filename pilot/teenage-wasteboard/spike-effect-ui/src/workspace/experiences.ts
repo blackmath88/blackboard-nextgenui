@@ -10,7 +10,7 @@ import { EMPTY_FIXTURE } from '../open/frame.ts'
 
 export interface Mandates {
   readonly conversation: { readonly ask: boolean; readonly accept: boolean }
-  readonly comparison: { readonly select: boolean; readonly weigh: boolean; readonly rate?: boolean }
+  readonly comparison: { readonly select: boolean; readonly weigh: boolean; readonly rate?: boolean; readonly remove?: boolean }
   readonly timeline: { readonly shift: boolean }
   readonly decisions: { readonly decide: boolean }
   readonly evidence: { readonly judge: boolean }
@@ -112,7 +112,7 @@ export const OPEN: ExperienceDefinition = {
   purpose: '',
   fixture: EMPTY_FIXTURE,
   modules: ['conversation', 'comparison', 'timeline', 'tasks', 'decisions', 'evidence', 'summary', 'activity'],
-  mandates: { ...ALL, comparison: { select: true, weigh: true, rate: true } },
+  mandates: { ...ALL, comparison: { select: true, weigh: true, rate: true, remove: true } },
   // `rate` is auto-applied only when the quote states the number outright (actions.ts explicitRating); `plan` only
   // carries tasks and numbers the person stated. Weights, choices, removals and undo always wait for the person.
   assistant: { propose: ['frame', 'rate', 'weigh', 'choose', 'drop', 'plan', 'revert', 'mount', 'unmount', 'present'], autoApply: ['frame', 'rate', 'plan', 'mount', 'present', 'unmount'] },
