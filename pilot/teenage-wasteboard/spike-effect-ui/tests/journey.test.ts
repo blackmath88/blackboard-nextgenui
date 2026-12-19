@@ -90,3 +90,19 @@ function optionId(x: Parameters<typeof derive>[0], label: string): string {
   assert.ok(o, `option ${label}`)
   return o.id
 }
+
+test('a minted decision accepted through the conversation is applied by the engine and recorded with its source', () => {
+  const x = experienceById('technology-selection')
+  const s0 = derive(x, []).state
+  let j: ReadonlyArray<Entry> = []
+  j = [...j, A.human(j, 'comparison', { kind: 'select', entity: optionId(x, 'Lumen') })]
+  j = [...j, A.human(j, 'timeline', { kind: 'assumption', assumption: B.adjustable(s0).find((a) => a.label === 'Pilot')!.assumption, value: 6 })]
+  j = turn(x, j, 'How could we compensate for that?')
+  const d = derive(x, j)
+  const minted = d.turns.at(-1)!.minted.filter((id) => d.state.atoms[id]?._tag === 'decision')
+  assert.ok(minted.length >= 1)
+  const before = d.state.accepted.decisions.length
+  j = [...j, A.human(j, 'conversation', { kind: 'decision', decision: minted[0]!, accept: true })]
+  assert.equal(derive(x, j).state.accepted.decisions.length, before + 1)
+  assert.equal(derive(x, j).receipts.at(-1)!.verdict, 'applied')
+})

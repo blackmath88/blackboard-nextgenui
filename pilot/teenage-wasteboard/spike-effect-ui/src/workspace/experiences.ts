@@ -88,7 +88,7 @@ export const EXPERIENCES: ReadonlyArray<ExperienceDefinition> = [
     mandates: { ...ALL, timeline: { shift: false } },
     assistant: { propose: ['mount', 'unmount', 'present', 'select', 'review'], autoApply: [] },
     starters: [
-      'What speaks against the lending shelf?',
+      'What speaks against the lending shelf pilot?',
       'Compare the approaches.',
       'What happens if we prioritise impact?',
       'Give me a compact management summary.',

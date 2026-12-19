@@ -63,3 +63,21 @@ test('a module outside the experience is not offered in "Add module"', () =>
     s.expect(HtmlLocator.role('option', { name: 'Timeline' })).toBeAbsent()
       .expect(HtmlLocator.role('option', { name: 'Evidence inspector' })).toExist()
   })))
+
+test('a decision the assistant minted can be accepted from the conversation; the engine applies it', () =>
+  run(Effect.gen(function* () {
+    // Build a journal up to the compensation proposals with the pure host.
+    const { derive } = yield* Effect.promise(() => import('../src/workspace/derive.ts'))
+    const B = yield* Effect.promise(() => import('../src/bridge/engine.ts'))
+    let j: ReadonlyArray<import('../src/workspace/journal.ts').Entry> = []
+    const s0 = derive(x, []).state
+    j = [...j, A.human(j, 'comparison', { kind: 'select', entity: B.options(s0).find((o) => o.label === 'Lumen')!.id })]
+    j = [...j, A.human(j, 'timeline', { kind: 'assumption', assumption: B.adjustable(s0).find((a) => a.label === 'Pilot')!.assumption, value: 6 })]
+    const a = A.ask(x, j, 'How could we compensate for that?')!
+    j = [...j, a.entry, A.reply([...j, a.entry], a.request.requestId, replayRespond(a.request))]
+    const minted = derive(x, j).turns.at(-1)!.minted.find((id) => derive(x, j).state.atoms[id]?._tag === 'decision')!
+    assert.ok(minted, 'a decision was proposed')
+    const s = yield* HtmlScene.make(Workspace, { ...props, initial: [...j] })
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedProposal({ id: minted, accept: true })).resolve(Save, undefined)
+      .expect(Locator.text(`RECORD ${j.length + 1} entries`)).toExist()
+  })))

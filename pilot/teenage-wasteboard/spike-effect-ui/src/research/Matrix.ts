@@ -13,9 +13,9 @@ export const Matrix = Html.component({ name: 'Matrix', model: Schema.Null, messa
     const levels = Object.keys(LEVELS) as Level[]
     const cell = (l: Level, f: (typeof FAMILIES)[number]) => {
       const mods = MODULE_IDS.filter((m) => CATALOGUE[m].level === l && CATALOGUE[m].family === f).map((m) => CATALOGUE[m].title)
-      const pieces = PIECES.filter((p) => p.level === l && p.families.includes(f) && p.families.length < FAMILIES.length).map((p) => p.name)
+      const pieces = PIECES.filter((p) => p.level === l && p.families.includes(f) && p.families.length < FAMILIES.length).map((p) => (p.reuse === 'missing' ? `${p.name} — missing` : p.name))
       const all = [...mods, ...pieces]
-      return h.td.class(all.length ? 'mx-cell' : 'mx-cell is-empty').children(...all.map((n) => h.span.key(n).children(n)))
+      return h.td.class(all.length ? 'mx-cell' : 'mx-cell is-empty').children(...all.map((n) => h.span.key(n).class(n.endsWith('— missing') ? 'is-missing' : '').children(n)))
     }
     return h.main.class('research').children(
       h.header.class('ws-bar').children(h.span.class('ws-brand').children('ABSTRACTION MATRIX'), h.a.attrs({ href: '?' }).children('Workspace'), h.a.attrs({ href: '?view=scales' }).children('Scales')),

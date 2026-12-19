@@ -91,6 +91,11 @@ export const Workspace = Html.component({
         return commit(next)
       }
       case 'RequestedProposal': {
+        // A board proposal (a decision or fact the assistant minted) is decided like any human decision, through the
+        // conversation's `accept` right; the engine still checks it.
+        const kind = derive(x, j).state.atoms[msg.id]?._tag
+        if (kind === 'decision') return msg.accept ? commit([...j, A.human(j, 'conversation', { kind: 'decision', decision: msg.id, accept: true })]) : $.model
+        if (kind === 'claim' || kind === 'quantity') return commit([...j, A.human(j, 'conversation', { kind: 'fact', fact: msg.id, accept: msg.accept })])
         const e = msg.accept ? A.acceptProposal(x, j, msg.id) : A.dismissed(j, msg.id)
         return e ? commit([...j, e]) : $.model
       }

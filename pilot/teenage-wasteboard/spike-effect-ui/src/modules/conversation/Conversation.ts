@@ -48,7 +48,14 @@ export const Conversation = Html.component({
       h.li.key(x.id).class(`cv-prop is-${x.status}`).children(
         h.span.class('cv-prop-kind').children(x.kind === 'layout' ? 'WORKSPACE' : x.kind.toUpperCase()),
         h.span.class('cv-prop-label').children(x.label),
-        x.status === 'open'
+        (x.kind === 'decision' || x.kind === 'fact') && x.status === 'proposed' && p.mandate.accept
+          ? h.span.class('cv-prop-actions').children(
+              h.button.attrs({ type: 'button', 'aria-label': `Accept: ${x.label}` }).on('click', ConversationMessage.ClickedProposal({ id: x.id, accept: true })).children('Accept'),
+              x.kind === 'fact'
+                ? h.button.attrs({ type: 'button', 'aria-label': `Reject: ${x.label}` }).class('is-quiet').on('click', ConversationMessage.ClickedProposal({ id: x.id, accept: false })).children('Reject')
+                : null,
+            )
+        : x.status === 'open'
           ? h.span.class('cv-prop-actions').children(
               p.mandate.accept
                 ? h.button.attrs({ type: 'button', 'aria-label': `Apply: ${x.label}` }).on('click', ConversationMessage.ClickedProposal({ id: x.id, accept: true })).children('Apply')

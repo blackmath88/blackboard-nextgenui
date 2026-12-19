@@ -157,3 +157,11 @@ function optionId(x: Parameters<typeof derive>[0], label: string): string {
   assert.ok(o, `option ${label}`)
   return o.id
 }
+
+test('a record replayed into the wrong experience does not apply as intended: ids are board-local', () => {
+  // Documents why snapshots carry their experience and why the scale seed is technology-selection only.
+  const lumen = optionId(tech, 'Lumen')
+  const j = [A.human([], 'comparison', { kind: 'select', entity: lumen })]
+  const other = derive(events, j).state.accepted.selected
+  assert.notEqual(B.labelOf(derive(events, j).state, other), 'Lumen')
+})

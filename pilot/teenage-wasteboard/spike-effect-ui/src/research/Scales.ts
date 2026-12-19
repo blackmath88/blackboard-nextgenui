@@ -15,8 +15,8 @@ export const Scales = Html.component({ name: 'Scales', model: Schema.Null, messa
     return h.main.class('research').children(
       h.header.class('ws-bar').children(h.span.class('ws-brand').children('SCALES'), h.a.attrs({ href: '?' }).children('Workspace'), h.a.attrs({ href: '?view=matrix' }).children('Matrix')),
       h.p.class('research-lede').children('One activity, six sizes. Every scale is the same record of human decisions plus layout entries; no module code differs. Open a scale to use it — it runs on an in-memory copy, so your own record is untouched.'),
-      h.table.class('mx-list sc').children(
-        h.thead.children(h.tr.children(...['#', 'Scale', 'Host', 'Instances', 'Layout entries', 'Accepted state', 'Module code changed', ''].map((c) => h.th.attr('scope', 'col').children(c)))),
+      h.div.class('mx-scroll').children(h.table.class('mx-list sc').children(
+        h.thead.children(h.tr.children(...['#', 'Scale', 'Host', 'Instances', 'Layout entries', 'Accepted state', ''].map((c) => h.th.attr('scope', 'col').children(c)))),
         h.tbody.children(...SCALES.map((s) => {
           const j = scaleJournal(s.n)
           const d = derive(x, j)
@@ -28,11 +28,10 @@ export const Scales = Html.component({ name: 'Scales', model: Schema.Null, messa
             h.td.class('mono').children(s.host === 'workspace' ? d.instances.map((i) => `${i.module}·${i.mode}·${i.region}`).join('  ') : 'comparison·full'),
             h.td.class('mono').children(String(s.layout.length)),
             h.td.class(same ? 'ok' : 'bad').children(same ? 'identical' : 'DIFFERS'),
-            h.td.class('mono').children('0 lines'),
             h.td.children(h.a.attrs({ href: s.host === 'workspace' ? `?experience=${x.id}&scale=${s.n}` : `?app=comparison&experience=${x.id}&scale=${s.n}` }).children('Open')),
           )
         })),
-      ),
+      )),
       h.p.class('research-lede').children('What resets between scales: hover (comparison), the unsent draft and context selection (conversation), which option an evidence instance inspects. What survives: everything in the record. Two instances of one module are independent views; there is still one record.'),
     )
   },

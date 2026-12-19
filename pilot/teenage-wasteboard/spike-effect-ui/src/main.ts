@@ -23,8 +23,11 @@ const el = document.getElementById('app')!
 const x = experienceById(q.get('experience'))
 const scale = q.get('scale')
 const store = scale ? memoryLayer() : storageLayer(localStorage)
+// The scale seed is a technology-selection record: its atom ids mean nothing (or something else) on another board.
 const loaded = scale
-  ? { journal: scaleJournal(Number(scale)), notice: `Scale ${scale.padStart(2, '0')} · in-memory copy, not saved.` }
+  ? x.id === 'technology-selection'
+    ? { journal: scaleJournal(Number(scale)), notice: `Scale ${scale.padStart(2, '0')} · in-memory copy, not saved.` }
+    : { journal: [], notice: 'In-memory session, not saved.' }
   : Effect.runSync(Effect.map(Effect.service(Store), (s) => s.load(x.id)).pipe(Effect.provide(store)))
 const save = Save.layer.pipe(Layer.provide(store))
 
