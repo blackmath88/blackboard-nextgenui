@@ -13,9 +13,11 @@ Evidence ledger (keep it honest; update it as slices land):
 | Claim | Status | Where |
 |---|---|---|
 | AI proposals are validated deterministically before they touch state | Demonstrated offline (mock and synthetic adversary); no real model yet | `pilot/teenage-wasteboard` NIGHT-01/02 |
-| Functional modules install into two experiences with different mandates | Demonstrated: two modules × two experiences (spike, offline) | `spike-effect-ui` |
+| Functional modules install into several experiences with different mandates | Demonstrated: 8 modules, 3 experiences, 0 component lines changed; replay keywords and engine templates turned out domain-coloured (Mission 01, offline) | `spike-effect-ui` FINDINGS §4 |
 | Modules compose through a shared board with no module-to-module wiring | Demonstrated: the timeline follows the comparison's selection (spike, offline) | `spike-effect-ui` |
 | The module only requests; the host decides and leaves receipts | Demonstrated (spike, offline) | `spike-effect-ui` |
-| Effect UI reduces implementation complexity | **Not shown.** About 3× the lines per panel; a cheap second module for the host (+60 lines); zero wiring between modules; standalone tests. Better placed, not yet less. | `spike-effect-ui` |
-| Experiences can be provisioned and retired safely | Open | — |
-| AI can reliably compose governed applications from modules | Open | — |
+| Effect UI reduces implementation complexity | **Not shown.** Mission 01: the governing parts (journal replay, validator, mandates) are framework-independent TS; Effect UI supplies lifetime, slots, command ownership and tests. Spike: About 3× the lines per panel; a cheap second module for the host (+60 lines); zero wiring between modules; standalone tests. Better placed, not yet less. | `spike-effect-ui` |
+| Conversation is itself a functional module | Demonstrated (Mission 01, offline): draft and context local; everything else requested | `spike-effect-ui` |
+| Accepted state survives composing and decomposing a workspace | Demonstrated: six scales, one record, identical fingerprint (Mission 01) | `spike-effect-ui` FINDINGS §3 |
+| Experiences can be provisioned and retired safely | Partly: a workspace composes and decomposes around one record without loss; provisioning outside a page (Alchemy) not attempted | `spike-effect-ui` |
+| AI can reliably compose governed applications from modules | Open. The proposal contract and validator exist and resist the attacks written so far; only a deterministic keyword assistant has composed anything | `spike-effect-ui` FINDINGS §1, §7 |
