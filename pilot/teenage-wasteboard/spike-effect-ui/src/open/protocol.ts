@@ -20,6 +20,16 @@ export const OpenOp = Schema.Union([
   Schema.Struct({ op: Schema.Literal('weigh'), criterion: Label, value: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 3 })) }),
   /** Suggest recording a choice. Always waits for the person. */
   Schema.Struct({ op: Schema.Literal('choose'), option: Label }),
+  /** Remove an alternative the person asked to remove. Always waits for the person. */
+  Schema.Struct({ op: Schema.Literal('drop'), option: Label }),
+  /** A schedule the person stated: tasks in order, the weeks they gave, an optional deadline in weeks from today. */
+  Schema.Struct({
+    op: Schema.Literal('plan'),
+    tasks: Schema.Array(Schema.Struct({ label: Label, weeks: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 52 })) })).check(Schema.isMaxLength(12)),
+    deadlineWeeks: Schema.optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 104 }))),
+  }),
+  /** Undo one of the person's own earlier board changes (by event id from `events` or `history`). Waits for the person. */
+  Schema.Struct({ op: Schema.Literal('revert'), event: Schema.String.check(Schema.isMaxLength(40)) }),
   Schema.Struct({ op: Schema.Literal('mount'), module: ModuleId, mode: Mode, region: Region }),
   Schema.Struct({ op: Schema.Literal('unmount'), instance: Schema.String }),
   Schema.Struct({ op: Schema.Literal('present'), instance: Schema.String, mode: Mode, region: Region }),
@@ -44,7 +54,7 @@ export interface InteractionEvent {
   readonly at: string
   /** The instrument it came from (`comparison-1`), or `workspace` for layout. */
   readonly origin: string
-  readonly kind: 'weight' | 'rating' | 'choice' | 'hid' | 'showed' | 'pinned' | 'unpinned' | 'dismissed'
+  readonly kind: 'weight' | 'rating' | 'choice' | 'removed' | 'planned' | 'task' | 'hid' | 'showed' | 'pinned' | 'unpinned' | 'dismissed'
   readonly subject: string
   readonly before: string | null
   readonly after: string | null
@@ -62,6 +72,14 @@ export interface BoardProjection {
   readonly chosen: string | null
 }
 
+export interface PlanProjection {
+  readonly tasks: ReadonlyArray<{ readonly label: string; readonly weeks: number; readonly start: string; readonly end: string; readonly status: 'todo' | 'doing' | 'done' }>
+  readonly deadline: string | null
+  readonly finish: string | null
+  /** The engine's own margin text, e.g. "7 days late" or "2 weeks to spare". */
+  readonly margin: string | null
+}
+
 export interface OpenRequest {
   readonly kind: 'open'
   readonly requestId: string
@@ -69,6 +87,13 @@ export interface OpenRequest {
   readonly transcript: ReadonlyArray<{ readonly from: 'human' | 'model'; readonly text: string }>
   readonly board: BoardProjection | null
   readonly events: ReadonlyArray<InteractionEvent>
+  /**
+   * Earlier interaction events (before the last question), newest last, bounded. Revision-aware: each carries the
+   * board revision it produced. Events the person withheld at any time are never included.
+   */
+  readonly history: ReadonlyArray<InteractionEvent>
+  /** The stated schedule as the timeline computes it, or null. */
+  readonly plan: PlanProjection | null
   readonly workspace: {
     readonly layout: number
     readonly mounted: ReadonlyArray<{ readonly instance: string; readonly module: ModuleId; readonly pinned: boolean }>
@@ -77,7 +102,7 @@ export interface OpenRequest {
     readonly declined: ReadonlyArray<ModuleId>
   }
   /** What the host left out, so a provider can say so instead of guessing. */
-  readonly omitted: { readonly withheldEvents: number; readonly olderTurns: number }
+  readonly omitted: { readonly withheldEvents: number; readonly olderTurns: number; readonly olderEvents: number }
 }
 
 export const isOpenRequest = (r: unknown): r is OpenRequest => typeof r === 'object' && r !== null && (r as { kind?: unknown }).kind === 'open'

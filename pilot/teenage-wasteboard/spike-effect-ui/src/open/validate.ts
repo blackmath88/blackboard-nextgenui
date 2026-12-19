@@ -8,8 +8,8 @@ import type { WorkspaceOp } from '../assistant/contract.ts'
 import type { ModuleId } from '../workspace/journal.ts'
 import { type BoardFacts, type Instance, validateOp, type Verdict } from '../workspace/validate.ts'
 import type { ExperienceDefinition } from '../workspace/experiences.ts'
-import { type FrameSpec, norm, saidBy } from './frame.ts'
-import type { OpenOp } from './protocol.ts'
+import { type FrameSpec, norm, saidBy, saidNumber } from './frame.ts'
+import type { InteractionEvent, OpenOp } from './protocol.ts'
 
 export interface OpenContext {
   readonly experience: ExperienceDefinition
@@ -22,6 +22,8 @@ export interface OpenContext {
   /** Everything the person has typed in this session (their words, for the said-by rule). */
   readonly said: ReadonlyArray<string>
   readonly weights: ReadonlyArray<{ readonly label: string; readonly value: number }>
+  /** The person's board changes so far (for `revert`), withheld ones excluded. */
+  readonly events?: ReadonlyArray<InteractionEvent>
 }
 
 const no = (reason: string): Verdict => ({ ok: false, reason })
@@ -67,6 +69,29 @@ export const validateOpen = (op: OpenOp, ctx: OpenContext): Verdict => {
     case 'choose':
       if (!ctx.frame) return no('there is no comparison yet')
       return resolve(ctx.frame.options, op.option) ? ok : no(`unknown alternative "${op.option}"`)
+    case 'drop': {
+      if (!ctx.frame) return no('there is no comparison yet')
+      if (!resolve(ctx.frame.options, op.option)) return no(`unknown alternative "${op.option}"`)
+      if (ctx.frame.options.length <= 1) return no('that would leave nothing to compare')
+      return ok
+    }
+    case 'plan': {
+      if (op.tasks.length === 0) return no('no tasks to lay out')
+      const unnamed = op.tasks.filter((t) => !saidBy(t.label, ctx.said)).map((t) => `"${t.label}"`)
+      if (unnamed.length) return no(`not named by you: ${unnamed.join(', ')}`)
+      const unstated = op.tasks.filter((t) => !saidNumber(t.weeks, ctx.said)).map((t) => `${t.label} (${t.weeks} weeks)`)
+      if (unstated.length) return no(`a duration you did not state: ${unstated.join(', ')}`)
+      if (op.deadlineWeeks !== undefined && !saidNumber(op.deadlineWeeks, ctx.said)) return no('a deadline you did not state')
+      return ok
+    }
+    case 'revert': {
+      const ev = (ctx.events ?? []).find((e) => e.id === op.event)
+      if (!ev) return no('no such change of yours (or you withheld it)')
+      if (ev.kind === 'weight') return ev.before === null ? no('that change has nothing to go back to') : ok
+      if (ev.kind === 'rating') return ev.before === null ? no('that rating was new: there is no earlier value to restore') : ok
+      if (ev.kind === 'choice' || ev.kind === 'removed') return ok
+      return no(`a ${ev.kind} change cannot be undone from the conversation`)
+    }
   }
 }
 
@@ -77,3 +102,17 @@ const NAMES: Partial<Record<ModuleId, ReadonlyArray<string>>> = {
   activity: ['activity', 'log', 'history', 'receipts'],
 }
 export const namesModule = (text: string, m: ModuleId): boolean => (NAMES[m] ?? [m]).some((w) => ` ${norm(text)} `.includes(` ${norm(w)} `))
+
+/**
+ * A rating taken from words applies by itself only when the words state the number outright ("4 out of 5",
+ * "a 2", "3/5") and name nothing else to rate. Anything interpreted (adjectives, negation, mixed sentiment) waits for
+ * the person: a genuine quotation does not establish a correct interpretation.
+ */
+export const explicitRating = (op: { readonly value: number; readonly quote: string }): boolean => {
+  const q = op.quote.toLowerCase()
+  const numbers = q.match(/\b[1-5](?:\s*(?:\/|out of)\s*5)?\b/g) ?? []
+  if (numbers.length !== 1) return false
+  if (/\b(not|isn'?t|no|never|hardly|maybe|perhaps|i guess|kind of|sort of|or)\b/.test(q)) return false
+  return Number.parseInt(numbers[0]!, 10) === op.value
+}
+

@@ -13,6 +13,7 @@ import { AdapterError, PUBLIC_MESSAGE, capabilityOrder, redact, runAdapter } fro
 import { decodeReply } from '../src/contract/turn.ts'
 import { create as mistral } from './adapters/mistral.mjs'
 import { create as openaiCompat } from './adapters/openai-compat.mjs'
+import { create as morrow } from './adapters/morrow.mjs'
 import { MAX_TOKENS, scrub } from './adapters/chat.mjs'
 import { CAPS, createBudget } from './budget.mjs'
 import { configuredSecrets } from './credentials.mjs'
@@ -25,7 +26,7 @@ export const ALLOWED_ORIGINS = new Set([ALLOWED_ORIGIN, 'http://127.0.0.1:4342']
 export const TIMEOUT_MS = 30_000
 export const MAX_BODY_BYTES = 64 * 1024
 export const NAME = /^[A-Za-z0-9._:-]{1,64}$/
-export const ADAPTERS = Object.freeze({ mistral, 'openai-compat': openaiCompat })
+export const ADAPTERS = Object.freeze({ mistral, 'openai-compat': openaiCompat, morrow })
 export { SECRET_VARS } from './credentials.mjs'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))

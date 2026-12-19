@@ -29,7 +29,7 @@ export interface ExperienceDefinition {
     /** What the assistant may propose at all. */
     readonly propose: ReadonlyArray<WorkspaceOp['op'] | OpenOp['op']>
     /** Proposals applied as soon as they validate. Everything else waits for the user. adjust/select/weigh/choose never auto-apply. */
-    readonly autoApply: ReadonlyArray<'mount' | 'present' | 'unmount' | 'frame' | 'rate'>
+    readonly autoApply: ReadonlyArray<'mount' | 'present' | 'unmount' | 'frame' | 'rate' | 'plan'>
   }
   readonly starters: ReadonlyArray<string>
   /** `open`: no fixture and no scenario; the board is framed from the conversation (src/open). */
@@ -111,9 +111,11 @@ export const OPEN: ExperienceDefinition = {
   title: 'Open conversation',
   purpose: '',
   fixture: EMPTY_FIXTURE,
-  modules: ['conversation', 'comparison', 'summary', 'activity'],
+  modules: ['conversation', 'comparison', 'timeline', 'tasks', 'decisions', 'evidence', 'summary', 'activity'],
   mandates: { ...ALL, comparison: { select: true, weigh: true, rate: true } },
-  assistant: { propose: ['frame', 'rate', 'weigh', 'choose', 'mount', 'unmount', 'present'], autoApply: ['frame', 'rate', 'mount', 'present', 'unmount'] },
+  // `rate` is auto-applied only when the quote states the number outright (actions.ts explicitRating); `plan` only
+  // carries tasks and numbers the person stated. Weights, choices, removals and undo always wait for the person.
+  assistant: { propose: ['frame', 'rate', 'weigh', 'choose', 'drop', 'plan', 'revert', 'mount', 'unmount', 'present'], autoApply: ['frame', 'rate', 'plan', 'mount', 'present', 'unmount'] },
   starters: [],
   kind: 'open',
 }

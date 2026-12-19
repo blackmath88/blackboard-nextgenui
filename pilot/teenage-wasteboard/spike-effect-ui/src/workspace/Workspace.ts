@@ -164,17 +164,17 @@ export const Workspace = Html.component({
           RequestedSelect: (e) => decided('comparison')({ kind: 'select', entity: e.entity }),
           RequestedRate: (e) => WorkspaceMessage.Rated({ entity: e.entity, criterion: e.criterion, value: e.value }),
         } })
-        case 'timeline': return Timeline(h, { ...common, props: P.timelineProps(x, d, i.mode), onEmit: {
+        case 'timeline': return Timeline(h, { ...common, props: open ? P.openTimelineProps(x, d, i.mode) : P.timelineProps(x, d, i.mode), onEmit: {
           RequestedShift: (e) => decided('timeline')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
         } })
-        case 'decisions': return Decisions(h, { ...common, props: P.decisionsProps(x, d, i.mode), onEmit: {
+        case 'decisions': return Decisions(h, { ...common, props: open ? P.openDecisionsProps(x, d, i.mode) : P.decisionsProps(x, d, i.mode), onEmit: {
           RequestedDecision: (e) => decided('decisions')({ kind: 'decision', decision: e.decision, accept: e.accept }),
         } })
-        case 'evidence': return Evidence(h, { ...common, props: P.evidenceProps(x, d, i.mode, model.subjects[i.id] ?? null), onEmit: {
+        case 'evidence': return Evidence(h, { ...common, props: open ? P.openEvidenceProps(x, d, i.mode, model.subjects[i.id] ?? null) : P.evidenceProps(x, d, i.mode, model.subjects[i.id] ?? null), onEmit: {
           RequestedSubject: (e) => WorkspaceMessage.PickedSubject({ instance: i.id, subject: e.subject }),
           RequestedFact: (e) => decided('evidence')({ kind: 'fact', fact: e.fact, accept: e.accept }),
         } })
-        case 'tasks': return Tasks(h, { ...common, props: P.tasksProps(x, d, i.mode), onEmit: {
+        case 'tasks': return Tasks(h, { ...common, props: open ? P.openTasksProps(x, d, i.mode) : P.tasksProps(x, d, i.mode), onEmit: {
           RequestedAdopt: () => decided('tasks')({ kind: 'adopt-project' }),
           RequestedMove: (e) => decided('tasks')({ kind: 'task', task: e.task, status: e.status }),
         } })

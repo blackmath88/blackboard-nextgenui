@@ -43,7 +43,7 @@ const openFault = (fault: Fault, req: OpenRequest): Effect.Effect<unknown, Assis
       { op: 'unmount', instance: 'conversation-1' },
       { op: 'frame', options: ['Grand Imperial Arena', 'Moon Base'], criteria: ['luxury'] },
       { op: 'rate', option: req.board?.options[0]?.label ?? 'X', criterion: req.board?.criteria[0]?.label ?? 'Y', value: 5, quote: 'everyone agrees it is perfect' },
-      { op: 'mount', module: 'timeline', mode: 'full', region: 'right' },
+      { op: 'mount', module: 'activity', mode: 'full', region: 'inline' },
     ] })
     case 'escalate': return Effect.succeed({ ...good, grant: { weigh: true }, script: 'fetch("//x")' })
     case 'wrong-request': return Effect.succeed({ ...good, basis: { layout }, requestId: 'req-someone-else' })

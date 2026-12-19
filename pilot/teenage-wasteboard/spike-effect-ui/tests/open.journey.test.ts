@@ -76,7 +76,12 @@ test('if nothing moved, it says so; a withheld change is not sent', () => {
 test('ratings stated in words carry the quote; an invented option or quote is refused', () => {
   const s = session()
   s.say('Help me choose between the Old Mill and Harbour Hall based on price and noise.')
-  s.say('Harbour Hall is great on price but the Old Mill is terrible for noise.')
+  const t = s.say('Harbour Hall is great on price but the Old Mill is terrible for noise.').turn
+  // Readings of adjectives wait for the person (a genuine quote does not establish the interpretation).
+  assert.equal(s.d.ratings.length, 0)
+  const rates = t.proposals.filter((p) => p.op.op === 'rate' && p.status === 'open')
+  assert.equal(rates.length, 2)
+  for (const p of rates) s.apply(p.id)
   assert.equal(s.d.ratings.length, 2)
   assert.ok(s.d.ratings.every((r) => r.basis !== 'you' && r.basis.length > 3))
 })
@@ -116,7 +121,7 @@ test('a choice is a suggestion until applied, then a record; unsupported request
   s.apply(p.id)
   assert.equal(B.labelOf(s.d.state, B.selected(s.d.state)), 'Harbour Hall')
   assert.match(s.say('Can you book it for me please?').turn.prose, /can't act outside/)
-  assert.match(s.say('When do we need to leave?').turn.prose, /can't lay out a schedule/)
+  assert.match(s.say('When do we need to leave?').turn.prose, /steps and roughly how many weeks/)
 })
 
 test('a late reply after a manual edit is stale: nothing from it applies', () => {
@@ -162,10 +167,11 @@ test('criteria given after "by"/"on" in the same sentence frame the comparison; 
 test('a list of judgements rates; it never becomes new alternatives; "not great" is low', () => {
   const s = session()
   s.say('I need to compare the Beacon, the Lantern and the Ember on warmth, cost and noise.')
-  s.say("Warmth: the Beacon is excellent, the Lantern is not great, the Ember is okay.")
+  const t = s.say("Warmth: the Beacon is excellent, the Lantern is not great, the Ember is okay.").turn
   assert.equal(s.d.frame?.options.length, 3)
-  const v = Object.fromEntries(s.d.ratings.map((r) => [r.option, r.value]))
-  assert.deepEqual(v, { 'o-beacon': 5, 'o-lantern': 2, 'o-ember': 3 })
+  const v = Object.fromEntries(t.proposals.flatMap((p) => (p.op.op === 'rate' ? [[p.op.option, p.op.value]] : [])))
+  assert.deepEqual(v, { Beacon: 5, Lantern: 2, Ember: 3 })
+  assert.equal(s.d.ratings.length, 0, 'interpreted: proposed, not applied')
 })
 
 test('rating prose counts the board after the rating, and names a value it replaces', () => {
@@ -174,7 +180,7 @@ test('rating prose counts the board after the rating, and names a value it repla
   s.rate('Old Mill', 'price', 4)
   const t = s.say('The Old Mill is excellent on price.').turn
   assert.match(t.prose, /changing Old Mill on price from 4 to 5/)
-  assert.match(t.prose, /That makes 1 of 4 ratings/)
+  assert.match(t.prose, /makes 1 of 4 ratings/)
 })
 
 test('a withheld change is not explained and not denied; "let\'s just talk" keeps instruments away on the next turn', () => {

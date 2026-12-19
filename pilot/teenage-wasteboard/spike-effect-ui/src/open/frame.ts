@@ -57,24 +57,65 @@ export const mergeFrame = (
   return { noun: prev ? base.noun : (add.noun ?? base.noun), options: grow(base.options, add.options, 'o'), criteria: grow(base.criteria, add.criteria, 'c') }
 }
 
+/** Remove an alternative (the person's decision). Its ratings go with it; the key is never reused for another label. */
+export const dropOption = (f: FrameSpec, key: string): FrameSpec => ({ ...f, options: f.options.filter((o) => o.key !== key) })
+
+/** A schedule the person stated: tasks in order with the weeks they gave, and an optional deadline in weeks. */
+export interface PlanTask { readonly key: string; readonly label: string; readonly weeks: number }
+export interface PlanSpec { readonly tasks: ReadonlyArray<PlanTask>; readonly deadlineWeeks: number | null }
+
+/** Merge stated tasks into a plan: a known task (same label) takes the new duration; new ones are appended in order. */
+export const mergePlan = (prev: PlanSpec | null, add: { readonly tasks: ReadonlyArray<{ label: string; weeks: number }>; readonly deadlineWeeks?: number | null }): PlanSpec => {
+  const tasks = [...(prev?.tasks ?? [])]
+  const keys = new Set(tasks.map((t) => t.key))
+  for (const t of add.tasks) {
+    const i = tasks.findIndex((x) => norm(x.label) === norm(t.label))
+    if (i >= 0) { tasks[i] = { ...tasks[i]!, weeks: t.weeks }; continue }
+    const key = keyOf('t', t.label, keys)
+    keys.add(key)
+    tasks.push({ key, label: t.label.trim(), weeks: t.weeks })
+  }
+  return { tasks, deadlineWeeks: add.deadlineWeeks !== undefined ? add.deadlineWeeks : (prev?.deadlineWeeks ?? null) }
+}
+
+/** The session's synthetic "today": the plan starts here. */
+export const PLAN_START = '2027-01-04'
+const addWeeks = (iso: string, w: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + w * 7 * 86_400_000).toISOString().slice(0, 10)
+
 /** The fixture the engine boots. Weights start equal (×1); ratings are 1–5 with their origin as the source. */
-export const frameFixture = (f: FrameSpec, ratings: ReadonlyArray<Rating>): unknown => ({
+export const frameFixture = (f: FrameSpec, ratings: ReadonlyArray<Rating>, plan: PlanSpec | null = null): unknown => ({
   scenario: 'open',
   optionNoun: f.noun.charAt(0).toUpperCase() + f.noun.slice(1),
   title: f.noun,
   entities: f.options.map((o) => ({ key: o.key, label: o.label, role: 'option' })),
   criteria: f.criteria.map((c) => ({ key: c.key, label: c.label.toUpperCase() })),
-  quantities: ratings
+  quantities: [...ratings
     .filter((r) => f.options.some((o) => o.key === r.option) && f.criteria.some((c) => c.key === r.criterion))
     .map((r) => ({
       key: `q-${r.option}-${r.criterion}`, subject: r.option, measure: 'score', criterion: r.criterion, value: r.value, unit: '1-5',
       source: { who: r.basis === 'you' ? 'You (instrument)' : 'You (conversation)', kind: 'reference' }, status: 'accepted',
     })),
+    ...(plan?.tasks ?? []).map((t) => ({
+      key: `d-${t.key}`, subject: t.key, measure: 'duration', criterion: null, value: t.weeks, unit: 'weeks',
+      source: { who: 'You (conversation)', kind: 'reference' }, status: 'accepted',
+    })),
+  ],
   claims: [],
   assumptions: f.criteria.map((c) => ({ key: `w-${c.key}`, label: `${c.label.toUpperCase()} weight`, subject: c.key, proposed: 1, min: 0, max: 3, step: 1, unit: 'x' })),
-  tasks: [],
-  milestones: [],
+  // Tasks run in the order stated, each after the previous one: the person gave a sequence, not a dependency graph.
+  tasks: (plan?.tasks ?? []).map((t, i, all) => ({ key: t.key, title: t.label, durationFrom: null, dependsOn: i ? [all[i - 1]!.key] : [], flexible: false })),
+  milestones: plan && plan.tasks.length
+    ? [
+        { key: 'start', label: 'Start', date: PLAN_START, role: 'start', source: { who: 'Session', kind: 'reference' } },
+        ...(plan.deadlineWeeks !== null ? [{ key: 'deadline', label: 'Deadline', date: addWeeks(PLAN_START, plan.deadlineWeeks), role: 'deadline', source: { who: 'You (conversation)', kind: 'requirement' } }] : []),
+      ]
+    : [],
 })
 
 /** An open session before anything is framed: no alternatives, nothing to score. */
 export const EMPTY_FIXTURE = frameFixture({ noun: 'option', options: [], criteria: [] }, [])
+
+/** Did the person state this number (as digits or a small number word)? */
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+export const saidNumber = (n: number, said: ReadonlyArray<string>): boolean =>
+  said.some((t) => new RegExp(`(^|[^\\d.])${n}([^\\d]|$)`).test(t) || (WORDS[n] !== undefined && new RegExp(`\\b${WORDS[n]}\\b`, 'i').test(t)))

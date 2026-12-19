@@ -5,7 +5,8 @@
 // Every number it states comes from the request, which carries the engine's own calculation.
 import { explainChange } from './board.ts'
 import { norm } from './frame.ts'
-import type { BoardProjection, OpenOp, OpenReply, OpenRequest } from './protocol.ts'
+import { explicitRating } from './validate.ts'
+import type { BoardProjection, InteractionEvent, OpenOp, OpenReply, OpenRequest, RankedOption } from './protocol.ts'
 
 const NOUNS = ['offer', 'offers', 'job', 'jobs', 'bike', 'bikes', 'gym', 'gyms', 'dentist', 'dentists', 'phone', 'phones', 'contract', 'contracts', 'neighbourhood', 'neighbourhoods', 'university', 'universities', 'place', 'places', 'venue', 'venues', 'option', 'options', 'tool', 'tools', 'supplier', 'suppliers', 'vendor', 'vendors', 'location', 'locations', 'candidate', 'candidates', 'route', 'routes', 'plan', 'plans', 'approach', 'approaches', 'product', 'products', 'platform', 'platforms', 'school', 'schools', 'flat', 'flats', 'apartment', 'apartments', 'car', 'cars', 'laptop', 'laptops', 'idea', 'ideas', 'name', 'names', 'city', 'cities', 'hotel', 'hotels', 'restaurant', 'restaurants', 'design', 'designs', 'alternative', 'alternatives', 'choice', 'choices', 'service', 'services', 'band', 'bands', 'date', 'dates']
 const NUMBER: Readonly<Record<string, number>> = { two: 2, three: 3, four: 4, five: 5, six: 6, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, couple: 2 }
@@ -157,9 +158,53 @@ export const openRespond = (req: OpenRequest): OpenReply => {
       (has(lq, /\b(?:book|reserve|send|email|e-mail|text|call|buy|order|pay|post|publish|invite|remind|reminder)\b/) && has(lq, /\b(?:can you|could you|please|for me|go ahead)\b/)))
     return say("I can't act outside this workspace: no booking, sending, reminders or paying. I can keep track of what you decide here, and you take it from there.")
 
+  // 0b · History: undo, what it was before, the previous scenario. Revisions come from the host; nothing is guessed.
+  const undoable = (e: InteractionEvent) => (e.kind === 'weight' || e.kind === 'rating') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed'
+  const recent = [...req.history, ...req.events]
+  const describe = (e: InteractionEvent) => e.kind === 'removed' ? `you removed ${e.subject}` : e.kind === 'choice' ? `you recorded ${e.after ?? 'no choice'}${e.before ? ` instead of ${e.before}` : ''}` : `you set ${e.subject} from ${e.before ?? 'unset'} to ${e.after}`
+  if (has(lq, /\bundo\b|\brevert\b|go back to (?:what|how)|change (?:it|that) back|put (?:it|that) back|take (?:that|it) back/)) {
+    // "earlier" / "before that": the change before the most recent one (both are named, so the person can tell).
+    const earlier = has(lq, /earlier|before that|first|previous/)
+    const pool = recent.filter(undoable)
+    const target = earlier ? pool.at(-2) ?? pool.at(-1) : pool.at(-1)
+    if (!target) return say(req.omitted.withheldEvents ? "There's nothing I can see to undo: the change you mean may be one you withheld from me." : "There's no change of yours on the board I can undo.")
+    return say(`Undo the change where ${describe(target)}? It applies when you accept it.`, [{ op: 'revert', event: target.id }])
+  }
+  if (has(lq, /what (?:was|were) (?:it|that|they|the \w+) (?:before|earlier|originally)|what did (?:it|that) use to be/)) {
+    const last = recent.filter((e) => e.before !== null || e.kind === 'removed').at(-1)
+    return say(last ? `Before your last change ${last.subject} was ${last.before}; now it's ${last.after ?? 'removed'}.` : req.omitted.withheldEvents ? 'You withheld that change from me, so I can\'t say.' : "Nothing has been changed by hand yet.")
+  }
+  if (has(lq, /previous (?:scenario|version|ranking|state)|compare (?:this|it) (?:with|to) (?:before|the previous|earlier)/) && b) {
+    const first = recent.find((e) => e.ranking)
+    if (!first?.ranking) return say(`I have no earlier ranking to compare with. ${standing(b)}`)
+    const fmt = (r: ReadonlyArray<RankedOption>) => r.filter((o) => o.rank !== null).map((o) => `${o.label} ${o.score}`).join(', ') || 'nothing ranked'
+    return say(`Before your changes: ${fmt(first.ranking.before)}. Now: ${fmt(b.options)}.`)
+  }
+
+  // 0c · Removing an alternative: a suggestion that waits for the person.
+  if (has(lq, /\b(?:remove|delete|drop|get rid of|take out|cross off|rule out|scrap|eliminate)\b/) && b) {
+    const o = mentionedOption(b, q)
+    if (o) return say(`Remove ${o.label} from the comparison? Its ratings go with it. It applies when you accept.`, [{ op: 'drop', option: o.label }])
+  }
+
+  // 0d · A schedule stated in the person's words: "design 2 weeks, build 4 weeks; deadline in 6 weeks".
+  const tasks = [...q.matchAll(/([A-Za-z][A-Za-z ]{1,30}?)\s*(?:takes?|will take|needs|for|:|-|=|is)?\s*(\d{1,2})\s*(?:weeks?|wks?)\b/g)]
+    .map((m) => ({ label: cleanItem(m[1]!.replace(/\b(?:then|and|after that|first|next|finally)\b/gi, '').trim()), weeks: Number(m[2]) }))
+    .filter((t) => t.label.length > 1 && !/\b(?:deadline|due|in|within|by|finish|done|have)\b$/i.test(t.label))
+  const dl = lq.match(/\b(?:deadline|due|done|finished|ready|launch)\b[^.]*?\b(?:in|within)\s+(\d{1,3})\s*(?:weeks?|wks?)/)
+  if (tasks.length > 0) {
+    const mounted = instruments.some((m) => m.module === 'timeline')
+    return say(`I'll lay out ${list(tasks.map((t) => `${t.label} (${t.weeks} wk)`))}${dl ? ` against a deadline in ${dl[1]} weeks` : ''}, one after another as you said them.`,
+      [{ op: 'plan', tasks, ...(dl ? { deadlineWeeks: Number(dl[1]) } : {}) }, ...(mounted || req.workspace.declined.includes('timeline') ? [] : [{ op: 'mount' as const, module: 'timeline' as const, mode: 'full' as const, region: 'right' as const }])])
+  }
+
   // 1 · "Why did that move?" — from the events the person's own changes produced (the engine's numbers).
   if (has(lq, /\bwhy\b|what (?:changed|happened|did that do)|how come|explain (?:the|that|this)/) && b) {
-    const boardEvents = req.events.filter((e) => e.ranking)
+    // The latest hand change, even if an unrelated message came in between (history keeps it).
+    const pendingBoard = req.events.filter((e) => e.ranking)
+    const fromHistory = pendingBoard.length === 0 && req.omitted.withheldEvents === 0 && has(lq, /move|chang|rank|jump|drop|climb/)
+    const boardEvents = fromHistory ? req.history.filter((e) => e.ranking).slice(-1) : pendingBoard
+    if (fromHistory && boardEvents.length) return say(`You haven't changed anything since your last message. Your most recent change before that: ${explainChange(boardEvents[0]!, b)}`)
     const named = mentionedOption(b, q)
     if (boardEvents.length > 0 && !(named && !has(lq, /move|chang|jump|drop|climb|up|down|now/))) {
       if (boardEvents.length <= 2) return say(boardEvents.map((e) => explainChange(e, b)).join(' '))
@@ -255,7 +300,12 @@ export const openRespond = (req: OpenRequest): OpenReply => {
       })
       const fresh = rates.length - rates.filter((r) => r.op === 'rate' && b?.ratings.some((x) => x.option === keyOf(b.options, r.option) && x.criterion === keyOf(b.criteria, r.criterion))).length
       const total = virtual!.options.length * virtual!.criteria.length
-      parts.push(`I took ${rates.length === 1 ? 'a rating' : `${rates.length} ratings`} from your words${replaced.length ? `, changing ${list(replaced)}` : ''}. That makes ${(b?.ratings.length ?? 0) + fresh} of ${total} ratings; you can change any of them on the board.`)
+      // Only ratings whose words state the number apply by themselves; readings of adjectives wait for the person.
+      const read = rates.filter((r) => r.op === 'rate' && !explicitRating(r))
+      const stated = rates.length - read.length
+      if (stated) parts.push(`I took ${stated === 1 ? 'a rating' : `${stated} ratings`} you stated from your words${replaced.length ? `, changing ${list(replaced)}` : ''}.`)
+      if (read.length) parts.push(`My reading of your words: ${list(read.map((r) => r.op === 'rate' ? `${r.option} ${r.value}/5 on ${r.criterion}` : ''))}${replaced.length && !stated ? ` (changing ${list(replaced)})` : ''}. ${read.length === 1 ? 'It waits' : 'They wait'} for you to accept or correct.`)
+      parts.push(`If accepted that makes ${(b?.ratings.length ?? 0) + fresh} of ${total} ratings; you can change any of them on the board.`)
     }
     if (critCount === 0 && optCount >= 2) parts.push('What matters most to you in choosing between them?')
     else if (optCount < 2 && critCount > 0) parts.push(`Which ${found.noun ?? b?.noun ?? 'option'}s are you choosing between?`)
@@ -275,10 +325,12 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   }
 
   // 7 · Honest limits.
-  if (has(lq, /^(?:when|how long|by when|what time)\b/) || (has(lq, /\b(?:timeline|schedule|deadline|leave|arrive|dates?)\b/) && /\?\s*$/.test(q)))
-    return say(`I can't lay out a schedule in an open conversation yet: there's no timeline instrument for things we frame here (the guided examples have one). Tell me the times you know and I'll keep them in the conversation.${b ? ' The comparison stays as it is.' : ''}`)
+  if (has(lq, /^(?:when|how long|by when|what time)\b/) || (has(lq, /\b(?:timeline|schedule|deadline|leave|arrive|dates?|plan)\b/) && /\?\s*$/.test(q))) {
+    if (req.plan) return say(`As you laid it out, the last step ends ${req.plan.finish}${req.plan.deadline ? `; the deadline is ${req.plan.deadline}, so ${req.plan.margin}` : ''}.`)
+    return say(`Tell me the steps and roughly how many weeks each takes (and the deadline, if there is one), and I'll lay them out.${b ? ' The comparison stays as it is.' : ''}`)
+  }
   if (has(lq, /\b(?:remove|delete|drop|get rid of|take out)\b/) && b)
-    return say("I can't remove alternatives or criteria yet. Set a criterion's weight to ×0 to ignore it; an alternative you leave unrated stays out of the ranking.")
+    return say(`Which one should I take out: ${list(b.options.map((o) => o.label))}?`)
 
   // 8 · About the board, or plain conversation.
   if (b) {

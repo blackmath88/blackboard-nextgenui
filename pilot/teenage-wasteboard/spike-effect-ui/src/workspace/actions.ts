@@ -2,7 +2,7 @@
 // The Workspace component calls these; tests call them directly. Ids and times come from the journal itself.
 import { projection } from '../open/board.ts'
 import type { OpenRequest } from '../open/protocol.ts'
-import { namesModule, resolve } from '../open/validate.ts'
+import { explicitRating, namesModule, resolve } from '../open/validate.ts'
 import { norm } from '../open/frame.ts'
 import type { WorkspaceOp } from '../assistant/contract.ts'
 import type { Proposal } from './derive.ts'
@@ -49,6 +49,24 @@ export const pendingEvents = (x: ExperienceDefinition, journal: ReadonlyArray<En
 }
 
 const TRANSCRIPT_TURNS = 6
+/** How many earlier interaction events the next question carries (newest kept). */
+export const HISTORY_EVENTS = 12
+
+/** The stated schedule as the engine computes it (dates and margin from the same calculation the timeline shows). */
+export const planProjection = (d: ReturnType<typeof derive>): OpenRequest['plan'] => {
+  if (!d.plan || d.plan.tasks.length === 0) return null
+  const tl = B.timelineData(d.state).plan
+  if (!tl) return null
+  return {
+    tasks: d.plan.tasks.map((t, i) => {
+      const bar = tl.bars[i]
+      return { label: t.label, weeks: t.weeks, start: bar?.startLabel ?? '', end: bar?.endLabel ?? '', status: d.taskStatus[t.key] ?? 'todo' }
+    }),
+    deadline: tl.deadline?.label ?? null,
+    finish: tl.launch?.label ?? null,
+    margin: tl.deadline ? tl.marginText : null,
+  }
+}
 
 /**
  * The open protocol request: the smallest permitted projection. The board (labels, weights, ratings, the engine's
@@ -60,18 +78,28 @@ const openRequest = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, ent
   const withheld = new Set(entry.excluded)
   const events = pendingEvents(x, journal)
   const turns = d.turns.filter((t) => t.status === 'applied' || t.status === 'pending')
+  // Earlier events: everything before the pending window, minus every event withheld now or at any earlier question.
+  const everWithheld = new Set([...d.withheld, ...withheld])
+  const pendingIds = new Set(events.map((e) => e.id))
+  const earlier = d.events.filter((e) => !pendingIds.has(e.id) && !everWithheld.has(e.id))
   return {
     kind: 'open', requestId: entry.requestId, question: entry.question,
     transcript: turns.slice(-TRANSCRIPT_TURNS).flatMap((t) => [{ from: 'human' as const, text: t.question }, ...(t.prose ? [{ from: 'model' as const, text: t.prose }] : [])]),
     board: projection(d.state, d.frame, d.ratings),
-    events: events.filter((e) => !withheld.has(e.id)).map(({ index: _i, ...e }) => e),
+    events: events.filter((e) => !everWithheld.has(e.id)).map(({ index: _i, ...e }) => e),
+    history: earlier.slice(-HISTORY_EVENTS).map(({ index: _i, ...e }) => e),
+    plan: planProjection(d),
     workspace: {
       layout: d.layoutRevision,
       mounted: d.instances.map((i) => ({ instance: i.id, module: i.module, pinned: i.pinned === true })),
       available: x.modules.filter((m) => m !== 'conversation'),
       declined: d.declined,
     },
-    omitted: { withheldEvents: events.filter((e) => withheld.has(e.id)).length, olderTurns: Math.max(0, turns.length - TRANSCRIPT_TURNS) },
+    omitted: {
+      withheldEvents: d.events.filter((e) => everWithheld.has(e.id)).length,
+      olderTurns: Math.max(0, turns.length - TRANSCRIPT_TURNS),
+      olderEvents: Math.max(0, earlier.length - HISTORY_EVENTS),
+    },
   }
 }
 
@@ -80,6 +108,8 @@ export const failed = (journal: ReadonlyArray<Entry>, requestId: string, failure
 export const cancelled = (journal: ReadonlyArray<Entry>, requestId: string): Entry => ({ ...next(journal), kind: 'cancelled', requestId })
 export const human = (journal: ReadonlyArray<Entry>, by: ModuleId, decision: HumanDecision, source = 'user'): Entry => ({ ...next(journal), kind: 'human', by, decision, source })
 export const layout = (journal: ReadonlyArray<Entry>, op: LayoutOp, source = 'user'): Entry => ({ ...next(journal), kind: 'layout', op, source })
+/** Remove an alternative by hand (the comparison's remove control). */
+export const drop = (journal: ReadonlyArray<Entry>, option: string, source = 'user'): Entry => ({ ...next(journal), kind: 'drop', option, source })
 export const dismissed = (journal: ReadonlyArray<Entry>, proposal: string): Entry => ({ ...next(journal), kind: 'dismissed', proposal })
 
 /** Accepting a proposal: a layout op becomes a layout entry, adjust/select become human decisions made through the
@@ -112,6 +142,41 @@ export const acceptProposal = (x: ExperienceDefinition, journal: ReadonlyArray<E
       const o = B.options(d.state).find((v) => norm(v.label) === norm(op.option))
       return o ? human(journal, 'conversation', { kind: 'select', entity: o.id }, p.id) : null
     }
+    case 'drop': {
+      const o = d.frame && resolve(d.frame.options, op.option)
+      return o ? { ...next(journal), kind: 'drop', option: o.key, source: p.id } : null
+    }
+    case 'plan': return { ...next(journal), kind: 'plan', tasks: op.tasks.map((t) => ({ label: t.label, weeks: t.weeks })), deadlineWeeks: op.deadlineWeeks ?? null, source: p.id }
+    case 'revert': return revertEntry(x, journal, op.event, p.id)
+  }
+}
+
+/**
+ * Undo one of the person's earlier board changes: the inverse decision, recorded as a new change (history is never
+ * rewritten). A removed alternative comes back as a new frame entry, without its old ratings (they went with it).
+ */
+export const revertEntry = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, eventId: string, source = 'user'): Entry | null => {
+  const d = derive(x, journal)
+  const ev = d.events.find((e) => e.id === eventId)
+  if (!ev || ev.before === null && ev.kind !== 'choice') return null
+  switch (ev.kind) {
+    case 'weight': {
+      const w = B.comparisonData(d.state).weights.find((v) => norm(v.label.replace(/ weight$/i, '')) === norm(ev.subject))
+      return w ? human(journal, 'conversation', { kind: 'assumption', assumption: w.assumption, value: Number(ev.before) }, source) : null
+    }
+    case 'rating': {
+      const [opt, crit] = ev.subject.split(' on ')
+      const o = d.frame && resolve(d.frame.options, opt ?? '')
+      const c = d.frame && resolve(d.frame.criteria, crit ?? '')
+      return o && c ? human(journal, 'conversation', { kind: 'rate', option: o.key, criterion: c.key, value: Number(ev.before), basis: 'you' }, source) : null
+    }
+    case 'choice': {
+      const o = ev.before === null ? null : B.options(d.state).find((v) => v.label === ev.before)
+      return human(journal, 'conversation', { kind: 'select', entity: o?.id ?? null }, source)
+    }
+    case 'removed':
+      return d.frame ? { ...next(journal), kind: 'frame', noun: d.frame.noun, options: [ev.subject], criteria: [], source } : null
+    default: return null
   }
 }
 
@@ -121,7 +186,8 @@ export const autoApplicable = (x: ExperienceDefinition, journal: ReadonlyArray<E
   const t = d.turns.find((v) => v.requestId === requestId)
   // A module the person closed or declined is only offered, not placed, unless their question names it.
   const held = (p: Proposal) => p.op.op === 'mount' && d.declined.includes(p.op.module) && !namesModule(t?.question ?? '', p.op.module)
-  return (t?.proposals ?? []).filter((p) => p.status === 'open' && (x.assistant.autoApply as ReadonlyArray<string>).includes(p.op.op) && !held(p)).map((p) => p.id)
+  const interpreted = (p: Proposal) => p.op.op === 'rate' && !explicitRating(p.op)
+  return (t?.proposals ?? []).filter((p) => p.status === 'open' && (x.assistant.autoApply as ReadonlyArray<string>).includes(p.op.op) && !held(p) && !interpreted(p)).map((p) => p.id)
 }
 
 /** Apply a list of entries one after another (each built against the journal so far). */

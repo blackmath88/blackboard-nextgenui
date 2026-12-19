@@ -61,6 +61,14 @@ export const Entry = Schema.Union([
     source: Schema.String,
   }),
   Schema.Struct({ ...base, kind: Schema.Literal('dismissed'), proposal: Schema.String }),
+  /** Open sessions: an alternative removed (by the person, or a removal they applied). Its ratings go with it. */
+  Schema.Struct({ ...base, kind: Schema.Literal('drop'), option: Schema.String, source: Schema.String }),
+  /** Open sessions: a schedule the person stated (tasks in order with weeks, an optional deadline in weeks). */
+  Schema.Struct({
+    ...base, kind: Schema.Literal('plan'),
+    tasks: Schema.Array(Schema.Struct({ label: Schema.String, weeks: Schema.Number })), deadlineWeeks: Schema.NullOr(Schema.Number),
+    source: Schema.String,
+  }),
   /** Open sessions: alternatives and criteria added to the board, from the person's words. Never removes anything. */
   Schema.Struct({
     ...base, kind: Schema.Literal('frame'),
