@@ -16,6 +16,7 @@ import { Evidence } from '../modules/evidence/Evidence.ts'
 import { Summary } from '../modules/summary/Summary.ts'
 import { Tasks } from '../modules/tasks/Tasks.ts'
 import { Timeline } from '../modules/timeline/Timeline.ts'
+import * as B from '../bridge/engine.ts'
 import * as A from './actions.ts'
 import { Ask, AskResult } from './Ask.ts'
 import { CATALOGUE } from './catalogue.ts'
@@ -40,6 +41,8 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   RequestedProposals: { ids: Schema.Array(Schema.String) },
   Received: { result: AskResult },
   Decided: { by: ModuleId, decision: HumanDecision },
+  /** A rating cell pressed in an open session's comparison: engine ids, mapped to the frame here. */
+  Rated: { entity: Schema.String, criterion: Schema.String, value: Schema.Number },
   ChangedLayout: { op: LayoutOp },
   PickedSubject: { instance: Schema.String, subject: Schema.String },
   PickedAdd: { module: Schema.String },
@@ -104,6 +107,16 @@ export const Workspace = Html.component({
         return commit(A.applyAll(j, msg.ids.map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(x, jj, id))))
       case 'Decided':
         return commit([...j, A.human(j, msg.by, msg.decision)])
+      case 'Rated': {
+        const d = derive(x, j)
+        const s = d.state
+        const label = B.labelOf(s, msg.entity)
+        const crit = B.comparisonData(s).criteria.find((c) => c.id === msg.criterion)?.label
+        const o = d.frame?.options.find((f) => f.label === label)
+        const c = d.frame?.criteria.find((f) => f.label.toUpperCase() === crit)
+        if (!o || !c) return $.model
+        return commit([...j, A.human(j, 'comparison', { kind: 'rate', option: o.key, criterion: c.key, value: msg.value, basis: 'you' })])
+      }
       case 'ChangedLayout': {
         const d = derive(x, j)
         let next: ReadonlyArray<Entry> = j
@@ -139,15 +152,17 @@ export const Workspace = Html.component({
     const d = derive(x, model.journal)
     const decided = (by: ModuleId) => (decision: typeof HumanDecision.Type): Msg => WorkspaceMessage.Decided({ by, decision })
     const layout = (op: typeof LayoutOp.Type): Msg => WorkspaceMessage.ChangedLayout({ op })
+    const open = x.kind === 'open'
     const fallback = (title: string) => () => h.p.class('mod-fail').attr('role', 'alert').children(`${title} stopped working. The rest of the workspace is unaffected.`)
 
     const body = (i: Instance) => {
       const common = { key: i.id, onFailure: () => WorkspaceMessage.FailedModule({ instance: i.id }), fallback: fallback(CATALOGUE[i.module].title) }
       switch (i.module) {
         case 'conversation': return null // placed separately (it carries the slot)
-        case 'comparison': return Comparison(h, { ...common, props: P.comparisonProps(x, d, i.mode), onEmit: {
+        case 'comparison': return Comparison(h, { ...common, props: open ? P.openComparisonProps(x, d, i.mode) : P.comparisonProps(x, d, i.mode), onEmit: {
           RequestedWeight: (e) => decided('comparison')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
           RequestedSelect: (e) => decided('comparison')({ kind: 'select', entity: e.entity }),
+          RequestedRate: (e) => WorkspaceMessage.Rated({ entity: e.entity, criterion: e.criterion, value: e.value }),
         } })
         case 'timeline': return Timeline(h, { ...common, props: P.timelineProps(x, d, i.mode), onEmit: {
           RequestedShift: (e) => decided('timeline')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
@@ -173,7 +188,7 @@ export const Workspace = Html.component({
       const c = CATALOGUE[i.module]
       const move = (region: Region, label: string) =>
         c.regions.includes(region) && i.region !== region
-          ? h.button.attrs({ type: 'button', 'aria-label': `Move ${c.title} ${label}` }).on('click', layout({ op: 'present', instance: i.id, mode: i.mode, region })).children(label === 'into the conversation' ? 'IN CHAT' : label === 'left' ? '◀' : '▶')
+          ? h.button.attrs({ type: 'button', 'aria-label': label === 'into the conversation' ? `Show ${c.title} in chat` : `Move ${c.title} ${label}` }).on('click', layout({ op: 'present', instance: i.id, mode: i.mode, region })).children(label === 'into the conversation' ? 'IN CHAT' : label === 'left' ? '◀' : '▶')
           : null
       return h.div.class('inst-bar').children(
         h.span.class('inst-title').children(c.title.toUpperCase()),
@@ -183,11 +198,16 @@ export const Workspace = Html.component({
             ? h.button.attrs({ type: 'button', 'aria-pressed': `${i.mode === 'compact'}`, 'aria-label': `Compact ${c.title}` }).on('click', layout({ op: 'present', instance: i.id, mode: i.mode === 'full' ? 'compact' : 'full', region: i.region })).children(i.mode === 'full' ? 'COMPACT' : 'FULL')
             : null,
           move('left', 'left'), move('inline', 'into the conversation'), move('right', 'right'),
-          h.button.attrs({ type: 'button', 'aria-label': `Remove ${c.title}` }).on('click', layout({ op: 'unmount', instance: i.id })).children('×'),
+          open
+            ? h.button.attrs({ type: 'button', 'aria-pressed': `${i.pinned === true}`, 'aria-label': `${i.pinned ? 'Unpin' : 'Pin'} ${c.title}`, title: i.pinned ? 'Pinned: the assistant will not put it away' : 'Pin: keep it here when the conversation moves on' })
+                .class(i.pinned ? 'inst-pin is-on' : 'inst-pin').on('click', layout({ op: 'pin', instance: i.id, pinned: !i.pinned })).children(i.pinned ? 'PINNED' : 'PIN')
+            : null,
+          // Closing puts the instrument away. Its accepted work stays in the record; asking brings it back.
+          h.button.attrs({ type: 'button', 'aria-label': `Put away ${c.title} (its work is kept)`, title: 'Put away. Nothing is deleted.' }).on('click', layout({ op: 'unmount', instance: i.id })).children('×'),
         ),
       )
     }
-    const placed = (i: Instance) => h.div.key(i.id).class(`inst inst-${i.module} is-${i.mode}`).children(chrome(i), body(i))
+    const placed = (i: Instance) => h.div.key(i.id).class(`inst inst-${i.module} is-${i.mode}${i.pinned ? ' is-pinned' : ''}`).children(chrome(i), body(i))
 
     const conv = d.instances.find((i) => i.module === 'conversation')
     const convProps: ConversationProps = P.conversationProps(x, d, conv?.mode ?? 'full', h.props.assistantLabel)
@@ -198,60 +218,82 @@ export const Workspace = Html.component({
     const addable = x.modules.filter((m) => m !== 'conversation' && !d.instances.some((i) => i.module === m))
     const params = (experience: string) => `?experience=${experience}`
 
-    return h.div.class(`ws ${right.length ? 'has-right' : 'no-right'}`).children(
-      h.header.class('ws-bar').children(
-        h.span.class('ws-brand').children('TEENAGE WASTEBOARD'),
-        h.nav.class('ws-exp').attr('aria-label', 'Experiences').children(
-          ...EXPERIENCES.map((e) => h.a.key(e.id).attrs({ href: params(e.id), 'aria-current': e.id === x.id ? 'page' : 'false' }).children(e.title)),
+    const conversation = conv
+      ? h.div.key(conv.id).class(`inst inst-conversation is-${conv.mode}`).children(
+          Conversation(h, {
+            key: conv.id,
+            props: convProps,
+            onEmit: {
+              RequestedSend: (e) => WorkspaceMessage.RequestedSend({ question: e.question, excluded: e.excluded }),
+              RequestedCancel: () => WorkspaceMessage.RequestedCancel(),
+              RequestedProposal: (e) => WorkspaceMessage.RequestedProposal({ id: e.id, accept: e.accept }),
+              RequestedProposals: (e) => WorkspaceMessage.RequestedProposals({ ids: e.ids }),
+            },
+            onFailure: () => WorkspaceMessage.FailedModule({ instance: conv.id }),
+            fallback: fallback('Conversation'),
+            slots: { attached: slotContent<Msg>(attached) },
+          }),
+        )
+      : h.div.class('ws-reopen').children(
+          h.p.children('The conversation is closed. Its transcript is kept in the record.'),
+          h.button.attrs({ type: 'button' }).on('click', layout({ op: 'mount', module: 'conversation', mode: 'full', region: 'left' })).children('Reopen conversation'),
+          ...inline.map(placed),
+        )
+
+    // LEFT · what have we established. Open sessions: the accepted record, readable without any instrument open.
+    const established = open ? establishedPanel() : null
+    function establishedPanel() {
+      if (!d.frame) return null
+      const f = d.frame
+      const data = B.comparisonData(d.state)
+      const chosen = B.selected(d.state)
+      const weighted = data.weights.filter((w) => w.value !== 1)
+      const putAway = d.away.filter((m) => !d.instances.some((i) => i.module === m))
+      return h.section.key('established').class('inst est').attr('aria-label', 'Established').children(
+        h.div.class('inst-bar').children(h.span.class('inst-title').children('ESTABLISHED'), h.span.class('inst-id').children(`rev ${d.state.revision}`)),
+        h.dl.class('est-list').children(
+          h.dt.children(f.noun.toUpperCase() + 'S'), h.dd.children(f.options.map((o) => o.label).join(' · ') || '—'),
+          h.dt.children('WHAT MATTERS'), h.dd.children(f.criteria.map((c) => c.label).join(' · ') || 'not said yet'),
+          h.dt.children('WEIGHTS'), h.dd.children(weighted.length ? weighted.map((w) => `${w.label.replace(/ WEIGHT$/, '')} ×${w.value}`).join(' · ') : 'equal'),
+          h.dt.children('RATINGS'), h.dd.children(`${d.ratings.length} of ${f.options.length * f.criteria.length}, all from you`),
+          h.dt.children('CHOICE'), h.dd.class(chosen ? 'est-chosen' : '').children(chosen ? `${B.labelOf(d.state, chosen)} · chosen by you` : 'not decided'),
         ),
-        h.nav.class('ws-views').attr('aria-label', 'Views').children(
-          h.a.attrs({ href: `?view=scales` }).children('Scales'),
-          h.a.attrs({ href: `?view=matrix` }).children('Matrix'),
-          h.a.attrs({ href: `?app=comparison&experience=${x.id}` }).children('Comparison app'),
+        putAway.length
+          ? h.div.class('est-away').children(
+              h.span.class('est-away-label').children('PUT AWAY · WORK KEPT'),
+              ...putAway.map((m) => h.button.key(m).attrs({ type: 'button' }).on('click', layout({ op: 'mount', module: m, mode: 'full', region: CATALOGUE[m].regions.includes('right') ? 'right' : CATALOGUE[m].regions[0]! })).children(`Bring back ${CATALOGUE[m].title.toLowerCase()}`)),
+            )
+          : null,
+      )
+    }
+
+    const lamp = h.props.assistantLabel.startsWith('live') ? 'is-live' : h.props.assistantLabel.startsWith('fault') ? 'is-fault' : 'is-offline'
+    return h.div.class(`ws ${open ? 'ws-open' : 'ws-guided'} ${right.length ? 'has-right' : 'no-right'} ${left.length || established ? 'has-left' : 'no-left'}`).children(
+      h.header.class('ws-bar').children(
+        h.h1.class('ws-brand').children('BLACKBOARD', h.span.class('ws-brand-sub').children(' · TEENAGE WASTEBOARD')),
+        h.span.class(`ws-provider ${lamp}`).attr('title', 'Who answers').children(h.span.class('ws-lamp').attr('aria-hidden', 'true'), h.props.assistantLabel.toUpperCase()),
+        h.details.class('ws-examples').children(
+          h.summary.children(open ? 'Examples' : x.title),
+          h.nav.attr('aria-label', 'Guided examples').children(
+            h.a.attrs({ href: '?', 'aria-current': open ? 'page' : 'false' }).children('Open conversation'),
+            ...EXPERIENCES.filter((e) => e.kind !== 'open').map((e) => h.a.key(e.id).attrs({ href: params(e.id), 'aria-current': e.id === x.id ? 'page' : 'false' }).children(`Guided · ${e.title}`)),
+            h.a.attrs({ href: `?view=scales` }).children('Research · Scales'),
+            h.a.attrs({ href: `?view=matrix` }).children('Research · Matrix'),
+          ),
         ),
       ),
-      h.p.class('ws-purpose').children(x.purpose),
+      open ? null : h.p.class('ws-purpose').children(x.purpose),
       h.props.notice ? h.p.class('ws-notice').attr('role', 'status').children(h.props.notice) : null,
       h.main.class('ws-grid').children(
-        h.div.class('ws-col ws-left').children(
-          conv
-            ? h.div.key(conv.id).class(`inst inst-conversation is-${conv.mode}`).children(
-                h.div.class('inst-bar').children(
-                  h.span.class('inst-title').children('CONVERSATION'),
-                  h.span.class('inst-id').children(conv.id),
-                  h.span.class('inst-tools').children(
-                    h.button.attrs({ type: 'button', 'aria-label': 'Close the conversation' }).on('click', layout({ op: 'unmount', instance: conv.id })).children('×'),
-                  ),
-                ),
-                Conversation(h, {
-                  key: conv.id,
-                  props: convProps,
-                  onEmit: {
-                    RequestedSend: (e) => WorkspaceMessage.RequestedSend({ question: e.question, excluded: e.excluded }),
-                    RequestedCancel: () => WorkspaceMessage.RequestedCancel(),
-                    RequestedProposal: (e) => WorkspaceMessage.RequestedProposal({ id: e.id, accept: e.accept }),
-                    RequestedProposals: (e) => WorkspaceMessage.RequestedProposals({ ids: e.ids }),
-                  },
-                  onFailure: () => WorkspaceMessage.FailedModule({ instance: conv.id }),
-                  fallback: fallback('Conversation'),
-                  slots: { attached: slotContent<Msg>(attached) },
-                }),
-              )
-            : h.div.class('ws-reopen').children(
-                h.p.children('The conversation is closed. Its transcript is kept in the record.'),
-                h.button.attrs({ type: 'button' }).on('click', layout({ op: 'mount', module: 'conversation', mode: 'full', region: 'left' })).children('Reopen conversation'),
-                ...inline.map(placed),
-              ),
-          ...left.map(placed),
-        ),
-        right.length ? h.div.class('ws-col ws-right').children(...right.map(placed)) : null,
+        h.aside.class('ws-col ws-left').attr('aria-label', 'Established').children(established, ...left.map(placed)),
+        h.div.class('ws-col ws-centre').children(conversation),
+        h.aside.class('ws-col ws-right').attr('aria-label', 'Instruments').children(...right.map(placed)),
       ),
       h.footer.class('ws-foot').children(
-        h.span.children(`ASSISTANT ${h.props.assistantLabel}`),
         h.span.children(`BOARD rev ${d.state.revision}`),
         h.span.children(`LAYOUT rev ${d.layoutRevision}`),
         h.span.children(`RECORD ${model.journal.length} entries`),
-        addable.length
+        addable.length && !open
           ? h.span.class('ws-add').children(
               h.select.attrs({ 'aria-label': 'Add a module' }).value(model.adding).on('change', ({ value }) => WorkspaceMessage.PickedAdd({ module: value })).children(
                 h.option.attrs({ value: '' }).children('Add module…'),
@@ -262,11 +304,11 @@ export const Workspace = Html.component({
           : null,
         model.confirmReset
           ? h.span.class('ws-reset').children(
-              'Clear this experience\'s saved record?',
-              h.button.attrs({ type: 'button' }).on('click', WorkspaceMessage.ConfirmedReset({ confirm: true })).children('Clear'),
+              open ? 'Delete this conversation and everything established? This cannot be undone.' : 'Clear this experience\'s saved record?',
+              h.button.attrs({ type: 'button' }).class('is-danger').on('click', WorkspaceMessage.ConfirmedReset({ confirm: true })).children('Delete'),
               h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ConfirmedReset({ confirm: false })).children('Keep'),
             )
-          : h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ClickedReset()).children('Reset'),
+          : h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ClickedReset()).children(open ? 'New conversation…' : 'Reset'),
       ),
     )
   },

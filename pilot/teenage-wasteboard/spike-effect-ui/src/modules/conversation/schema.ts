@@ -10,7 +10,7 @@ export const ProposalView = Schema.Struct({
   id: Schema.String,
   label: Schema.String,
   /** layout: about the workspace; board: a decision or fact the assistant put on the board as a proposal. */
-  kind: Schema.Literals(['layout', 'adjust', 'select', 'review', 'decision', 'fact']),
+  kind: Schema.Literals(['layout', 'adjust', 'select', 'review', 'decision', 'fact', 'frame', 'rate', 'weigh', 'choose']),
   status: Schema.Literals(['open', 'applied', 'dismissed', 'refused', 'accepted', 'proposed', 'rejected', 'superseded']),
   reason: Schema.String,
 })
@@ -44,6 +44,8 @@ export const ConversationProps = Schema.Struct({
   assistantLabel: Schema.String,
   /** Starter questions shown on an empty transcript. */
   starters: Schema.Array(Schema.String),
+  /** Show context items as always-visible toggle chips above the composer (open sessions: what you changed by hand). */
+  contextChips: Schema.optionalKey(Schema.Boolean),
 })
 export type ConversationProps = typeof ConversationProps.Type
 

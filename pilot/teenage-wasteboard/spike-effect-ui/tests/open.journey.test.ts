@@ -161,3 +161,19 @@ test('a late reply after a manual edit is stale: nothing from it applies', () =>
   assert.match(t.detail, /stale/)
   assert.equal(derive(OPEN, j).frame?.options.length, 3)
 })
+
+test('a second change that evens the scores says they are tied, not that someone leads', () => {
+  const s = rated()
+  s.weight('last train', 3)
+  s.say('Why did that one move up?')
+  s.weight('price', 3)
+  assert.match(s.say('And why now?').turn.prose, /Now all 3 are tied at 70/)
+})
+
+test('instruments the assistant put away are listed as kept, and can be brought back', () => {
+  const s = rated()
+  s.say("Let's just talk for a moment.")
+  assert.deepEqual(s.d.away, ['comparison'])
+  s.say('Bring back the comparison.')
+  assert.deepEqual(s.d.away, [])
+})

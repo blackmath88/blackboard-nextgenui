@@ -46,7 +46,7 @@ export const Conversation = Html.component({
     const last = p.turns.at(-1)
     const proposal = (x: ProposalView) =>
       h.li.key(x.id).class(`cv-prop is-${x.status}`).children(
-        h.span.class('cv-prop-kind').children(x.kind === 'layout' ? 'WORKSPACE' : x.kind.toUpperCase()),
+        h.span.class('cv-prop-kind').children(x.kind === 'layout' ? 'WORKSPACE' : x.kind === 'frame' ? 'BOARD' : x.kind.toUpperCase()),
         h.span.class('cv-prop-label').children(x.label),
         (x.kind === 'decision' || x.kind === 'fact') && x.status === 'proposed' && p.mandate.accept
           ? h.span.class('cv-prop-actions').children(
@@ -104,19 +104,38 @@ export const Conversation = Html.component({
         h.span.class('cv-title').children('CONVERSATION'),
         h.span.class('cv-who').attr('title', 'Who answers').children(p.assistantLabel),
       ),
-      p.turns.length === 0
+      p.turns.length === 0 && p.starters.length === 0
+        ? h.div.class('cv-ready').children(
+            h.p.class('cv-lcd').attr('aria-hidden', 'true').children('READY'),
+            h.p.class('cv-ready-line').children('Say what you are thinking about. Tools appear when they help, and leave when you are done.'),
+          )
+        : p.turns.length === 0
         ? h.div.class('cv-empty').children(
             h.p.children('Ask about the decision. Instruments join when they help, and leave when you are done.'),
             h.ul.class('cv-starters').children(...p.starters.map((s) => h.li.key(s).children(
               h.button.attrs({ type: 'button' }).on('click', ConversationMessage.PickedSuggestion({ text: s })).children(s),
             ))),
           )
-        : h.ol.class('cv-log').attr('aria-live', 'polite').children(...(p.mode === 'compact' ? p.turns.slice(-2) : p.turns).map(turn)),
+        : // column-reverse scroller: stays pinned to the newest turn, and keeps your place if you scroll back up.
+          h.div.class('cv-scroll').children(h.ol.class('cv-log').attr('aria-live', 'polite').children(...(p.mode === 'compact' ? p.turns.slice(-2) : p.turns).map(turn))),
       h.slots.attached,
+      p.contextChips && p.context.length
+        ? h.div.class('cv-chips').attr('role', 'group').attr('aria-label', 'What you changed, sent with your next message').children(
+            h.span.class('cv-chips-label').children('SENT WITH YOUR NEXT MESSAGE'),
+            ...p.context.map((c) =>
+              h.button
+                .key(c.id)
+                .attrs({ type: 'button', 'aria-pressed': `${!excluded.includes(c.id)}`, title: excluded.includes(c.id) ? 'Withheld: press to include' : 'Included: press to withhold' })
+                .class(excluded.includes(c.id) ? 'cv-chip is-withheld' : 'cv-chip')
+                .on('click', ConversationMessage.ToggledContext({ id: c.id }))
+                .children(h.span.class('cv-chip-kind').children(c.kind.toUpperCase()), c.label),
+            ),
+          )
+        : null,
       p.mandate.ask
         ? h.form.class('cv-compose').attr('novalidate', '').on('submit', ConversationMessage.Submitted()).children(
             h.input
-              .attrs({ type: 'text', 'aria-label': 'Question', placeholder: pending ? 'Waiting…' : 'Ask, or pick a suggestion', autocomplete: 'off' })
+              .attrs({ type: 'text', 'aria-label': 'Question', placeholder: pending ? 'Waiting…' : p.starters.length ? 'Ask, or pick a suggestion' : 'Talk it through…', autocomplete: 'off' })
               .value(model.draft)
               .on('input', ({ value }) => ConversationMessage.Typed({ text: value })),
             pending
@@ -125,7 +144,7 @@ export const Conversation = Html.component({
           )
         : h.p.class('cv-note').children('Asking is not part of this experience.'),
       h.div.class('cv-foot').children(
-        p.context.length
+        p.context.length && !p.contextChips
           ? h.button
               .attrs({ type: 'button', 'aria-expanded': model.contextOpen ? 'true' : 'false' })
               .class('cv-ctx-toggle')
@@ -135,7 +154,7 @@ export const Conversation = Html.component({
         ...(pending || p.mode === 'compact' ? [] : p.suggestions.slice(0, 3).map((s) =>
           h.button.key(s).attrs({ type: 'button' }).class('cv-sugg').on('click', ConversationMessage.PickedSuggestion({ text: s })).children(s))),
       ),
-      model.contextOpen && p.context.length
+      model.contextOpen && p.context.length && !p.contextChips
         ? h.fieldset.class('cv-ctx').children(
             h.legend.children('Sent with the next question'),
             ...p.context.map((c) =>

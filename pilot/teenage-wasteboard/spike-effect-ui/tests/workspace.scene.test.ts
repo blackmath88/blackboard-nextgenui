@@ -51,8 +51,8 @@ test('moving an instance "in chat" places it in the conversation slot, compact',
   run(Effect.gen(function* () {
     const initial = A.applyAll([], [(j) => A.layout(j, { op: 'mount', module: 'comparison', mode: 'compact', region: 'right' })])
     const s = yield* HtmlScene.make(Workspace, { ...props, initial: [...initial] })
-    s.click(HtmlLocator.role('button', { name: 'Move Comparison into the conversation' })).resolve(Save, undefined)
-      .expect(HtmlLocator.role('button', { name: 'Move Comparison into the conversation' })).toBeAbsent()
+    s.click(HtmlLocator.role('button', { name: 'Show Comparison in chat' })).resolve(Save, undefined)
+      .expect(HtmlLocator.role('button', { name: 'Show Comparison in chat' })).toBeAbsent()
       .expect(HtmlLocator.role('button', { name: 'Move Comparison right' })).toExist()
     assert.ok(true)
   })))

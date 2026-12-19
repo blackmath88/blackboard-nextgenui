@@ -106,6 +106,8 @@ const standing = (b: BoardProjection) => {
   const ranked = b.options.filter((o) => o.rank !== null)
   if (ranked.length === 0) return `Nothing can be ranked yet: ${b.ratings.length} of ${b.options.length * b.criteria.length} ratings are in.`
   const unranked = b.options.filter((o) => o.rank === null)
+  const tied = ranked.length > 1 && ranked.every((o) => o.score === ranked[0]!.score)
+  if (tied && unranked.length === 0) return `With equal weights they are tied at ${ranked[0]!.score}. A weight, or a different rating, will separate them.`
   return `${ranked.map((o) => `${o.label} ${o.score}`).join(', ')}${unranked.length ? `; ${list(unranked.map((o) => o.label))} still need${unranked.length === 1 ? 's' : ''} ratings` : ''}.`
 }
 
@@ -250,7 +252,7 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     if (/\b(it|that one|this one|they)\b/.test(lq) && has(lq, /better|worse|good|bad|cheaper|closer|faster/)) return say(`Which one do you mean: ${list(b.options.map((o) => o.label))}?`)
   }
   if (has(lq, /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|thanks|thank you|cheers|ok|okay|great|cool|nice)\b/))
-    return say(b ? `Anytime. ${standing(b)}` : 'Hello. What are you thinking about?')
+    return say(!b ? 'Hello. What are you thinking about?' : has(lq, /^(?:thanks|thank you|cheers)/) ? `Anytime. ${standing(b)}` : `Noted. ${standing(b)}`)
   return say(
     b
       ? `I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.`

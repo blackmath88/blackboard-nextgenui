@@ -62,6 +62,8 @@ export interface Derived {
   readonly ratings: ReadonlyArray<Rating>
   readonly events: ReadonlyArray<InteractionEvent & { readonly index: number }>
   readonly declined: ReadonlyArray<ModuleId>
+  /** Modules put away (by anyone) and not shown again since: their work is kept, and they can be brought back. */
+  readonly away: ReadonlyArray<ModuleId>
   readonly boardRevision: number
   /** Everything the person typed, in order. */
   readonly said: ReadonlyArray<string>
@@ -143,6 +145,7 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
   let boardRevision = 0
   const events: (InteractionEvent & { index: number })[] = []
   const declined = new Set<ModuleId>()
+  const away = new Set<ModuleId>()
   const said: string[] = []
   const rebuild = (at: string) => {
     if (!frame) return
@@ -348,7 +351,9 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
         }
         if (open) {
           const inst = (id: string) => instances.find((i) => i.id === id)
-          if (e.op.op === 'mount') declined.delete(e.op.module)
+          if (e.op.op === 'mount') { declined.delete(e.op.module); away.delete(e.op.module) }
+          if (e.op.op === 'present') { const m = inst(e.op.instance)?.module; if (m) away.delete(m) }
+          if (e.op.op === 'unmount') { const g = beforeLayout.find((i) => i.id === (e.op as { instance: string }).instance); if (g && !instances.some((i) => i.module === g.module)) away.add(g.module) }
           if (e.source === 'user') {
             if (e.op.op === 'unmount') {
               const gone = beforeLayout.find((i) => i.id === (e.op as { instance: string }).instance)
@@ -390,6 +395,6 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
   const all: Turn[] = [...turns.values()].map((t) => ({ ...t, proposals: t.proposals.flatMap((id) => proposals.get(id) ?? []) }))
   return {
     state, turns: all, instances, layoutRevision, receipts, pending: all.find((t) => t.status === 'pending') ?? null, review,
-    frame, ratings, events, declined: [...declined], boardRevision, said,
+    frame, ratings, events, declined: [...declined], away: [...away], boardRevision, said,
   }
 }

@@ -52,7 +52,9 @@ export const explainChange = (e: InteractionEvent, board: BoardProjection | null
   const lines = moved
     .map((a) => ({ a, b: before.find((x) => x.key === a.key)! }))
     .sort((x, y) => (x.a.rank ?? 99) - (y.a.rank ?? 99))
-    .map(({ a, b }) => `${a.label} ${place(b.rank)} → ${place(a.rank)} (${b.score ?? '–'} → ${a.score ?? '–'})`)
+    .map(({ a, b }) => `${a.label} ${b.rank === a.rank ? `stays ${place(a.rank)}` : `${place(b.rank)} → ${place(a.rank)}`} (${b.score ?? '–'} → ${a.score ?? '–'})`)
+  const scoredBefore = before.filter((r) => r.score !== null)
+  const wasTied = scoredBefore.length > 1 && scoredBefore.every((r) => r.score === scoredBefore[0]!.score)
   const order = after.filter((r) => r.rank !== null)
   const lead = order[0]
   // Why: for a weight change, each alternative's rating on that criterion decides whether it gains or loses.
@@ -69,5 +71,8 @@ export const explainChange = (e: InteractionEvent, board: BoardProjection | null
       }
     }
   }
-  return `You changed ${what}. ${lines.join('; ')}.${why}${lead ? ` ${lead.label} now leads with ${lead.score}.` : ''}`
+  const tie = wasTied ? ` Before, all ${scoredBefore.length} were tied at ${scoredBefore[0]!.score}, so the order shown was alphabetical.` : ''
+  const tiedNow = order.length > 1 && order.every((r) => r.score === order[0]!.score)
+  const outcome = tiedNow ? ` Now all ${order.length} are tied at ${order[0]!.score}.` : lead ? ` ${lead.label} now leads with ${lead.score}.` : ''
+  return `You changed ${what}.${tie} ${lines.join('; ')}.${why}${outcome}`
 }

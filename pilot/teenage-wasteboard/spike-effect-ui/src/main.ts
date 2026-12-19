@@ -1,5 +1,6 @@
 // Entry: route by URL, choose the platform Layers (assistant, storage), mount. Nothing domain-specific here.
-//   ?experience=<id>             workspace (default: technology-selection)
+//   (no parameters)              an open conversation: empty, instruments emerge from what you say
+//   ?experience=<id>             a guided example workspace
 //   &assistant=replay|fault:<k>|live&provider=&model=   who answers (default replay; see src/assistant/select.ts)
 //   &scale=1..6                  open a Section 8 scale on an in-memory copy (your saved record is untouched)
 //   ?app=comparison              the standalone comparison app over the same record
@@ -17,10 +18,11 @@ import { scaleJournal } from './workspace/scales.ts'
 import { memoryLayer, recover, Save, storageLayer, Store } from './workspace/store.ts'
 import { Workspace } from './workspace/Workspace.ts'
 import './style.css'
+import './surround.css'
 
 const q = new URLSearchParams(location.search)
 const el = document.getElementById('app')!
-const x = experienceById(q.get('experience'))
+const x = experienceById(q.get('experience') ?? (q.get('app') || q.get('scale') ? null : 'open'))
 const scale = q.get('scale')
 const store = scale ? memoryLayer() : storageLayer(localStorage)
 // The scale seed is a technology-selection record: its atom ids mean nothing (or something else) on another board.
@@ -41,6 +43,8 @@ else {
   const assistant = choose(location.search)
   const services = Layer.mergeAll(Ask.layer.pipe(Layer.provide(assistant.layer)), save)
   launch(BrowserHost.mount(Workspace.pipe(Component.provide(services)), {
-    experience: x.id, initial: recover(x, loaded.journal), notice: loaded.notice, assistantLabel: assistant.label,
+    experience: x.id, initial: recover(x, loaded.journal), notice: loaded.notice,
+    // The offline provider of an open session is a set of rules, and the label says so. It is never called AI.
+    assistantLabel: x.kind === 'open' && assistant.label === 'replay' ? 'offline · rule-based' : assistant.label,
   }, el))
 }
