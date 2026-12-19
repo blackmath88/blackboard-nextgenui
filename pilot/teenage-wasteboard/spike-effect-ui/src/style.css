@@ -1,0 +1,57 @@
+/* Palette and type from the north star (research/surround-16), so the spike reads as the same instrument family. */
+:root {
+  --env: #e5e6e7; --plate: #f3f4f5; --plate-2: #e6e8ea; --plate-3: #d6d9dc; --cap: #fbfbfc;
+  --ink: #1a1c1e; --ink-2: #5b6065; --ink-3: #8d9297;
+  --navy: #2b3550; --navy-s: #7393ff; --ochre: #b39468; --orange: #ee5a32;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--env); color: var(--ink); font: 15px/1.5 var(--sans); }
+.app { max-width: 1320px; margin: 0 auto; padding: 32px 24px 48px; }
+.app-head h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+.app-head p { margin: 0 0 24px; color: var(--ink-2); max-width: 64ch; }
+.app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 20px; }
+
+.exp { background: var(--plate); border-radius: 10px; padding: 20px; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(0 0 0 / .08); }
+.exp-head h2 { font-size: 16px; font-weight: 600; margin: 0; }
+.exp-mandate { margin: 2px 0 16px; font: 11px/1.4 var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+
+.cmp-weights { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; }
+.cmp-fader { display: grid; grid-template-columns: 54px 96px 28px; align-items: center; gap: 8px; font: 11px var(--mono); }
+.cmp-fader-label { color: var(--ink-2); letter-spacing: .06em; }
+.cmp-fader input { accent-color: var(--navy); width: 100%; }
+.cmp-fader input[aria-disabled="true"] { accent-color: var(--ink-3); pointer-events: none; opacity: .55; }
+.cmp-fader-value { color: var(--navy); }
+.cmp-note { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--ink-3); }
+
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cmp-table th, .cmp-table td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--plate-3); }
+.cmp-table thead th { font: 10px var(--mono); letter-spacing: .08em; color: var(--ink-3); font-weight: 400; }
+.cmp-row.is-hovered { background: var(--plate-2); }
+.cmp-row.is-selected th button, .cmp-row.is-selected th span { color: var(--navy); font-weight: 600; }
+.cmp-row th button { font: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; color: var(--ink); border-bottom: 1px dashed var(--ink-3); }
+.cmp-row th button[aria-pressed="true"]::after { content: " ✓"; color: var(--navy); }
+.cmp-row th button:focus-visible, .cmp-fader input:focus-visible { outline: 2px solid var(--navy-s); outline-offset: 2px; }
+.cmp-seg { white-space: nowrap; }
+.seg { display: inline-block; width: 6px; height: 12px; margin-right: 2px; border-radius: 1px; background: var(--plate-3); }
+.seg.on { background: var(--navy); }
+.cmp-score { position: relative; min-width: 84px; font-variant-numeric: tabular-nums; }
+.cmp-bar { position: absolute; left: 6px; top: 50%; height: 4px; width: calc(var(--w) * .5); background: var(--ochre); opacity: .5; transform: translateY(-50%); }
+.cmp-score strong { position: relative; margin-left: calc(50% + 8px); font: 600 15px var(--mono); }
+.cmp-delta { font: 12px var(--mono); color: var(--ink-2); }
+
+.exp-receipts { margin-top: 16px; }
+.exp-receipts h3 { font: 10px var(--mono); letter-spacing: .08em; color: var(--ink-3); font-weight: 400; margin: 0 0 6px; }
+.exp-receipts ol { list-style: none; margin: 0; padding: 0; font-size: 12px; }
+.exp-empty { margin: 0; font-size: 12px; color: var(--ink-3); }
+.rc { padding: 3px 0; color: var(--ink-2); }
+.rc-verdict { font: 10px var(--mono); letter-spacing: .06em; padding: 1px 5px; border-radius: 3px; }
+.rc-applied .rc-verdict { background: var(--navy); color: #fff; }
+.rc-refused .rc-verdict { background: var(--orange); color: #fff; }
+.rc-reason { color: var(--ink-3); }
+
+@media (max-width: 560px) {
+  .cmp-crit, .cmp-seg { display: none; }
+  .cmp-fader { grid-template-columns: 54px 1fr 28px; flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
