@@ -29,22 +29,22 @@ Counts show commits behind/ahead of the original main. File counts use the merge
 | `teenage-wasteboard/night-01` | `d1ce81dbd5de4d1908d0e82475f34618ebc25d4f` | 2026-12-13 · 11/11 · 79 | Engine, validation, project and fixtures · ancestor of NIGHT-02 · no PR | Checked out locally · keep despite containment. |
 | `teenage-wasteboard/night-02` | `f888749773bc25493aaaeb042ef6a1cd33a01111` | 2026-12-13 · 11/29 · 141 | Proxy, evaluations, gestures and original captures · ancestor of Effect UI, base of #33 | Draft base · after #33 retirement and screenshot check, eligible. |
 | `teenage-wasteboard/provider` | `712b086d34ea7554c8cedf2f7e5e8813c491d94f` | 2026-12-12 · 13/1 · 15 | Same guided Foldkit checkpoint, no separate commits · no PR | Inactive · ancestor of NIGHT-01. Retire after #37 and dispatch-note update. |
-| `integration/blackboard-references` | See the final [operator pin](CLEANUP-PLAN.md#head-pins) | Based on original main | Documentation, studies, portable Pilot check and evidence | Active review. Retire after merge. |
+| `integration/blackboard-references` | `54947c1ba89e75624c0ada08935f8682453fb85f` · [final report pin](CLEANUP-PLAN.md#head-pins) | 2026-12-19 · 0/4 · 21 at checkpoint | #39 on main · documentation, studies, portable Pilot check and evidence | Active review. Retire after merge. |
 
 ### Merge bases with original main
 
-- `2439850a44b14ca2cf67f418326e01519b95ec27` — `main`, `integration/blackboard-consolidation`, `integration/observatory-fixtures`
+- `2439850a44b14ca2cf67f418326e01519b95ec27` — `main`, `integration/blackboard-consolidation`, `integration/observatory-fixtures`, `integration/blackboard-references`
 - `17c76077b56d639ecc067a5b2ea62e07c076caf0` — `ccr-b1a3f832-swajra`, `feat/copilot-observatory`, `feat/day3-foldkit-experiments`, `feat/pi-m365-coding`, `pilot/panel-canvas`, `security/host-origin-checks`
 - `dbad60b86111681f03f162c729c63d6e3046d9b3` — `claude/wasteboard-composable-workspace`, `claude/wasteboard-two-way-chat`, `codex/wasteboard-comparison-instrument`, `docs/wasteboard-contextual-views`, `teenage-wasteboard/effect-ui-spike`, `teenage-wasteboard/night-01`, `teenage-wasteboard/night-02`
 - `74e6793a58cd78233f53d0ff4b5561d556751ad7` — `experiment/surround-16-matrix`
 - `c42701802c453411bf2b048a257f6864c567b22b` — `grimoire-pointer`
 - `8e85c1766520b26defa9612f9f836383ac100748` — `teenage-wasteboard/integration`, `teenage-wasteboard/interaction`, `teenage-wasteboard/provider`
 
-Compared complete merge-base diffs and tip trees, `git cherry`, `git log --left-right --cherry-mark` and `git range-diff f888749..23119ad f888749..f7fe1e1`. Four #35 patches match main (vision, builder brief, Claude guidance and README). The final root agent notes also match despite different patch histories. No patch matches #33 in #35. Equal-weight display already existed in Effect UI with a separate calculation. No other source tip beyond the programme pointer was fully contained in main. No whole divergent tree was classified as squash-equivalent. The three identical heads are not three separate implementations.
+Compared complete merge-base diffs and tip trees, `git cherry`, `git log --left-right --cherry-mark` and `git range-diff f888749..23119ad f888749..f7fe1e1`. Four #35 patches match main (vision, builder brief, Claude guidance and README). The final root agent notes also match despite different patch histories. No patch matches #33 in #35. Equal-weight display already existed in Effect UI with a separate calculation. No other source tip beyond the programme pointer was fully contained in main. No whole divergent tree was classified as squash-equivalent. Remaining mentions of the old three-way dispatch and NIGHT branches occur in briefs, run logs, the dated handoff and the research discussion. Treat them as chronology. The matrix and earlier panel-canvas links in the design notes already use commit pins. The three identical heads are not three separate implementations.
 
 ## GitHub controls and work queue
 
-All seven original PRs were drafts. The three integration drafts and #38 bring the review queue to eleven on 22 remote heads. GitHub reported clean merges against their actual bases, including #30. #35 targets the spike, not main. The conflicting direct comparison is documented in [Decisions](DECISIONS.md). No main protection (404, “Branch not protected”), applicable branch rules, repository rulesets, required checks, check runs on the seven heads, Actions workflows or prior workflow runs were returned. No deployment workflow was found. Pages is disabled and automatic branch deletion is off. Do not infer acceptance from an empty checks list.
+All seven original PRs were drafts. #23, #24 and #30 target main. #26 → #25 → #24 is the dependency order from child to parent. #33 targets NIGHT-02. #38 targets #35. All three integration drafts target main. Together with #38 they bring the review queue to eleven on 22 remote heads. GitHub reported clean merges against their actual bases, including #30. #35 targets the spike, not main. The conflicting direct comparison is documented in [Decisions](DECISIONS.md). No main protection (404, “Branch not protected”), applicable branch rules, repository rulesets, required checks, check runs on the seven heads, Actions workflows or prior workflow runs were returned. No deployment workflow was found. Pages is disabled and automatic branch deletion is off. Do not infer acceptance from an empty checks list.
 
 - [#34](https://github.com/blackmath88/blackboard-nextgenui/issues/34) · Prove a decision pane can be removed without losing its project record (open)
 - [#29](https://github.com/blackmath88/blackboard-nextgenui/issues/29) · Teenage Wasteboard · Contextual views, shared project workspaces and HERMES / PRINCE2 studies (open)
@@ -56,7 +56,7 @@ All seven original PRs were drafts. The three integration drafts and #38 bring t
 
 ### Closed reviews
 
-Keep closed. “Contained” means the head is reachable in Git, including local integrations that GitHub lists as closed without merge. A named archive is a recovery point, not product approval.
+Keep closed. “Contained” means the head is reachable from the starting main, including local integrations that GitHub lists as closed without merge. A named archive is a recovery point, not product approval.
 
 | PR | Source | Head | Disposition |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Keep closed. “Contained” means the head is reachable in Git, including local
 | #4 | `pilot/w0-data-safety` | `3de2eaf38298298851809c27dd915c0f89fdf574` | Closed · preserve history · `archive/pilot/w0-data-safety` |
 | #3 | `plan/pilot-workspace-v011` | `9fc39e87bca859eae075f70fce2846057f00bec9` | Closed · preserve history · `archive/plan/pilot-workspace-v011` |
 | #2 | `claude/blackboard-nextgenui-assessment-w4dy5r` | `8dd4dcafa4cc217ba061067a363490e461a86062` | Merged · preserve history · `archive/claude/blackboard-nextgenui-assessment-w4dy5r` |
-| #1 | `claude/sleepy-meitner-h43xnh` | `12ae0ed18877afae07a08395830a31b7ec53a899` | Closed · preserve history |
+| #1 | `claude/sleepy-meitner-h43xnh` | `12ae0ed18877afae07a08395830a31b7ec53a899` | Closed · early explainer layout, preserved in the private bundle at `refs/audit/closed/1` |
 
 ## Local branches and worktrees
 
@@ -114,7 +114,7 @@ Read-only inspection found 23 local heads across four working repositories, 17 w
 | 4 | `detached` | `c425726f9ab512edc96bd7305f0d2a0d716f40a4` | Checked out, clean | Read-only Pilot review snapshot  |
 | 4 | `detached` | `3de2eaf38298298851809c27dd915c0f89fdf574` | Checked out, clean | Read-only Pilot review snapshot #4 |
 
-The integration clone added local main and the three dedicated review branches above. Its detached disposable checkouts are isolated from these four repositories. Full local paths and run logs are excluded from the public handoff.
+A second read found identical pre-existing heads, registered worktrees and status entries. The integration clone added local main and the three dedicated review branches above. Its detached disposable checkouts are isolated from these four repositories. Full local paths and run logs are excluded from the public handoff.
 
 ## Tag recovery map
 
