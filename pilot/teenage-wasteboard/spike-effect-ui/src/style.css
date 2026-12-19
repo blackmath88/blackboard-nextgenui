@@ -132,7 +132,7 @@ button { cursor: pointer; }
 .cv-turn { display: grid; gap: 6px; }
 .cv-q { margin: 0; font-weight: 600; font-size: 14px; }
 .cv-q::before { content: "› "; color: var(--ink-3); font-family: var(--mono); }
-.cv-ex { font: 400 11px var(--mono); color: var(--ink-3); }
+
 .cv-a p { margin: 0; color: var(--ink); max-width: 62ch; }
 .cv-wait { margin: 0; display: flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--ink-2); }
 .cv-led { width: 7px; height: 7px; border-radius: 50%; background: var(--ochre); animation: led 1.2s ease-in-out infinite; }
@@ -284,3 +284,5 @@ button { cursor: pointer; }
 .cv-props-all { display: flex; justify-content: flex-end; padding: 6px 10px; background: var(--cap); }
 .mx-cell span.is-missing { color: var(--ink-3); font-style: italic; }
 .sc td:last-child a { white-space: nowrap; }
+.cv-ctx { margin: 2px 0 6px; font: 10px/1.4 var(--mono); letter-spacing: .04em; color: var(--ink-3, #6b6f78); }
+.cv-ctx-k { margin-right: 8px; font-weight: 700; letter-spacing: .14em; }

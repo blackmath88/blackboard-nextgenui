@@ -64,9 +64,20 @@ export const Conversation = Html.component({
             )
           : h.span.class('cv-prop-status').attr('title', x.reason).children(x.status === 'refused' ? `refused · ${x.reason}` : x.status),
       )
+    // Said only when the assistant did not see everything: how much, and why.
+    const contextLine = (c: TurnView['context']) =>
+      c.omitted > 0 || c.excluded > 0 || c.summaryOnly
+        ? h.p.class('cv-ctx').children(
+            h.span.class('cv-ctx-k').children('CONTEXT'),
+            c.summaryOnly ? 'summary only: the board was too large to send' : `${c.sent} items sent`,
+            c.omitted > 0 ? ` · ${c.omitted} left out by the size limit` : '',
+            c.excluded > 0 ? ` · ${c.excluded} left out by you` : '',
+          )
+        : null
     const turn = (t: TurnView) =>
       h.li.key(t.requestId).class(`cv-turn is-${t.status}`).children(
-        h.p.class('cv-q').children(t.question, t.excludedCount > 0 ? h.span.class('cv-ex').children(` · ${t.excludedCount} left out`) : null),
+        h.p.class('cv-q').children(t.question),
+        contextLine(t.context),
         t.status === 'pending'
           ? h.p.class('cv-wait').attr('role', 'status').children(h.span.class('cv-led'), 'Waiting for the assistant…')
           : t.status === 'applied'

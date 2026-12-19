@@ -24,7 +24,8 @@ export const TurnView = Schema.Struct({
   /** Why the host refused or what failed, in its words. */
   detail: Schema.String,
   failure: Schema.String,
-  excludedCount: Schema.Number,
+  /** What the assistant could see for this question: board items sent, left out by the size limit, left out by you. */
+  context: Schema.Struct({ sent: Schema.Number, omitted: Schema.Number, excluded: Schema.Number, summaryOnly: Schema.Boolean }),
   proposals: Schema.Array(ProposalView),
 })
 export type TurnView = typeof TurnView.Type

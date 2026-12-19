@@ -1,0 +1,341 @@
+{
+ "format": "meeting-record",
+ "version": 1,
+ "meeting": {
+  "title": "Learning platform working group · shortlist review (broken evidence)",
+  "date": "2027-02-18",
+  "synthetic": true,
+  "provenance": {
+   "producer": "synthetic-fixture",
+   "version": "1.0.0"
+  }
+ },
+ "participants": [
+  {
+   "id": "p-mira",
+   "displayName": "Mira T.",
+   "role": "Chair"
+  },
+  {
+   "id": "p-jonas",
+   "displayName": "Jonas B.",
+   "role": "IT coordinator"
+  },
+  {
+   "id": "p-ilse",
+   "displayName": "Ilse K.",
+   "role": "Teacher representative"
+  },
+  {
+   "id": "p-teo",
+   "displayName": "Teo R.",
+   "role": "Budget officer"
+  }
+ ],
+ "segments": [
+  {
+   "id": "s01",
+   "speaker": "p-mira",
+   "start": 0,
+   "end": 14,
+   "text": "Thanks for coming. Today we narrow the learning platform shortlist to one and agree next steps."
+  },
+  {
+   "id": "s02",
+   "speaker": "p-jonas",
+   "start": 14,
+   "end": 31,
+   "text": "Quick recap: Harbor, Kiln and Lumen all passed the SSO check. Moodle import is where they differ."
+  },
+  {
+   "id": "s03",
+   "speaker": "p-ilse",
+   "start": 31,
+   "end": 49,
+   "text": "From the teaching side, Lumen's authoring tools were the only ones colleagues enjoyed using in the demo."
+  },
+  {
+   "id": "s04",
+   "speaker": "p-jonas",
+   "start": 49,
+   "end": 66,
+   "text": "Harbor is the easiest to run. Swiss hosting is included and the operational workload is the lowest."
+  },
+  {
+   "id": "s05",
+   "speaker": "p-teo",
+   "start": 66,
+   "end": 84,
+   "text": "Kiln is the cheapest on paper, but the import service is billed separately, so the real cost is unclear."
+  },
+  {
+   "id": "s06",
+   "speaker": "p-ilse",
+   "start": 84,
+   "end": 101,
+   "text": "Kiln also failed the Moodle import test with our sample course. Half the quizzes came through empty."
+  },
+  {
+   "id": "s07",
+   "speaker": "p-mira",
+   "start": 101,
+   "end": 117,
+   "text": "Then I propose we rule out Kiln for this procurement round. Any objections?"
+  },
+  {
+   "id": "s08",
+   "speaker": "p-jonas",
+   "start": 117,
+   "end": 124,
+   "text": "None from me."
+  },
+  {
+   "id": "s09",
+   "speaker": "p-teo",
+   "start": 124,
+   "end": 131,
+   "text": "Agreed, rule out Kiln."
+  },
+  {
+   "id": "s10",
+   "speaker": "p-mira",
+   "start": 131,
+   "end": 150,
+   "text": "Good. So it is Harbor against Lumen. Harbor is safer to operate, Lumen is better for teaching."
+  },
+  {
+   "id": "s11",
+   "speaker": "p-jonas",
+   "start": 150,
+   "end": 170,
+   "text": "My worry with Lumen is hosting. Their sales sheet says Swiss hosting, but the contract draft does not."
+  },
+  {
+   "id": "s12",
+   "speaker": "p-ilse",
+   "start": 170,
+   "end": 188,
+   "text": "If Lumen can confirm the hosting, I think the teaching gain is worth the extra operating effort."
+  },
+  {
+   "id": "s13",
+   "speaker": "p-mira",
+   "start": 188,
+   "end": 205,
+   "text": "I hear that. I think we lean towards Lumen, provided the hosting question is answered in writing."
+  },
+  {
+   "id": "s14",
+   "speaker": "p-jonas",
+   "start": 205,
+   "end": 222,
+   "text": "I will ask Harbor and Lumen to confirm Swiss hosting in writing by Friday 12 March."
+  },
+  {
+   "id": "s15",
+   "speaker": "p-teo",
+   "start": 222,
+   "end": 241,
+   "text": "I can prepare the cost comparison over five years, including migration and training, for the school board."
+  },
+  {
+   "id": "s16",
+   "speaker": "p-mira",
+   "start": 241,
+   "end": 252,
+   "text": "Please have that ready by the end of March."
+  },
+  {
+   "id": "s17",
+   "speaker": "p-ilse",
+   "start": 252,
+   "end": 272,
+   "text": "Before we commit, we should pilot with real classes. Two departments for one term would be enough."
+  },
+  {
+   "id": "s18",
+   "speaker": "p-mira",
+   "start": 272,
+   "end": 290,
+   "text": "Then we decide that the pilot runs in two departments before any contract is signed."
+  },
+  {
+   "id": "s19",
+   "speaker": "p-jonas",
+   "start": 290,
+   "end": 305,
+   "text": "The pilot has to finish in time for migration, or we miss the semester start on 14 September."
+  },
+  {
+   "id": "s20",
+   "speaker": "p-mira",
+   "start": 305,
+   "end": 320,
+   "text": "Agreed. The semester start stays our go-live deadline. We plan backwards from there."
+  },
+  {
+   "id": "s21",
+   "speaker": "p-ilse",
+   "start": 320,
+   "end": 338,
+   "text": "I will draft the Moodle import test plan with two colleagues, before the pilot starts."
+  },
+  {
+   "id": "s22",
+   "speaker": "p-teo",
+   "start": 338,
+   "end": 354,
+   "text": "There is also the training budget. Someone should look into that before the next meeting."
+  },
+  {
+   "id": "s23",
+   "speaker": "p-jonas",
+   "start": 354,
+   "end": 366,
+   "text": "And the old quiz archive. Someone should look into that as well."
+  },
+  {
+   "id": "s24",
+   "speaker": "p-mira",
+   "start": 366,
+   "end": 381,
+   "text": "Noted. Let us come back to both next time. Anything else?"
+  },
+  {
+   "id": "s25",
+   "speaker": "p-ilse",
+   "start": 381,
+   "end": 395,
+   "text": "No. Thanks, this was a good session."
+  }
+ ],
+ "proposals": [
+  {
+   "id": "d-rule-out-kiln",
+   "kind": "decision",
+   "text": "Rule out Kiln for this procurement round.",
+   "evidence": [
+    {
+     "segment": "s07",
+     "quote": "rule out Kiln for this procurement round"
+    },
+    {
+     "segment": "s09",
+     "quote": "Agreed, rule out Kiln"
+    }
+   ]
+  },
+  {
+   "id": "d-lean-lumen",
+   "kind": "decision",
+   "text": "Lean towards Lumen, provided Swiss hosting is confirmed in writing.",
+   "tentative": true,
+   "evidence": [
+    {
+     "segment": "s13",
+     "quote": "we lean towards Lumen, provided the hosting question is answered in writing"
+    },
+    {
+     "segment": "s12",
+     "quote": "the teaching gain is worth the extra operating effort"
+    }
+   ]
+  },
+  {
+   "id": "d-pilot-first",
+   "kind": "decision",
+   "text": "Run a pilot in two departments before any contract is signed.",
+   "evidence": [
+    {
+     "segment": "s18",
+     "quote": "the pilot runs in two departments before any contract is signed"
+    },
+    {
+     "segment": "s17",
+     "quote": "Two departments for one term would be enough"
+    }
+   ]
+  },
+  {
+   "id": "d-deadline",
+   "kind": "decision",
+   "text": "Keep the semester start on 14 September as the go-live deadline.",
+   "evidence": [
+    {
+     "segment": "s20",
+     "quote": "The semester start stays our go-live deadline"
+    },
+    {
+     "segment": "s19",
+     "quote": "we miss the semester start on 14 September"
+    }
+   ]
+  },
+  {
+   "id": "a-hosting",
+   "kind": "action",
+   "text": "Ask Harbor and Lumen to confirm Swiss hosting in writing.",
+   "owner": "p-jonas",
+   "due": "Friday 12 March",
+   "evidence": [
+    {
+     "segment": "s14",
+     "quote": "confirm Swiss hosting in writing by Monday"
+    },
+    {
+     "segment": "s11",
+     "quote": "the contract draft does not"
+    }
+   ]
+  },
+  {
+   "id": "a-cost",
+   "kind": "action",
+   "text": "Prepare a five-year cost comparison, including migration and training, for the school board.",
+   "owner": "p-teo",
+   "due": "End of March",
+   "evidence": [
+    {
+     "segment": "s15",
+     "quote": "prepare the cost comparison over five years"
+    },
+    {
+     "segment": "s16",
+     "quote": "by the end of March"
+    }
+   ]
+  },
+  {
+   "id": "a-import-plan",
+   "kind": "action",
+   "text": "Draft the Moodle import test plan with two colleagues.",
+   "owner": "p-ilse",
+   "due": "Before the pilot starts",
+   "evidence": [
+    {
+     "segment": "s21",
+     "quote": "draft the Moodle import test plan with two colleagues"
+    }
+   ]
+  },
+  {
+   "id": "a-look-into",
+   "kind": "action",
+   "text": "Look into the open item before the next meeting (the transcript does not say which: training budget or quiz archive).",
+   "due": "Before the next meeting",
+   "evidence": [
+    {
+     "segment": "s22",
+     "quote": "Someone should look into that"
+    }
+   ]
+  }
+ ],
+ "subject": {
+  "options": [
+   "Harbor",
+   "Kiln",
+   "Lumen"
+  ]
+ }
+}

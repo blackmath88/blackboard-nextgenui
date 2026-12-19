@@ -5,7 +5,7 @@ import { Story } from 'effect/ui/testing'
 import { Conversation } from '../src/modules/conversation/Conversation.ts'
 import { ConversationEvents, ConversationMessage, type ConversationProps, type TurnView } from '../src/modules/conversation/schema.ts'
 
-const turn = (over: Partial<TurnView> = {}): TurnView => ({ requestId: 'req-1', question: 'Compare', status: 'applied', prose: 'Here.', detail: '', failure: '', excludedCount: 0, proposals: [], ...over })
+const turn = (over: Partial<TurnView> = {}): TurnView => ({ requestId: 'req-1', question: 'Compare', status: 'applied', prose: 'Here.', detail: '', failure: '', context: { sent: 12, omitted: 0, excluded: 0, summaryOnly: false }, proposals: [], ...over })
 const props = (over: Partial<ConversationProps> = {}): ConversationProps => ({
   turns: [], context: [{ id: 'lumen', label: 'Lumen', kind: 'selected' }], suggestions: [], mandate: { ask: true, accept: true },
   mode: 'full', assistantLabel: 'replay', starters: [], ...over,

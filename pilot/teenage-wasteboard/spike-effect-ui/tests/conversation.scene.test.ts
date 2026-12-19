@@ -9,12 +9,12 @@ import { ConversationEvents, type ConversationProps } from '../src/modules/conve
 
 const base: ConversationProps = {
   turns: [
-    { requestId: 'req-1', question: 'Compare', status: 'applied', prose: 'Here is the comparison.', detail: '', failure: '', excludedCount: 0, proposals: [
+    { requestId: 'req-1', question: 'Compare', status: 'applied', prose: 'Here is the comparison.', detail: '', failure: '', context: { sent: 12, omitted: 0, excluded: 0, summaryOnly: false }, proposals: [
       { id: 'rep-1#w0', label: 'add comparison (full) on the right', kind: 'layout', status: 'applied', reason: '' },
       { id: 'rep-1#w1', label: 'set TEACH to 3', kind: 'adjust', status: 'open', reason: '' },
       { id: 'rep-1#w2', label: 'remove conversation-7', kind: 'layout', status: 'refused', reason: 'unknown instance conversation-7' },
     ] },
-    { requestId: 'req-2', question: 'And now?', status: 'rejected', prose: '', detail: 'stale: board changed', failure: '', excludedCount: 1, proposals: [] },
+    { requestId: 'req-2', question: 'And now?', status: 'rejected', prose: '', detail: 'stale: board changed', failure: '', context: { sent: 11, omitted: 3, excluded: 1, summaryOnly: false }, proposals: [] },
   ],
   context: [], suggestions: [], mandate: { ask: true, accept: true }, mode: 'full', assistantLabel: 'replay', starters: [],
 }

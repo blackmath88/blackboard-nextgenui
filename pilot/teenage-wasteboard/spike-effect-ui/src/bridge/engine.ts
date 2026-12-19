@@ -7,6 +7,7 @@ import { formatDay } from '../../../src/compute/dates.ts'
 import { classify, mockReply } from '../../../src/provider/mock.ts'
 import type { State, View } from '../../../src/contract/state.ts'
 import type { Packet } from '../../../src/contract/turn.ts'
+import { SUMMARY_ONLY } from '../../../src/turn/packet.ts'
 import type { HumanDecision } from '../workspace/journal.ts'
 
 export type { State } from '../../../src/contract/state.ts'
@@ -35,15 +36,48 @@ export interface SentTurn {
 }
 
 /** The engine's packet for a question, minus what the user excluded from context. Sets the request in flight. */
+const words = (s: string): string[] => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean)
+const STOP = new Set(['the', 'a', 'an', 'of', 'with', 'and', 'for', 'to', 'in', 'on', 'our', 'we', 'it', 'this', 'that', 'what', 'about', 'against', 'speaks'])
+
+/**
+ * The option a question refers to, also by part of its name ("the lending shelf" → "Lending shelf pilot").
+ * Exact whole-label mentions win. Otherwise the option with the most distinctive label words in the question wins,
+ * if it has at least one and no other option ties. Ambiguity returns null; the engine's own resolution then applies.
+ */
+export const mentionedOption = (state: State, question: string): string | null => {
+  const q = ` ${words(question).join(' ')} `
+  const opts = Object.values(state.atoms).filter((a) => a._tag === 'entity')
+  const exact = opts.filter((o) => q.includes(` ${words(o.label).join(' ')} `))
+  if (exact.length === 1) return exact[0]!.id
+  if (exact.length > 1) return null
+  const qs = new Set(words(question))
+  const scored = opts.map((o) => ({ id: o.id, n: words(o.label).filter((w) => !STOP.has(w) && w.length > 2 && qs.has(w)).length })).sort((a, b) => b.n - a.n)
+  const [first, second] = scored
+  return first && first.n > 0 && (!second || second.n < first.n) ? first.id : null
+}
+
 export const send = (state: State, t: SentTurn): { readonly state: State; readonly packet: Packet } => {
   const ids = { requestId: t.requestId, messageId: t.messageId, replyId: t.replyId }
-  const r = Engine.send(state, t.question, ids, t.recent, t.at)
+  // A partly named option joins the packet's focus for this request only, so the engine keeps its facts (focus is a
+  // high tier in the 6000-byte trim) and resolves "it" to it. The board's own focus is restored afterwards.
+  const named = mentionedOption(state, t.question)
+  const hinted = named && !state.focus.includes(named) ? { ...state, focus: [named, ...state.focus] } : state
+  const sent = Engine.send(hinted, t.question, ids, t.recent, t.at)
+  const r = { ...sent, state: { ...sent.state, focus: state.focus } }
   const ex = new Set(t.excluded)
   const packet: Packet = r.packet.board && ex.size > 0
     ? { ...r.packet, board: { ...r.packet.board, atoms: r.packet.board.atoms.filter((a) => !ex.has(a.id)), focus: r.packet.board.focus.filter((id) => !ex.has(id)) } }
     : r.packet
   return { state: r.state, packet }
 }
+
+/** How much of the board a packet carried. `omitted` is the engine's own list (size limit), not the user's exclusions. */
+export const packetContext = (packet: Packet, excluded: number) => ({
+  sent: packet.board?.atoms.length ?? 0,
+  omitted: packet.board?.omitted.length ?? 0,
+  excluded,
+  summaryOnly: packet.board?.recentHuman.includes(SUMMARY_ONLY) ?? false,
+})
 
 export type BoardOutcome =
   | { readonly kind: 'applied'; readonly prose: string; readonly suggestions: ReadonlyArray<string>; readonly minted: ReadonlyArray<string>; readonly specimens: ReadonlyArray<string> }

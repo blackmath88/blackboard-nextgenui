@@ -28,6 +28,7 @@ export interface Turn {
   readonly suggestions: ReadonlyArray<string>
   readonly minted: ReadonlyArray<string>
   readonly proposals: ReadonlyArray<Proposal>
+  readonly context: { readonly sent: number; readonly omitted: number; readonly excluded: number; readonly summaryOnly: boolean }
 }
 
 export interface Receipt {
@@ -161,10 +162,12 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
       }
       case 'sent': {
         if (pendingTurn()) { receipt({ at: e.at, actor: 'you', module: 'conversation', request: `ask "${e.question}"`, verdict: 'refused', reason: 'a request is already in flight' }); break }
-        state = B.send(state, { ...e }).state
+        const out = B.send(state, { ...e })
+        state = out.state
         turns.set(e.requestId, {
           requestId: e.requestId, messageId: e.messageId, replyId: e.replyId, question: e.question, excluded: e.excluded, recent: e.recent,
           at: e.at, capturedLayout: layoutRevision, status: 'pending', prose: '', detail: '', failure: '', suggestions: [], minted: [], proposals: [],
+          context: B.packetContext(out.packet, e.excluded.length),
         })
         break
       }

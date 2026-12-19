@@ -14,7 +14,7 @@ export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mod
     const ws: ProposalView[] = t.proposals.map((p) => ({
       id: p.id, label: p.label, kind: p.op.op === 'adjust' || p.op.op === 'select' || p.op.op === 'review' ? p.op.op : 'layout', status: p.status, reason: p.reason,
     }))
-    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, excludedCount: t.excluded.length, proposals: [...ws, ...board] }
+    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, context: t.context, proposals: [...ws, ...board] }
   })
   const last = d.turns.at(-1)
   return {
