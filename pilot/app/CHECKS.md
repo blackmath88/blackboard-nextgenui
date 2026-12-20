@@ -1081,3 +1081,11 @@ Run by the coordinator, not the builder. The builder's first session was cut off
   - The sidebar groups 3 chats under "health insurance claim" and 2 under "move flat".
   - Opening "flat search" switched the URL to `?project=move-flat` and the board to that project's four tasks.
   - "Task: order a new kitchen lamp." there produced task-5 (proposed) in move-flat. `/state?project=health-insurance-claim` has no such item.
+
+## Security: Host and Origin checks (2026-12-02)
+
+`dev/verify-security.sh` (port 4930, its own pilot dir, no model). The server answers only to `127.0.0.1:<port>` and
+`localhost:<port>`; any other `Host` gets 421, which blocks DNS rebinding of `/state`, `/events`, static files and
+`HEAD /`. A POST whose `Origin` is not one of those two (including `null`) gets 403, and the refused chat turn is not
+written. Requests without `Origin` (curl, scripts, a local reverse proxy) are unchanged. On `main` before the fix the
+script reports 9 failures; with it, all checks pass, and `npm run verify` (p0–p2, v0.3–v0.13, browser p1 + p2) passes.
