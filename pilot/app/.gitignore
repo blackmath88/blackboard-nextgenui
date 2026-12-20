@@ -4,3 +4,4 @@
 .pilot-verify-*/
 node_modules/
 projects/
+pilot.config.local.json
