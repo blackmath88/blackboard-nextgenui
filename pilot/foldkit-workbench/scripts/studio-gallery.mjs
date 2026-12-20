@@ -22,7 +22,7 @@ mkdirSync(out, { recursive: true })
 const widths = (process.env.WIDTHS ?? '390,1024,1440,1920').split(',').map(Number)
 const heights = { 390: 844, 1024: 768, 1440: 900, 1920: 1080 }
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
+const browser = await chromium.launch(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE, headless: true } : { channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
 const errors = []
 
 const run = async (width, scheme) => {
@@ -85,7 +85,8 @@ const run = async (width, scheme) => {
   await page.getByRole('tab', { name: 'Systemlandkarte' }).click()
   await page.waitForTimeout(400)
   // Phones show the diagram as a layered outline.
-  await (phone ? page.locator('.do-node').filter({ has: page.locator('.do-label', { hasText: /^Artefakt-Brücke$/ }) }) : page.locator('g.dnode', { hasText: 'Artefakt-Brücke' })).click()
+  const outline = phone || await page.locator('.do-node').first().isVisible().catch(() => false)
+  await (outline ? page.locator('.do-node').filter({ has: page.locator('.do-label', { hasText: /^Artefakt-Brücke$/ }) }) : page.locator('g.dnode', { hasText: 'Artefakt-Brücke' })).click()
   await page.waitForTimeout(400)
   await shot('05-diagram-selected')
   if (!phone) await act('Untersuchen')

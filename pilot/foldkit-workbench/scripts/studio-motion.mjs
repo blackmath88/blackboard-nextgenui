@@ -21,7 +21,7 @@ const out = resolve(import.meta.dirname, '../../../docs/build/evidence', `${labe
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
+const browser = await chromium.launch(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE, headless: true } : { channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
 const scenes = []
 
 const record = async (name, title, size, scheme, script) => {

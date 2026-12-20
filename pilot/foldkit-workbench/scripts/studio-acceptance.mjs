@@ -29,7 +29,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`)
 }
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
+const browser = await chromium.launch(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE, headless: true } : { channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: Number(process.env.DPR ?? 1),
