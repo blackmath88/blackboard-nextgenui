@@ -198,16 +198,60 @@ async function requireReady(p, what, expr, sels = [], ms = 4000) {
   return false;
 }
 
-// A real pointer click (move, press, release) at the element's centre; unchanged except that it reports, without
-// altering the click, when the point would not hit the element (covered, hidden, off-screen, mid-transition).
-async function physicalClick(p, sel) {
+// One read-only actionability probe of a selector: scrolled into view, then (bounded, so a throttled tab cannot hang
+// the eval) up to two rendered frames, then a fresh box. Ready = tab visible and no finite animation running (SETTLED),
+// element visible and enabled, finite non-empty box, centre inside the viewport, and the centre actually hits the
+// element or a descendant. "Finished" animations alone do not prove a View Transition overlay is gone; the hit does.
+const PROBE = (sel) => `(async () => {
+  const el = document.querySelector(${JSON.stringify(sel)});
+  if (!el) return { ready: false, why: 'no such element' };
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const frame = () => new Promise((r) => { requestAnimationFrame(() => r(true)); setTimeout(() => r(false), 100); });
+  const frames = [await frame(), await frame()].filter(Boolean).length;
+  const settled = ${SETTLED};
+  const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+  const visible = cs.visibility === 'visible' && cs.display !== 'none' && !el.closest('[hidden]');
+  const enabled = !el.disabled && !el.closest('[inert]') && cs.pointerEvents !== 'none';
+  const finite = [r.left, r.top, r.width, r.height].every(Number.isFinite) && r.width > 0 && r.height > 0;
+  const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+  const inViewport = finite && x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
+  const hit = inViewport ? document.elementFromPoint(x, y) : null;
+  const hitOk = !!hit && (hit === el || el.contains(hit));
+  const why = [!settled && 'not settled', !visible && 'not visible', !enabled && 'not enabled', !finite && 'no finite box', finite && !inViewport && 'centre outside the viewport', inViewport && !hitOk && 'centre hits ' + (hit ? hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : '') : 'nothing')].filter(Boolean).join(', ');
+  return { ready: !why, why: why || 'ready', x, y, frames };
+})()`;
+// The same point still hits the element (a synchronous re-check right before a dispatch, no scrolling, no waiting).
+const HITS = (sel, x, y) => `(() => { const el = document.querySelector(${JSON.stringify(sel)}); const hit = document.elementFromPoint(${x}, ${y}); return !!el && !!hit && (hit === el || el.contains(hit)); })()`;
+
+// A real pointer click (move, press, release) at the element's centre. Before it: the tab is foregrounded, then the
+// element is probed until it is actionable (PROBE) in two consecutive samples at the same point, bounded by `ms`.
+// The point is re-checked right before the move and right before the press. Not actionable in time, or the point
+// lost between move and press: a FAIL line with the page state, nothing (further) is dispatched, and it throws so the
+// scenario stops instead of running dependent actions in the wrong state. No DOM .click(), no retry after a dispatch.
+async function physicalClick(p, sel, ms = 4000) {
   // foreground first: layout, media queries and elementFromPoint are only reliable in the front tab, so the coordinates
   // must be measured there, not only the later Input dispatch (which re-asserts the front tab itself)
   await p.send('Page.bringToFront'); frontTab = null;
-  const b = await p.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return { x, y, hitOk: !!hit && (hit === el || el.contains(hit)) }; })()`);
-  if (!b) { console.log(`NOTE click ${sel}: no such element; ${await diagnose(p)}`); return false; }
-  if (!b.hitOk) console.log(`NOTE click ${sel}: the point (${b.x},${b.y}) does not hit the element; ${await diagnose(p, [sel])}`);
-  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: b.x, y: b.y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 });
+  const unactionable = async (what) => {
+    const msg = `click ${sel}: ${what}; ${await diagnose(p, [sel])}`;
+    console.log(`FAIL actionable: ${msg}`);   // counted once, by the main loop's catch
+    throw new Error(`not actionable, scenario stopped: click ${sel}`);
+  };
+  const t0 = Date.now(); let last = null, prev = null, probes = 0;
+  for (;;) {
+    last = await p.eval(PROBE(sel)); probes++;
+    if (last.ready && prev && prev.ready && prev.x === last.x && prev.y === last.y) break;
+    if (Date.now() - t0 >= ms) await unactionable(`not actionable within ${ms} ms (${probes} probes; last: ${last.why} at (${last.x},${last.y}), ${last.frames} frames rendered); no click was sent`);
+    prev = last;
+    await sleep(20);
+  }
+  const at = { x: last.x, y: last.y };
+  const mouse = (type) => p.send('Input.dispatchMouseEvent', { type, ...at, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 });
+  if (!(await p.eval(HITS(sel, at.x, at.y)))) await unactionable(`the point (${at.x},${at.y}) stopped hitting it right before the move; no click was sent`);
+  await mouse('mouseMoved');
+  if (!(await p.eval(HITS(sel, at.x, at.y)))) await unactionable(`the point (${at.x},${at.y}) stopped hitting it after the move, before the press; only the move was sent`);
+  await mouse('mousePressed');
+  await mouse('mouseReleased');   // always released once pressed, so no button stays down
   return true;
 }
 
