@@ -28,7 +28,8 @@ main merged an alternative Studio 02 (PR #45, preview `studio-02b`) that rewrite
 - [x] Feedback upgrade (section, family, pattern, policy, scenario …), 01.1/02 migration kept
 - [x] Browser tests for HTML 03 journeys (tests/studio.cjs), catalogue sweep (tests/sweep.cjs), visual pass at 390/1440
 - [x] Firefox and WebKit: journeys and sweep pass (Firefox also with axe)
-- [ ] Deploy studio-02, verify live, screenshots, PR update
+- [x] Deployed studio-02 (same origin); assets byte-identical; headers and MIME verified; Chromium, Firefox and WebKit suites pass against live
+- [ ] PR #42 update
 
 ## Last passing checkpoint
 
@@ -36,7 +37,7 @@ main merged an alternative Studio 02 (PR #45, preview `studio-02b`) that rewrite
 
 ## Next task
 
-Deploy studio-02, verify live, capture screenshots, update PR #42.
+Update PR #42; then owner review (see AGENT.md).
 
 ## Known problems
 

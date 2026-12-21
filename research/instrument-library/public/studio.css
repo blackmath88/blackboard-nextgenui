@@ -1134,3 +1134,4 @@ svg.chart.plan,svg.chart.map{max-width:560px;margin:auto}svg.chart.net,svg.chart
 .chart .gap text{opacity:1}
 .dock{grid-template-columns:minmax(0,1fr)}.dock>*{min-width:0}.composer-input{width:0}.suggest button{white-space:normal;text-align:left}
 .demo>.basic-button,.demo .row-actions{justify-self:start}
+.a-title .a-h{color:var(--a-ink)}
