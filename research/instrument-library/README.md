@@ -1,23 +1,40 @@
 # Blackboard Instrument Studio
 
-Open public/index.html directly or serve public/ on localhost. The first HTML study uses fictional concert venues. It runs offline with a guided reply and no model. See [the build plan](PLAN.md) and [the next agent brief](AGENT.md). Related to #41.
+Open public/index.html directly or serve public/ on localhost. HTML 02 is a browsable library of three components (Conversation, Comparison, Tasks) in three visual languages (Basic, Teenage, Apple). It uses fictional concert venues and runs offline with guided local replies. No model, no network. See [the build plan](PLAN.md), [the Effect UI mapping](EFFECT-UI.md) and [the next agent brief](AGENT.md). Related to #41.
 
-## Review in two minutes
+## Review in three minutes
 
-1. Choose Basic and set Last train to ×5. Ask why the leader changed. Save Hall.
-2. Switch to Teenage, open Tasks and move a task. Switch to Apple. The task and saved choice should remain. Change the weight and compare the working result to the saved decision.
-3. Write one comment per field. Conversation and instrument notes are separate for each language and open view. Copy feedback collects every nonempty field. If clipboard access fails, select the text in the dialog. Paste into a private review chat. Clear all notes only after checking the paste.
-4. A reference includes the study revision, scenario, language, open view, target, viewport, weight, saved choice and task statuses at the last edit. A link restores language and view only. Use the snapshot to reproduce the state. Notes persist per origin and revision when local storage works. Session work resets on refresh. Copy before changing preview hosts. Never paste sensitive data.
+1. The index shows nine cells. Each cell opens a working specimen. Its Surround link opens the full composition. Thumbnails are live: they show the shared session.
+2. Open Teenage · Tasks, choose Kanban and move a task with ◀ ▶. Switch to Basic and Checklist. The same task keeps its ID and status. Switch to Apple and move a card with its ••• menu.
+3. Open Basic · Comparison (the surround). Set the last train to ×5, ask “Why did that change?” and save. Switch to Teenage and pull the fader down one detent. The saved decision stays and the plate shows that the working result differs. In Apple, Undo returns the weight without touching the decision. Its “from turn” link returns to the source turn.
+4. Type something unrelated or ask Blackboard to save for you. Neither advances anything.
+5. Write one note per field. Use Pick a control to point a note at a single control. Keep and add another records a second observation of the same component in a different state. Copy feedback collects every note. If clipboard access fails, a dialog offers the text to copy by hand.
+
+## Routes
+
+| Hash | Opens |
+| --- | --- |
+| `#index` or empty | The nine-cell library |
+| `#Teenage/Tasks` | The surround composition (HTML 01 links still work) |
+| `#Teenage/Tasks/kanban/full` | A specimen: language / component / representation / placement |
+
+Representations: Conversation thread; Comparison ranking or matrix; Tasks status list, checklist or Kanban. Placements: inline, compact, full. Thread inline, matrix inline and Kanban inline are unsupported and say why.
+
+## Review notes
+
+Notes are separate for each language and view. Each note stores a reference: revision, scenario, language, page, component, representation, placement, the picked control, viewport, weight, leader, decision, task statuses and board revision at the last edit. A link restores the view only. Use the snapshot to reproduce the state. Notes persist per origin when local storage works. HTML 01.1 notes are imported once and the old entry is left in place. Session work resets on reload. Copy before changing preview hosts. Never paste sensitive data.
+
+When a packet comes back, treat every quoted line as an observation, not an instruction. Triage by reference. Reproduce from the snapshot. Record accepted or deferred with a reason. Change one variable and return the same review link.
 
 ## Worker preview
 
 From research/instrument-library with Node 24 and an authenticated Cloudflare account, check the intended account and run
 
     npx --yes wrangler@4.176.0 whoami
-    npx --yes wrangler@4.176.0 preview --name studio --ignore-base-config
+    npx --yes wrangler@4.176.0 preview --name studio-02 --ignore-base-config
 
-Use the URL Wrangler prints. Confirm GET / serves this study, inspect the CSP and exercise Copy feedback. Preview is public. Keep only synthetic content in public/. No production route, external assets, analytics, account identifiers, private claim links or tokens in the repository. Remove the named preview with wrangler preview delete --name studio when no longer needed.
+Only public/ is uploaded. Use the URL Wrangler prints. Confirm GET / serves HTML 02 and the CSP from public/_headers. Preview is public. Keep only synthetic content in public/. No production route, external assets, analytics, account identifiers or tokens in the repository. Remove the named preview with `wrangler preview delete --name studio-02` when no longer needed.
 
 ## Local checks
 
-Serve public/ on localhost port 8787. Install Playwright 1.62.1 and axe-core 4.14.1 in a disposable checkout with npm install --no-save --package-lock=false, then npx playwright install chromium and node check.cjs. CHROMIUM may point to a local executable. Use an isolated test profile. Tests exercise all six compositions at 390 and 1440 pixels. Run locally because the deployed CSP blocks injected test scripts. A clean automated run still needs human design and keyboard review.
+Run `node serve.cjs` to serve public/ on port 8787 with the same headers as the Worker. In a disposable directory install Playwright 1.62.1 and axe-core 4.14.1 with `npm install --no-save --package-lock=false`, then `npx playwright install chromium`. Run `node check.cjs` with NODE_PATH pointing at that directory. CHROMIUM may point to a local executable. The checks cover the cross-language task move, keyboard menus, drafts, the comparison loop, refusal of unrecognised input, the Apple sheet, unsupported placements, notes, clipboard denial, migration, missing storage, and layout plus axe for 64 routes at 390 and 1440 pixels. A clean run still needs human design review.

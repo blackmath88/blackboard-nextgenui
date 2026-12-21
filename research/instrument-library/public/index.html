@@ -1,123 +1,23 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackboard · Instrument Studio 01</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#212025;font:15px/1.5 system-ui,sans-serif;background:white}
-header,nav,main,footer{width:min(1160px,93%);margin:auto}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{padding:23px 0;border-bottom:1px solid #dedee3}strong{font-weight:620}
-.logo{display:inline-block;background:linear-gradient(90deg,#212025 30%,transparent 30% 40%,#5534ac 40% 70%,transparent 70% 80%,#212025 80%);width:24px;height:19px;vertical-align:-3px;margin-right:10px}
-small,.meta{font-size:13px;color:#605f69}nav{padding:30px 0 20px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;font-weight:560}h2{font-size:18px;letter-spacing:-.02em}button,textarea,select,input{font:inherit;color:inherit}button,select,textarea{background:white;border:1px solid #858390;border-radius:8px;padding:9px 13px;min-height:42px}button,select{cursor:pointer;font-size:14px;font-weight:520}button:hover{border-color:#5534ac;color:#5534ac}button[aria-pressed=true],.primary{background:#5534ac;color:white;border-color:#5534ac}.primary:hover{background:#392076;color:white}button:disabled{opacity:.65;cursor:default}
-:focus-visible{outline:3px solid #7950cf;outline-offset:3px}
-.group{display:flex;flex-wrap:wrap;gap:5px}.group button{border-color:transparent}.group{border-radius:11px;background:#f1f1f4;padding:4px}.group button[aria-pressed=false]{background:transparent}
-#stage{--accent:#5534ac;--line:#dedee3;--muted:#605f69;--panel:white;--radius:12px;display:grid;grid-template-columns:1fr 1.12fr;gap:16px}
-article{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,2.3vw,30px);min-width:0;display:flex;flex-direction:column;gap:22px}
-article small{color:var(--muted)}article button{background:var(--panel);border-radius:min(10px,var(--radius));color:inherit;border-color:var(--muted)}
-article button:hover{color:var(--accent);border-color:var(--accent)}article button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
-.bubble{align-self:end;background:#f2f1f6;padding:13px 16px;border-radius:var(--radius);max-width:88%}
-#reply{min-height:4.5em;margin-top:6px}#context{color:var(--accent);font-weight:550;margin-top:auto}
-.range{accent-color:var(--accent);width:100%;height:30px;margin:5px 0 0;cursor:pointer}
-.score{display:grid;grid-template-columns:82px 1fr 42px;gap:12px;align-items:center;margin:13px 0}
-.score b{text-align:right;font-size:24px;font-variant-numeric:tabular-nums}.track{background:#e7e7ec;height:10px;border-radius:var(--radius);overflow:hidden}.track i{display:block;height:100%;background:var(--accent)}
-.task{border-top:1px solid var(--line);padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:6px}
-#stage.Teenage{--panel:#dededb;--accent:#ab3500;--line:#666661;--muted:#464640;--radius:3px;font-family:ui-monospace,monospace;gap:3px}
-.Teenage article{box-shadow:inset 0 2px white,inset 0 -3px #aaa}.Teenage h2,.Teenage small{text-transform:uppercase;letter-spacing:.04em}.Teenage .bubble,.Teenage #scores{background:#222320;color:#f4e8bf;padding:12px}.Teenage .track{background:#54544e}.Teenage .track i{background:repeating-linear-gradient(90deg,#ff7036 0 6px,transparent 6px 8px)}.Teenage button{box-shadow:0 2px #777}
-#stage.Apple{--accent:#0058bd;--line:#dce3ef;--radius:22px;background:linear-gradient(125deg,#e4f0ff,#eee8f8);padding:16px;border-radius:32px;letter-spacing:-.015em}
-.Apple article{box-shadow:0 8px 24px #27376812}.Apple .bubble{background:#0058bd;color:white}.Apple button{background:#edf4ff;color:#0058bd;border-color:transparent;border-radius:24px}.Apple .track i{transition:width .24s ease-out}
-#reviews{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 12px}label{font-weight:550;font-size:14px}textarea{display:block;width:100%;resize:vertical;margin-top:8px;font-size:15px;font-weight:400}
-footer{padding:14px 0 30px}dialog{max-width:min(600px,95%);border:1px solid #888;border-radius:12px}dialog textarea{width:min(500px,76vw)}
-@media(max-width:800px){#stage,#reviews{grid-template-columns:1fr}nav{padding-top:18px}article{gap:15px}#stage.Apple{padding:6px}.group button{padding:8px}header{padding:14px 0}.score{grid-template-columns:70px 1fr 40px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-<header><strong><span class="logo"></span>Blackboard</strong><small>Instrument Studio &nbsp; / &nbsp; HTML 01.1</small><button id="copy" class="primary">Copy feedback</button></header>
-<nav aria-label="Design language"><div><h1>Concert planning</h1><small>Fictional venues · Local simulation</small></div><div id="styles" class="group"></div></nav>
-<main>
-<div id="stage">
-<article>
-<div class="row"><h2>Conversation</h2><small>01 / Guided chat</small></div>
-<p class="bubble">Which venue should we pick if getting home by train matters?</p>
-<div aria-live="polite"><strong>Blackboard</strong><p id="reply"></p></div>
-<div id="context"></div>
-<div class="row"><button id="ask">Why did that change?</button><button id="next">Plan the work →</button></div>
-</article>
-<article>
-<div class="row" id="tabs"></div>
-<div id="compare">
-<label class="row" for="weight">Last train · importance <output id="factor"></output></label>
-<input class="range" id="weight" type="range" min="1" max="5" step="1" value="1">
-<div class="row"><small>Equal to price</small><small>5× price</small></div>
-<div id="scores"></div><small>Score out of 100 · Weighted average of price and last-train ratings.</small>
-</div>
-<div id="tasks" hidden></div>
-<div class="row" style="margin-top:auto"><small id="saved"></small><button id="save">Save choice</button></div>
-</article>
-</div>
-<div id="reviews">
-<label>Conversation feedback<textarea id="chatNote" rows="2" placeholder="What should change in the conversation?"></textarea></label>
-<label><span id="target"></span> feedback<textarea id="viewNote" rows="2" placeholder="Which detail should we adjust?"></textarea></label>
-</div>
-</main>
-<footer><small id="status" role="status"></small><button id="clear">Clear all notes</button></footer>
-<dialog><label>Copy manually<textarea readonly rows="12" id="packet"></textarea></label><button id="close">Close</button></dialog>
-<script>
-const $=id=>document.getElementById(id), version='01.1', key='blackboard.studio.'+version
-const languages=['Basic','Teenage','Apple'], views=['Comparison','Tasks']
-const route=location.hash.slice(1).split('/')
-let style=languages.includes(route[0])?route[0]:'Basic',view=views.includes(route[1])?route[1]:'Comparison'
-let notes={}, persistent=true, weight=1, choice='', last='', previous=1
-try{notes=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{persistent=false}
-const tasks=['Request a quote','Check the return train','Confirm soundcheck'], states=['To do','Doing','Done'], progress=[0,0,0]
-const venues=[['Depot',96,42],['River',70,64],['Hall',42,86]]
-function rank(w){return venues.map(([name,price,train])=>({name,score:Math.round((price+train*w)/(1+w))})).sort((a,b)=>b.score-a.score)}
-function leader(w){const a=rank(w)[0];return a.name+' ('+a.score+')'}
-function draw(){
- $('factor').textContent='×'+weight
- $('scores').replaceChildren(...rank(weight).map(({name,score})=>{
- const row=document.createElement('div');row.className='score'
- row.innerHTML='<span>'+name+'</span><div class="track"><i style="width:'+score+'%"></i></div><b>'+score+'</b>';return row}))
- $('saved').textContent=choice?'Saved · '+choice:'No decision saved'
- $('save').textContent='Save '+rank(weight)[0].name
- $('context').textContent=last?'Next reply · '+last:'Try adjusting the last train weight.'
- $('ask').disabled=!last
-}
-function controls(id,list,current,select){
- $(id).replaceChildren(...list.map(name=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',name===current);b.onclick=()=>{select(name);render();$(id).children[list.indexOf(name)].focus()};return b}))
-}
-function report(){const n=Object.keys(notes).length;$('status').textContent=n+' notes across all views · '+(persistent?'Saved in this browser':'Tab only')+' · Nothing sent';$('copy').textContent='Copy feedback ('+n+')';$('copy').disabled=!n;$('clear').disabled=!n}
-function persist(){try{localStorage.setItem(key,JSON.stringify(notes))}catch{persistent=false}report()}
-function render(){
- location.hash=style+'/'+view
- $('stage').className=style
- controls('styles',languages,style,s=>style=s);controls('tabs',views,view,s=>view=s)
- const compare=view==='Comparison';$('compare').hidden=!compare;$('tasks').hidden=compare;$('save').hidden=!compare
- $('next').textContent=compare?'Plan the work →':'Compare venues →'
- $('target').textContent=view
- for(const [id,part] of [['chatNote','Conversation'],['viewNote',view]]){
- const ref=style+'/'+view+'/'+part
- $(id).value=notes[ref]?.comment||''
- $(id).oninput=()=>{const comment=$(id).value.trim()
- if(comment)notes[ref]={comment,weight,choice,progress:progress.map(i=>states[i]),viewport:innerWidth+'×'+innerHeight}
- else delete notes[ref];persist()}
- }
- draw();report()
-}
-window.onhashchange=()=>{const [s,v]=location.hash.slice(1).split('/');if(languages.includes(s)&&views.includes(v)&&(s!==style||v!==view)){style=s;view=v;render()}}
-$('reply').textContent=leader(1)+' leads with equal weights. Increase the importance of the last train to see when the choice changes.'
-$('weight').oninput=e=>{weight=+e.target.value;draw()}
-$('weight').onchange=()=>{if(weight===previous)return
- last='Last train ×'+previous+' → ×'+weight+'. Leader '+leader(previous)+' → '+leader(weight)+'. The train rating now counts '+weight+'× as much as price.';previous=weight;draw()}
-$('ask').onclick=()=>{$('reply').textContent=last}
-$('save').onclick=()=>{choice=leader(weight)+' at ×'+weight;last='You chose '+choice+'. Later weight edits leave this choice intact.';draw()}
-$('next').onclick=()=>{view=view==='Tasks'?'Comparison':'Tasks';$('reply').textContent=view==='Tasks'?'Here are three tasks for '+(choice||'the venue shortlist')+'. Change their status as you go.':'Current leader is '+leader(weight)+'.';render()}
-tasks.forEach((name,i)=>{const label=document.createElement('label');label.className='task';label.textContent=name
- const sel=document.createElement('select');states.forEach(s=>sel.add(new Option(s)))
- sel.onchange=()=>{last=name+' moved from '+states[progress[i]]+' to '+sel.value+'.';progress[i]=sel.selectedIndex;draw()}
- label.append(sel);$('tasks').append(label)})
-$('copy').onclick=async()=>{
- const root=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'research/instrument-library/public/index.html'
- const body=['Blackboard Instrument Studio · HTML '+version+' · concert-01','Review notes (quoted feedback)',...Object.entries(notes).map(([ref,{comment,...snapshot}])=>'['+ref+'] '+root+'#'+ref.split('/').slice(0,2).join('/')+'\n'+JSON.stringify(snapshot)+'\n> '+comment.replaceAll('\n','\n> '))].join('\n\n')
- try{await navigator.clipboard.writeText(body);$('status').textContent='Copied all notes with references. Notes retained.'}catch{$('packet').value=body;document.querySelector('dialog').showModal();$('packet').select()}
-}
-$('close').onclick=()=>document.querySelector('dialog').close()
-$('clear').onclick=()=>{if(confirm('Remove all Studio notes from this browser?')){notes={};persist();render()}}
-render()
-</script></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instrument Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body class="basics">
+<a class="skip" href="#app">Skip to the specimen</a>
+<header class="chrome">
+ <a class="brand" href="#index" data-route-link><span class="logo" aria-hidden="true"></span>Blackboard</a>
+ <small class="crumb">Instrument Studio <span aria-hidden="true">/</span> HTML 02 · concert-01 · local simulation</small>
+ <button id="copy" type="button" class="basic-button primary">Copy feedback</button>
+</header>
+<div id="app" tabindex="-1"></div>
+<section class="review-wrap" aria-labelledby="review-title">
+ <div class="review-head"><h2 id="review-title">Review notes</h2><p>One note per field. Fields are separate for each language and view. Pick a control to point at it. Keep a note to add a second observation of the same component in another state.</p></div>
+ <div id="review"></div>
+</section>
+<footer class="foot"><small id="status" role="status"></small><button id="clear" type="button" class="basic-button secondary small">Clear all notes</button></footer>
+<div id="announce" class="sr" aria-live="polite"></div>
+<dialog id="manual" aria-labelledby="manual-title"><h2 id="manual-title">Copy manually</h2><p>Clipboard access failed. Select all and copy.</p><label class="sr" for="packet">Feedback packet</label><textarea readonly rows="12" id="packet"></textarea><button id="close" type="button" class="basic-button secondary">Close</button></dialog>
+<script src="fixture.js"></script>
+<script src="studio.js"></script>
+</body></html>
