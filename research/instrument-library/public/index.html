@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackboard · Instrument Studio 02</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css">
+<script src="studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<header class="chrome">
+  <a class="brand" href="#" data-fk="brand"><span class="logo" aria-hidden="true"></span>Blackboard</a>
+  <span class="chrome-meta">Instrument Studio <span aria-hidden="true">/</span> HTML 02.0</span>
+  <button id="copy" class="btn primary" type="button">Copy feedback</button>
+</header>
+<main id="app" tabindex="-1"><noscript>The studio needs JavaScript. The 01 study is at <a href="01.html">01.html</a>.</noscript></main>
+<footer class="chrome-foot">
+  <small id="status" role="status"></small>
+  <span class="foot-actions">
+    <button id="reset" class="btn" type="button">Start session over</button>
+    <button id="clear" class="btn" type="button">Clear all notes</button>
+  </span>
+</footer>
+<div id="announce" class="sr" aria-live="polite"></div>
+<dialog id="manual" aria-labelledby="manual-title">
+  <h2 id="manual-title">Copy manually</h2>
+  <p>Clipboard access failed. The text below is selected. Copy it, then paste it into a private review chat.</p>
+  <label class="sr" for="packet">Feedback packet</label>
+  <textarea readonly rows="14" id="packet"></textarea>
+  <button id="close" class="btn" type="button">Close</button>
+</dialog>
+</body>
+</html>
