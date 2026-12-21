@@ -70,6 +70,10 @@ Exit when a reviewer can complete both journeys in [AGENT.md](AGENT.md), see evi
 
 HTML 03 status: all 18 families have a working instrument (21 instruments, 357 specimen views across both fixtures and three languages). Both journeys and the three adaptation conditions are covered by tests/studio.cjs. Shortfalls: the Lab replays one seeded concert trial (no HERMES trial yet); a second set of unfamiliar questions exists only as the fallback and prose cases in script.js; pattern demos for 1 and 20–24 use language fonts but not full language styling; the sensitivity view is one-dimensional.
 
+## 05C · Next visual study — Neutral
+
+Follow the [Neutral design brief](NEUTRAL.md) for the next visual pass. Preserve Basic as the kit reference, park Teenage for human art direction and reserve Apple for a dedicated mission. Start with a matched conversation, comparison, tasks and one HERMES evidence case. Review hierarchy and discoverability before expanding the fourth language. This is a design plan. The existing three-language preview remains the baseline.
+
 ## 06–08 · Later, outside this HTML mission
 
 6. **Native parity.** Begin with Basic Tasks using the [Effect UI mapping](EFFECT-UI.md). Compare against the same fixtures and event traces. Inspect the latest pilot before choosing a branch.
