@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mission 06 · Baseline Visual Audit &amp; Reference Board — Teenage Wasteboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232d2f32'/><circle cx='8' cy='8' r='4.5' fill='%23ee5a32'/></svg>">
   <link rel="stylesheet" href="../assets/material.css">
   <style>
     /* ── Page-Specific Layout & Editorial Audit Styles (R11–R15) ───────────── */
@@ -964,11 +965,13 @@
               <div class="lineage-row">
                 <dt>Wasteland Corpus</dt>
                 <dd>
-                  Inspected <span class="code-inline">foldkit-teenage-wasteland</span> read-only and operated live in browser:
-                  <span class="code-inline">08-craft.html</span>, <span class="code-inline">11-blackboard.html</span>,
-                  <span class="code-inline">12-widgets-bold.html</span>, <span class="code-inline">17-hermes-surround.html</span>,
-                  and <span class="code-inline">35-options/</span> (<span class="code-inline">components.html</span> &amp;
-                  <span class="code-inline">widgets.html</span>).
+                  Inspected <span class="code-inline">foldkit-teenage-wasteland</span> read-only and operated live in browser (100% of Section 01 checklist):
+                  <span class="code-inline">04-assembly.html</span>, <span class="code-inline">05-assembly-craft.html</span>,
+                  <span class="code-inline">07-playground.html</span>, <span class="code-inline">08-craft.html</span>,
+                  <span class="code-inline">10-widgets.html</span>, <span class="code-inline">11-blackboard.html</span>,
+                  <span class="code-inline">12-widgets-bold.html</span>, <span class="code-inline">16-blackboard-surround.html</span>,
+                  <span class="code-inline">17-hermes-surround.html</span>, <span class="code-inline">34-library-instrument.html</span>,
+                  and <span class="code-inline">35-options/</span> (<span class="code-inline">primitives</span>, <span class="code-inline">components</span> &amp; <span class="code-inline">widgets</span>).
                 </dd>
               </div>
             </dl>
@@ -1072,13 +1075,13 @@
           <div class="plate sec-head">
             <h2 id="sec-refboard-title">Side-by-Side Visual Reference Board</h2>
             <p>
-              Eleven live-captured screenshots placing our Issue #44 <strong>Before</strong> baseline directly beside the operated
-              <span class="code-inline">foldkit-teenage-wasteland</span> instruments. Click any screenshot to inspect full-resolution.
+              Seventeen live-captured screenshots placing our Issue #44 <strong>Before</strong> baseline directly beside every operated
+              <span class="code-inline">foldkit-teenage-wasteland</span> prototype from Brief Section 01. Click any screenshot to inspect full-resolution.
             </p>
           </div>
           <div class="plate sec-aside">
             <span class="rule-badge dark">2 Before Captures</span>
-            <span class="rule-badge ochre">9 Wasteland References</span>
+            <span class="rule-badge ochre">15 Wasteland References</span>
           </div>
         </div>
       </div>
@@ -1444,6 +1447,171 @@
           </div>
 
           <div class="plate" data-fb="ref-audit-plate-05" data-fb-label="P5 · Surround Composition: Before c0a300b vs. HERMES 17"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P6: Component Construction (04-assembly & 05-assembly-craft) -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p6-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P6</span>
+              <h3 class="plate-title" id="plate-p6-title">Component Construction &amp; 5-Level Z-Stack: 04 Assembly &amp; 05 Craft</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge navy">L1 Substrate Outward</span>
+              <span class="rule-badge navy">Z-2 to Z+2 Stack</span>
+              <span class="rule-badge ochre">R10 Corner Legends</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · 04-assembly.html (Operated Live)</span>
+                <span class="legend">ref-04-assembly.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-04-assembly.png" data-lightbox-title="Reference · 04-assembly.html (Substrate-Outward Assembly)" data-lightbox-caption="Four color-coded rotary encoders (navy DEPTH, ochre PACE, grey SCOPE, orange MIX) filling square carrier tiles with corner legends and matching bars inside recessed dark TERMINAL / 01 glass.">
+                  <img src="img/ref-04-assembly.png" alt="04-assembly showing brushed aluminium chassis, 4 color-coded rotary encoders with radial ticks, and recessed dark terminal with live bars" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>04-assembly.html · DEPTH 86 · $ test ok</span>
+                    <span>L1 · L3 · L5 · R10</span>
+                  </div>
+                  <p>
+                    Source blueprint for our rotary encoder tiles and Scenario Controller: corner-aligned printed legends (<span class="code-inline">DEPTH · 86</span>) clear of the radial tick ring, paired with thin colour-matched bars inside recessed dark glass.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm navy" aria-hidden="true"></span>Reference · 05-assembly-craft.html &amp; Parts Anatomy</span>
+                <span class="legend">ref-05-assembly-craft / craft-200.png</span>
+              </div>
+              <div class="shot-stack">
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-05-craft-200.png" data-lightbox-title="Reference · 05-assembly-craft.html (Parts Sheet & Z-Stack Cross-Section)" data-lightbox-caption="Parts Sheet with EXPOSE ANATOMY enabled showing static cap + rotating face encoders, 24-segment circular gauge, capsule keys, and the five-level cross-section (Z-2 substrate, Z-1 display, Z0 plate, Z+1 cap, Z+2 encoder).">
+                    <img src="img/ref-05-craft-200.png" alt="05-assembly-craft Parts Sheet and five-level Z-stack cross-section diagram with Expose Anatomy enabled" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>05-assembly-craft.html · Parts Sheet &amp; Cross-Section</span>
+                      <span>L2 · L7 · 5-Level Z-Stack</span>
+                    </div>
+                    <p>
+                      Codifies the single-top-light vertical stack (<span class="code-inline">Z-2 seam</span> → <span class="code-inline">Z-1 glass</span> → <span class="code-inline">Z0 plate</span> → <span class="code-inline">Z+1 cap</span> → <span class="code-inline">Z+2 encoder</span>) and static-cap / rotating-face encoder physics (<strong>L7</strong>).
+                    </p>
+                  </figcaption>
+                </figure>
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-05-assembly-craft.png" data-lightbox-title="Reference · 05-assembly-craft.html (Machined Depth & Calibration Sliders)" data-lightbox-caption="Live SEAM (3px), LIFT (2.4), and PLATE (236) calibration sliders with MACHINED depth and TECHNICAL typography active.">
+                    <img src="img/ref-05-assembly-craft.png" alt="05-assembly-craft main view with Machined depth and Seam, Lift, Plate calibration sliders" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>05-assembly-craft.html · Machined Depth Calibration</span>
+                      <span>R13 Depth Dials</span>
+                    </div>
+                    <p>
+                      Demonstrates how live depth dials transform the exact same substrate geometry from Flat to Machined via 1px top highlights and contact shadows.
+                    </p>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-06" data-fb-label="P6 · 04-assembly & 05-assembly-craft Parts Anatomy"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P7: Playground, Library Dual-Skin & Original Surround 16 -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p7-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P7</span>
+              <h3 class="plate-title" id="plate-p7-title">Tactile Playground (07), Dual-Skin Library (34) &amp; Surround 16 Lineage</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge navy">L10 Play + Sound</span>
+              <span class="rule-badge ochre">R8 Clean Where Clean</span>
+              <span class="rule-badge dark">16-Surround Immutable</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · 07-playground &amp; 34-library-instrument</span>
+                <span class="legend">ref-07-playground / ref-34-library.png</span>
+              </div>
+              <div class="shot-stack">
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-07-playground.png" data-lightbox-title="Reference · 07-playground.html (16-Pad Grid & Operator Lamp)" data-lightbox-caption="Operated 07-playground with SOUND enabled, MACH depth active, orange dot-matrix Operator lamp (:D 11 1047H), and 4x4 round-in-square pad grid.">
+                    <img src="img/ref-07-playground.png" alt="07-playground showing giant NO. 02 Button header, dot-matrix Operator lamp, round Sound toggle, and 4x4 pad grid" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>07-playground.html · Operator LED &amp; 16-Pad Matrix</span>
+                      <span>L10 · R12 · R15</span>
+                    </div>
+                    <p>
+                      Confirms disciplined scale contrast (giant <span class="code-inline">02</span> numeral over crisp 4×4 round pads) and optional tactile sound feedback. (Note: we strip its legacy micro-dot field per Round-2 <strong>R11</strong>.)
+                    </p>
+                  </figcaption>
+                </figure>
+
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-34-library.png" data-lightbox-title="Reference · 34-library-instrument.html (Intentional vs Clean Paper)" data-lightbox-caption="Side-by-side Intentional instrument table (segmented ALL/FAILING rocker + 7-segment ROWS 2 LCD) directly above Clean Paper reading mode.">
+                    <img src="img/ref-34-library.png" alt="34-library-instrument showing Intentional table with 7-segment ROWS counter stacked above Clean Paper table" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>34-library-instrument.html · Dual-Skin Table Audit</span>
+                      <span>R8 · R15 · Seg7 Counters</span>
+                    </div>
+                    <p>
+                      Establishes <strong>R8 (Clean where clean)</strong>: dense tabular reading stays crisp paper-clean while live counts wear a compact 7-segment LCD badge.
+                    </p>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm navy" aria-hidden="true"></span>Reference · 16-blackboard-surround.html (Original Anchor)</span>
+                <span class="legend">ref-16-surround.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-16-surround.png" data-lightbox-title="Reference · 16-blackboard-surround.html (Original Conversation Anchor)" data-lightbox-caption="Calm wide-margined white conversation card with READY dot-matrix badge, 2 ON BOARD readout, inline COMPARISON pointer pill, and single compact top stage bar — zero double-deck chrome above the fold.">
+                  <img src="img/ref-16-surround.png" alt="16-blackboard-surround showing calm central paper conversation card with READY badge, bulleted platform shortlist, and inline COMPARISON pill" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>16-blackboard-surround.html · Central Paper Anchor</span>
+                    <span>Immutable Ref · Quiet Top Bar</span>
+                  </div>
+                  <p>
+                    Directly shaped our Iteration 2 Mode C slimming: notice how <span class="code-inline">16-blackboard-surround</span> spends minimal vertical chrome above the fold so the calm white paper conversation and flanking instruments own the screen immediately. We keep its warm-paper reading anchor and swap its dark dot-grid backdrop for Round-2's plain <span class="code-inline">#e5e6e7</span> bench (<strong>R11</strong>).
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-07" data-fb-label="P7 · 07-playground, 34-library & 16-blackboard-surround Lineage"></div>
         </div>
       </article>
     </section>
