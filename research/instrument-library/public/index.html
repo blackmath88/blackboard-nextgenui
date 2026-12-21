@@ -4,20 +4,36 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body class="basics">
-<a class="skip" href="#app">Skip to the specimen</a>
+<a class="skip" href="#app">Skip to the content</a>
 <header class="chrome">
- <a class="brand" href="#index" data-route-link><span class="logo" aria-hidden="true"></span>Blackboard</a>
- <small class="crumb">Instrument Studio <span aria-hidden="true">/</span> HTML 02 · concert-01 · local simulation</small>
- <button id="copy" type="button" class="basic-button primary">Copy feedback</button>
+ <a class="brand" href="#index" data-route-link><span class="logo" aria-hidden="true"></span>Blackboard <span class="brand-sub">Instrument Studio</span></a>
+ <nav class="nav" aria-label="Studio">
+  <a href="#index" data-dest="library">Library</a>
+  <a href="#atlas" data-dest="atlas">Atlas</a>
+  <a href="#patterns" data-dest="patterns">Patterns</a>
+  <a href="#compositions/concert/surround" data-dest="compositions">Compositions</a>
+  <a href="#lab/governed" data-dest="lab">Adaptation Lab</a>
+  <a href="#coverage" data-dest="coverage">Coverage</a>
+ </nav>
+ <div class="chrome-actions"><button id="notes-jump" type="button" class="basic-button quiet small">Notes</button><button id="copy" type="button" class="basic-button primary small">Copy feedback</button></div>
 </header>
 <div id="app" tabindex="-1"></div>
 <section class="review-wrap" aria-labelledby="review-title">
- <div class="review-head"><h2 id="review-title">Review notes</h2><p>One note per field. Fields are separate for each language and view. Pick a control to point at it. Keep a note to add a second observation of the same component in another state.</p></div>
+ <div class="review-head"><h2 id="review-title">Review notes</h2><p>Private to this browser. One note per field; fields are separate for each view. Pick a control to point at it. Keep a note to add a second observation of the same thing in another state. <span class="dim">HTML 03 · fictional data · scripted replies</span></p></div>
  <div id="review"></div>
 </section>
-<footer class="foot"><small id="status" role="status"></small><button id="clear" type="button" class="basic-button secondary small">Clear all notes</button></footer>
+<footer class="foot"><small id="status" role="status"></small><span class="foot-links"><a href="01.html">Original 01 study</a><button id="clear" type="button" class="basic-button secondary small">Clear all notes</button></span></footer>
 <div id="announce" class="sr" aria-live="polite"></div>
 <dialog id="manual" aria-labelledby="manual-title"><h2 id="manual-title">Copy manually</h2><p>Clipboard access failed. Select all and copy.</p><label class="sr" for="packet">Feedback packet</label><textarea readonly rows="12" id="packet"></textarea><button id="close" type="button" class="basic-button secondary">Close</button></dialog>
-<script src="fixture.js"></script>
-<script src="studio.js"></script>
+<script src="js/catalogue.js"></script>
+<script src="js/concert.js"></script>
+<script src="js/hermes.js"></script>
+<script src="js/script.js"></script>
+<script src="js/policy.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/compose.js"></script>
+<script src="js/main.js"></script>
 </body></html>

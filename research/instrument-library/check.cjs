@@ -117,7 +117,7 @@ assert.match(packet,/Basic\/Comparison\/Comparison · 1 of 2.*\n.*"control":"com
 assert.match(packet,/Basic\/Comparison\/Comparison · 2 of 2/)
 assert.match(packet,/"weight":1/)
 assert.match(packet,/Teenage\/Comparison\/Comparison\]/)
-assert.match(packet,/"revision":"02\.0"/)
+assert.match(packet,/"revision":"03\.0"/)
 await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('denied'))}}))
 await page.click('#copy')
 assert.equal(await page.inputValue('#packet'),packet)

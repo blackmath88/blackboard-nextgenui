@@ -22,19 +22,20 @@ main merged an alternative Studio 02 (PR #45, preview `studio-02b`) that rewrite
 
 ## Status
 
-- [ ] 03 catalogue, six destinations, HERMES fixture, integrity tests
-- [ ] 04 Adaptation Lab: three conditions, proposals, pin, undo, stale, trial log
-- [ ] 05 all 18 families working, compositions, mixed languages, both journeys
-- [ ] Feedback upgrade (section, family, pattern, policy …), drawer, migration from 02
+- [x] 03 catalogue, six destinations, HERMES fixture, integrity tests (logic.cjs)
+- [x] 04 Adaptation Lab: three conditions, proposals, pin, undo, stale, trial log (first pass)
+- [x] 05 all 18 families working (21 instruments, 357 views render without errors), compositions, mixed languages
+- [x] Feedback upgrade (section, family, pattern, policy, scenario …), 01.1/02 migration kept
+- [ ] Browser tests for HTML 03 journeys, visual review pass, mobile pass
 - [ ] Full checks, Firefox/WebKit attempt, screenshots, deploy studio-02, PR update
 
 ## Last passing checkpoint
 
-`5252413` · check.cjs passed, 128 layouts.
+HTML 03 wiring · check.cjs (HTML 02 regression, 128 layouts) and tests/logic.cjs pass.
 
 ## Next task
 
-Write failing tests for catalogue integrity and the six destinations.
+Write browser tests for HTML 03 (destinations, both journeys, Lab, mixed languages, feedback context), then visual review at 390/1440.
 
 ## Known problems
 
