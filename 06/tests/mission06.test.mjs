@@ -44,7 +44,8 @@ test('1. Exact exports of engines.mjs, data.mjs, feedback.mjs, and instruments.m
   }
 
   const expectedData = [
-    'DOMAINS', 'computeRankings', 'computeSchedule', 'generateDeterministicReply',
+    'DOMAINS', 'computeRankings', 'computeSchedule', 'computeSensitivityMap',
+    'computeDependencyGraph', 'generateDeterministicReply',
     'createWasteboardStore', 'parseIsoDate', 'addDaysIso', 'diffDaysIso',
     'formatShortDate', 'formatFullDate',
   ];
@@ -71,12 +72,14 @@ test('1. Exact exports of engines.mjs, data.mjs, feedback.mjs, and instruments.m
     'mountRoutingBoard',
     'mountCommunicationReceiver',
     'mountContextMeter',
+    'mountScenarioController',
+    'mountDependencyPatchBay',
     'mountProjectMemory',
   ];
   for (const key of expectedInstruments) {
     assert.ok(key in instruments, `instruments.mjs missing export "${key}"`);
   }
-  assert.equal(instruments.INSTRUMENT_META.length, 8, 'INSTRUMENT_META must define all 8 flagship devices');
+  assert.equal(instruments.INSTRUMENT_META.length, 10, 'INSTRUMENT_META must define all 10 flagship devices');
   for (const meta of instruments.INSTRUMENT_META) {
     assert.equal(
       typeof instruments[meta.mountKey],
@@ -283,6 +286,59 @@ test('2f. Withheld-edit exclusion in two-way conversation replies', () => {
   assert.equal(store.getState().pendingEdits.length, 1);
   assert.equal(store.getState().pendingEdits[0].id, shiftEdit.id);
   assert.equal(store.getState().pendingEdits[0].withheld, true);
+});
+
+test('2g. 2D sensitivity tipping map (08 Scenario Controller) & atomic human applyScenario', () => {
+  const store = data.createWasteboardStore('learning-platform');
+  const map = store.getSensitivityMap('teaching', 'cost');
+  assert.equal(map.axisX.id, 'teaching');
+  assert.equal(map.axisY.id, 'cost');
+  assert.equal(map.cells.length, 6);
+  assert.equal(map.cells[0].length, 6);
+  // At equal weights (1,1) Harbor leads; at teaching=5, cost=0 Lumen leads; at teaching=0, cost=5 Kiln leads
+  assert.equal(map.cells[1][1].leaderId, 'harbor');
+  assert.equal(map.cells[0][5].leaderId, 'lumen');
+  assert.equal(map.cells[5][0].leaderId, 'kiln');
+  // Tipping boundary exists
+  const boundaryCells = map.cells.flat().filter((c) => c.isBoundary);
+  assert.ok(boundaryCells.length >= 6, '2D sensitivity grid must expose real leader tipping boundaries');
+
+  // Explicit human applyScenario commits weights + shift + snapshot atomically while preserving baseline
+  const revBefore = store.getState().memory.length;
+  const entry = store.applyScenario({
+    weights: { cost: 1, ops: 1, teaching: 4, fit: 1 },
+    pilotShiftWeeks: 3,
+    overlaps: { parallelTraining: true, earlyMigration: false },
+  });
+  assert.ok(entry);
+  assert.equal(store.getState().memory.length, revBefore + 1);
+  assert.equal(store.getRankings()[0].id, 'lumen');
+  assert.equal(store.getSchedule().baseline.goLiveIso, '2027-08-30');
+  assert.equal(store.getSchedule().scenario.goLiveIso, '2027-08-30');
+});
+
+test('2h. Causal dependency graph (09 Dependency Patch Bay) reflects live blocked & cleared paths read-only', () => {
+  const store = data.createWasteboardStore('learning-platform');
+  const before = JSON.stringify(store.getState().weights);
+  let graph = store.getDependencyGraph();
+  assert.equal(graph.inputs.length, 4);
+  assert.equal(graph.outputs.length, 4);
+  assert.equal(graph.routes.length, 7);
+  // Default selectedOptionId = lumen has unresolved conflict -> at least 1 blocked route
+  assert.ok(graph.blockedCount >= 1, 'Unresolved conflict must surface as blocked route');
+  assert.equal(JSON.stringify(store.getState().weights), before, 'Reading dependency graph must never mutate state');
+
+  // Shifting pilot +4w adds blocked deadline path
+  store.setPilotShift(4);
+  const slippedGraph = store.getDependencyGraph();
+  const dlRoute = slippedGraph.routes.find((r) => r.id === 'rt-pilot-deadline');
+  assert.equal(dlRoute.status, 'blocked');
+
+  // Verifying conflict + enabling parallel training clears blocked routes
+  store.setConflictStatus('lumen', 'verified');
+  store.toggleOverlap('parallelTraining', true);
+  graph = store.getDependencyGraph();
+  assert.equal(graph.blockedCount, 0, 'Verifying conflict & recovering deadline clears all blocked routes');
 });
 
 /* ══════════════════════════════════════════════════════════════════════════

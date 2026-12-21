@@ -687,6 +687,258 @@ export function computeSchedule(state, optionIdOverride = null) {
   };
 }
 
+/**
+ * Pure deterministic 2D sensitivity tipping-map calculator for 08 Scenario Controller.
+ * Evaluates a 6x6 weight grid (0..5 × 0..5) for any two criteria using computeRankings().
+ */
+export function computeSensitivityMap(state, axisXId = null, axisYId = null) {
+  const domain = DOMAINS[state.domainId] || DOMAINS['learning-platform'];
+  const crits = domain.criteria;
+  const xCrit = crits.find((c) => c.id === axisXId) || crits[2] || crits[0];
+  const yCrit =
+    crits.find((c) => c.id === axisYId && c.id !== xCrit.id) ||
+    crits.find((c) => c.id !== xCrit.id) ||
+    crits[0];
+
+  const baseWeights = { ...(state.weights || domain.defaultWeights) };
+  const cells = [];
+
+  for (let y = 0; y <= 5; y++) {
+    const row = [];
+    for (let x = 0; x <= 5; x++) {
+      const simState = {
+        ...state,
+        weights: { ...baseWeights, [xCrit.id]: x, [yCrit.id]: y },
+      };
+      const ranks = computeRankings(simState);
+      const top1 = ranks[0];
+      const top2 = ranks[1] || top1;
+      row.push({
+        x,
+        y,
+        leaderId: top1.id,
+        leaderName: top1.name,
+        leaderShort: top1.short,
+        leaderScore: top1.score,
+        runnerUpShort: top2.short,
+        margin: top1.score - top2.score,
+        isBoundary: false,
+      });
+    }
+    cells.push(row);
+  }
+
+  // Mark tipping-point boundaries where adjacent cells switch #1 leader
+  const leaderCounts = {};
+  for (let y = 0; y <= 5; y++) {
+    for (let x = 0; x <= 5; x++) {
+      const cell = cells[y][x];
+      leaderCounts[cell.leaderId] = (leaderCounts[cell.leaderId] || 0) + 1;
+      const neighbors = [
+        y > 0 ? cells[y - 1][x] : null,
+        y < 5 ? cells[y + 1][x] : null,
+        x > 0 ? cells[y][x - 1] : null,
+        x < 5 ? cells[y][x + 1] : null,
+      ].filter(Boolean);
+      cell.isBoundary = neighbors.some((n) => n.leaderId !== cell.leaderId);
+    }
+  }
+
+  return {
+    domainId: domain.id,
+    axisX: { id: xCrit.id, label: xCrit.label, fullLabel: xCrit.fullLabel },
+    axisY: { id: yCrit.id, label: yCrit.label, fullLabel: yCrit.fullLabel },
+    currentX: Math.max(0, Math.min(5, Math.round(Number(baseWeights[xCrit.id]) || 0))),
+    currentY: Math.max(0, Math.min(5, Math.round(Number(baseWeights[yCrit.id]) || 0))),
+    baselineX: domain.defaultWeights[xCrit.id] ?? 1,
+    baselineY: domain.defaultWeights[yCrit.id] ?? 1,
+    cells,
+    leaderCounts,
+  };
+}
+
+/**
+ * Pure deterministic causal dependency graph for 09 Dependency Patch Bay.
+ * Connects real live inputs (weights, pilot shift, unresolved evidence, overlaps)
+ * to downstream outputs without mutating any state during inspection.
+ */
+export function computeDependencyGraph(state) {
+  const domain = DOMAINS[state.domainId] || DOMAINS['learning-platform'];
+  const rankings = computeRankings(state);
+  const sched = computeSchedule(state);
+  const leader = rankings[0];
+  const selectedOpt = domain.options.find((o) => o.id === state.selectedOptionId) || domain.options[0];
+  const conflictStatus = state.conflictStatuses?.[selectedOpt.id] || selectedOpt.conflict.status;
+  const conflictBlocked = conflictStatus !== 'verified';
+  const openTasksForOpt = state.tasks.filter((t) => t.optionId === selectedOpt.id && t.col !== 'done');
+  const overlapCount =
+    (state.overlaps?.parallelTraining ? 1 : 0) + (state.overlaps?.earlyMigration ? 1 : 0);
+  const weightChanged = domain.criteria.some(
+    (c) => (state.weights?.[c.id] ?? 1) !== (domain.defaultWeights[c.id] ?? 1)
+  );
+
+  const inputs = [
+    {
+      id: 'in-weights',
+      port: 'IN 1',
+      label: 'Weights',
+      value: weightChanged ? `${leader.short} #1 (${leader.score})` : `Equal ×1 (${leader.short})`,
+      status: weightChanged ? 'active' : 'nominal',
+      sourceInstrument: 'matrix',
+    },
+    {
+      id: 'in-pilot',
+      port: 'IN 2',
+      label: domain.id === 'concert-venue' ? 'Lead Shift' : 'Pilot Shift',
+      value: `${state.pilotShiftWeeks > 0 ? '+' : ''}${state.pilotShiftWeeks} wk`,
+      status: state.pilotShiftWeeks > 0 && !sched.scenario.onTime ? 'blocked' : state.pilotShiftWeeks !== 0 ? 'active' : 'nominal',
+      sourceInstrument: 'timeline',
+    },
+    {
+      id: 'in-conflict',
+      port: 'IN 3',
+      label: 'Conflict',
+      value: conflictStatus.toUpperCase(),
+      status: conflictBlocked ? 'blocked' : 'mitigated',
+      sourceInstrument: 'evidence',
+    },
+    {
+      id: 'in-overlaps',
+      port: 'IN 4',
+      label: 'Overlaps',
+      value: overlapCount ? `${overlapCount} active` : 'None off',
+      status: overlapCount > 0 ? 'mitigated' : 'nominal',
+      sourceInstrument: 'timeline',
+    },
+  ];
+
+  const marginShort =
+    sched.scenario.marginDays > 0
+      ? `+${sched.scenario.marginDays}d`
+      : sched.scenario.marginDays === 0
+      ? '0d'
+      : `${sched.scenario.marginDays}d`;
+
+  const outputs = [
+    {
+      id: 'out-leader',
+      port: 'OUT A',
+      label: 'Leader',
+      value: `${leader.name} · ${leader.score}`,
+      status: leader.delta !== 0 ? 'active' : 'nominal',
+      targetInstrument: 'matrix',
+    },
+    {
+      id: 'out-migration',
+      port: 'OUT B',
+      label: domain.schedule.phaseLabels.migration,
+      value: `${selectedOpt.migWeeks}w · W${sched.scenario.phases[2].startWeek}–W${sched.scenario.phases[2].startWeek + sched.scenario.phases[2].durationWeeks}`,
+      status: conflictBlocked ? 'blocked' : overlapCount > 0 ? 'mitigated' : 'nominal',
+      targetInstrument: 'timeline',
+    },
+    {
+      id: 'out-deadline',
+      port: 'OUT C',
+      label: `DL ${sched.deadlineShort}`,
+      value: `${sched.scenario.goLiveLabel} · ${marginShort}`,
+      status: !sched.scenario.onTime ? 'blocked' : overlapCount > 0 ? 'mitigated' : 'nominal',
+      targetInstrument: 'timeline',
+    },
+    {
+      id: 'out-tasks',
+      port: 'OUT D',
+      label: 'Actions',
+      value: `${openTasksForOpt.length} open (${selectedOpt.short})`,
+      status: openTasksForOpt.length > 0 && conflictBlocked ? 'blocked' : openTasksForOpt.length > 0 ? 'active' : 'mitigated',
+      targetInstrument: 'tasks',
+    },
+  ];
+
+  const routes = [
+    {
+      id: 'rt-weights-leader',
+      from: 'in-weights',
+      to: 'out-leader',
+      label: 'Weighting → Ranking',
+      status: weightChanged ? 'active' : 'nominal',
+      consequence: weightChanged
+        ? `Custom weights place ${leader.name} at #1 (${leader.score}/100, ${leader.delta >= 0 ? '+' : ''}${leader.delta} vs equal baseline ${leader.baselineScore}).`
+        : `Equal weights (×1) keep baseline ranking: ${rankings.map((r) => `${r.short} ${r.score}`).join(' · ')}.`,
+    },
+    {
+      id: 'rt-weights-mig',
+      from: 'in-weights',
+      to: 'out-migration',
+      label: 'Selected Option → Duration',
+      status: 'active',
+      consequence: `Selected option ${selectedOpt.name} locks ${domain.schedule.phaseLabels.migration.toLowerCase()} duration at ${selectedOpt.migWeeks} weeks.`,
+    },
+    {
+      id: 'rt-pilot-mig',
+      from: 'in-pilot',
+      to: 'out-migration',
+      label: 'Pilot Shift → Phase Start',
+      status: state.pilotShiftWeeks > 0 ? 'active' : 'nominal',
+      consequence:
+        state.pilotShiftWeeks === 0
+          ? `Zero shift keeps ${domain.schedule.phaseLabels.migration.toLowerCase()} anchored at baseline W${sched.baseline.phases[2].startWeek}.`
+          : `Shifting ${state.pilotShiftWeeks > 0 ? '+' : ''}${state.pilotShiftWeeks} wk moves ${domain.schedule.phaseLabels.migration.toLowerCase()} start to W${sched.scenario.phases[2].startWeek} (baseline W${sched.baseline.phases[2].startWeek} preserved).`,
+    },
+    {
+      id: 'rt-pilot-deadline',
+      from: 'in-pilot',
+      to: 'out-deadline',
+      label: 'Pilot Shift → Go-Live Margin',
+      status: !sched.scenario.onTime ? 'blocked' : state.pilotShiftWeeks !== 0 ? 'active' : 'nominal',
+      consequence: !sched.scenario.onTime
+        ? `BLOCKED PATH: ${state.pilotShiftWeeks > 0 ? '+' : ''}${state.pilotShiftWeeks} wk shift pushes go-live to ${sched.scenario.goLiveLabel} (${sched.scenario.marginText} past ${sched.deadlineShort}).`
+        : `Go-live lands on ${sched.scenario.goLiveLabel} (${sched.scenario.marginText} vs ${sched.deadlineShort}).`,
+    },
+    {
+      id: 'rt-conflict-mig',
+      from: 'in-conflict',
+      to: 'out-migration',
+      label: 'Conflict → Scope Risk',
+      status: conflictBlocked ? 'blocked' : 'mitigated',
+      consequence: conflictBlocked
+        ? `BLOCKED PATH (${conflictStatus.toUpperCase()}): "${selectedOpt.conflict.topic}" — ${selectedOpt.conflict.claimA.source} vs ${selectedOpt.conflict.claimB.source}. Resolve in 02 Evidence Inspector.`
+        : `Verified conflict ("${selectedOpt.conflict.topic}") clears sign-off on ${selectedOpt.name} duration.`,
+    },
+    {
+      id: 'rt-conflict-tasks',
+      from: 'in-conflict',
+      to: 'out-tasks',
+      label: 'Conflict → Verification Tasks',
+      status: conflictBlocked && openTasksForOpt.length > 0 ? 'blocked' : 'mitigated',
+      consequence: conflictBlocked
+        ? `${openTasksForOpt.length} open task(s) for ${selectedOpt.name} remain gated by unresolved evidence ("${selectedOpt.conflict.topic}").`
+        : `Evidence verified; ${openTasksForOpt.length} remaining task(s) for ${selectedOpt.name} are unblocked.`,
+    },
+    {
+      id: 'rt-overlaps-deadline',
+      from: 'in-overlaps',
+      to: 'out-deadline',
+      label: 'Overlaps → Schedule Recovery',
+      status: overlapCount > 0 ? 'mitigated' : 'nominal',
+      consequence:
+        overlapCount > 0
+          ? `Active overlaps recover ${(state.overlaps.parallelTraining ? domain.schedule.overlaps.parallelTraining.saveWeeks : 0) + (state.overlaps.earlyMigration ? domain.schedule.overlaps.earlyMigration.saveWeeks : 0)} wk → go-live ${sched.scenario.goLiveLabel} (${sched.scenario.marginText}).`
+          : `No schedule overlaps active. Accepting parallel training (-${domain.schedule.overlaps.parallelTraining.saveWeeks}w) or early migration (-${domain.schedule.overlaps.earlyMigration.saveWeeks}w) can offset pilot slip.`,
+    },
+  ];
+
+  const blockedCount = routes.filter((r) => r.status === 'blocked').length;
+  return {
+    domainId: domain.id,
+    selectedOptionId: selectedOpt.id,
+    selectedOptionName: selectedOpt.name,
+    inputs,
+    outputs,
+    routes,
+    blockedCount,
+  };
+}
+
 /* ═════════ DETERMINISTIC TWO-WAY REPLY GENERATOR ═════════ */
 export function generateDeterministicReply(state, userText, attachedEdits = [], withheldCount = 0) {
   const domain = DOMAINS[state.domainId] || DOMAINS['learning-platform'];
@@ -936,6 +1188,56 @@ export function createWasteboardStore(initialDomain = 'learning-platform') {
 
     getSchedule(optionIdOverride = null) {
       return computeSchedule(state, optionIdOverride);
+    },
+
+    getSensitivityMap(axisXId = null, axisYId = null) {
+      return computeSensitivityMap(state, axisXId, axisYId);
+    },
+
+    getDependencyGraph() {
+      return computeDependencyGraph(state);
+    },
+
+    applyScenario({ weights, pilotShiftWeeks, overlaps, label } = {}) {
+      const domain = this.getDomain();
+      if (weights && typeof weights === 'object') {
+        const nextW = { ...state.weights };
+        domain.criteria.forEach((c) => {
+          if (c.id in weights) {
+            nextW[c.id] = Math.max(0, Math.min(5, Math.round(Number(weights[c.id]) || 0)));
+          }
+        });
+        state.weights = nextW;
+      }
+      if (typeof pilotShiftWeeks === 'number') {
+        state.pilotShiftWeeks = Math.max(-2, Math.min(8, Math.round(pilotShiftWeeks)));
+      }
+      if (overlaps && typeof overlaps === 'object') {
+        state.overlaps = {
+          parallelTraining: Boolean(overlaps.parallelTraining),
+          earlyMigration: Boolean(overlaps.earlyMigration),
+        };
+        state.proposals.forEach((p) => {
+          if (p.kind === 'overlap' && p.payload?.overlapId) {
+            p.status = state.overlaps[p.payload.overlapId] ? 'accepted' : 'pending';
+          }
+        });
+      }
+      const rankings = computeRankings(state);
+      const sched = computeSchedule(state);
+      const entry = this.commitSnapshot(
+        label || `Scenario accepted · ${rankings[0].name} #1`,
+        `${rankings[0].name} ${rankings[0].score} · shift ${state.pilotShiftWeeks >= 0 ? '+' : ''}${state.pilotShiftWeeks}w → ${sched.scenario.goLiveLabel} (${sched.scenario.marginText}).`
+      );
+      pushEdit(
+        'scenario',
+        `Scenario: ${rankings[0].short} ${rankings[0].score} · ${sched.scenario.goLiveLabel}`,
+        `Human accepted staged scenario (rev ${entry.rev}); baseline ${sched.baseline.goLiveLabel} untouched`,
+        '--navy',
+        { key: 'scenario-accept', rev: entry.rev }
+      );
+      notify('apply-scenario', { entry });
+      return entry;
     },
 
     subscribe(fn) {

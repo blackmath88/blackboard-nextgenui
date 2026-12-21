@@ -1,6 +1,6 @@
 /* ==========================================================================
    PANEL / Teenage Wasteboard · Mission 06 ("Return to Instruments")
-   8 Flagship Physical Instruments — Pure Zero-Dependency ESM
+   10 Flagship Physical Instruments — Pure Zero-Dependency ESM
    Exports:
      - INSTRUMENT_META
      - mountDecisionMixer
@@ -10,6 +10,8 @@
      - mountRoutingBoard
      - mountCommunicationReceiver
      - mountContextMeter
+     - mountScenarioController
+     - mountDependencyPatchBay
      - mountProjectMemory
    ========================================================================== */
 
@@ -23,6 +25,13 @@ import {
   blip,
   arp,
 } from '../assets/engines.mjs';
+import {
+  computeRankings,
+  computeSchedule,
+  computeSensitivityMap,
+  addDaysIso,
+  formatShortDate,
+} from '../assets/data.mjs';
 
 const HAS_DOM = typeof window !== 'undefined' && typeof document !== 'undefined';
 
@@ -160,8 +169,38 @@ export const INSTRUMENT_META = [
     mountKey: 'mountContextMeter',
   },
   {
-    id: 'memory',
+    id: 'scenario',
     code: '08',
+    name: 'Scenario Controller',
+    role: 'Non-destructive 2D sensitivity tipping map, twin encoders & explicit accept',
+    housing: 'Navy',
+    housingClass: 'navy',
+    silhouette: 'Landscape navy 2D scope controller',
+    gesture: 'Tune X/Y encoders or tap 6×6 tipping grid · compare & press ACCEPT',
+    reference: '04 / 05 · Rotary Scope',
+    referenceAnchor: '#plate-p6-title',
+    widthHint: 452,
+    feedbackId: 'inst-08',
+    mountKey: 'mountScenarioController',
+  },
+  {
+    id: 'patchbay',
+    code: '09',
+    name: 'Dependency Patch Bay',
+    role: 'Read-only causal IN→OUT jack rack highlighting blocked downstream routes',
+    housing: 'Graphite',
+    housingClass: 'graphite',
+    silhouette: 'Tall graphite TRS patch bay rack',
+    gesture: 'Trace any jack or causal cable without mutating state · inspect blocked paths',
+    reference: '05 / 11 · Signal Patch',
+    referenceAnchor: '#plate-p6-title',
+    widthHint: 424,
+    feedbackId: 'inst-09',
+    mountKey: 'mountDependencyPatchBay',
+  },
+  {
+    id: 'memory',
+    code: '10',
     name: 'Project Memory',
     role: 'Windable tape-reel revision bank & human restore governance',
     housing: 'Aluminium',
@@ -169,9 +208,9 @@ export const INSTRUMENT_META = [
     silhouette: 'Square tape-reel memory bank',
     gesture: 'Wind SVG tape reel circularly or Arrow keys · Restore as New Rev',
     reference: '12 · Wind Reel',
-    referenceAnchor: '#sec-lineage',
+    referenceAnchor: '#plate-p1-title',
     widthHint: 310,
-    feedbackId: 'inst-08',
+    feedbackId: 'inst-10',
     mountKey: 'mountProjectMemory',
   },
 ];
@@ -264,9 +303,14 @@ export function mountDecisionMixer(container, store, options = {}) {
                 <div class="dmix-led-col" data-led="${esc(c.id)}" aria-hidden="true">
                   ${[1, 2, 3, 4, 5].map(() => `<i class="c-${esc(cName)}"></i>`).join('')}
                 </div>
-                <div class="vf" data-vf="${esc(c.id)}" style="--v:${norm};--c:var(${esc(c.color)})" aria-label="${esc(c.fullLabel)} weight">
-                  <span class="groove"></span>
-                  <span class="fcap"></span>
+                <div class="dmix-vf-wrap">
+                  <div class="dmix-scale" aria-hidden="true">
+                    <span>5</span><span>3</span><span>1</span><span>0</span>
+                  </div>
+                  <div class="vf" data-vf="${esc(c.id)}" style="--v:${norm};--c:var(${esc(c.color)})" aria-label="${esc(c.fullLabel)} weight">
+                    <span class="groove"></span>
+                    <span class="fcap"></span>
+                  </div>
                 </div>
                 <div class="dmix-ch-foot">
                   <span class="dmix-ch-val" data-val="${esc(c.id)}">×${w}</span>
@@ -804,6 +848,8 @@ export function mountTimelineSequencer(container, store, options = {}) {
   let opts = { compact: false, ...options };
   let wheelHandle = null;
   let dragState = null;
+  let zoomLevel = 1; // 1 = full horizon, 1.5 = focused window
+  let playheadWeek = 12;
 
   const root = document.createElement('section');
   root.className = `w graphite inst inst-timeline${opts.compact ? ' is-compact' : ''}`;
@@ -826,6 +872,7 @@ export function mountTimelineSequencer(container, store, options = {}) {
           <span data-role="head-opt">Lumen</span>
         </div>
         <div class="inst-head-right">
+          <button type="button" class="inst-pin" data-act="toggle-zoom" aria-pressed="false" title="Toggle 1× full or 1.5× focused timeline zoom">1× ZOOM</button>
           ${renderPinBtn(store, 'timeline')}
         </div>
       </header>
@@ -865,9 +912,10 @@ export function mountTimelineSequencer(container, store, options = {}) {
         </div>
 
         <div class="plate tl-rail-plate">
-          <div class="tl-scale" data-role="week-scale" aria-hidden="true"></div>
+          <div class="tl-scale" data-role="week-scale" role="slider" tabindex="0" aria-label="Inspection playhead week cursor" aria-valuemin="0" aria-valuemax="32" aria-valuenow="12"></div>
           <div class="tl-tracks-wrap" data-role="tracks-wrap">
             <div class="tl-dl-rule" data-role="dl-rule"><span class="tl-dl-flag" data-role="dl-flag">DL</span></div>
+            <div class="tl-playhead" data-role="playhead" aria-hidden="true"></div>
 
             <div class="tl-track-row">
               <div class="tl-track-meta">
@@ -883,6 +931,13 @@ export function mountTimelineSequencer(container, store, options = {}) {
                 <span data-role="scen-track-end">W26</span>
               </div>
               <div class="tl-lane" data-role="lane-scen"></div>
+            </div>
+          </div>
+          <div class="tl-cursor-bar">
+            <span class="tl-cursor-readout" data-role="playhead-readout">CURSOR W12 · INSPECTING PHASE</span>
+            <div class="tl-cursor-ctls">
+              <button type="button" class="inst-rcap hollow" style="--sz:20px" data-step-ph="-2" aria-label="Move inspection cursor earlier"><span>◀</span></button>
+              <button type="button" class="inst-rcap hollow" style="--sz:20px" data-step-ph="2" aria-label="Move inspection cursor later"><span>▶</span></button>
             </div>
           </div>
         </div>
@@ -952,10 +1007,18 @@ export function mountTimelineSequencer(container, store, options = {}) {
     const domain = store.getDomain();
     const state = store.getState();
     const sched = store.getSchedule();
-    const totalW = sched.totalWeeks;
-    const pct = (w) => `${(w / totalW) * 100}%`;
+    const totalW = zoomLevel > 1 ? Math.max(20, Math.round(sched.totalWeeks * 0.72)) : sched.totalWeeks;
+    const minW = zoomLevel > 1 ? 4 : 0;
+    const spanW = Math.max(12, totalW - minW);
+    const pct = (w) => `${Math.max(0, Math.min(100, ((w - minW) / spanW) * 100))}%`;
+    const pctW = (dur) => `${Math.max(2, (dur / spanW) * 100)}%`;
 
     syncPinBtn(root, store, 'timeline');
+    const zoomBtn = root.querySelector('[data-act="toggle-zoom"]');
+    if (zoomBtn) {
+      zoomBtn.setAttribute('aria-pressed', String(zoomLevel > 1));
+      zoomBtn.textContent = zoomLevel > 1 ? '1.5× ZOOM' : '1× ZOOM';
+    }
 
     const headOpt = root.querySelector('[data-role="head-opt"]');
     if (headOpt) headOpt.textContent = `${sched.optionName} · ${sched.migWeeks}w mig`;
@@ -980,14 +1043,31 @@ export function mountTimelineSequencer(container, store, options = {}) {
     if (sVal) sVal.textContent = shiftTxt;
     if (wheelHandle) wheelHandle.set(shiftToNorm(state.pilotShiftWeeks), true);
 
-    // Calibrated week scale
+    // Calibrated week scale + inspection playhead
     const scaleEl = root.querySelector('[data-role="week-scale"]');
     if (scaleEl) {
+      const step = zoomLevel > 1 ? 2 : 4;
       const ticksHtml = [];
-      for (let w = 0; w <= totalW; w += 4) {
+      for (let w = minW; w <= totalW; w += step) {
         ticksHtml.push(`<span class="tl-tick" style="left:${pct(w)}">W${w}</span>`);
       }
       scaleEl.innerHTML = ticksHtml.join('');
+      scaleEl.setAttribute('aria-valuemin', String(minW));
+      scaleEl.setAttribute('aria-valuemax', String(totalW));
+      scaleEl.setAttribute('aria-valuenow', String(playheadWeek));
+    }
+
+    playheadWeek = Math.max(minW, Math.min(totalW, playheadWeek));
+    const phEl = root.querySelector('[data-role="playhead"]');
+    if (phEl) phEl.style.left = pct(playheadWeek);
+    const phRead = root.querySelector('[data-role="playhead-readout"]');
+    if (phRead) {
+      const curIso = addDaysIso(sched.startDate, playheadWeek * 7);
+      const activePhase = sched.scenario.phases.find(
+        (p) => playheadWeek >= p.startWeek && playheadWeek <= p.startWeek + p.durationWeeks
+      );
+      const phaseTxt = activePhase ? activePhase.label.toUpperCase() : playheadWeek >= sched.scenario.goLiveWeek ? 'POST GO-LIVE' : 'IDLE';
+      phRead.textContent = `PLAYHEAD W${playheadWeek} (${formatShortDate(curIso).toUpperCase()}) · ${phaseTxt}`;
     }
 
     // DL vertical orange rule
@@ -1001,14 +1081,16 @@ export function mountTimelineSequencer(container, store, options = {}) {
     const scenEnd = root.querySelector('[data-role="scen-track-end"]');
     if (scenEnd) scenEnd.textContent = `W${sched.scenario.goLiveWeek} · ${sched.scenario.goLiveLabel}`;
 
-    // Baseline ghost bars
+    // Baseline ghost bars (clipped cleanly to visible zoom window [minW, totalW])
     const laneBase = root.querySelector('[data-role="lane-base"]');
     if (laneBase) {
       laneBase.innerHTML = sched.baseline.phases
-        .map(
-          (p) =>
-            `<div class="tl-bar ghost" style="left:${pct(p.startWeek)};width:${pct(p.durationWeeks)}" title="Baseline ${esc(p.label)}: W${p.startWeek}–W${p.startWeek + p.durationWeeks}">${esc(p.id.slice(0, 4))}</div>`
-        )
+        .map((p) => {
+          const vs = Math.max(minW, p.startWeek);
+          const ve = Math.min(totalW, p.startWeek + p.durationWeeks);
+          if (ve <= vs) return '';
+          return `<div class="tl-bar ghost" style="left:${pct(vs)};width:${pctW(ve - vs)}" title="Baseline ${esc(p.label)}: W${p.startWeek}–W${p.startWeek + p.durationWeeks}">${esc(p.id.slice(0, 4))}</div>`;
+        })
         .join('');
     }
 
@@ -1039,8 +1121,15 @@ export function mountTimelineSequencer(container, store, options = {}) {
           }
           laneScen.appendChild(bar);
         }
-        bar.style.left = pct(p.startWeek);
-        bar.style.width = pct(p.durationWeeks);
+        const vs = Math.max(minW, p.startWeek);
+        const ve = Math.min(totalW, p.startWeek + p.durationWeeks);
+        if (ve <= vs) {
+          bar.style.display = 'none';
+        } else {
+          bar.style.display = '';
+          bar.style.left = pct(vs);
+          bar.style.width = pctW(ve - vs);
+        }
         bar.title = `${p.label}: W${p.startWeek}–W${p.startWeek + p.durationWeeks}`;
         bar.textContent = shortMap[p.id] || p.label;
         if (isPilot) {
@@ -1123,6 +1212,19 @@ export function mountTimelineSequencer(container, store, options = {}) {
   };
 
   const onKeyDown = (e) => {
+    const scaleEl = e.target.closest('[data-role="week-scale"]');
+    if (scaleEl) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') playheadWeek += 1;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') playheadWeek -= 1;
+      else if (e.key === 'Home') playheadWeek = 0;
+      else if (e.key === 'End') playheadWeek = store.getSchedule().totalWeeks;
+      else return;
+      e.preventDefault();
+      blip(640, 0.018, 'square', 0.025);
+      renderState();
+      return;
+    }
+
     const pilotEl = e.target.closest('[data-drag-pilot]');
     if (!pilotEl) return;
     const cur = store.getState().pilotShiftWeeks;
@@ -1142,6 +1244,35 @@ export function mountTimelineSequencer(container, store, options = {}) {
 
   const onClick = (e) => {
     if (handlePinClick(e, store, 'timeline', opts)) return;
+
+    const zoomBtn = e.target.closest('[data-act="toggle-zoom"]');
+    if (zoomBtn) {
+      zoomLevel = zoomLevel > 1 ? 1 : 1.5;
+      blip(zoomLevel > 1 ? 760 : 520, 0.025, 'square', 0.03);
+      renderState();
+      return;
+    }
+
+    const phStep = e.target.closest('[data-step-ph]');
+    if (phStep) {
+      playheadWeek += Number(phStep.dataset.stepPh) || 0;
+      blip(620, 0.018, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const scaleClick = e.target.closest('[data-role="week-scale"]');
+    if (scaleClick) {
+      const rect = scaleClick.getBoundingClientRect();
+      const sched = store.getSchedule();
+      const totalW = zoomLevel > 1 ? Math.max(20, Math.round(sched.totalWeeks * 0.72)) : sched.totalWeeks;
+      const minW = zoomLevel > 1 ? 4 : 0;
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      playheadWeek = Math.round(minW + frac * (totalW - minW));
+      blip(660, 0.018, 'square', 0.025);
+      renderState();
+      return;
+    }
 
     const zeroBtn = e.target.closest('[data-act="zero-shift"]');
     if (zeroBtn) {
@@ -1954,6 +2085,13 @@ export function mountCommunicationReceiver(container, store, options = {}) {
 
     const chipsEl = root.querySelector('[data-role="chips"]');
     const activeEdits = state.pendingEdits.filter((e) => !e.withheld);
+    if (scopeMode === 'idle') {
+      const badge = root.querySelector('[data-role="mode-badge"]');
+      const hud = root.querySelector('[data-role="scope-state"]');
+      const idleLabel = activeEdits.length > 0 && state.boardContextEnabled ? `STAGED (${activeEdits.length})` : 'IDLE';
+      if (badge) badge.textContent = idleLabel;
+      if (hud) hud.textContent = `CARRIER · ${idleLabel}`;
+    }
     if (chipsEl) {
       if (!state.boardContextEnabled) {
         chipsEl.innerHTML = `<span class="legend dim">Board context paused (${state.pendingEdits.length} held)</span>`;
@@ -2589,7 +2727,786 @@ export function mountContextMeter(container, store, options = {}) {
 }
 
 /* ==========================================================================
-   08 · PROJECT MEMORY (Square Aluminium Tape-Reel Memory Bank — 12 Wind Reel)
+   08 · SCENARIO CONTROLLER (Landscape Navy 2D Sensitivity Scope & What-If)
+   ========================================================================== */
+export function mountScenarioController(container, store, options = {}) {
+  let opts = { compact: false, ...options };
+  let renderedDomainId = null;
+  let axisXId = null;
+  let axisYId = null;
+  let stagedWeights = null;
+  let stagedShift = 0;
+  let stagedOverlaps = { parallelTraining: false, earlyMigration: false };
+  let encXHandle = null;
+  let encYHandle = null;
+  let acceptFlash = '';
+  let flashTimer = null;
+
+  const root = document.createElement('section');
+  root.className = `w navy inst inst-scenario${opts.compact ? ' is-compact' : ''}`;
+  root.dataset.r = '12';
+  root.dataset.instrument = 'scenario';
+  root.setAttribute('aria-label', '08 Scenario Controller');
+
+  const syncStagedFromLive = () => {
+    const state = store.getState();
+    const domain = store.getDomain();
+    stagedWeights = { ...state.weights };
+    stagedShift = state.pilotShiftWeeks;
+    stagedOverlaps = { ...state.overlaps };
+    if (!axisXId || !domain.criteria.some((c) => c.id === axisXId)) {
+      axisXId = domain.criteria[2]?.id || domain.criteria[0].id;
+    }
+    if (!axisYId || axisYId === axisXId || !domain.criteria.some((c) => c.id === axisYId)) {
+      axisYId = (domain.criteria.find((c) => c.id !== axisXId) || domain.criteria[0]).id;
+    }
+  };
+
+  const cleanupEncoders = () => {
+    encXHandle?.destroy?.();
+    encYHandle?.destroy?.();
+    encXHandle = null;
+    encYHandle = null;
+  };
+
+  const buildShell = () => {
+    cleanupEncoders();
+    const domain = store.getDomain();
+    renderedDomainId = domain.id;
+    syncStagedFromLive();
+
+    root.innerHTML = `
+      <header class="w-head">
+        <div class="inst-code">
+          <strong>08 · Scenario Controller</strong>
+          <span data-role="head-mode">STAGED WHAT-IF</span>
+        </div>
+        <div class="inst-head-right">
+          <button type="button" class="inst-pin" data-act="sync-live" title="Reset staged scenario to match current live board">Sync Live</button>
+          ${renderPinBtn(store, 'scenario')}
+        </div>
+      </header>
+
+      <div class="grid inst-full-deck" data-nest>
+        <div class="plate sc-scope-plate">
+          <div class="sc-axis-bar">
+            <div class="sc-axis-ctls">
+              <button type="button" class="m6-pill-btn" data-act="cycle-x" title="Change horizontal X criterion axis">X: <strong data-role="x-pill">TEACH</strong></button>
+              <button type="button" class="m6-pill-btn" data-act="cycle-y" title="Change vertical Y criterion axis">Y: <strong data-role="y-pill">COST</strong></button>
+            </div>
+            <span class="legend" data-role="tip-summary">6×6 Tipping Surface · Tap cell to probe</span>
+          </div>
+          <div class="bezel">
+            <div class="glass sc-glass-inner">
+              <div class="sc-grid-wrap">
+                <div class="sc-y-axis" data-role="y-axis-ticks" aria-hidden="true">
+                  <span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span>
+                </div>
+                <div class="sc-matrix" data-role="tip-grid" role="grid" aria-label="Two-dimensional sensitivity tipping map"></div>
+              </div>
+              <div class="sc-x-axis" aria-hidden="true">
+                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+              </div>
+              <div class="sc-legend-bar" data-role="opt-legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub sc-ctrl-row">
+          <div class="plate sc-enc-plate">
+            ${encHtml('X-Axis Weight', '--navy', (stagedWeights[axisXId] ?? 1) / 5, { nolab: true, noval: true, sz: 78, dataEnc: 'sc-x' })}
+            <div class="sc-enc-foot">
+              <span class="legend" data-role="enc-x-lab">TEACH</span>
+              <strong data-role="enc-x-val">×1</strong>
+            </div>
+          </div>
+
+          <div class="plate sc-enc-plate">
+            ${encHtml('Y-Axis Weight', '--ochre', (stagedWeights[axisYId] ?? 1) / 5, { nolab: true, noval: true, sz: 78, dataEnc: 'sc-y' })}
+            <div class="sc-enc-foot">
+              <span class="legend" data-role="enc-y-lab">COST</span>
+              <strong data-role="enc-y-val">×1</strong>
+            </div>
+          </div>
+
+          <div class="plate sc-shift-plate">
+            <span class="legend">Staged Pilot Shift</span>
+            <div class="sc-shift-stepper">
+              <button type="button" class="inst-rcap" style="--sz:26px" data-stage-shift="-1" aria-label="Decrease staged pilot shift"><span>−</span></button>
+              <strong class="sc-shift-val" data-role="stage-shift">0 WK</strong>
+              <button type="button" class="inst-rcap" style="--sz:26px" data-stage-shift="1" aria-label="Increase staged pilot shift"><span>+</span></button>
+            </div>
+            <div class="sc-ov-chips">
+              <button type="button" class="m6-pill-btn" data-stage-ov="parallelTraining" aria-pressed="false">-3w Trn</button>
+              <button type="button" class="m6-pill-btn" data-stage-ov="earlyMigration" aria-pressed="false">-2w Mig</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub sc-cmp-strip">
+          <div class="plate sc-cmp-cell">
+            <span class="legend">Baseline (×1)</span>
+            <strong data-role="cmp-base-lead">HRB 75</strong>
+            <span class="sc-cmp-sub" data-role="cmp-base-date">30 Aug · +15d</span>
+          </div>
+          <div class="plate sc-cmp-cell">
+            <span class="legend">Live Board</span>
+            <strong data-role="cmp-live-lead">HRB 75</strong>
+            <span class="sc-cmp-sub" data-role="cmp-live-date">30 Aug · +15d</span>
+          </div>
+          <div class="plate sc-cmp-cell is-staged">
+            <span class="legend">Staged What-If</span>
+            <strong data-role="cmp-stg-lead">HRB 75</strong>
+            <span class="sc-cmp-sub" data-role="cmp-stg-date">30 Aug · +15d</span>
+          </div>
+        </div>
+
+        <div class="plate sc-foot-plate">
+          <div class="sc-foot-left">
+            <button type="button" class="btn sm" data-act="restore-base"><span>Restore ×1</span></button>
+            <span class="sc-status-note" data-role="sc-note">Tune X/Y or shift to compare against baseline.</span>
+          </div>
+          <button type="button" class="btn orange sm" data-act="accept-scenario" data-role="accept-btn" disabled><span>Accept Scenario</span></button>
+        </div>
+      </div>
+
+      <div class="grid inst-compact-deck" data-nest>
+        <div class="plate inst-compact-row">
+          <div class="inst-compact-stat">
+            <span class="tag navy" data-role="c-axes">X/Y</span>
+            <span class="inst-compact-title" data-role="c-delta">Matches live board</span>
+          </div>
+          <div class="inst-compact-actions">
+            <button type="button" class="m6-pill-btn" data-c-bump="x">X+</button>
+            <button type="button" class="m6-pill-btn" data-c-bump="y">Y+</button>
+            <button type="button" class="inst-rcap orange" data-act="accept-scenario" data-role="c-accept" aria-label="Accept staged scenario" disabled><span>OK</span></button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const ex = root.querySelector('[data-enc="sc-x"]');
+    if (ex) {
+      encXHandle = wireEnc(ex, {
+        steps: 5,
+        n: 21,
+        fmt: (v) => `×${Math.round(v * 5)}`,
+        onInput: (v, fromUser) => {
+          if (!fromUser) return;
+          stagedWeights = { ...stagedWeights, [axisXId]: Math.round(v * 5) };
+          renderState();
+        },
+      });
+    }
+    const ey = root.querySelector('[data-enc="sc-y"]');
+    if (ey) {
+      encYHandle = wireEnc(ey, {
+        steps: 5,
+        n: 21,
+        fmt: (v) => `×${Math.round(v * 5)}`,
+        onInput: (v, fromUser) => {
+          if (!fromUser) return;
+          stagedWeights = { ...stagedWeights, [axisYId]: Math.round(v * 5) };
+          renderState();
+        },
+      });
+    }
+
+    scheduleNest(root);
+  };
+
+  const renderState = () => {
+    const domain = store.getDomain();
+    if (domain.id !== renderedDomainId) {
+      buildShell();
+    }
+    const state = store.getState();
+    syncPinBtn(root, store, 'scenario');
+
+    const simState = {
+      ...state,
+      weights: { ...stagedWeights },
+      pilotShiftWeeks: stagedShift,
+      overlaps: { ...stagedOverlaps },
+    };
+
+    const sens = computeSensitivityMap(simState, axisXId, axisYId);
+    const liveRanks = computeRankings(state);
+    const stgRanks = computeRankings(simState);
+    const liveSched = computeSchedule(state);
+    const stgSched = computeSchedule(simState);
+
+    const optTone = {};
+    domain.options.forEach((o, i) => {
+      optTone[o.id] = i === 0 ? 'opt-a' : i === 1 ? 'opt-b' : 'opt-c';
+    });
+
+    const xPill = root.querySelector('[data-role="x-pill"]');
+    if (xPill) xPill.textContent = sens.axisX.label;
+    const yPill = root.querySelector('[data-role="y-pill"]');
+    if (yPill) yPill.textContent = sens.axisY.label;
+
+    const encXLab = root.querySelector('[data-role="enc-x-lab"]');
+    if (encXLab) encXLab.textContent = sens.axisX.label;
+    const encYLab = root.querySelector('[data-role="enc-y-lab"]');
+    if (encYLab) encYLab.textContent = sens.axisY.label;
+    const encXVal = root.querySelector('[data-role="enc-x-val"]');
+    if (encXVal) encXVal.textContent = `×${sens.currentX}`;
+    const encYVal = root.querySelector('[data-role="enc-y-val"]');
+    if (encYVal) encYVal.textContent = `×${sens.currentY}`;
+    encXHandle?.set(sens.currentX / 5, true);
+    encYHandle?.set(sens.currentY / 5, true);
+
+    // 6x6 tipping matrix (y = 5 top -> y = 0 bottom)
+    const gridEl = root.querySelector('[data-role="tip-grid"]');
+    if (gridEl) {
+      const cellsHtml = [];
+      for (let y = 5; y >= 0; y--) {
+        for (let x = 0; x <= 5; x++) {
+          const cell = sens.cells[y][x];
+          const isCur = x === sens.currentX && y === sens.currentY;
+          const isBase = x === sens.baselineX && y === sens.baselineY;
+          const cls = [
+            'sc-cell',
+            optTone[cell.leaderId] || 'opt-a',
+            cell.isBoundary ? 'is-edge' : '',
+            isBase ? 'is-base' : '',
+            isCur ? 'is-cur' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          cellsHtml.push(
+            `<button type="button" class="${cls}" data-sc-x="${x}" data-sc-y="${y}" aria-pressed="${isCur}" title="${esc(sens.axisX.label)} ×${x}, ${esc(sens.axisY.label)} ×${y}: ${esc(cell.leaderName)} #1 (${cell.leaderScore}, +${cell.margin} over ${esc(cell.runnerUpShort)})">${esc(cell.leaderShort)}</button>`
+          );
+        }
+      }
+      gridEl.innerHTML = cellsHtml.join('');
+    }
+
+    const legEl = root.querySelector('[data-role="opt-legend"]');
+    if (legEl) {
+      legEl.innerHTML = domain.options
+        .map((o, i) => {
+          const cnt = sens.leaderCounts[o.id] || 0;
+          return `<span class="sc-leg-item"><i class="sc-swatch opt-${i === 0 ? 'a' : i === 1 ? 'b' : 'c'}"></i>${esc(o.short)} ${cnt}/36</span>`;
+        })
+        .join('');
+    }
+
+    const shiftEl = root.querySelector('[data-role="stage-shift"]');
+    if (shiftEl) shiftEl.textContent = `${stagedShift > 0 ? '+' : ''}${stagedShift} WK`;
+
+    root.querySelectorAll('[data-stage-ov]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Boolean(stagedOverlaps[btn.dataset.stageOv])));
+    });
+
+    // Compare strip
+    const baseOpt = domain.options.slice().sort((a, b) => {
+      const sa = computeRankings({ ...state, weights: domain.defaultWeights }).find((r) => r.id === a.id)?.score || 0;
+      const sb = computeRankings({ ...state, weights: domain.defaultWeights }).find((r) => r.id === b.id)?.score || 0;
+      return sb - sa;
+    })[0];
+    const baseLeadRank = computeRankings({ ...state, weights: domain.defaultWeights })[0];
+
+    const setTxt = (sel, txt) => {
+      const el = root.querySelector(sel);
+      if (el) el.textContent = txt;
+    };
+    setTxt('[data-role="cmp-base-lead"]', `${baseLeadRank.short} ${baseLeadRank.score}`);
+    setTxt('[data-role="cmp-base-date"]', `${liveSched.baseline.goLiveLabel} · ${liveSched.baseline.marginText}`);
+    setTxt('[data-role="cmp-live-lead"]', `${liveRanks[0].short} ${liveRanks[0].score}`);
+    setTxt('[data-role="cmp-live-date"]', `${liveSched.scenario.goLiveLabel} · ${liveSched.scenario.marginText}`);
+    setTxt('[data-role="cmp-stg-lead"]', `${stgRanks[0].short} ${stgRanks[0].score}`);
+    setTxt('[data-role="cmp-stg-date"]', `${stgSched.scenario.goLiveLabel} · ${stgSched.scenario.marginText}`);
+
+    const differs =
+      JSON.stringify(stagedWeights) !== JSON.stringify(state.weights) ||
+      stagedShift !== state.pilotShiftWeeks ||
+      stagedOverlaps.parallelTraining !== state.overlaps.parallelTraining ||
+      stagedOverlaps.earlyMigration !== state.overlaps.earlyMigration;
+
+    const headMode = root.querySelector('[data-role="head-mode"]');
+    if (headMode) headMode.textContent = differs ? 'DELTA READY' : 'MATCHES LIVE';
+
+    const noteEl = root.querySelector('[data-role="sc-note"]');
+    if (noteEl) {
+      if (acceptFlash) {
+        noteEl.textContent = acceptFlash;
+      } else if (differs) {
+        const flip = stgRanks[0].id !== liveRanks[0].id ? `Flips #1 → ${stgRanks[0].name}` : `${stgRanks[0].name} ${stgRanks[0].score}`;
+        noteEl.textContent = `Staged delta: ${flip} · ${stgSched.scenario.goLiveLabel}. Human Accept required.`;
+      } else {
+        noteEl.textContent = `Synced with live board (${baseOpt ? `${liveRanks[0].name} #1` : 'ready'}).`;
+      }
+    }
+
+    root.querySelectorAll('[data-act="accept-scenario"]').forEach((btn) => {
+      btn.disabled = !differs;
+    });
+
+    // Compact
+    setTxt('[data-role="c-axes"]', `${sens.axisX.label}×${sens.currentX} · ${sens.axisY.label}×${sens.currentY}`);
+    setTxt(
+      '[data-role="c-delta"]',
+      differs ? `Staged: ${stgRanks[0].short} ${stgRanks[0].score} (${stgSched.scenario.goLiveLabel})` : `Synced · ${liveRanks[0].short} ${liveRanks[0].score}`
+    );
+  };
+
+  const onClick = (e) => {
+    if (handlePinClick(e, store, 'scenario', opts)) return;
+
+    const cell = e.target.closest('[data-sc-x]');
+    if (cell) {
+      stagedWeights = {
+        ...stagedWeights,
+        [axisXId]: Number(cell.dataset.scX),
+        [axisYId]: Number(cell.dataset.scY),
+      };
+      blip(560 + Number(cell.dataset.scX) * 40, 0.02, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const cycleX = e.target.closest('[data-act="cycle-x"]');
+    if (cycleX) {
+      const crits = store.getDomain().criteria;
+      const idx = crits.findIndex((c) => c.id === axisXId);
+      let next = crits[(idx + 1) % crits.length].id;
+      if (next === axisYId) next = crits[(idx + 2) % crits.length].id;
+      axisXId = next;
+      blip(660, 0.02, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const cycleY = e.target.closest('[data-act="cycle-y"]');
+    if (cycleY) {
+      const crits = store.getDomain().criteria;
+      const idx = crits.findIndex((c) => c.id === axisYId);
+      let next = crits[(idx + 1) % crits.length].id;
+      if (next === axisXId) next = crits[(idx + 2) % crits.length].id;
+      axisYId = next;
+      blip(620, 0.02, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const stepShift = e.target.closest('[data-stage-shift]');
+    if (stepShift) {
+      stagedShift = Math.max(-2, Math.min(8, stagedShift + Number(stepShift.dataset.stageShift)));
+      blip(580, 0.02, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const stgOv = e.target.closest('[data-stage-ov]');
+    if (stgOv) {
+      const k = stgOv.dataset.stageOv;
+      stagedOverlaps = { ...stagedOverlaps, [k]: !stagedOverlaps[k] };
+      blip(stagedOverlaps[k] ? 740 : 480, 0.025, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const bump = e.target.closest('[data-c-bump]');
+    if (bump) {
+      const id = bump.dataset.cBump === 'x' ? axisXId : axisYId;
+      stagedWeights = { ...stagedWeights, [id]: ((stagedWeights[id] ?? 1) + 1) % 6 };
+      blip(640, 0.02, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const syncBtn = e.target.closest('[data-act="sync-live"]');
+    if (syncBtn) {
+      syncStagedFromLive();
+      blip(500, 0.025, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const restBtn = e.target.closest('[data-act="restore-base"]');
+    if (restBtn) {
+      const domain = store.getDomain();
+      stagedWeights = { ...domain.defaultWeights };
+      stagedShift = 0;
+      stagedOverlaps = { parallelTraining: false, earlyMigration: false };
+      blip(460, 0.03, 'square', 0.03);
+      renderState();
+      return;
+    }
+
+    const acceptBtn = e.target.closest('[data-act="accept-scenario"]');
+    if (acceptBtn && !acceptBtn.disabled) {
+      const entry = store.applyScenario({
+        weights: stagedWeights,
+        pilotShiftWeeks: stagedShift,
+        overlaps: stagedOverlaps,
+      });
+      acceptFlash = `Accepted as rev ${pad2(entry.rev)} — board & memory synced.`;
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => {
+        acceptFlash = '';
+        renderState();
+      }, 2800);
+      arp([523.25, 659.25, 783.99], 55);
+      renderState();
+    }
+  };
+
+  const onKeyDown = (e) => {
+    const cell = e.target.closest('[data-sc-x]');
+    if (!cell) return;
+    let x = Number(cell.dataset.scX);
+    let y = Number(cell.dataset.scY);
+    if (e.key === 'ArrowRight') x = Math.min(5, x + 1);
+    else if (e.key === 'ArrowLeft') x = Math.max(0, x - 1);
+    else if (e.key === 'ArrowUp') y = Math.min(5, y + 1);
+    else if (e.key === 'ArrowDown') y = Math.max(0, y - 1);
+    else return;
+    e.preventDefault();
+    stagedWeights = { ...stagedWeights, [axisXId]: x, [axisYId]: y };
+    blip(580, 0.018, 'square', 0.025);
+    renderState();
+    requestAnimationFrame(() => root.querySelector(`[data-sc-x="${x}"][data-sc-y="${y}"]`)?.focus());
+  };
+
+  container.innerHTML = '';
+  container.appendChild(root);
+  buildShell();
+  renderState();
+
+  root.addEventListener('click', onClick);
+  root.addEventListener('keydown', onKeyDown);
+  const unsub = store.subscribe((_st, actionType) => {
+    if (actionType === 'domain' || actionType === 'restore-snapshot' || actionType === 'apply-scenario') {
+      syncStagedFromLive();
+    }
+    renderState();
+  });
+
+  const setCompact = (flag) => {
+    opts.compact = Boolean(flag);
+    root.classList.toggle('is-compact', opts.compact);
+    scheduleNest(root);
+  };
+
+  return {
+    update(nextOpts) {
+      if (nextOpts && typeof nextOpts.compact === 'boolean') setCompact(nextOpts.compact);
+      renderState();
+    },
+    setCompact,
+    destroy() {
+      clearTimeout(flashTimer);
+      cleanupEncoders();
+      unsub();
+      root.removeEventListener('click', onClick);
+      root.removeEventListener('keydown', onKeyDown);
+      root.remove();
+    },
+  };
+}
+
+/* ==========================================================================
+   09 · DEPENDENCY PATCH BAY (Tall Graphite TRS Causal Routing Rack)
+   ========================================================================== */
+export function mountDependencyPatchBay(container, store, options = {}) {
+  let opts = { compact: false, ...options };
+  let selectedRouteId = 'rt-conflict-mig';
+  let selectedNodeId = null;
+
+  const root = document.createElement('section');
+  root.className = `w graphite inst inst-patchbay${opts.compact ? ' is-compact' : ''}`;
+  root.dataset.r = '12';
+  root.dataset.instrument = 'patchbay';
+  root.setAttribute('aria-label', '09 Dependency Patch Bay');
+
+  const Y_SLOTS = [28, 84, 140, 196];
+
+  const buildShell = () => {
+    root.innerHTML = `
+      <header class="w-head">
+        <div class="inst-code">
+          <strong>09 · Dependency Patch Bay</strong>
+          <span data-role="head-blocked">READ-ONLY TRACE</span>
+        </div>
+        <div class="inst-head-right">
+          ${renderPinBtn(store, 'patchbay')}
+        </div>
+      </header>
+
+      <div class="grid inst-full-deck" data-nest>
+        <div class="plate pb-rack-plate">
+          <div class="pb-rack-grid">
+            <div class="pb-col" data-role="in-col" role="group" aria-label="Upstream inputs"></div>
+            <div class="bezel pb-bay-bezel">
+              <div class="glass pb-bay-glass">
+                <svg class="pb-svg" viewBox="0 0 132 224" preserveAspectRatio="none" data-role="cable-svg" role="img" aria-label="Causal dependency routes between inputs and outputs"></svg>
+              </div>
+            </div>
+            <div class="pb-col" data-role="out-col" role="group" aria-label="Downstream consequences"></div>
+          </div>
+        </div>
+
+        <div class="plate pb-lcd-plate">
+          <div class="lcd pb-lcd">
+            <div class="pb-lcd-top">
+              <span class="legend" data-role="trace-title">ROUTE · CONFLICT → SCOPE RISK</span>
+              <span class="tag" data-role="trace-status">BLOCKED</span>
+            </div>
+            <p class="pb-lcd-copy inst-selectable" data-role="trace-copy"></p>
+            <div class="pb-lcd-foot">
+              <span class="legend" data-role="trace-hint">Inspects routes without mutating board state</span>
+              <div class="pb-lcd-nav">
+                <button type="button" class="inst-rcap hollow" style="--sz:22px" data-step-route="-1" aria-label="Previous dependency route"><span>◀</span></button>
+                <button type="button" class="inst-rcap hollow" style="--sz:22px" data-step-route="1" aria-label="Next dependency route"><span>▶</span></button>
+                <button type="button" class="m6-pill-btn" data-act="inspect-source">Source ↗</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid inst-compact-deck" data-nest>
+        <div class="plate inst-compact-row">
+          <div class="inst-compact-stat">
+            <span class="pip" data-role="c-pip" aria-hidden="true"></span>
+            <span class="tag" data-role="c-blocked">2 BLOCKED</span>
+            <span class="inst-compact-title" data-role="c-route">Conflict → Scope Risk</span>
+          </div>
+          <div class="inst-compact-actions">
+            <button type="button" class="inst-rcap" data-step-route="-1" aria-label="Previous route"><span>◀</span></button>
+            <button type="button" class="inst-rcap" data-step-route="1" aria-label="Next route"><span>▶</span></button>
+          </div>
+        </div>
+      </div>
+    `;
+    scheduleNest(root);
+  };
+
+  const renderState = () => {
+    const graph = store.getDependencyGraph();
+    syncPinBtn(root, store, 'patchbay');
+
+    if (!graph.routes.some((r) => r.id === selectedRouteId)) {
+      selectedRouteId = graph.routes[0]?.id || null;
+    }
+
+    const activeRoutes = selectedNodeId
+      ? graph.routes.filter((r) => r.from === selectedNodeId || r.to === selectedNodeId)
+      : graph.routes.filter((r) => r.id === selectedRouteId);
+    const activeSet = new Set(activeRoutes.map((r) => r.id));
+    const litNodes = new Set();
+    activeRoutes.forEach((r) => {
+      litNodes.add(r.from);
+      litNodes.add(r.to);
+    });
+
+    const headBlocked = root.querySelector('[data-role="head-blocked"]');
+    if (headBlocked) {
+      headBlocked.textContent = graph.blockedCount > 0 ? `${graph.blockedCount} BLOCKED` : 'ALL CLEAR';
+    }
+
+    const inIdx = new Map(graph.inputs.map((n, i) => [n.id, i]));
+    const outIdx = new Map(graph.outputs.map((n, i) => [n.id, i]));
+
+    const inCol = root.querySelector('[data-role="in-col"]');
+    if (inCol) {
+      inCol.innerHTML = graph.inputs
+        .map(
+          (n) => `
+          <button type="button" class="pb-jack is-${esc(n.status)}${litNodes.has(n.id) ? ' is-lit' : ''}" data-pb-node="${esc(n.id)}" aria-pressed="${selectedNodeId === n.id}">
+            <div class="pb-jack-copy">
+              <span class="pb-port">${esc(n.port)}</span>
+              <strong>${esc(n.label)}</strong>
+              <span class="pb-val">${esc(n.value)}</span>
+            </div>
+            <span class="pb-socket" aria-hidden="true"><i></i></span>
+          </button>`
+        )
+        .join('');
+    }
+
+    const outCol = root.querySelector('[data-role="out-col"]');
+    if (outCol) {
+      outCol.innerHTML = graph.outputs
+        .map(
+          (n) => `
+          <button type="button" class="pb-jack is-out is-${esc(n.status)}${litNodes.has(n.id) ? ' is-lit' : ''}" data-pb-node="${esc(n.id)}" aria-pressed="${selectedNodeId === n.id}">
+            <span class="pb-socket" aria-hidden="true"><i></i></span>
+            <div class="pb-jack-copy">
+              <span class="pb-port">${esc(n.port)}</span>
+              <strong>${esc(n.label)}</strong>
+              <span class="pb-val">${esc(n.value)}</span>
+            </div>
+          </button>`
+        )
+        .join('');
+    }
+
+    // SVG causal patch cables — ONLY real causal edges from computeDependencyGraph
+    const svg = root.querySelector('[data-role="cable-svg"]');
+    if (svg) {
+      const colorMap = {
+        blocked: '#ff6e42',
+        mitigated: '#f0c27a',
+        active: '#a9d6f2',
+        nominal: '#7f8994',
+      };
+      // Draw inactive routes first, selected routes on top
+      const ordered = graph.routes.slice().sort((a, b) => Number(activeSet.has(a.id)) - Number(activeSet.has(b.id)));
+      svg.innerHTML = ordered
+        .map((r) => {
+          const y1 = Y_SLOTS[inIdx.get(r.from) ?? 0];
+          const y2 = Y_SLOTS[outIdx.get(r.to) ?? 0];
+          const isLit = activeSet.has(r.id);
+          const stroke = colorMap[r.status] || '#7f8994';
+          const dash = r.status === 'blocked' ? ' stroke-dasharray="5 3"' : '';
+          const d = `M 4 ${y1} C 50 ${y1}, 82 ${y2}, 128 ${y2}`;
+          return `
+            <g class="pb-cable${isLit ? ' is-lit' : ''}" data-pb-route="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.label)} (${esc(r.status)})">
+              <path d="${d}" fill="none" stroke="transparent" stroke-width="14"/>
+              <path d="${d}" fill="none" stroke="${stroke}" stroke-width="${isLit ? 2.8 : 1.4}" stroke-opacity="${isLit ? 1 : 0.34}"${dash} stroke-linecap="round"/>
+              <circle cx="4" cy="${y1}" r="${isLit ? 3.4 : 2.2}" fill="${stroke}" opacity="${isLit ? 1 : 0.45}"/>
+              <circle cx="128" cy="${y2}" r="${isLit ? 3.4 : 2.2}" fill="${stroke}" opacity="${isLit ? 1 : 0.45}"/>
+            </g>`;
+        })
+        .join('');
+    }
+
+    // LCD trace readout
+    const primaryRoute = activeRoutes[0] || graph.routes[0];
+    if (primaryRoute) {
+      const tTitle = root.querySelector('[data-role="trace-title"]');
+      const tStatus = root.querySelector('[data-role="trace-status"]');
+      const tCopy = root.querySelector('[data-role="trace-copy"]');
+      if (tTitle) {
+        tTitle.textContent = selectedNodeId
+          ? `NODE TRACE · ${activeRoutes.length} ROUTE${activeRoutes.length === 1 ? '' : 'S'}`
+          : `ROUTE · ${primaryRoute.label.toUpperCase()}`;
+      }
+      if (tStatus) {
+        tStatus.textContent = primaryRoute.status.toUpperCase();
+        tStatus.className = `tag ${primaryRoute.status === 'blocked' ? 'orange' : primaryRoute.status === 'mitigated' ? 'ochre' : 'navy'}`;
+      }
+      if (tCopy) {
+        tCopy.textContent =
+          selectedNodeId && activeRoutes.length > 1
+            ? activeRoutes.map((r) => `• ${r.consequence}`).join(' ')
+            : primaryRoute.consequence;
+      }
+
+      const cPip = root.querySelector('[data-role="c-pip"]');
+      if (cPip) cPip.className = `pip ${graph.blockedCount > 0 ? 'hot' : 'navy'}`;
+      const cBlk = root.querySelector('[data-role="c-blocked"]');
+      if (cBlk) {
+        cBlk.textContent = graph.blockedCount > 0 ? `${graph.blockedCount} BLOCKED` : 'CLEAR';
+        cBlk.className = `tag ${graph.blockedCount > 0 ? 'orange' : 'navy'}`;
+      }
+      const cRoute = root.querySelector('[data-role="c-route"]');
+      if (cRoute) cRoute.textContent = primaryRoute.label;
+    }
+  };
+
+  const stepRoute = (dir) => {
+    const routes = store.getDependencyGraph().routes;
+    if (!routes.length) return;
+    selectedNodeId = null;
+    const idx = Math.max(0, routes.findIndex((r) => r.id === selectedRouteId));
+    selectedRouteId = routes[(idx + dir + routes.length) % routes.length].id;
+    blip(620, 0.02, 'square', 0.025);
+    renderState();
+  };
+
+  const onClick = (e) => {
+    if (handlePinClick(e, store, 'patchbay', opts)) return;
+
+    const nodeBtn = e.target.closest('[data-pb-node]');
+    if (nodeBtn) {
+      const nid = nodeBtn.dataset.pbNode;
+      selectedNodeId = selectedNodeId === nid ? null : nid;
+      blip(680, 0.02, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const cable = e.target.closest('[data-pb-route]');
+    if (cable) {
+      selectedNodeId = null;
+      selectedRouteId = cable.dataset.pbRoute;
+      blip(720, 0.02, 'square', 0.025);
+      renderState();
+      return;
+    }
+
+    const stepBtn = e.target.closest('[data-step-route]');
+    if (stepBtn) {
+      stepRoute(Number(stepBtn.dataset.stepRoute) || 1);
+      return;
+    }
+
+    const inspectBtn = e.target.closest('[data-act="inspect-source"]');
+    if (inspectBtn) {
+      const graph = store.getDependencyGraph();
+      const route = graph.routes.find((r) => r.id === selectedRouteId) || graph.routes[0];
+      const inp = graph.inputs.find((n) => n.id === route?.from);
+      if (inp?.sourceInstrument && typeof opts.onInspect === 'function') {
+        opts.onInspect(inp.sourceInstrument);
+      }
+      blip(760, 0.025, 'square', 0.025);
+    }
+  };
+
+  const onKeyDown = (e) => {
+    const cable = e.target.closest('[data-pb-route]');
+    if (!cable) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      selectedNodeId = null;
+      selectedRouteId = cable.dataset.pbRoute;
+      renderState();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepRoute(1);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      stepRoute(-1);
+    }
+  };
+
+  container.innerHTML = '';
+  container.appendChild(root);
+  buildShell();
+  renderState();
+
+  root.addEventListener('click', onClick);
+  root.addEventListener('keydown', onKeyDown);
+  const unsub = store.subscribe(renderState);
+
+  const setCompact = (flag) => {
+    opts.compact = Boolean(flag);
+    root.classList.toggle('is-compact', opts.compact);
+    scheduleNest(root);
+  };
+
+  return {
+    update(nextOpts) {
+      if (nextOpts && typeof nextOpts.compact === 'boolean') setCompact(nextOpts.compact);
+      renderState();
+    },
+    setCompact,
+    destroy() {
+      unsub();
+      root.removeEventListener('click', onClick);
+      root.removeEventListener('keydown', onKeyDown);
+      root.remove();
+    },
+  };
+}
+
+/* ==========================================================================
+   10 · PROJECT MEMORY (Square Aluminium Tape-Reel Memory Bank — 12 Wind Reel)
    ========================================================================== */
 export function mountProjectMemory(container, store, options = {}) {
   let opts = { compact: false, ...options };
@@ -2601,7 +3518,7 @@ export function mountProjectMemory(container, store, options = {}) {
   root.className = `w inst inst-memory${opts.compact ? ' is-compact' : ''}`;
   root.dataset.r = '12';
   root.dataset.instrument = 'memory';
-  root.setAttribute('aria-label', '08 Project Memory');
+  root.setAttribute('aria-label', '10 Project Memory');
 
   const getActiveEntry = () => {
     const state = store.getState();
@@ -2627,7 +3544,7 @@ export function mountProjectMemory(container, store, options = {}) {
     root.innerHTML = `
       <header class="w-head">
         <div class="inst-code">
-          <strong>08 · Memory</strong>
+          <strong>10 · Memory</strong>
           <span data-role="head-rev">REV 04/04</span>
         </div>
         <div class="inst-head-right">

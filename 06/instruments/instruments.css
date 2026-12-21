@@ -342,8 +342,55 @@
 .dmix-led-col i.on.c-ochre { background: var(--ochre); }
 .dmix-led-col i.on.c-gray { background: var(--gray); }
 
+.dmix-vf-wrap {
+  display: grid;
+  grid-template-columns: 12px auto;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.dmix-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 6px 0;
+  font: 600 8px/1 var(--mono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dmix-scale span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dmix-scale span::after {
+  content: "";
+  width: 4px;
+  height: 1px;
+  background: var(--ink-3);
+}
+
 .dmix-ch .vf {
   height: 152px;
+}
+
+.dmix-ch .vf .fcap::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 5px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.52) 0 1px,
+    transparent 1px 2px
+  );
+  pointer-events: none;
 }
 
 .dmix-ch-foot {
@@ -873,6 +920,51 @@
   z-index: 5;
   height: 18px;
   border-bottom: 1px solid var(--plate-3);
+  cursor: pointer;
+}
+
+.tl-playhead {
+  position: absolute;
+  top: -18px;
+  bottom: -2px;
+  width: 1.5px;
+  background: var(--navy);
+  z-index: 3;
+  pointer-events: none;
+  transition: left 120ms var(--ease);
+}
+
+.tl-playhead::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+.tl-cursor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--plate-3);
+}
+
+.tl-cursor-readout {
+  font: 600 9.5px/1.2 var(--mono);
+  letter-spacing: 0.07em;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-cursor-ctls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .tl-tick {
@@ -948,6 +1040,7 @@
   height: 28px;
   border-radius: 3px;
   background: var(--plate-2);
+  overflow: hidden;
   box-shadow: var(--recess), inset 0 0 0 1px rgb(0 0 0 / 0.08);
   overflow: visible;
 }
@@ -1798,7 +1891,446 @@
 }
 
 /* ==========================================================================
-   08 · PROJECT MEMORY — Square Aluminium Tape-Reel Memory Bank (~310px sq)
+   08 · SCENARIO CONTROLLER — Landscape Navy 2D Sensitivity Scope (~452px)
+   ========================================================================== */
+.inst-scenario {
+  max-width: 468px;
+}
+
+.inst-scenario.is-compact {
+  max-width: 560px;
+}
+
+.sc-scope-plate {
+  padding: 10px 11px;
+  display: grid;
+  gap: 8px;
+}
+
+.sc-axis-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-axis-ctls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-axis-ctls strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sc-glass-inner {
+  padding: 10px 10px 9px;
+  display: grid;
+  gap: 6px;
+}
+
+.sc-grid-wrap {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+}
+
+.sc-y-axis {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  align-items: center;
+  justify-items: end;
+  font: 600 8.5px/1 var(--mono);
+  color: #8f9ba6;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-x-axis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding-left: 20px;
+  text-align: center;
+  font: 600 8.5px/1 var(--mono);
+  color: #8f9ba6;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-matrix {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.sc-cell {
+  position: relative;
+  height: 27px;
+  border: 0;
+  border-radius: 2px;
+  padding: 0;
+  font: 600 9px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: #f2f5f8;
+  transition: box-shadow 90ms, background 90ms;
+}
+
+.sc-cell.opt-a { background: rgb(115 147 255 / 0.28); color: #dce6ff; }
+.sc-cell.opt-b { background: rgb(240 194 122 / 0.28); color: #fff1d8; }
+.sc-cell.opt-c { background: rgb(169 214 242 / 0.24); color: #e2f3fc; }
+
+.sc-cell.is-edge {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+.sc-cell.is-base::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px dashed rgb(255 255 255 / 0.65);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.sc-cell.is-cur {
+  background: var(--orange);
+  color: #ffffff;
+  box-shadow: 0 0 0 1.5px #ffffff;
+  z-index: 2;
+}
+
+.sc-cell:hover:not(.is-cur) {
+  box-shadow: inset 0 0 0 1.5px #ffffff;
+}
+
+.sc-legend-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 5px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.sc-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 9.5px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: #c8d1da;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.sc-swatch.opt-a { background: #7393ff; }
+.sc-swatch.opt-b { background: #f0c27a; }
+.sc-swatch.opt-c { background: #a9d6f2; }
+
+.sc-ctrl-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(136px, 1.15fr);
+  align-items: stretch;
+}
+
+.sc-enc-plate {
+  padding: 9px 8px 8px;
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: 6px;
+}
+
+.sc-enc-plate .enc {
+  --sz: 78px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sc-enc-plate .enc .lab,
+.sc-enc-plate .enc .val {
+  display: none;
+}
+
+.sc-enc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 4px;
+}
+
+.sc-enc-foot strong {
+  font: 600 11px/1 var(--mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-shift-plate {
+  padding: 9px 10px;
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+}
+
+.sc-shift-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sc-shift-val {
+  font: 600 12.5px/1 var(--mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-ov-chips {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sc-cmp-strip {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sc-cmp-cell {
+  padding: 8px 9px;
+  display: grid;
+  gap: 3px;
+}
+
+.sc-cmp-cell strong {
+  font: 600 13px/1.1 var(--mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-cmp-cell.is-staged {
+  background: #ffffff;
+}
+
+.sc-cmp-cell.is-staged strong {
+  color: var(--navy);
+}
+
+.sc-cmp-sub {
+  font: 11px/1.25 var(--sans);
+  color: var(--tx2);
+}
+
+.sc-foot-plate {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-foot-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.sc-status-note {
+  font: 11.5px/1.3 var(--sans);
+  color: var(--tx2);
+}
+
+/* ==========================================================================
+   09 · DEPENDENCY PATCH BAY — Tall Graphite TRS Causal Routing Rack (~424px)
+   ========================================================================== */
+.inst-patchbay {
+  max-width: 440px;
+}
+
+.inst-patchbay.is-compact {
+  max-width: 540px;
+}
+
+.pb-rack-plate {
+  padding: 10px;
+}
+
+.pb-rack-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.pb-col {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.pb-jack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--plate-2);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  text-align: left;
+  transition: background var(--t-state), box-shadow var(--t-press);
+}
+
+.pb-jack.is-out {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.pb-jack:hover {
+  background: #ffffff;
+}
+
+.pb-jack.is-lit,
+.pb-jack[aria-pressed="true"] {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--navy);
+}
+
+.pb-jack.is-blocked.is-lit {
+  box-shadow: inset 0 0 0 1.5px var(--orange);
+}
+
+.pb-jack-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pb-port {
+  font: 600 8.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.pb-jack-copy strong {
+  font: 600 11px/1.15 var(--sans);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pb-val {
+  font: 9.5px/1.1 var(--mono);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Machined circular 3.5mm TRS jack socket (R12 round) */
+.pb-socket {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--alu);
+  box-shadow: inset 0 0 0 2px var(--ink-3);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.pb-socket i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--display);
+  display: block;
+}
+
+.pb-jack.is-blocked .pb-socket { box-shadow: inset 0 0 0 2px var(--orange); }
+.pb-jack.is-mitigated .pb-socket { box-shadow: inset 0 0 0 2px var(--ochre); }
+.pb-jack.is-active .pb-socket { box-shadow: inset 0 0 0 2px var(--navy); }
+
+.pb-bay-bezel {
+  display: grid;
+  padding: 4px;
+}
+
+.pb-bay-glass {
+  display: grid;
+  height: 100%;
+  min-height: 212px;
+}
+
+.pb-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pb-cable {
+  cursor: pointer;
+}
+
+.pb-cable:focus-visible {
+  outline: none;
+}
+
+.pb-lcd-plate {
+  padding: 8px 10px;
+}
+
+.pb-lcd {
+  gap: 6px;
+}
+
+.pb-lcd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pb-lcd-copy {
+  margin: 0;
+  font: 400 12px/1.42 var(--sans);
+  color: var(--ink);
+}
+
+.pb-lcd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 5px;
+  border-top: 1px solid rgb(0 0 0 / 0.12);
+}
+
+.pb-lcd-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ==========================================================================
+   10 · PROJECT MEMORY — Square Aluminium Tape-Reel Memory Bank (~310px sq)
    ========================================================================== */
 .inst-memory {
   max-width: 326px;
@@ -1963,5 +2495,76 @@
   }
   .cm-main {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .sc-ctrl-row,
+  .sc-cmp-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pb-rack-grid {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    gap: 5px;
+  }
+}
+
+@media (max-width: 440px) {
+  .inst > .w-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .inst-code {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .inst-scenario,
+  .inst-patchbay {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .sc-scope-plate,
+  .sc-glass-inner,
+  .sc-grid-wrap,
+  .sc-matrix,
+  .sc-foot-plate,
+  .pb-rack-plate,
+  .pb-rack-grid {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .sc-cell {
+    height: 24px;
+    font-size: 7.5px;
+    letter-spacing: 0;
+  }
+  .sc-enc-plate .enc {
+    --sz: 64px;
+  }
+  .sc-foot-left {
+    flex: 1 1 100%;
+  }
+  .pb-rack-grid {
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    gap: 4px;
+  }
+  .pb-jack {
+    padding: 4px 5px;
+    grid-template-columns: minmax(0, 1fr) 16px;
+    gap: 4px;
+  }
+  .pb-jack.is-out {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+  .pb-socket {
+    width: 16px;
+    height: 16px;
+  }
+  .pb-socket i {
+    width: 7px;
+    height: 7px;
+  }
+  .pb-jack-copy strong {
+    font-size: 9.5px;
+  }
+  .pb-val {
+    font-size: 8.5px;
   }
 }

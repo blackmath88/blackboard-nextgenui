@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mission 06 · Composed Teenage Wasteboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232d2f32'/><circle cx='8' cy='8' r='4.5' fill='%23ee5a32'/></svg>">
   <link rel="stylesheet" href="../assets/material.css">
   <link rel="stylesheet" href="../instruments/instruments.css">
   <style>
@@ -28,13 +29,13 @@
       }
     }
 
-    /* ── Workspace Container ── */
+    /* ── Workspace Container (Slim Above-the-Fold Rhythm — 16-Surround / 17-Hermes) ── */
     .wb-wrap {
       max-width: 1520px;
       margin: 0 auto;
-      padding: 14px 16px 56px;
+      padding: 10px 16px 48px;
       display: grid;
-      gap: 16px;
+      gap: 10px;
       min-width: 0;
     }
 
@@ -47,22 +48,22 @@
       padding: 0 4px;
     }
 
-    /* ── Top Mode Strip (5 Composition Modes A–E + Live Shared Bus) ── */
+    /* ── Top Mode Strip (Compact Single-Band Modes A–E + 2×2 Shared Bus) ── */
     .wb-mode-grid {
-      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
       align-items: stretch;
     }
 
     .wb-mode-plate {
-      padding: 12px 16px;
+      padding: 8px 12px;
       display: grid;
-      gap: 10px;
+      gap: 6px;
       align-content: center;
     }
 
     .wb-mode-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
@@ -70,15 +71,15 @@
 
     .wb-mode-head h1 {
       margin: 0;
-      font: 500 clamp(18px, 2vw, 22px)/1.18 var(--sans);
+      font: 500 clamp(15px, 1.5vw, 17px)/1.15 var(--sans);
       letter-spacing: -0.02em;
       color: var(--ink);
     }
 
     .wb-mode-slot {
       width: 100%;
-      max-width: 660px;
-      height: 34px;
+      max-width: 640px;
+      height: 30px;
     }
 
     .wb-mode-slot button {
@@ -104,40 +105,47 @@
 
     .wb-mode-desc {
       margin: 0;
-      font: 400 13px/1.45 var(--sans);
+      font: 400 12px/1.35 var(--sans);
       color: var(--tx2);
-      max-width: 70ch;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Live Shared-Bus Readout Plate */
+    /* Live Shared-Bus Readout Plate (Compact 2×2 Hardware Telemetry) */
     .wb-bus-plate {
-      padding: 10px 12px;
+      padding: 7px 10px;
       display: grid;
       align-content: center;
     }
 
     .wb-bus-glass {
-      padding: 10px 12px;
+      padding: 7px 10px;
       display: grid;
-      gap: 5px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 14px;
     }
 
     .wb-bus-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font: 10px/1.25 var(--mono);
-      letter-spacing: 0.08em;
+      gap: 8px;
+      font: 9.5px/1.2 var(--mono);
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: #c2cad2;
       font-variant-numeric: tabular-nums;
+      min-width: 0;
     }
 
     .wb-bus-row strong {
       color: var(--glass);
       font-weight: 600;
       text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .wb-bus-row strong.warn {
@@ -146,11 +154,11 @@
 
     /* ── Device Summon / Toggle Drawer Strip (Mode C) ── */
     .wb-drawer-plate {
-      padding: 9px 14px;
+      padding: 6px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -695,8 +703,14 @@
     .surround-rail .tl-top,
     .surround-rail .tl-overlaps,
     .surround-rail .ev-body,
-    .surround-rail .rb-tracks {
+    .surround-rail .rb-tracks,
+    .surround-rail .sc-ctrl-row {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .surround-rail .pb-rack-grid {
+      grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+      gap: 5px;
     }
 
     .surround-rail .tl-wheel-plate {
@@ -1181,7 +1195,7 @@
           <div class="plate pinned-ctrl-plate">
             <div style="display:grid;gap:2px">
               <span class="legend">Mode E · Pinned Desktop Collection (Compact Faces)</span>
-              <span style="font:13px/1.4 var(--sans);color:var(--tx2)">Toggle Pin on any of the 8 instruments below — all live weights, shifts, tasks, and revisions survive compacting and hiding.</span>
+              <span style="font:13px/1.4 var(--sans);color:var(--tx2)">Toggle Pin on any of the 10 instruments below — all live weights, shifts, tasks, and revisions survive compacting and hiding.</span>
             </div>
             <div class="wb-drawer-pills" id="pinned-toggle-strip" role="group" aria-label="Pin or unpin instruments"></div>
           </div>
@@ -1212,6 +1226,8 @@
       mountRoutingBoard,
       mountCommunicationReceiver,
       mountContextMeter,
+      mountScenarioController,
+      mountDependencyPatchBay,
       mountProjectMemory,
     } from '../instruments/instruments.mjs';
 
@@ -1223,6 +1239,8 @@
       routing: mountRoutingBoard,
       receiver: mountCommunicationReceiver,
       context: mountContextMeter,
+      scenario: mountScenarioController,
+      patchbay: mountDependencyPatchBay,
       memory: mountProjectMemory,
     };
 
@@ -1233,9 +1251,11 @@
       tasks:    { rail: 'left',  maxW: 316, defaultCompact: false },
       memory:   { rail: 'left',  maxW: 316, defaultCompact: false },
       receiver: { rail: 'left',  maxW: 316, defaultCompact: false },
+      patchbay: { rail: 'left',  maxW: 316, defaultCompact: false },
       matrix:   { rail: 'right', maxW: 390, defaultCompact: false },
       timeline: { rail: 'right', maxW: 390, defaultCompact: false },
       context:  { rail: 'right', maxW: 390, defaultCompact: true },
+      scenario: { rail: 'right', maxW: 390, defaultCompact: false },
       evidence: { rail: 'right', maxW: 390, defaultCompact: false },
       routing:  { rail: 'right', maxW: 390, defaultCompact: false },
     };
@@ -1249,7 +1269,9 @@
       routing:  '05 · Routing',
       receiver: '06 · Receiver',
       context:  '07 · Context Jar',
-      memory:   '08 · Memory',
+      scenario: '08 · Scenario',
+      patchbay: '09 · Patch Bay',
+      memory:   '10 · Memory',
     };
 
     const MODE_INFO = {
@@ -1271,7 +1293,7 @@
       focus: {
         idx: 3,
         badge: 'Mode D · Focus',
-        desc: 'Dedicated full-size single-instrument stage with an 8-device selector strip and instant return to your conversation.',
+        desc: 'Dedicated full-size single-instrument stage with a 10-device selector strip and instant return to your conversation.',
       },
       pinned: {
         idx: 4,
@@ -1348,6 +1370,8 @@
       { id: 'routing',  re: /\b(routing|kanban|track\s*router|cartridge)/i },
       { id: 'receiver', re: /\b(receiver|talkie|oscilloscope|transceiver)/i },
       { id: 'context',  re: /\b(context\s*meter|token\s*jar|context\s*jar|budget)/i },
+      { id: 'scenario', re: /\b(scenario|what-?if|sensitivity|tipping)/i },
+      { id: 'patchbay', re: /\b(patch\s*bay|dependenc|causal|blocked\s*path|routes?)/i },
       { id: 'memory',   re: /\b(memory|tape\s*reel|snapshot|revision)/i },
     ];
 
@@ -1768,7 +1792,14 @@
       railEl.appendChild(slotEl);
 
       const host = slotEl.querySelector('.inst-slot-host');
-      const handle = MOUNTERS[id](host, store, { compact: isCompact });
+      const handle = MOUNTERS[id](host, store, {
+        compact: isCompact,
+        onInspect: (targetId) => {
+          store.openInstrument(targetId, { source: 'user' });
+          syncSurroundRails();
+          highlightSlot(targetId);
+        },
+      });
 
       surroundMounts.set(id, { slotEl, handle, compact: isCompact });
       requestAnimationFrame(() => nestRadii(slotEl));

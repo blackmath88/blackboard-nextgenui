@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mission 06 · Flagship Instrument Drawer — Teenage Wasteboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232d2f32'/><circle cx='8' cy='8' r='4.5' fill='%23ee5a32'/></svg>">
   <link rel="stylesheet" href="../assets/material.css">
   <link rel="stylesheet" href="./instruments.css">
   <style>
@@ -187,6 +188,10 @@
     .drw-cluster {
       display: grid;
       gap: 12px;
+    }
+
+    .drw-cluster[hidden] {
+      display: none !important;
     }
 
     .drw-cluster-head {
@@ -428,20 +433,20 @@
 
   <main class="drw-wrap">
     <div class="drw-meta-line">
-      <span class="legend">Panel 06 / Flagship Instrument Drawer · 8 Sculptural Devices · Shared Reactive Bus</span>
-      <span class="legend">Slide a fader in 01 to watch 06 Context Chips, 07 Sand Jar &amp; 08 Live Diff respond</span>
+      <span class="legend">Panel 06 / Flagship Instrument Drawer · 10 Sculptural Devices · Shared Reactive Bus</span>
+      <span class="legend">Slide a fader in 01, probe 08 Tipping Map, or trace 09 Patch Bay — all 10 stay in live sync</span>
     </div>
 
     <!-- ═════════ BENCH TOOLBAR CHASSIS ═════════ -->
     <section class="chassis" data-r="12" aria-label="Instrument bench controls">
       <div class="grid drw-toolbar-grid" data-nest>
         <div class="plate drw-intro">
-          <span class="legend">The Instrument Drawer · Full &amp; Compact Faces</span>
-          <h1>Eight unmistakable hardware instruments, wired to one live board.</h1>
+          <span class="legend">The Complete 10-Instrument Drawer · Full &amp; Compact Faces</span>
+          <h1>Ten unmistakable hardware instruments, wired to one live board.</h1>
           <p>
-            Every device stands at its own physical silhouette and finish — tall aluminium console, landscape graphite analyser,
-            wide timeline sequencer, ochre tally register, navy 3-track router, Talkie receiver, vertical orange 22×40 sand jar,
-            and square windable tape-reel memory bank. Inspect all eight together or solo any single instrument via <code>?focus=&lt;id&gt;</code>.
+            Every device stands at its own physical silhouette and anodised finish — aluminium console, graphite analyser,
+            zoomable timeline sequencer with playhead, ochre tally register, navy 3-track router, Talkie receiver, orange 22×40 sand jar,
+            navy 2D sensitivity scope, graphite TRS dependency patch bay, and square windable tape-reel memory bank.
           </p>
         </div>
 
@@ -487,22 +492,22 @@
       <div class="grid" style="margin-top:var(--seam)" data-nest>
         <div class="plate drw-focus-bar" id="drw-focus-bar" role="group" aria-label="Focus single instrument or view all">
           <span class="legend" style="margin-right:4px">Focus</span>
-          <button type="button" class="drw-focus-btn" data-focus="all" aria-pressed="true">All 8</button>
+          <button type="button" class="drw-focus-btn" data-focus="all" aria-pressed="true">All 10</button>
         </div>
         <div class="plate drw-solo-banner" id="drw-solo-banner">
           <span class="legend" id="drw-solo-label">Solo inspection</span>
-          <button type="button" class="m6-pill-btn" data-focus="all">Show All 8 Instruments</button>
+          <button type="button" class="m6-pill-btn" data-focus="all">Show All 10 Instruments</button>
         </div>
       </div>
     </section>
 
     <!-- ═════════ SCULPTURAL INSTRUMENT DESK ═════════ -->
     <div class="drw-bench" id="drw-bench">
-      <!-- Cluster 1: Decision, Signal & Memory -->
+      <!-- Cluster 1: Decision, Signal & Tape Memory -->
       <section class="drw-cluster" data-cluster="decision">
         <div class="drw-cluster-head">
           <h2>01 · Decision, Signal &amp; Tape Memory</h2>
-          <span class="legend">Aluminium Console · Graphite Analyser · Square Wind-Reel Bank</span>
+          <span class="legend">01 Aluminium Console · 02 Graphite Analyser · 10 Square Wind-Reel Bank</span>
         </div>
         <div class="drw-cluster-stage" id="stage-decision"></div>
       </section>
@@ -511,16 +516,25 @@
       <section class="drw-cluster" data-cluster="flow">
         <div class="drw-cluster-head">
           <h2>02 · Temporal Sequencing &amp; Cartridge Routing</h2>
-          <span class="legend">Wide Horizontal Sequencer · Wide Navy 3-Track Router</span>
+          <span class="legend">03 Zoomable Playhead Sequencer · 05 Wide Navy 3-Track Router</span>
         </div>
         <div class="drw-cluster-stage" id="stage-flow"></div>
       </section>
 
-      <!-- Cluster 3: Tally, Field Receiver & Deep-Glass Telemetry -->
+      <!-- Cluster 3: What-If Sensitivity & Causal Patch Bay -->
+      <section class="drw-cluster" data-cluster="analysis">
+        <div class="drw-cluster-head">
+          <h2>03 · Two-Dimensional What-If Sensitivity &amp; Causal Dependency Patching</h2>
+          <span class="legend">08 Navy 6×6 Sensitivity Scope · 09 Graphite TRS Patch Bay Rack</span>
+        </div>
+        <div class="drw-cluster-stage" id="stage-analysis"></div>
+      </section>
+
+      <!-- Cluster 4: Tally, Field Receiver & Deep-Glass Telemetry -->
       <section class="drw-cluster" data-cluster="telemetry">
         <div class="drw-cluster-head">
-          <h2>03 · Mechanical Tally, Desk Talkie &amp; Sand-Physics Context Jar</h2>
-          <span class="legend">Compact Ochre Tally · Tall Ochre Talkie · Vertical Orange Token Jar</span>
+          <h2>04 · Mechanical Tally, Desk Talkie &amp; Sand-Physics Context Jar</h2>
+          <span class="legend">04 Compact Ochre Tally · 06 Tall Ochre Talkie · 07 Vertical Orange Token Jar</span>
         </div>
         <div class="drw-cluster-stage" id="stage-telemetry"></div>
       </section>
@@ -540,6 +554,8 @@
       mountRoutingBoard,
       mountCommunicationReceiver,
       mountContextMeter,
+      mountScenarioController,
+      mountDependencyPatchBay,
       mountProjectMemory,
     } from './instruments.mjs';
 
@@ -551,6 +567,8 @@
       mountRoutingBoard,
       mountCommunicationReceiver,
       mountContextMeter,
+      mountScenarioController,
+      mountDependencyPatchBay,
       mountProjectMemory,
     };
 
@@ -560,6 +578,8 @@
       memory: 'stage-decision',
       timeline: 'stage-flow',
       routing: 'stage-flow',
+      scenario: 'stage-analysis',
+      patchbay: 'stage-analysis',
       tasks: 'stage-telemetry',
       receiver: 'stage-telemetry',
       context: 'stage-telemetry',
@@ -629,7 +649,13 @@
 
       const mountFn = MOUNTERS[meta.mountKey];
       const host = spec.querySelector(`[data-mount="${meta.id}"]`);
-      const handle = mountFn(host, store, { compact: false });
+      const handle = mountFn(host, store, {
+        compact: false,
+        onInspect: (targetId) => {
+          const el = specimenEls.get(targetId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        },
+      });
       mounted.set(meta.id, { handle, compact: false, meta });
     });
 

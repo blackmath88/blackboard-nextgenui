@@ -901,7 +901,7 @@ canvas.dm {
   transition: box-shadow var(--t-press), background var(--t-state);
 }
 
-.btn:hover:not(:disabled) > span {
+.btn:not(.dark):not(.navy):not(.orange):not(.ochre):hover:not(:disabled) > span {
   background: #ffffff;
 }
 
@@ -916,10 +916,20 @@ canvas.dm {
   box-shadow: var(--contact), var(--edge-dark);
 }
 
+.btn.dark:hover:not(:disabled) > span {
+  background: #141618;
+  color: #fff;
+}
+
 .btn.navy > span {
   background: var(--navy);
   color: #fff;
   box-shadow: var(--contact), var(--edge-dark);
+}
+
+.btn.navy:hover:not(:disabled) > span {
+  background: #1f273c;
+  color: #fff;
 }
 
 .btn.orange > span {
@@ -928,8 +938,18 @@ canvas.dm {
   box-shadow: var(--contact), var(--edge-dark);
 }
 
+.btn.orange:hover:not(:disabled) > span {
+  background: #dc4d26;
+  color: #fff;
+}
+
 .btn.ochre > span {
   background: var(--ochre);
+  color: var(--ink);
+}
+
+.btn.ochre:hover:not(:disabled) > span {
+  background: #a98e62;
   color: var(--ink);
 }
 
