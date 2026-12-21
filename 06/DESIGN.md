@@ -11,7 +11,7 @@ Concise design system record for **Teenage Wasteboard** (Blackboard · Issue #44
 | `feat/design-system-catalogue-44` @ `c0a300b` | **Before baseline** | Frozen intact under `design-system/`. Captured as visual evidence in `06/references/img/before-workbench.png`. |
 | `feat/design-mission-06-instruments` | **Active Mission 06 branch** | Isolated workspace under `06/` only. Zero edits to `design-system/` or `research/surround-16/16-blackboard-surround.html`. |
 | PR #42 | **Read-only inspection** | Reviewed for architectural context only; never merged into Mission 06. |
-| `foldkit-teenage-wasteland` | **Read-only source reference** | Original physical hardware grammar (`04`, `05`, `08`, `10`, `11`, `12`, `16`, `17`, `35-options`) operated live and documented in `06/references/index.html`. |
+| `foldkit-teenage-wasteland` | **Read-only source reference** | 100% of Section 01 hardware prototypes (`04`, `05`, `07`, `08`, `10`, `11`, `12`, `16`, `17`, `34`, `35-options`) operated live in browser and documented across Plates P1–P7 in `06/references/index.html`. |
 
 ---
 
@@ -27,10 +27,10 @@ All depth multipliers and derived shadow tokens live strictly on `body` in `06/a
 ### Five Anodised Housing Roles
 | Role Token | Hex | Anodised Finish | Instruments / Semantics |
 |---|---|---|---|
-| `--body-input` | `#c2c5c8` | Brushed Aluminium (Silver) | `01 Decision Mixer`, `08 Project Memory`, Direction A monolith |
-| `--body-data` | `#3a3d41` | Dark Graphite | `02 Evidence Inspector`, `03 Timeline Sequencer` |
+| `--body-input` | `#c2c5c8` | Brushed Aluminium (Silver) | `01 Decision Mixer`, `10 Project Memory`, Direction A monolith |
+| `--body-data` | `#3a3d41` | Dark Graphite | `02 Evidence Inspector`, `03 Timeline Sequencer`, `09 Dependency Patch Bay` |
 | `--body-commerce` | `#e8603a` | Signal Orange | `07 Context Meter` (Token Jar) |
-| `--body-system` | `#34405e` | Deep Navy | `05 Routing Board`, Direction B Task Register |
+| `--body-system` | `#34405e` | Deep Navy | `05 Routing Board`, `08 Scenario Controller`, Direction B Task Register |
 | `--body-media` | `#c4a67c` | Warm Ochre | `04 Task Register`, `06 Communication Receiver`, Direction B Timeline Wheel & Talkie |
 
 ### Core Material Laws (L1–L12)
@@ -65,7 +65,9 @@ All depth multipliers and derived shadow tokens live strictly on `body` in `06/a
 | **05 · Routing Board** (`routing`) | Navy · Wide 3-track router | `10-widgets`, `35-options/components` (slotted cartridge tracks + lane seg7 counters + 3-dot routing levers) |
 | **06 · Communication Receiver** (`receiver`) | Ochre · Tall desk Talkie | `35-options/widgets` (Q5 Field Talkie: R11 line-slot grille, HD harmonic scope) + `11-blackboard` + `17-hermes-surround` |
 | **07 · Context Meter** (`context`) | Signal Orange · Deep-glass Token Jar | `35-options/widgets` (J2 Token Jar: R10 knob clearance, R14 `9→2→2` corners) + `12-widgets-bold` (22×40 cellular-automata sand physics) |
-| **08 · Project Memory** (`memory`) | Aluminium · Square tape-reel bank | `12-widgets-bold` (windable circular tape reel) + `17-hermes-surround` (`Entscheide` immutable append-only revision ledger) |
+| **08 · Scenario Controller** (`scenario`) | Deep Navy · Landscape 2D Scope | `04-assembly` (color-coded rotary tiles with corner legends) + `05-assembly-craft` (Z-stack glass + explicit human Accept) |
+| **09 · Dependency Patch Bay** (`patchbay`) | Graphite · Tall TRS Causal Rack | `05-assembly-craft` + `11-blackboard` (circular 3.5mm jacks + causal SVG routes strictly for real dependencies, zero decorative wires per R1) |
+| **10 · Project Memory** (`memory`) | Aluminium · Square tape-reel bank | `12-widgets-bold` (windable circular tape reel) + `17-hermes-surround` (`Entscheide` immutable append-only revision ledger) |
 | **Direction A · Precision Lab** | Raw aluminium monolith | `04-assembly`, `05-assembly-craft`, `08-craft` (21-detent rotary bench, olive LCDs) |
 | **Direction B · Colourful Desk Devices** *(Priority)* | 5 sculpted anodised desk objects | `12-widgets-bold`, `35-options/widgets` (circular ochre wheel, tall mixer, navy register, ochre talkie, orange jar) |
 | **Direction C · Modular Workstation** | Dark-substrate 12-col frame + Signal Bus | `11-blackboard`, `16-blackboard-surround` (live lit 4-channel bus linking modules without decorative wires) |
@@ -89,6 +91,12 @@ All depth multipliers and derived shadow tokens live strictly on `body` in `06/a
    - `03` Timeline Sequencer `DL 14 SEP` crowded `W28` → elevated deadline flag cleanly above the week ruler.
    - `08` Project Memory header truncated (`REV 04 / ..`) and competed in orange (`RESTORE AS NEW REV` + `02 UNRESOLVED`) → tightened header to `08 · MEMORY REV 04/04` and demoted secondary pills to dark graphite to uphold L6 orange scarcity.
    - Mode C left-rail header occluded `COMPACT / FOCUS / HIDE` behind the central paper column, and top-bar domain switch clipped `CONCERT VENU` → shortened rail title to `04 · TASK REGISTER` and top-bar domain pills to `PLATFORM | VENUE`.
+5. **Cycle 4 (Iteration 2) Precision Corrections:**
+   - `.btn:hover:not(:disabled) > span` overrode `.btn.orange > span` causing white-on-white hover flash on `Accept Scenario` → scoped neutral hover to `:not(.dark):not(.navy):not(.orange):not(.ochre)` and added dedicated dark/navy/orange hover fills.
+   - `03 Timeline Sequencer` at `1.5× ZOOM` protruded `TRN`/`TRAI` outside `.tl-lane` → added mathematical `[minW, totalW]` bar clipping + `overflow: hidden`.
+   - `?focus=<id>` solo mode left empty sibling `.drw-cluster` headings visible (`display: grid` beat `[hidden]`) → enforced `.drw-cluster[hidden] { display: none !important; }`.
+   - `09 Dependency Patch Bay` jack labels truncated with ellipses and `08`/`09` exceeded `320px` mobile bounds → shortened labels (`Weights`, `Conflict`, `Overlaps`, `DL 14 Sep`) and added `<=440px` responsive wrapping so both measure `300px` at `320px` viewport (0 overflow).
+   - Mode C above-the-fold chrome trimmed to match `16-blackboard-surround` & `17-hermes-surround` calm — full central conversation + flanking instruments now sit above the fold at `1440×900`.
 
 ---
 
@@ -105,8 +113,10 @@ All depth multipliers and derived shadow tokens live strictly on `body` in `06/a
 | **05 · Routing Board** | 8 | *7* | 8 | 8 | 8 | 8 | *7* | 8 | *7* | 8 | **7.7** |
 | **06 · Comm Receiver** | 9 | 8 | 9 | 8 | *7* | 8 | *7* | 9 | 8 | 8 | **8.1** |
 | **07 · Context Meter** | 9 | 9 | 9 | 9 | 9 | 8 | *7* | 9 | *7* | 9 | **8.5** |
-| **08 · Project Memory** | 9 | 8 | 9 | *7* | 8 | 8 | 8 | 9 | *7* | 9 | **8.2** |
-| **Criterion Mean** | **8.6** | **8.3** | **8.8** | **8.3** | **8.3** | **8.0** | **7.9** | **8.3** | **7.3** | **8.6** | **8.2** |
+| **08 · Scenario Controller** | 9 | 9 | 9 | 9 | 9 | 8 | 9 | 9 | *7* | 9 | **8.7** |
+| **09 · Dependency Patch Bay** | 9 | 8 | 9 | 8 | 8 | 8 | 8 | 9 | *7* | 9 | **8.3** |
+| **10 · Project Memory** | 9 | 8 | 9 | *7* | 8 | 8 | 8 | 9 | *7* | 9 | **8.2** |
+| **Criterion Mean** | **8.7** | **8.3** | **8.8** | **8.3** | **8.3** | **8.0** | **8.0** | **8.4** | **7.2** | **8.7** | **8.3** |
 
 **Explanations for every score below 8:**
 - **01 Decision Mixer — Accessibility (7):** Keyboard-operable sliders have not yet been audited on screen readers or physical touchscreens.
@@ -116,7 +126,9 @@ All depth multipliers and derived shadow tokens live strictly on `body` in `06/a
 - **05 Routing Board — Geometry (7), Usefulness (7), Accessibility (7):** Crisp at `~520px` wide but tight in narrow Mode C side rails; lacks intra-lane reorder and screen-reader drag announcements.
 - **06 Comm Receiver — Hierarchy (7), Usefulness (7):** Slightly denser than Mode C's standalone warm-paper column; replies are deterministic offline logic rather than live streaming inference.
 - **07 Context Meter — Usefulness (7), Accessibility (7):** Synthetic telemetry estimates (clearly badged) rather than live tokenizer counts; sand-bead settling relies on numeric mirrors for non-visual users.
-- **08 Project Memory — Interaction (7), Accessibility (7):** Circular pointer winding on the SVG tape reel is memorable on trackpads/mice but less forgiving on touchscreens than the discrete `R01–R04` buttons and Arrow keys.
+- **08 Scenario Controller — Accessibility (7):** 6×6 tipping grid supports arrow-key navigation with crisp blue focus rings, but dense 3-letter codes under glass need screen-reader and 200% browser text-zoom audits.
+- **09 Dependency Patch Bay — Accessibility (7):** Both TRS jacks and SVG cables are focusable with keyboard route stepping and an Olive-LCD readout, yet multi-route fan-out announcements need VoiceOver/NVDA testing.
+- **10 Project Memory — Interaction (7), Accessibility (7):** Circular pointer winding on the SVG tape reel is memorable on trackpads/mice but less forgiving on touchscreens than the discrete `R01–R04` buttons and Arrow keys.
 
 ---
 

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mission 06 · Cycles, Screenshots &amp; 10-Criterion Rubric — Teenage Wasteboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232d2f32'/><circle cx='8' cy='8' r='4.5' fill='%23ee5a32'/></svg>">
   <link rel="stylesheet" href="../assets/material.css">
   <style>
     /* ── Responsive Two-Row Top Shell (Zero Overflow 320px–1920px) ── */
@@ -1487,12 +1488,117 @@
               <li><span class="pip sm navy" aria-hidden="true"></span><span><strong>Viewports checked:</strong> 320, 390, 768, 1024, 1440, 1920 px.</span></li>
               <li><span class="pip sm ochre" aria-hidden="true"></span><span><strong>Runtime health:</strong> 0 console errors, 0 failed network requests, 0 horizontal overflow.</span></li>
               <li><span class="pip sm dark" aria-hidden="true"></span><span><strong>Shell controls verified:</strong> Depth (Flat / Layer / Mach), Seams expose, Reduced Motion, and reload persistence of <code>bb-m06-feedback-v1</code>.</span></li>
-              <li><span class="pip sm hot" aria-hidden="true"></span><span><strong>Automated suite:</strong> <code>node --test 06/tests/mission06.test.mjs</code> — 14/14 passing.</span></li>
+              <li><span class="pip sm hot" aria-hidden="true"></span><span><strong>Automated suite:</strong> <code>node --test 06/tests/mission06.test.mjs</code> — 16/16 passing.</span></li>
             </ul>
             <div class="row" style="gap:8px;margin-top:4px;flex-wrap:wrap">
               <a class="btn navy sm" href="../compositions/index.html"><span>Open Live Wasteboard →</span></a>
-              <a class="btn sm" href="../instruments/index.html"><span>Open 8 Instruments →</span></a>
+              <a class="btn sm" href="../instruments/index.html"><span>Open 10 Instruments →</span></a>
             </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ SECTION 04B: CYCLE 4 — FULL 10-INSTRUMENT DRAWER, 200% CRAFT & SLIMMED MODE C ═════════ -->
+    <section id="cycle-4" class="chassis" data-r="12" aria-labelledby="sec-c4-title">
+      <div class="grid" data-nest>
+        <div class="grid sec-band">
+          <div class="sec-mark" aria-hidden="true">04B</div>
+          <div class="plate sec-head">
+            <span class="legend">Iteration 2 · Cycle 4 Visual Craft, Full 10-Device Completion &amp; A11y Pass</span>
+            <h2 id="sec-c4-title">Cycle 4 — 08 Scenario, 09 Patch Bay &amp; Above-the-Fold Polish</h2>
+            <p>
+              Completed all ten instruments from Section 06, added calibrated vertical fader ticks, 1.5× timeline zoom with
+              interactive playhead, and slimmed Mode C chrome so conversation + instruments sit high above the fold.
+              Browser QA caught and fixed five precision bugs (orange hover specificity, zoomed lane clipping, solo cluster hiding,
+              jack label truncation, and 320px/390px mobile bounds).
+            </p>
+          </div>
+          <div class="sec-aside">
+            <span class="tag navy">10 / 10 Devices</span>
+            <span class="tag ochre">5 Bugs Caught &amp; Fixed</span>
+          </div>
+        </div>
+
+        <div class="sub c3-grid">
+          <article class="plate shot-plate">
+            <div class="shot-head">
+              <div>
+                <span class="legend">08 · Scenario Controller</span>
+                <h3>Navy 6×6 2D Sensitivity Tipping Scope</h3>
+              </div>
+              <span class="tag navy">New Device</span>
+            </div>
+            <button
+              type="button"
+              class="shot-btn crop-16x10"
+              data-lb-src="shots/cycle4-scenario.png"
+              data-lb-title="Cycle 4 · 08 Scenario Controller (Staged Delta X=4, Y=1)"
+              data-lb-caption="Non-destructive 6×6 2D tipping map under dark glass with twin 21-detent encoders, Baseline/Live/Staged ledger, and explicit orange Accept Scenario commit button."
+            >
+              <img src="shots/cycle4-scenario.png" alt="08 Scenario Controller in deep navy anodised housing with 6x6 dark-glass tipping matrix and twin rotary encoders">
+              <span class="shot-zoom-hint">Inspect</span>
+            </button>
+          </article>
+
+          <article class="plate shot-plate">
+            <div class="shot-head">
+              <div>
+                <span class="legend">09 · Dependency Patch Bay (Verified)</span>
+                <h3>Read-Only Graphite TRS Causal Rack</h3>
+              </div>
+              <span class="tag navy">Zero Ellipsis</span>
+            </div>
+            <button
+              type="button"
+              class="shot-btn crop-16x10"
+              data-lb-src="shots/cycle4-patchbay-fixed.png"
+              data-lb-title="Cycle 4 Verified · 09 Dependency Patch Bay (Clean Jack Labels)"
+              data-lb-caption="Circular 3.5mm TRS sockets flanking SVG causal cables (dashed vermilion blocked routes, ice-blue active trace) and Olive-LCD consequence readout. Zero state mutation during inspection."
+            >
+              <img src="shots/cycle4-patchbay-fixed.png" alt="09 Dependency Patch Bay with circular TRS jack sockets, central dark-glass causal cables, and olive LCD trace readout">
+              <span class="shot-zoom-hint">Inspect</span>
+            </button>
+          </article>
+
+          <article class="plate shot-plate">
+            <div class="shot-head">
+              <div>
+                <span class="legend">03 · Timeline 1.5× Zoom + Playhead (Fixed)</span>
+                <h3>Exact Clipped Window &amp; W18 Playhead</h3>
+              </div>
+              <span class="tag ochre">Fixed Protrusion</span>
+            </div>
+            <button
+              type="button"
+              class="shot-btn crop-16x10"
+              data-lb-src="shots/cycle4-timeline-fixed.png"
+              data-lb-title="Cycle 4 Verified · 03 Timeline Sequencer at 1.5× Zoom"
+              data-lb-caption="Fixed Cycle 4 lane protrusion bug: at 1.5× ZOOM, ghost and live phase bars clip strictly inside the calibrated window while the navy playhead inspects W18 (5 Jul) Migration."
+            >
+              <img src="shots/cycle4-timeline-fixed.png" alt="03 Timeline Sequencer at 1.5x zoom with cleanly clipped phase bars and navy inspection playhead at week 18">
+              <span class="shot-zoom-hint">Inspect</span>
+            </button>
+          </article>
+
+          <article class="plate shot-plate">
+            <div class="shot-head">
+              <div>
+                <span class="legend">Mode C · Slimmed Above-the-Fold Bench</span>
+                <h3>Conversation + Flanking Hardware at 1440×900</h3>
+              </div>
+              <span class="tag navy">16-Surround Rhythm</span>
+            </div>
+            <button
+              type="button"
+              class="shot-btn crop-16x10"
+              data-lb-src="shots/cycle4-wasteboard-c.png"
+              data-lb-title="Cycle 4 · Slimmed Mode C Composed Wasteboard (1440×900)"
+              data-lb-caption="Compact single-band Mode A–E + 2×2 Shared Bus header lifts the entire central warm-paper conversation and flanking 04 Task Register / 01 Decision Mixer above the fold."
+            >
+              <img src="shots/cycle4-wasteboard-c.png" alt="Slimmed Mode C Composed Wasteboard showing full central conversation, Task Register, and calibrated Decision Mixer above the fold">
+              <span class="shot-zoom-hint">Inspect</span>
+            </button>
           </article>
         </div>
       </div>
@@ -1507,12 +1613,12 @@
             <span class="legend">Section 13 · Honest 1–10 Self-Evaluation Scorecard</span>
             <h2 id="sec-rubric-title">10-Criterion Instrument Rubric</h2>
             <p>
-              All eight flagship instruments scored 1–10 against the ten Mission 06 quality criteria.
+              All ten flagship instruments scored 1–10 against the ten Mission 06 quality criteria after Cycle 4 polish.
               Every score below 8 is highlighted in warm ochre and explained candidly beneath the matrix.
             </p>
           </div>
           <div class="sec-aside">
-            <span class="tag ochre">Mean 8.2 / 10</span>
+            <span class="tag ochre">Mean 8.3 / 10</span>
           </div>
         </div>
 
@@ -1644,7 +1750,35 @@
                   <td class="rubric-avg">8.5</td>
                 </tr>
                 <tr>
-                  <th scope="row">08 · Project Memory<small>Aluminium · Tape Reel</small></th>
+                  <th scope="row">08 · Scenario Controller<small>Navy · 2D Scope</small></th>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc mid">8</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc lo">7</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td class="rubric-avg">8.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">09 · Dependency Patch Bay<small>Graphite · TRS Rack</small></th>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc mid">8</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc mid">8</span></td>
+                  <td><span class="sc mid">8</span></td>
+                  <td><span class="sc mid">8</span></td>
+                  <td><span class="sc mid">8</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td><span class="sc lo">7</span></td>
+                  <td><span class="sc hi">9</span></td>
+                  <td class="rubric-avg">8.3</td>
+                </tr>
+                <tr>
+                  <th scope="row">10 · Project Memory<small>Aluminium · Tape Reel</small></th>
                   <td><span class="sc hi">9</span></td>
                   <td><span class="sc mid">8</span></td>
                   <td><span class="sc hi">9</span></td>
@@ -1661,17 +1795,17 @@
               <tfoot>
                 <tr>
                   <th scope="row">Criterion Mean</th>
-                  <td>8.6</td>
+                  <td>8.7</td>
                   <td>8.3</td>
                   <td>8.8</td>
                   <td>8.3</td>
                   <td>8.3</td>
                   <td>8.0</td>
-                  <td>7.9</td>
+                  <td>8.0</td>
+                  <td>8.4</td>
+                  <td>7.2</td>
+                  <td>8.7</td>
                   <td>8.3</td>
-                  <td>7.3</td>
-                  <td>8.6</td>
-                  <td>8.2</td>
                 </tr>
               </tfoot>
             </table>
@@ -1738,7 +1872,23 @@
 
               <div class="sub8-card">
                 <div class="sub8-head">
-                  <strong>08 · Project Memory — Interaction (7) &amp; Accessibility (7)</strong>
+                  <strong>08 · Scenario Controller — Accessibility (7)</strong>
+                  <span class="sc lo">7 / 10</span>
+                </div>
+                <p>6×6 tipping grid supports full arrow-key navigation with crisp blue focus rings, but dense 3-letter codes under glass have not yet been audited with screen readers or 200% browser text zoom.</p>
+              </div>
+
+              <div class="sub8-card">
+                <div class="sub8-head">
+                  <strong>09 · Dependency Patch Bay — Accessibility (7)</strong>
+                  <span class="sc lo">7 / 10</span>
+                </div>
+                <p>Both TRS jacks and SVG cables are focusable with keyboard route stepping and an Olive-LCD text readout, yet assistive-technology announcements of multi-route fan-out need live VoiceOver/NVDA testing.</p>
+              </div>
+
+              <div class="sub8-card">
+                <div class="sub8-head">
+                  <strong>10 · Project Memory — Interaction (7) &amp; Accessibility (7)</strong>
                   <span class="sc lo">7 / 10</span>
                 </div>
                 <p>Circular pointer winding on the SVG tape reel is distinctive on desktop trackpads, but less forgiving on small touchscreens than the discrete <code>R01–R04</code> caps and Arrow keys.</p>
