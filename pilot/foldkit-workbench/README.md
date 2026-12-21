@@ -40,3 +40,7 @@ For one legacy case, use the same supervisor with `run-export.py legacy --node-m
 
 
 Start from one of the four starters (Architektur, Budget, Forschung, Lernplan), or ask about PostgreSQL vs SQLite to see a replayed model-format reply. Select objects on the Blackboard; the tray above the composer offers the matching action. State is kept in `localStorage` under `blackboard.studio.v1`; **Labor zurücksetzen** in the rail clears it.
+
+## Separate experiment
+
+The [Copilot Observatory](observatory/README.md) has its own loopback server and synthetic fixture panel. Studio and the default workbench remain independent.
