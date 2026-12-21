@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Who decides the interface? · blackboard-nextgenui</title>
-<meta name="description" content="Four explainers and one build plan from a single human–AI conversation about interfaces for language models: who decides an interface's form, where its state lives, and who holds authority over it.">
+<meta name="description" content="Four explainers, one build plan, and the Editorial Instrument design system from a human–AI exploration of interfaces for language models: who decides an interface's form, where its state lives, and who holds authority over it.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
 <header class="masthead">
   <p class="eyebrow">blackboard-nextgenui · a collection</p>
   <h1>Who decides the interface?</h1>
-  <p class="lead">Four explainers and one build plan, handed on like a relay: each piece takes one question, works on it, and passes the next one on.</p>
+  <p class="lead">Four explainers, one build plan, and the Editorial Instrument design system, handed on like a relay: each piece takes one question, works on it, and passes the next one on.</p>
 </header>
 
 <main>
@@ -37,7 +37,7 @@
   <section class="block" aria-labelledby="what">
     <h2 id="what"><span class="num">2</span>What this is</h2>
     <div class="prose">
-      <p>Four explainers and one build plan, all from a single human–AI conversation between Miro (<a href="https://github.com/blackmath88">blackmath88</a>) and Claude. Each piece answers one question and hands the next one on. The explainers run in the browser with no build step. Three of them are in German, one is in English.</p>
+      <p>Four explainers, one build plan, and the Editorial Instrument design system—originating in a human–AI conversation between Miro (<a href="https://github.com/blackmath88">blackmath88</a>) and Claude and carried forward into testable workspace artifacts. Each piece answers one question and hands the next one on. The explainers and design system showcase run in the browser with no build step. Three explainers are in German; the rest of the collection is in English.</p>
     </div>
   </section>
 
@@ -90,15 +90,26 @@
         <p class="baton"><span class="k">Hands on</span> How do panes go away again?</p>
       </li>
 
-      <li class="leg last">
+      <li class="leg">
         <article class="piece" aria-labelledby="p5">
           <p class="meta"><span class="marker" aria-hidden="true">5</span><span class="lang">English</span> · <span>plain Markdown, JSON Schemas</span></p>
           <h3 id="p5"><a href="pilot/cli-pilot-v1/README.md">CLI Pilot v1</a></h3>
           <p class="asks"><span class="k">Asks</span> What would a first real build look like?</p>
-          <p class="desc">The planning package for a local page that starts as a single chat pane and grows into a workbench, with files as the shared state. It holds a concept, architecture, prior art, a six-step build plan, decisions and open questions. The build itself is in progress in <code>pilot/app/</code>: steps P0 to P2 are done, P3 and P4 are next.</p>
+          <p class="desc">The planning package for a local page that starts as a single chat pane and grows into a workbench, with files as the shared state. It holds a concept, architecture, prior art, a six-step build plan, decisions and open questions. The local build in <code>pilot/app/</code> has progressed through tagged iterations <code>pilot-v0.3</code> to <code>pilot-v0.13</code> (listed below).</p>
           <p class="go"><a href="pilot/cli-pilot-v1/README.md">Read the plan <span aria-hidden="true">→</span></a></p>
         </article>
-        <p class="baton open"><span class="k">Still open</span> Does it work on real work, not just in a simulation?</p>
+        <p class="baton"><span class="k">Hands on</span> What visual grammar, catalogue and perceptual checks hold an adaptive workspace together?</p>
+      </li>
+
+      <li class="leg last">
+        <article class="piece" aria-labelledby="p6">
+          <p class="meta"><span class="marker" aria-hidden="true">6</span><span class="lang">English</span> · <span>W3C DTCG tokens, 37 primitives, perceptual linter</span></p>
+          <h3 id="p6"><a href="design-system/index.html">Editorial Instrument Design System &amp; Unified Catalogue</a></h3>
+          <p class="asks"><span class="k">Asks</span> How do tokens, primitives, perceptual lint rules and stability tiers keep an adaptive board legible and trustworthy?</p>
+          <p class="desc">The unified 4-layer design system on <code>main</code>: OKLCH &amp; CVD-verified tokens, 18 reconciled knowledge families, 37 primitives (adding <code>entity</code>, <code>board</code>, <code>breakdown</code> and <code>trend</code>), 10 deterministic perceptual &amp; trust lint rules, formal <code>fixed | predictable | proposed</code> stability checks and an interactive zero-build Surround showcase.</p>
+          <p class="go"><a href="design-system/index.html">Open the design system showcase <span aria-hidden="true">→</span></a></p>
+        </article>
+        <p class="baton open"><span class="k">Still open</span> Does Surround outperform a fixed pane or plain transcript on unfamiliar live work?</p>
       </li>
     </ol>
   </section>

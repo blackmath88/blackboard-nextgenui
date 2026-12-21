@@ -1,0 +1,20 @@
+{
+  "name": "@blackboard/design-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blackboard Surround Design System, W3C DTCG tokens, 18-family morphology catalogue, perceptual linter, and interactive showcase (Issue #44).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build:tokens": "node tokens/build-tokens.mjs",
+    "build:catalogue": "node catalogue/export-json.mjs",
+    "build": "npm run build:tokens && npm run build:catalogue",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run build && npm test",
+    "dev": "python3 -m http.server 4345"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

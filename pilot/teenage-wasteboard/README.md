@@ -4,7 +4,11 @@
 
 Start with a conversation. Let the right instrument appear when it becomes useful. Move a control and ask “Why did that change?” The answer should reflect the edit. Close the instrument and keep the decision. This two-way interaction is the product goal. Guided replay is one test of it.
 
-## Earlier Foldkit milestone\n\n**Milestone 01 · Run the complete Surround 16 experience in Foldkit.**
+## Earlier Foldkit milestone (historical)
+
+> **Note:** The Foldkit milestone documented below is historical context alongside the current **Effect UI** product direction ([PR #35](https://github.com/blackmath88/blackboard-nextgenui/pull/35)–#40; see [`DYNAMIC-WORKSPACE.md`](../../DYNAMIC-WORKSPACE.md) and [`design-system/README.md`](../../design-system/README.md)).
+
+**Milestone 01 · Run the complete Surround 16 experience in Foldkit.**
 
 [Design review for Claude](CLAUDE-REVIEW.md) · [Tracking issue #27](https://github.com/blackmath88/blackboard-nextgenui/issues/27) · [Original HTML](../../research/surround-16/16-blackboard-surround.html) · [Design](../../research/surround-16/DESIGN.md) · [Morphologies](../../research/surround-16/MORPHOLOGY.md) · [Engine audit](../../research/surround-16/ENGINE.md) · [Parallel execution](T3.md)
 

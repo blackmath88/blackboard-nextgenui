@@ -1,0 +1,447 @@
+/* ==========================================================================
+ * GENERATED FILE — DO NOT EDIT DIRECTLY.
+ * Source: design-system/tokens/tokens.dtcg.json
+ * Compiler: design-system/tokens/build-tokens.mjs
+ * ========================================================================== */
+
+:root {
+  /* ── Canonical DTCG custom properties ── */
+  --bb-color-surface-field: #2a2c2f;
+  --bb-color-surface-substrate: #2d2f32;
+  --bb-color-surface-paper: #fbfbfa;
+  --bb-color-surface-plate: #f3f4f5;
+  --bb-color-surface-plate-2: #e6e8ea;
+  --bb-color-surface-plate-3: #d6d9dc;
+  --bb-color-surface-cap: #fbfbfc;
+  --bb-color-surface-cap-dark: #232629;
+  --bb-color-surface-display: #111315;
+  --bb-color-surface-display-2: #1a1d20;
+  --bb-color-surface-glass: #a9d6f2;
+  --bb-color-surface-alu: #c2c5c8;
+  --bb-color-surface-alu-hi: #eceef0;
+  --bb-color-surface-alu-lo: #8e9296;
+  --bb-color-surface-highlight: #fff3c4;
+  --bb-color-ink-primary: #1a1c1e;
+  --bb-color-ink-secondary: #4c5156;
+  --bb-color-ink-muted: #5f646a;
+  --bb-color-ink-disabled: #8d9297;
+  --bb-color-ink-on-dark-primary: #eef0f2;
+  --bb-color-ink-on-dark-secondary: #c6cbd1;
+  --bb-color-ink-on-dark-muted: #9ea4ab;
+  --bb-color-signal-navy-light: #2b3550;
+  --bb-color-signal-navy-dark: #86a5ff;
+  --bb-color-signal-positive-light: #1f6f4a;
+  --bb-color-signal-positive-dark: #67cf98;
+  --bb-color-signal-ochre-text: #7c5d26;
+  --bb-color-signal-ochre-mark: #9e7d47;
+  --bb-color-signal-ochre-screen: #f0c27a;
+  --bb-color-signal-orange-text: #b83511;
+  --bb-color-signal-orange-mark: #ee5a32;
+  --bb-color-signal-orange-screen: #ff784f;
+  --bb-color-cat-k0-light: #1a5aa4;
+  --bb-color-cat-k0-dark: #70adfb;
+  --bb-color-cat-k1-light: #007654;
+  --bb-color-cat-k1-dark: #6ed5ab;
+  --bb-color-cat-k2-light: #8c5c0d;
+  --bb-color-cat-k2-dark: #f4c170;
+  --bb-color-cat-k3-light: #78377c;
+  --bb-color-cat-k3-dark: #ca84ce;
+  --bb-color-cat-k4-light: #5f646a;
+  --bb-color-cat-k4-dark: #b4bac1;
+  --bb-space-none: 0px;
+  --bb-space-tight: 4px;
+  --bb-space-normal: 12px;
+  --bb-space-loose: 24px;
+  --bb-space-shell-topbar-height: 52px;
+  --bb-space-shell-chat-min: 600px;
+  --bb-space-shell-chat-max: 780px;
+  --bb-space-shell-zone-gap: 14px;
+  --bb-space-shell-sheet-pad: 14px;
+  --bb-space-shell-host-rail: 4px;
+  --bb-space-shell-host-knurl: 3px;
+  --bb-depth-flat-seam: 1px;
+  --bb-depth-flat-lift: 0;
+  --bb-depth-flat-hi: 0;
+  --bb-depth-standard-seam: 2px;
+  --bb-depth-standard-lift: 1;
+  --bb-depth-standard-hi: 1;
+  --bb-depth-machined-seam: 3px;
+  --bb-depth-machined-lift: 1.8;
+  --bb-depth-machined-hi: 1.15;
+  --bb-typography-family-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-family-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bb-typography-prose-chat-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-prose-chat-size: 15px;
+  --bb-typography-prose-chat-weight: 400;
+  --bb-typography-prose-chat-line-height: 1.68;
+  --bb-typography-prose-chat-letter-spacing: 0em;
+  --bb-typography-prose-lead-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-prose-lead-size: 16.5px;
+  --bb-typography-prose-lead-weight: 400;
+  --bb-typography-prose-lead-line-height: 1.5;
+  --bb-typography-prose-lead-letter-spacing: -0.01em;
+  --bb-typography-prose-body-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-prose-body-size: 14px;
+  --bb-typography-prose-body-weight: 400;
+  --bb-typography-prose-body-line-height: 1.55;
+  --bb-typography-prose-body-letter-spacing: 0em;
+  --bb-typography-prose-small-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-prose-small-size: 12.5px;
+  --bb-typography-prose-small-weight: 400;
+  --bb-typography-prose-small-line-height: 1.45;
+  --bb-typography-prose-small-letter-spacing: 0em;
+  --bb-typography-heading-1-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-heading-1-size: 22px;
+  --bb-typography-heading-1-weight: 600;
+  --bb-typography-heading-1-line-height: 1.25;
+  --bb-typography-heading-1-letter-spacing: -0.025em;
+  --bb-typography-heading-2-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-heading-2-size: 17px;
+  --bb-typography-heading-2-weight: 600;
+  --bb-typography-heading-2-line-height: 1.3;
+  --bb-typography-heading-2-letter-spacing: -0.015em;
+  --bb-typography-heading-3-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --bb-typography-heading-3-size: 14.5px;
+  --bb-typography-heading-3-weight: 600;
+  --bb-typography-heading-3-line-height: 1.35;
+  --bb-typography-heading-3-letter-spacing: -0.01em;
+  --bb-typography-legend-md-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bb-typography-legend-md-size: 10.5px;
+  --bb-typography-legend-md-weight: 500;
+  --bb-typography-legend-md-line-height: 1.3;
+  --bb-typography-legend-md-letter-spacing: 0.11em;
+  --bb-typography-legend-sm-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bb-typography-legend-sm-size: 9.5px;
+  --bb-typography-legend-sm-weight: 500;
+  --bb-typography-legend-sm-line-height: 1.25;
+  --bb-typography-legend-sm-letter-spacing: 0.12em;
+  --bb-typography-metric-compact-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bb-typography-metric-compact-size: 18px;
+  --bb-typography-metric-compact-weight: 600;
+  --bb-typography-metric-compact-line-height: 1.1;
+  --bb-typography-metric-compact-letter-spacing: -0.02em;
+  --bb-typography-metric-normal-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bb-typography-metric-normal-size: 26px;
+  --bb-typography-metric-normal-weight: 600;
+  --bb-typography-metric-normal-line-height: 1.05;
+  --bb-typography-metric-normal-letter-spacing: -0.025em;
+  --bb-typography-metric-large-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bb-typography-metric-large-size: 36px;
+  --bb-typography-metric-large-weight: 600;
+  --bb-typography-metric-large-line-height: 1;
+  --bb-typography-metric-large-letter-spacing: -0.03em;
+  --bb-motion-ease-instrument: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --bb-motion-ease-ui: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --bb-motion-duration-press: 90ms;
+  --bb-motion-duration-state: 220ms;
+  --bb-motion-duration-reveal: 380ms;
+  --bb-motion-duration-lift: 820ms;
+  --bb-motion-duration-reduced: 0ms;
+  --bb-radius-chassis: 12px;
+  --bb-radius-chat: 26px;
+  --bb-radius-screen: 21px;
+  --bb-radius-grid: 6px;
+  --bb-radius-plate: 2px;
+  --bb-radius-cap: 3px;
+  --bb-radius-pill: 999px;
+
+  /* ── Semantic Surround aliases ── */
+  --field: var(--bb-color-surface-field);
+  --substrate: var(--bb-color-surface-substrate);
+  --paper: var(--bb-color-surface-paper);
+  --plate: var(--bb-color-surface-plate);
+  --plate-2: var(--bb-color-surface-plate-2);
+  --plate-3: var(--bb-color-surface-plate-3);
+  --cap: var(--bb-color-surface-cap);
+  --cap-dark: var(--bb-color-surface-cap-dark);
+  --display: var(--bb-color-surface-display);
+  --display-2: var(--bb-color-surface-display-2);
+  --glass: var(--bb-color-surface-glass);
+  --alu: var(--bb-color-surface-alu);
+  --alu-hi: var(--bb-color-surface-alu-hi);
+  --alu-lo: var(--bb-color-surface-alu-lo);
+  --highlight: var(--bb-color-surface-highlight);
+
+  --ink: var(--bb-color-ink-primary);
+  --ink-2: var(--bb-color-ink-secondary);
+  --ink-muted: var(--bb-color-ink-muted);
+  --ink-disabled: var(--bb-color-ink-disabled);
+  --ink-on-dark: var(--bb-color-ink-on-dark-primary);
+  --ink-on-dark-2: var(--bb-color-ink-on-dark-secondary);
+  --ink-on-dark-muted: var(--bb-color-ink-on-dark-muted);
+
+  --navy: var(--bb-color-signal-navy-light);
+  --navy-dark: var(--bb-color-signal-navy-dark);
+  --positive: var(--bb-color-signal-positive-light);
+  --positive-dark: var(--bb-color-signal-positive-dark);
+  --ochre-text: var(--bb-color-signal-ochre-text);
+  --ochre-mark: var(--bb-color-signal-ochre-mark);
+  --ochre-screen: var(--bb-color-signal-ochre-screen);
+  --orange-text: var(--bb-color-signal-orange-text);
+  --orange-mark: var(--bb-color-signal-orange-mark);
+  --orange-screen: var(--bb-color-signal-orange-screen);
+
+  --cat-k0: var(--bb-color-cat-k0-light);
+  --cat-k1: var(--bb-color-cat-k1-light);
+  --cat-k2: var(--bb-color-cat-k2-light);
+  --cat-k3: var(--bb-color-cat-k3-light);
+  --cat-k4: var(--bb-color-cat-k4-light);
+  --cat-k0-dark: var(--bb-color-cat-k0-dark);
+  --cat-k1-dark: var(--bb-color-cat-k1-dark);
+  --cat-k2-dark: var(--bb-color-cat-k2-dark);
+  --cat-k3-dark: var(--bb-color-cat-k3-dark);
+  --cat-k4-dark: var(--bb-color-cat-k4-dark);
+
+  --sans: var(--bb-typography-family-sans);
+  --mono: var(--bb-typography-family-mono);
+  --ease-instrument: var(--bb-motion-ease-instrument);
+  --ease-ui: var(--bb-motion-ease-ui);
+  --t-press: var(--bb-motion-duration-press);
+  --t-state: var(--bb-motion-duration-state);
+  --t-reveal: var(--bb-motion-duration-reveal);
+  --t-lift: var(--bb-motion-duration-lift);
+
+  /* ── Default depth scalars (standard mode) ── */
+  --seam: var(--bb-depth-standard-seam);
+  --lift: var(--bb-depth-standard-lift);
+  --hi: var(--bb-depth-standard-hi);
+  --edge: inset 0 1px 0 rgb(255 255 255 / calc(0.9 * var(--hi))), inset 0 -1px 0 rgb(0 0 0 / calc(0.07 * var(--hi)));
+  --edge-dark: inset 0 1px 0 rgb(255 255 255 / calc(0.14 * var(--hi))), inset 0 -1px 0 rgb(0 0 0 / calc(0.3 * var(--hi)));
+  --contact: 0 calc(1px * var(--lift)) calc(1px * var(--lift)) rgb(10 14 20 / 0.22), 0 calc(2.5px * var(--lift)) calc(5px * var(--lift)) rgb(10 14 20 / 0.14);
+  --contact-pressed: 0 calc(0.5px * var(--lift)) calc(0.5px * var(--lift)) rgb(10 14 20 / 0.25);
+  --recess: inset 0 calc(1px * var(--lift)) calc(2.5px * var(--lift)) rgb(0 0 0 / 0.26), inset 0 -1px 0 rgb(255 255 255 / calc(0.7 * var(--hi)));
+  --recess-deep: inset 0 calc(2px * var(--lift)) calc(6px * var(--lift)) rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  --float: 0 calc(10px * var(--lift)) calc(22px * var(--lift)) rgb(10 14 20 / 0.22), 0 2px 4px rgb(10 14 20 / 0.12);
+
+  /* ── Unforgeable Host Chrome knurl & rail tokens ── */
+  --bb-host-knurl-bg: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 0.045) 0 1px,
+    transparent 1px var(--bb-space-shell-host-knurl)
+  );
+}
+
+/* ── Depth Modes ── */
+:root[data-depth="flat"],
+[data-depth="flat"] {
+  --seam: var(--bb-depth-flat-seam);
+  --lift: var(--bb-depth-flat-lift);
+  --hi: var(--bb-depth-flat-hi);
+}
+
+:root[data-depth="standard"],
+[data-depth="standard"] {
+  --seam: var(--bb-depth-standard-seam);
+  --lift: var(--bb-depth-standard-lift);
+  --hi: var(--bb-depth-standard-hi);
+}
+
+:root[data-depth="machined"],
+[data-depth="machined"] {
+  --seam: var(--bb-depth-machined-seam);
+  --lift: var(--bb-depth-machined-lift);
+  --hi: var(--bb-depth-machined-hi);
+  --plate: var(--bb-color-surface-plate);
+  --plate-2: var(--bb-color-surface-plate-2);
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.98), inset 0 -1px 0 rgb(0 0 0 / 0.14);
+  --edge-dark: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.42);
+  --contact: 0 calc(1px * var(--lift)) calc(1.5px * var(--lift)) rgb(10 14 20 / 0.28), 0 calc(3px * var(--lift)) calc(6px * var(--lift)) rgb(10 14 20 / 0.18);
+  --recess: inset 0 calc(1.5px * var(--lift)) calc(3px * var(--lift)) rgb(0 0 0 / 0.34), inset 0 -1px 0 rgb(255 255 255 / 0.85);
+}
+
+/* ── Reduced Motion Overrides ── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-press: var(--bb-motion-duration-reduced);
+    --t-state: var(--bb-motion-duration-reduced);
+    --t-reveal: var(--bb-motion-duration-reduced);
+    --t-lift: var(--bb-motion-duration-reduced);
+    --bb-motion-duration-press: 0ms;
+    --bb-motion-duration-state: 0ms;
+    --bb-motion-duration-reveal: 0ms;
+    --bb-motion-duration-lift: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion="reduced"],
+[data-motion="reduced"] {
+  --t-press: var(--bb-motion-duration-reduced);
+  --t-state: var(--bb-motion-duration-reduced);
+  --t-reveal: var(--bb-motion-duration-reduced);
+  --t-lift: var(--bb-motion-duration-reduced);
+  --bb-motion-duration-press: 0ms;
+  --bb-motion-duration-state: 0ms;
+  --bb-motion-duration-reveal: 0ms;
+  --bb-motion-duration-lift: 0ms;
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+ * Unforgeable Host Chrome Primitives
+ * Dark display/cap-dark ground + 3px diagonal knurl + 4px left rail.
+ * Generated surfaces cannot emit markup, styles, or dark-rail host chrome.
+ * ========================================================================== */
+.bb-host-bar,
+.bb-host-why,
+.bb-host-approval,
+.bb-host-refusal,
+.bb-host-lamp {
+  font-family: var(--mono);
+  color: var(--ink-on-dark);
+  background-color: var(--display);
+  background-image: var(--bb-host-knurl-bg);
+  border-left: var(--bb-space-shell-host-rail) solid var(--glass);
+  box-shadow: var(--edge-dark);
+}
+
+.bb-host-bar {
+  min-height: var(--bb-space-shell-topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bb-space-normal);
+  padding: 0 var(--bb-space-loose);
+  border-left-color: var(--navy-dark);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  font-size: var(--bb-typography-legend-md-size);
+  letter-spacing: var(--bb-typography-legend-md-letter-spacing);
+}
+
+.bb-host-why {
+  background-color: var(--cap-dark);
+  border-left-color: var(--glass);
+  border-radius: var(--bb-radius-plate);
+  padding: var(--bb-space-normal);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bb-host-approval {
+  background-color: var(--display);
+  border-left-color: var(--ochre-screen);
+  border-radius: var(--bb-radius-plate);
+  padding: var(--bb-space-normal);
+  box-shadow: var(--edge-dark), var(--float);
+}
+
+.bb-host-refusal {
+  background-color: var(--display-2);
+  border-left-color: var(--orange-screen);
+  border-radius: var(--bb-radius-plate);
+  padding: var(--bb-space-normal);
+  color: var(--ink-on-dark);
+}
+
+.bb-host-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--cap-dark);
+  border-left-color: var(--positive-dark);
+  border-radius: var(--bb-radius-cap);
+  padding: 4px 10px;
+  font-size: var(--bb-typography-legend-sm-size);
+  letter-spacing: var(--bb-typography-legend-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+ * 4-Channel Stability Grammar (Issue #44)
+ * Simultaneous: (1) border/texture, (2) geometric glyph, (3) text badge,
+ * (4) WCAG-calibrated colour. Never relies on hue alone.
+ * ========================================================================== */
+.bb-stab-fixed {
+  border: 1.5px solid var(--navy);
+  background-color: var(--plate);
+  --bb-stab-color: var(--navy);
+  --bb-stab-glyph: "■";
+}
+
+.bb-stab-predictable {
+  border: 1px solid var(--ink-muted);
+  background-color: var(--plate);
+  --bb-stab-color: var(--ink-2);
+  --bb-stab-glyph: "●";
+}
+
+.bb-stab-proposed {
+  border: 1.5px dashed var(--ochre-mark);
+  background-color: var(--plate);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(158 125 71 / 0.08) 0 4px,
+    transparent 4px 10px
+  );
+  --bb-stab-color: var(--ochre-text);
+  --bb-stab-glyph: "◇";
+}
+
+.bb-stab-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--bb-radius-cap);
+  font-family: var(--mono);
+  font-size: var(--bb-typography-legend-sm-size);
+  letter-spacing: var(--bb-typography-legend-sm-letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--bb-stab-color, var(--ink-2));
+  border: 1px solid currentColor;
+  background: var(--cap);
+}
+
+.bb-stab-badge::before {
+  content: var(--bb-stab-glyph, "●");
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* ── CVD-Safe Categorical Fill + Paired Hatch Patterns ── */
+.bb-cat-k0 {
+  background-color: var(--cat-k0);
+  color: #ffffff;
+}
+.bb-cat-k1 {
+  background-color: var(--cat-k1);
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.24) 0 2px, transparent 2px 6px);
+  color: #ffffff;
+}
+.bb-cat-k2 {
+  background-color: var(--cat-k2);
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.22) 0 1.5px, transparent 1.5px 6px), repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.22) 0 1.5px, transparent 1.5px 6px);
+  color: #ffffff;
+}
+.bb-cat-k3 {
+  background-color: var(--cat-k3);
+  background-image: radial-gradient(rgb(255 255 255 / 0.36) 1.25px, transparent 1.35px);
+  background-size: 6px 6px;
+  color: #ffffff;
+}
+.bb-cat-k4 {
+  background-color: var(--cat-k4);
+  background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.24) 0 1.5px, transparent 1.5px 5px);
+  color: #ffffff;
+}
+.bb-cat-label {
+  display: inline-block;
+  background: var(--display);
+  color: var(--ink-on-dark);
+  padding: 1px 6px;
+  border-radius: 3px;
+}

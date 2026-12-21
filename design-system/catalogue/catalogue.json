@@ -1,0 +1,1992 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "design-system/catalogue/catalogue.mjs",
+  "summary": {
+    "families": {
+      "total": 18,
+      "covered": 11,
+      "v1New": 4,
+      "deferred": 3
+    },
+    "behaviourRules": 6,
+    "trustRules": 5,
+    "stabilityTiers": 3,
+    "specimens": {
+      "total": 22,
+      "byStability": {
+        "predictable": 13,
+        "fixed": 6,
+        "proposed": 3
+      },
+      "byMaturity": {
+        "proven": 18,
+        "candidate": 3,
+        "experimental": 1
+      }
+    },
+    "primitives": {
+      "total": 37,
+      "byCategory": {
+        "layout": 9,
+        "text": 9,
+        "data": 12,
+        "control": 6,
+        "escape-hatch": 1
+      },
+      "byMaturity": {
+        "proven": 33,
+        "candidate": 3,
+        "experimental": 1
+      }
+    }
+  },
+  "vocabularies": {
+    "bertinChannels": [
+      "position",
+      "size",
+      "value",
+      "texture",
+      "color",
+      "orientation",
+      "shape"
+    ],
+    "maturityLevels": [
+      "proven",
+      "candidate",
+      "experimental",
+      "deferred"
+    ],
+    "stabilityTiers": [
+      "fixed",
+      "predictable",
+      "proposed"
+    ]
+  },
+  "stabilityTiers": {
+    "fixed": {
+      "id": "fixed",
+      "label": "Fixed",
+      "glyph": "■",
+      "borderStyle": "solid 1.5px",
+      "cssClass": "bb-stab-fixed",
+      "colorToken": "color.signal.navy.light",
+      "summary": "Human-committed or pinned workspace object. Cannot be silently evicted, overwritten, or re-framed by the assistant or layout policy.",
+      "allowedTransitions": [
+        "predictable"
+      ],
+      "whoCanMutate": "human-only (via explicit Unpin / Archive in host chrome)"
+    },
+    "predictable": {
+      "id": "predictable",
+      "label": "Predictable",
+      "glyph": "●",
+      "borderStyle": "solid 1px",
+      "cssClass": "bb-stab-predictable",
+      "colorToken": "color.ink.secondary",
+      "summary": "Accepted working object whose structure evolves deterministically under the same identity, preserving human-entered state and compacting gracefully.",
+      "allowedTransitions": [
+        "fixed",
+        "dismissed"
+      ],
+      "whoCanMutate": "human (pin/dismiss) or host policy (compact/expand with identity preservation)"
+    },
+    "proposed": {
+      "id": "proposed",
+      "label": "Proposed",
+      "glyph": "◇",
+      "borderStyle": "dashed 1.5px + diagonal hatch",
+      "cssClass": "bb-stab-proposed",
+      "colorToken": "color.signal.ochre.text",
+      "summary": "Tentative assistant-proposed view or scenario change. Promotion to fixed requires explicit human action in host chrome with a matching basisRevision.",
+      "allowedTransitions": [
+        "predictable",
+        "fixed",
+        "dismissed"
+      ],
+      "whoCanMutate": "human (accept/dismiss in host chrome); dismissed items enforce a veto against silent re-proposal"
+    }
+  },
+  "families": [
+    {
+      "id": "collection",
+      "name": "Collection",
+      "question": "Several objects can be browsed, filtered, or summarised together",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "lead-figure",
+        "executive-summary",
+        "executive-brief",
+        "sorted-ledger",
+        "multi-filter"
+      ],
+      "primitives": [
+        "each",
+        "table",
+        "grid",
+        "search",
+        "choice",
+        "segmented",
+        "toggle",
+        "metric"
+      ],
+      "surroundObject": "Summary",
+      "studioLeaf": "table / list"
+    },
+    {
+      "id": "comparison",
+      "name": "Comparison",
+      "question": "Alternatives share interpretable attributes and trade-offs",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "weighted-matrix",
+        "reading-columns",
+        "verdict-first"
+      ],
+      "primitives": [
+        "matrix",
+        "bars",
+        "slider",
+        "each",
+        "table",
+        "disclosure"
+      ],
+      "surroundObject": "Comparison",
+      "studioLeaf": "compare.matrix"
+    },
+    {
+      "id": "network",
+      "name": "Network",
+      "question": "Entities connect through named relationships",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "dependency-network",
+        "custom-surface"
+      ],
+      "primitives": [
+        "graph",
+        "custom"
+      ],
+      "surroundObject": "Decisions",
+      "studioLeaf": "graph"
+    },
+    {
+      "id": "dependency",
+      "name": "Dependency",
+      "question": "The direction of a relationship or prerequisite matters",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "dependency-network",
+        "critical-timeline"
+      ],
+      "primitives": [
+        "graph",
+        "gantt"
+      ],
+      "surroundObject": "Timeline",
+      "studioLeaf": "plan.graph"
+    },
+    {
+      "id": "correlation",
+      "name": "Correlation",
+      "question": "Paired observations can be compared across two dimensions",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "tipping-map",
+        "custom-surface"
+      ],
+      "primitives": [
+        "dots",
+        "matrix",
+        "field",
+        "custom"
+      ],
+      "studioLeaf": "dots / field"
+    },
+    {
+      "id": "sequence",
+      "name": "Sequence",
+      "question": "Events or phases have a meaningful chronological order",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "critical-timeline",
+        "planning-board"
+      ],
+      "primitives": [
+        "gantt",
+        "steps",
+        "each"
+      ],
+      "surroundObject": "Timeline",
+      "studioLeaf": "plan.timeline"
+    },
+    {
+      "id": "process",
+      "name": "Process",
+      "question": "Inputs pass through named stages or operations",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "technical-explanation"
+      ],
+      "primitives": [
+        "steps",
+        "bars",
+        "callout",
+        "toggle"
+      ],
+      "studioLeaf": "explain"
+    },
+    {
+      "id": "simulation",
+      "name": "Simulation",
+      "question": "Defined human inputs drive a deterministic host calculation",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "scenario-calculator",
+        "critical-timeline"
+      ],
+      "primitives": [
+        "slider",
+        "metric",
+        "gantt",
+        "bars"
+      ],
+      "surroundObject": "Timeline",
+      "studioLeaf": "cost"
+    },
+    {
+      "id": "sensitivity",
+      "name": "Sensitivity",
+      "question": "Varying inputs can reverse a recommendation or conclusion",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "tipping-map"
+      ],
+      "primitives": [
+        "field",
+        "slider",
+        "callout"
+      ],
+      "studioLeaf": "tipping"
+    },
+    {
+      "id": "decision",
+      "name": "Decision",
+      "question": "Choices have criteria, consequences, and gated commitments",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "decision-workspace"
+      ],
+      "primitives": [
+        "choice",
+        "tabs",
+        "button",
+        "callout",
+        "cite"
+      ],
+      "surroundObject": "Decisions",
+      "studioLeaf": "decision"
+    },
+    {
+      "id": "argumentation",
+      "name": "Argumentation",
+      "question": "Claims have sources, strength, support, or conflict",
+      "status": "covered",
+      "maturity": "proven",
+      "patterns": [
+        "evidence-explorer",
+        "synthesis-tabs"
+      ],
+      "primitives": [
+        "table",
+        "cite",
+        "tabs",
+        "prose",
+        "badge",
+        "disclosure"
+      ],
+      "surroundObject": "Evidence",
+      "studioLeaf": "evidence"
+    },
+    {
+      "id": "entity",
+      "name": "Entity",
+      "question": "One identifiable object has structured attributes and provenance",
+      "status": "v1-new",
+      "maturity": "candidate",
+      "patterns": [
+        "entity-card"
+      ],
+      "primitives": [
+        "entity",
+        "keyvalue",
+        "badge",
+        "cite"
+      ],
+      "surroundObject": "Entity Sheet"
+    },
+    {
+      "id": "state",
+      "name": "State",
+      "question": "Entities occupy discrete states with meaningful transitions",
+      "status": "v1-new",
+      "maturity": "candidate",
+      "patterns": [
+        "state-board"
+      ],
+      "primitives": [
+        "board",
+        "badge",
+        "button"
+      ],
+      "surroundObject": "Tasks"
+    },
+    {
+      "id": "composition",
+      "name": "Composition",
+      "question": "Quantities share a meaningful part-to-whole total",
+      "status": "v1-new",
+      "maturity": "candidate",
+      "patterns": [
+        "stacked-breakdown"
+      ],
+      "primitives": [
+        "breakdown",
+        "bars",
+        "metric"
+      ]
+    },
+    {
+      "id": "evolution",
+      "name": "Evolution",
+      "question": "A measure or object changes over ordered time",
+      "status": "v1-new",
+      "maturity": "experimental",
+      "patterns": [
+        "trend-sparkline"
+      ],
+      "primitives": [
+        "trend",
+        "metric",
+        "cite"
+      ]
+    },
+    {
+      "id": "anatomy",
+      "name": "Anatomy",
+      "question": "Components occupy identifiable visual parts of a physical or diagrammatic whole",
+      "status": "deferred",
+      "maturity": "deferred",
+      "patterns": [
+        "custom-surface"
+      ],
+      "primitives": [
+        "custom"
+      ],
+      "deferralReason": "Annotated illustrations and exploded diagrams require domain-specific vector geometry that cannot be safely generalised into a flat data primitive in v1; use the registered `custom` sandboxed artifact escape hatch.",
+      "promotionCriteria": "At least two distinct domains demonstrate recurring hotspot-callout schemas with keyboard-accessible SVG focus order and verified compact degradation."
+    },
+    {
+      "id": "spatial",
+      "name": "Spatial",
+      "question": "Geographic position, floorplan coordinates, or proximity carries meaning",
+      "status": "deferred",
+      "maturity": "deferred",
+      "patterns": [
+        "custom-surface"
+      ],
+      "primitives": [
+        "custom",
+        "dots"
+      ],
+      "deferralReason": "Cartographic maps and floorplans require external tile/projection assets and zoom/pan accessibility beyond zero-dependency v1; use `dots` for abstract 2D coordinates or a registered `custom` artifact for maps.",
+      "promotionCriteria": "Zero-exfiltration offline map/coordinate contract, keyboard pan/select parity, and proven demand across ≥2 non-synthetic spatial domains."
+    },
+    {
+      "id": "hierarchy",
+      "name": "Hierarchy",
+      "question": "Recursive parent-and-child relations are structurally meaningful",
+      "status": "deferred",
+      "maturity": "deferred",
+      "patterns": [],
+      "primitives": [
+        "disclosure",
+        "stack",
+        "region"
+      ],
+      "deferralReason": "Simple 1–2 level outlines are already covered by `disclosure` combined with nested `stack`/`region` nodes; a dedicated recursive `tree` primitive is deferred to keep the flat JSONL streaming schema bounded.",
+      "promotionCriteria": "Demonstrated multi-domain need for ≥3-level interactive tree navigation with W3C ARIA TreeView keyboard contract and bounded flat-stream representation."
+    }
+  ],
+  "behaviourRules": [
+    {
+      "id": "P1",
+      "number": 1,
+      "name": "Prose first, no surface",
+      "category": "escalation-to-surface",
+      "summary": "Answer in plain prose when the reply is a single fact, definition, yes/no, or short argument. Escalate to a surface only when the human will adjust, compare >2×>2, inspect non-linear structure, or revisit the object.",
+      "hostInvariant": "A turn may emit zero surface operations and must leave existing workspace objects untouched when prose suffices.",
+      "humanInvariant": "Simple questions stay light and readable in the paper transcript without visual clutter or unsolicited panels."
+    },
+    {
+      "id": "P20",
+      "number": 20,
+      "name": "Inline preview, persistent object",
+      "category": "continuity",
+      "summary": "A generated view appears first inline where the question was asked, then lifts into the Surround board as one persistent object with a linked token back to its originating turn.",
+      "hostInvariant": "Inline preview and lifted board sheet share one object identity and one state store; focus, drafts, and edits survive the lift.",
+      "humanInvariant": "The person can always see where an object came from and jump between the transcript turn and the live sheet."
+    },
+    {
+      "id": "P21",
+      "number": 21,
+      "name": "Evolve, don’t replace",
+      "category": "reconciliation",
+      "summary": "Follow-up refinements patch or recompose the existing surface under the same id instead of spawning duplicate cards or wiping human edits.",
+      "hostInvariant": "State reconciliation retains every human-modified variable whose name and kind still match, and rejects patches with a stale basisRevision.",
+      "humanInvariant": "Weights, filters, selections, and schedule shifts remain intact while the assistant adds detail or switches framing."
+    },
+    {
+      "id": "P22",
+      "number": 22,
+      "name": "Question from the surface",
+      "category": "bidirectional-context",
+      "summary": "Interactive objects may offer contextual follow-up questions bound to the current selection, clearly distinguished from side-effecting actions.",
+      "hostInvariant": "A `button(do: ask)` inserts a visible user turn tagged \"from the surface\" in host chrome and never triggers hidden tool calls.",
+      "humanInvariant": "Asking a question and executing a consequential action look and behave unmistakably differently."
+    },
+    {
+      "id": "P23",
+      "number": 23,
+      "name": "Honest controls",
+      "category": "trust-boundary",
+      "summary": "No control may promise an effect it cannot perform, nor disguise a consequential action behind a harmless label or spoofed host message.",
+      "hostInvariant": "Static validation rejects effect-promising labels on non-invoke controls and host-impersonating copy; runtime host chrome labels every button kind and names the real effect.",
+      "humanInvariant": "Every button, slider, and confirmation dialog truthfully states whether it changes local view state, asks in chat, or requests a gated effect."
+    },
+    {
+      "id": "P24",
+      "number": 24,
+      "name": "Streaming skeleton",
+      "category": "progressive-rendering",
+      "summary": "Slow compositions paint progressively from an inert JSONL draft skeleton with placeholders and never become interactive until the stream validates at `done`.",
+      "hostInvariant": "Partial streams are strictly non-interactive and discarded atomically on validation failure, leaving the previously accepted surface identical.",
+      "humanInvariant": "The person sees progress immediately without ever clicking half-formed or inconsistent controls."
+    }
+  ],
+  "trustRules": [
+    {
+      "id": "T1",
+      "name": "Data-only compositions, zero code in surfaces",
+      "rule": "Surfaces consist exclusively of flat schema-validated primitive nodes, JSON Pointers into the host fact document, declared state bindings, and named host queries—never HTML, CSS, URLs, or scripts.",
+      "hostInvariant": "Schema rejects unknown node types, excess properties, markup, and URLs; custom visualisations run only as pre-registered artifacts in opaque-origin sandboxed iframes.",
+      "humanInvariant": "Rendering a model-proposed view never grants execution authority or injects unstyled/spoofed markup into the workspace."
+    },
+    {
+      "id": "T2",
+      "name": "Unforgeable Host Chrome for framing, approvals & refusals",
+      "rule": "Provenance drawers (`?` Why), consequential approval docks, policy refusal banners, and provider status lamps are rendered strictly by the host using the reserved dark-ground + 3px diagonal knurl + 4px left-rail visual grammar.",
+      "hostInvariant": "Generated surfaces can only render light-plate primitives and cannot instantiate `.bb-host-*` chrome or intercept host controls.",
+      "humanInvariant": "The person can tell at a glance what the trusted application is certifying versus what the model proposed."
+    },
+    {
+      "id": "T3",
+      "name": "Gated consequential commitment",
+      "rule": "Action execution is separated from rendering: consequential `invoke` requests resolve arguments against the fact document and pause in a host-drawn approval dock until the human explicitly confirms.",
+      "hostInvariant": "At press time the host re-reads the stored surface node, validates arguments via `checkInvocation`, and executes effects solely on human click inside host approval chrome.",
+      "humanInvariant": "No model turn or misleading button label can record a decision, modify external systems, or commit a change without transparent confirmation."
+    },
+    {
+      "id": "T4",
+      "name": "Fact-bound provenance & redacted context boundary",
+      "rule": "Citations resolve solely against the host fact document; outgoing model context packets carry only declared shared human state (`share: true`), entity IDs, and interaction kinds—never untrusted displayed text or private local UI state.",
+      "hostInvariant": "Disabling Board Context redacts workspace state at the request boundary, cancels in-flight turns, and ignores late completions; literal metrics outside facts are explicitly flagged.",
+      "humanInvariant": "The person controls what workspace context flows to the model and can verify every cited claim back to its source."
+    },
+    {
+      "id": "T5",
+      "name": "Identity, revision & stability permanence",
+      "rule": "Accepted objects (`fixed`), completed historical records, and human-entered edits retain their subject identity and revision history across recomposition, scenario branching, and topic shifts.",
+      "hostInvariant": "Stability state machine forbids assistant or policy eviction of `fixed` objects, requires `actor === \"human\"` + `origin === \"host-chrome\"` + matching `basisRevision` to promote `proposed → fixed`, and enforces dismissed vetoes.",
+      "humanInvariant": "Changing your mind or exploring an alternative never mutates completed tasks or silently erases pinned work."
+    }
+  ],
+  "specimens": [
+    {
+      "id": "lead-figure",
+      "number": 2,
+      "name": "Lead sentence plus figure",
+      "family": "collection",
+      "useWhen": "One or two numbers carry the answer, and a concise lead sentence states how to read them.",
+      "avoidWhen": "The numbers are uncertain and a hero figure would imply false precision.",
+      "state": {
+        "local": [],
+        "shared": [
+          "derived-workspace-state"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Lead sentence paired with a large tabular metric.",
+        "working": "Expanded metric tile with unit, comparison note, and provenance cite.",
+        "compact": "Single-line figure + label chip.",
+        "context": "Referenced metric ID and derived value."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "prose",
+        "metric"
+      ],
+      "explanationTemplate": {
+        "why": "Shown as a single figure with an explanatory lead because one quantitative indicator answers the question directly.",
+        "omitted": "Secondary breakdowns and raw historical series are omitted to preserve scannability."
+      }
+    },
+    {
+      "id": "executive-summary",
+      "number": 3,
+      "name": "Executive summary with signals",
+      "family": "collection",
+      "useWhen": "A sponsor needs the full situation in under a minute: status, next decisions, and top computed risks.",
+      "avoidWhen": "The reader must audit the underlying reasoning or source disputes; use Evidence explorer (#12).",
+      "state": {
+        "local": [
+          "basis-disclosure"
+        ],
+        "shared": [
+          "weights",
+          "extra"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Top-line status and three signal metrics alongside the first reply.",
+        "working": "Metric strip, open decisions, top-3 risks by exposure, and expandable evidence basis.",
+        "compact": "Project title, target date, leading option, and status pill.",
+        "context": "Focused finding or open decision ID."
+      },
+      "stability": "fixed",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "prose",
+        "grid",
+        "metric",
+        "split",
+        "region",
+        "each",
+        "row",
+        "label",
+        "badge",
+        "disclosure",
+        "cite",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Summarises status, open decisions, and top-3 exposure risks derived live from shared workspace assumptions.",
+        "omitted": "Lower-ranked risks beyond the top 3 and full source excerpts remain behind the basis disclosure."
+      }
+    },
+    {
+      "id": "executive-brief",
+      "number": 4,
+      "name": "The same facts as a brief",
+      "family": "collection",
+      "useWhen": "The reader intends to forward, print, or quote a coherent written narrative.",
+      "avoidWhen": "The reader needs to vary assumptions interactively, since a brief hides the levers.",
+      "state": {
+        "local": [],
+        "shared": [
+          "weights",
+          "extra"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Opening recommendation paragraph with key numbers.",
+        "working": "Continuous structured brief with decisions, risks, and cited evidence.",
+        "compact": "Brief title, audience tag, and headline recommendation.",
+        "context": "Quoted section and linked revision digest."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "label",
+        "prose",
+        "region",
+        "each",
+        "cite"
+      ],
+      "explanationTemplate": {
+        "why": "Rendered as continuous editorial prose bound to the same shared state so the text stays quotable and current.",
+        "omitted": "Interactive weight sliders and schedule drag handles are omitted in favour of clean reading flow."
+      }
+    },
+    {
+      "id": "weighted-matrix",
+      "number": 5,
+      "name": "Weighted comparison matrix",
+      "family": "comparison",
+      "useWhen": "There are 2–6 options, 3–8 comparable criteria, and criterion weights are a matter of human judgement.",
+      "avoidWhen": "One criterion dominates (use #7 Verdict first) or underlying scores are disputed (use #12 Evidence explorer).",
+      "state": {
+        "local": [],
+        "shared": [
+          "weights",
+          "selectedOption",
+          "selectedCriterion"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Options and live score preview.",
+        "working": "Full criteria × options matrix, ranking bars, and recessed criterion faders.",
+        "compact": "Ranked alternatives with 7-segment scores and active leader.",
+        "context": "Changed criterion weights and selected option ID."
+      },
+      "stability": "fixed",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "split",
+        "matrix",
+        "bars",
+        "slider",
+        "each",
+        "region",
+        "metric",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Shown as a weighted matrix because multiple alternatives share comparable criteria whose priority is yours to adjust.",
+        "omitted": "Qualitative narratives per option and source-level scoring disputes are omitted here; open Evidence for raw claims."
+      }
+    },
+    {
+      "id": "reading-columns",
+      "number": 6,
+      "name": "Options as reading columns",
+      "family": "comparison",
+      "useWhen": "Options differ in kind and each needs its own narrative before any numerical scoring.",
+      "avoidWhen": "There are more than three options, which makes side-by-side columns too narrow to read.",
+      "state": {
+        "local": [
+          "weights-disclosure"
+        ],
+        "shared": [
+          "selectedOption",
+          "weights"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Compact option cards with distinguishing one-line profiles.",
+        "working": "2–3 parallel narrative columns with strengths, caveats, and disclosed scoring levers.",
+        "compact": "Selected option title and short contrast tagline.",
+        "context": "Selected option ID for follow-up questioning."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "each",
+        "grid",
+        "region",
+        "heading",
+        "prose",
+        "badge",
+        "disclosure",
+        "slider"
+      ],
+      "explanationTemplate": {
+        "why": "Arranged as parallel reading columns so unfamiliar options can be understood qualitatively before weighting.",
+        "omitted": "Granular criterion-by-criterion numeric sub-scores stay tucked inside the optional disclosure."
+      }
+    },
+    {
+      "id": "verdict-first",
+      "number": 7,
+      "name": "Verdict first, table on demand",
+      "family": "comparison",
+      "useWhen": "The user asked \"which one?\" and wants the leading recommendation plus the two decisive levers.",
+      "avoidWhen": "The user is auditing every criterion score; use #5 Weighted matrix.",
+      "state": {
+        "local": [
+          "table-disclosure"
+        ],
+        "shared": [
+          "weights",
+          "selectedOption"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Leading option verdict and margin over runner-up.",
+        "working": "Verdict header, top-2 sensitivity levers, and on-demand full score table.",
+        "compact": "Leading option name and score gap.",
+        "context": "Two exposed lever weights and active leader ID."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "prose",
+        "metric",
+        "slider",
+        "disclosure",
+        "table",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Leads with the recommendation and exposes only the two highest-leverage criteria to reduce cognitive load.",
+        "omitted": "Lower-leverage criteria and the full scoring table are collapsed until explicitly requested."
+      }
+    },
+    {
+      "id": "dependency-network",
+      "number": 8,
+      "name": "Dependency network",
+      "family": "dependency",
+      "useWhen": "The question is \"what blocks what?\" and topological order matters more than calendar dates.",
+      "avoidWhen": "There are more than ~25 nodes (which forms a hairball); filter the set first (#17).",
+      "state": {
+        "local": [
+          "dim-unrelated"
+        ],
+        "shared": [
+          "selectedNode"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Critical chain summary and bottleneck count.",
+        "working": "Depth-layered node-link graph highlighting the critical chain and upstream blockers.",
+        "compact": "Critical path length and selected blocker name.",
+        "context": "Selected node ID and its direct prerequisite chain."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "graph",
+        "region",
+        "badge",
+        "prose",
+        "cite"
+      ],
+      "explanationTemplate": {
+        "why": "Laid out by host-computed topological depth to make blocking chains and critical prerequisites visible immediately.",
+        "omitted": "Calendar dates, resource hours, and non-blocking parallel details are omitted."
+      }
+    },
+    {
+      "id": "critical-timeline",
+      "number": 9,
+      "name": "Timeline with critical path and what-if delays",
+      "family": "sequence",
+      "useWhen": "There is a calendar deadline, task durations are uncertain, and the user asks \"do we make it?\".",
+      "avoidWhen": "Dates are fixed external commitments rather than adjustable estimates, where sliders invite fiction.",
+      "state": {
+        "local": [],
+        "shared": [
+          "extra",
+          "selectedTask"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Schedule preview with projected finish date and deadline rule.",
+        "working": "Gantt bars, draggable/keyboard-steppable pilot shift, proposed overlap outlines, and delay sliders.",
+        "compact": "Projected launch date and margin against deadline.",
+        "context": "Delay shift, baseline revision, and accepted schedule proposals."
+      },
+      "stability": "fixed",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "gantt",
+        "slider",
+        "metric",
+        "when",
+        "callout",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Plotted on a shared calendar axis with a single host-computed deadline rule so slippage and margin are unambiguous.",
+        "omitted": "Sub-task checklists and non-schedule budget line items are omitted from the timeline view."
+      }
+    },
+    {
+      "id": "sorted-ledger",
+      "number": 10,
+      "name": "Ledger sorted by what matters",
+      "family": "collection",
+      "useWhen": "The user will act item by item (e.g. \"where is the least slack?\") and needs exact comparable values.",
+      "avoidWhen": "The dependency structure between items is the point; use #8 Dependency network.",
+      "state": {
+        "local": [],
+        "shared": [
+          "selectedTask"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Top-3 most urgent items sorted by computed slack.",
+        "working": "Sortable compact/regular table with aligned numeric columns and tone badges.",
+        "compact": "Count of critical zero-slack items and next due package.",
+        "context": "Selected ledger row ID."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "table",
+        "badge",
+        "prose"
+      ],
+      "explanationTemplate": {
+        "why": "Ordered as a ledger by host-computed slack so the tightest items surface first for action.",
+        "omitted": "Upstream/downstream edges between packages are omitted in favour of linear item scanning."
+      }
+    },
+    {
+      "id": "decision-workspace",
+      "number": 11,
+      "name": "Decision workspace with gated commitment",
+      "family": "decision",
+      "useWhen": "A real choice must be recorded with its supporting reasons and consequences attached.",
+      "avoidWhen": "Nothing will actually be recorded; a button that records nothing violates Honest Controls (P23).",
+      "state": {
+        "local": [
+          "stance-tab"
+        ],
+        "shared": [
+          "selectedOption"
+        ],
+        "effect": [
+          "decision.record"
+        ]
+      },
+      "lifecycle": {
+        "inline": "Linked consequences and pending decision summary.",
+        "working": "Option picker, for/against/open tabs, and gated invoke button opening host approval chrome.",
+        "compact": "Recorded decision count and pending proposal status.",
+        "context": "Focused decision ID, selected pick, and basis revision."
+      },
+      "stability": "fixed",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "choice",
+        "tabs",
+        "each",
+        "prose",
+        "cite",
+        "callout",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Combines the choice, structured arguments, and a host-gated commitment action so rationale stays bound to the decision.",
+        "omitted": "Full sensitivity plots and unrelated workstreams are excluded to keep commitment scope focused."
+      }
+    },
+    {
+      "id": "evidence-explorer",
+      "number": 12,
+      "name": "Evidence explorer",
+      "family": "argumentation",
+      "useWhen": "The user asks \"what is this based on?\" or wants to inspect conflicting claims and source reliability.",
+      "avoidWhen": "There is no real source structure in the fact document; never fabricate provenance.",
+      "state": {
+        "local": [],
+        "shared": [
+          "selectedFinding",
+          "strengthFilter"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Highlighted claim and counterclaim pair with conflict count.",
+        "working": "Split view: claims table with strength meters beside host-resolved source excerpts and reliability.",
+        "compact": "Claim count, active conflict badge, and weakest evidence warning.",
+        "context": "Selected claim ID and cited source IDs."
+      },
+      "stability": "fixed",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "split",
+        "table",
+        "region",
+        "prose",
+        "badge",
+        "cite",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Pairs every claim directly with host-resolved citations and highlights conflicting figures explicitly.",
+        "omitted": "Unreferenced commentary and derived cost projections without source excerpts are excluded."
+      }
+    },
+    {
+      "id": "synthesis-tabs",
+      "number": 13,
+      "name": "Synthesis with tabs by lens",
+      "family": "argumentation",
+      "useWhen": "Five or more findings need to be examined across distinct lenses: by theme, by strength, or by evidence gap.",
+      "avoidWhen": "There are fewer than ~5 findings, where brief prose is clearer.",
+      "state": {
+        "local": [
+          "lens-tab"
+        ],
+        "shared": [],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Headline count of findings and open evidence gaps.",
+        "working": "Tabbed synthesis with expression-computed counts per theme, strength tier, and gap.",
+        "compact": "Findings total and gap count pill.",
+        "context": "Selected gap or finding ID (active lens tab stays local)."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "tabs",
+        "each",
+        "region",
+        "prose",
+        "badge",
+        "metric",
+        "cite"
+      ],
+      "explanationTemplate": {
+        "why": "Organises the same evidence corpus across three explicit reading lenses with live host-computed counts.",
+        "omitted": "Raw full-length source documents are omitted; inspect individual claims via Evidence explorer (#12)."
+      }
+    },
+    {
+      "id": "scenario-calculator",
+      "number": 14,
+      "name": "Adjustable scenario calculator",
+      "family": "simulation",
+      "useWhen": "A quantitative outcome depends on a small set of assumptions owned by the human and calculated by a host query.",
+      "avoidWhen": "The model would have to invent an unverified formula instead of calling a registered host calculation.",
+      "state": {
+        "local": [],
+        "shared": [
+          "users",
+          "years",
+          "rate",
+          "opsHours"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Current scenario total and cheapest option summary.",
+        "working": "Assumption faders bound to a host cost query, comparative total bars, and expression-driven verdict.",
+        "compact": "Leading cost total and active horizon/scale tag.",
+        "context": "Modified assumption values preserved across revisions."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "split",
+        "slider",
+        "metric",
+        "bars",
+        "prose",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Binds human-adjustable assumption sliders to a deterministic host cost query so totals update immediately without model hallucination.",
+        "omitted": "Qualitative strategic trade-offs and non-monetary risks are excluded from the pure cost model."
+      }
+    },
+    {
+      "id": "technical-explanation",
+      "number": 15,
+      "name": "Interactive technical explanation",
+      "family": "process",
+      "useWhen": "A multi-stage process benefits from stepping stage by stage and inspecting what each stage transforms or risks.",
+      "avoidWhen": "The process is short and strictly linear, where numbered prose suffices.",
+      "state": {
+        "local": [],
+        "shared": [
+          "stage",
+          "showRisks"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Process overview with stage count and current active step.",
+        "working": "Interactive stepper paired with stage prose, toggleable vulnerability callout, and throughput bar chart.",
+        "compact": "Active stage name and step position (e.g. 2/5).",
+        "context": "Current stage ID and risk-visibility toggle."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "steps",
+        "split",
+        "heading",
+        "prose",
+        "when",
+        "callout",
+        "toggle",
+        "region",
+        "grid",
+        "metric",
+        "bars",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Structured as a steppable pipeline so each stage’s inputs, outputs, and failure modes can be examined in isolation.",
+        "omitted": "Low-level implementation internals outside the modelled stage metrics are omitted."
+      }
+    },
+    {
+      "id": "planning-board",
+      "number": 16,
+      "name": "Conversational planning board",
+      "family": "sequence",
+      "useWhen": "A multi-phase plan is being shaped across several turns and each phase is refined in turn.",
+      "avoidWhen": "The plan is already baselined and final; use #9 Timeline or #10 Sorted ledger.",
+      "state": {
+        "local": [],
+        "shared": [
+          "phase",
+          "selectedTask",
+          "extra"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Active planning phase with task count and open decision callout.",
+        "working": "Phase stepper, filtered phase tasks with slack badges, deadline readout, and phase-specific ask button.",
+        "compact": "Active phase name and open decision count.",
+        "context": "Current phase name so \"this phase\" resolves unambiguously."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "steps",
+        "split",
+        "each",
+        "row",
+        "prose",
+        "label",
+        "badge",
+        "metric",
+        "callout",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Scopes work packages and open decisions one phase at a time to match turn-by-turn planning dialogue.",
+        "omitted": "Tasks in other phases are hidden until selected on the phase stepper."
+      }
+    },
+    {
+      "id": "multi-filter",
+      "number": 17,
+      "name": "Multi-dimensional filter",
+      "family": "collection",
+      "useWhen": "The user narrows a medium-to-large collection along two or more independent dimensions (team, phase, text, flag).",
+      "avoidWhen": "Only one ordering dimension matters; use a simple sorted table (#10).",
+      "state": {
+        "local": [],
+        "shared": [
+          "text",
+          "teams",
+          "phase",
+          "critical",
+          "selectedTask"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Filtered item count and active filter chips.",
+        "working": "Search input, multi-choice chips, segmented phase control, critical-only toggle, and live filtered table.",
+        "compact": "Matching item count vs total and active filter summary.",
+        "context": "Active shared filter tuple so follow-ups about \"these\" know the exact subset."
+      },
+      "stability": "predictable",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "row",
+        "search",
+        "choice",
+        "segmented",
+        "toggle",
+        "table",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Combines independent filter controls into one declarative `where` predicate over the full task collection.",
+        "omitted": "Items excluded by the active filters are hidden from the table; clear filters to restore the complete set."
+      }
+    },
+    {
+      "id": "tipping-map",
+      "number": 18,
+      "name": "Tipping map (sensitivity field)",
+      "family": "sensitivity",
+      "useWhen": "The question is \"how robust is this recommendation?\" and two continuous parameters govern where the winner flips.",
+      "avoidWhen": "More than two parameters dominate simultaneously, because a 2D plane hides the remaining dimensions.",
+      "state": {
+        "local": [],
+        "shared": [
+          "weights",
+          "users",
+          "years",
+          "rate",
+          "opsHours"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Robustness verdict noting whether value and cost leaders agree.",
+        "working": "Side-by-side 2D parameter fields (value vs cost) where clicking any cell writes both coordinates to shared state.",
+        "compact": "Leader agreement status and nearest tipping boundary note.",
+        "context": "Selected axis coordinates and current disagreement flag."
+      },
+      "stability": "proposed",
+      "maturity": "proven",
+      "primitives": [
+        "stack",
+        "prose",
+        "split",
+        "region",
+        "field",
+        "when",
+        "callout",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Sweeps two paired axes through host queries to reveal exact decision boundaries that single-point matrices hide.",
+        "omitted": "All non-axis weights and cost assumptions are held constant at their current workspace values."
+      }
+    },
+    {
+      "id": "custom-surface",
+      "number": 19,
+      "name": "Embedded custom surface",
+      "family": "correlation",
+      "useWhen": "The interaction is genuinely free-form (spatial arrangement, annotated anatomy) and no native catalogue primitive fits.",
+      "avoidWhen": "Standard catalogue primitives can express the view; custom surfaces incur iframe isolation and accessibility costs.",
+      "state": {
+        "local": [
+          "opaque-artifact-state"
+        ],
+        "shared": [
+          "selectedFinding"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Registered artifact badge and companion native summary list.",
+        "working": "Sandboxed opaque-origin iframe beside a native companion table communicating only via contract-checked events.",
+        "compact": "Artifact title and selected item count.",
+        "context": "Contract-checked `picked` or `moved` entity IDs only."
+      },
+      "stability": "proposed",
+      "maturity": "proven",
+      "primitives": [
+        "split",
+        "custom",
+        "region",
+        "table"
+      ],
+      "explanationTemplate": {
+        "why": "Delegates free-form spatial layout to a pre-registered sandboxed artifact while keeping selection synced with a native table.",
+        "omitted": "Internal canvas state stays isolated inside the sandbox; only registered entity IDs cross the host boundary."
+      }
+    },
+    {
+      "id": "entity-card",
+      "number": 25,
+      "name": "Entity card / Fact sheet",
+      "family": "entity",
+      "useWhen": "The user asks about one identifiable subject (platform, venue, team, policy) and needs its core attributes, status, and citations in one compact profile.",
+      "avoidWhen": "Two or more subjects must be compared directly across shared criteria; use #5 Weighted matrix or #6 Reading columns.",
+      "state": {
+        "local": [
+          "details-disclosure"
+        ],
+        "shared": [
+          "selectedEntity"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Identity header, status badge, and top-3 key attributes.",
+        "working": "Structured entity card with key-value facts, provenance citations, disclosed extended metadata, and contextual ask button.",
+        "compact": "Entity name, type tag, and primary status pill.",
+        "context": "Focused entity ID and provenance digest."
+      },
+      "stability": "predictable",
+      "maturity": "candidate",
+      "primitives": [
+        "entity",
+        "keyvalue",
+        "badge",
+        "cite",
+        "disclosure",
+        "button"
+      ],
+      "explanationTemplate": {
+        "why": "Presented as a single-subject fact sheet because the question centres on one identifiable entity’s attributes and status.",
+        "omitted": "Peer entities and comparative rankings are omitted to keep focus on this subject’s verified record."
+      }
+    },
+    {
+      "id": "state-board",
+      "number": 26,
+      "name": "State board / Kanban",
+      "family": "state",
+      "useWhen": "Entities occupy discrete lifecycle states (e.g. To Do, In Progress, Done) with meaningful human-driven transitions.",
+      "avoidWhen": "Items have strict calendar durations or predecessor dependencies; use #9 Timeline or #8 Dependency network.",
+      "state": {
+        "local": [
+          "focusedCard"
+        ],
+        "shared": [
+          "taskStates",
+          "selectedTask"
+        ],
+        "effect": [
+          "task.transition"
+        ]
+      },
+      "lifecycle": {
+        "inline": "Extracted work items grouped into initial state columns.",
+        "working": "Accessible state columns supporting pointer drag, explicit Move menu, and Alt+Arrow keyboard transitions with focus preservation.",
+        "compact": "Item counts per status column (e.g. 2 To Do · 1 Active · 1 Done).",
+        "context": "Moved task ID, immutable subject identity, and status transition."
+      },
+      "stability": "fixed",
+      "maturity": "candidate",
+      "primitives": [
+        "board",
+        "badge",
+        "row",
+        "button",
+        "disclosure"
+      ],
+      "explanationTemplate": {
+        "why": "Grouped into explicit state columns so work transitions are directly manipulable while preserving each completed item’s original subject.",
+        "omitted": "Gantt durations and financial estimates are omitted; switch to Timeline (#9) for schedule slack."
+      }
+    },
+    {
+      "id": "stacked-breakdown",
+      "number": 27,
+      "name": "Stacked breakdown bar",
+      "family": "composition",
+      "useWhen": "Quantities sum to a meaningful whole (budget share, seating allocation, effort split) across ≤4 named categories (+ optional neutral Other).",
+      "avoidWhen": "Values do not share a meaningful total, or exact part-to-part precision across >4 categories is required (use #10 Table or `bars`).",
+      "state": {
+        "local": [
+          "highlightedSegment"
+        ],
+        "shared": [
+          "selectedCategory"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Single zero-based 100% stacked bar with total figure and CVD-safe hatch legend.",
+        "working": "Stacked composition bar with paired k0–k4 hatches/glyphs, exact values + percentages table, and provenance citations.",
+        "compact": "Total amount and top-2 share percentages.",
+        "context": "Selected segment category ID and share of total."
+      },
+      "stability": "predictable",
+      "maturity": "candidate",
+      "primitives": [
+        "breakdown",
+        "metric",
+        "keyvalue",
+        "badge",
+        "cite"
+      ],
+      "explanationTemplate": {
+        "why": "Encoded as a part-to-whole stacked bar with paired CVD-safe hues, hatches, and tabular percentages because components sum to one total.",
+        "omitted": "Categories beyond the top 4 are folded into neutral k4 (\"Other\") to stay within perceptual palette limits."
+      }
+    },
+    {
+      "id": "trend-sparkline",
+      "number": 28,
+      "name": "Trend sparkline",
+      "family": "evolution",
+      "useWhen": "A single measure evolves over ordered time points and the reader needs direction, baseline comparison, and net delta at a glance.",
+      "avoidWhen": "Multi-series statistical regression or dense date-to-date auditing is required; use a tabular breakdown or dedicated analysis.",
+      "state": {
+        "local": [
+          "hoveredPoint"
+        ],
+        "shared": [
+          "selectedWindow"
+        ],
+        "effect": []
+      },
+      "lifecycle": {
+        "inline": "Compact sparkline with start/end values, baseline reference line, and explicit +/- delta badge.",
+        "working": "Annotated trend line with baseline rule, min/max callouts, period selector, and source citation.",
+        "compact": "Latest figure + signed delta pill and directional glyph.",
+        "context": "Selected time window and latest observed delta."
+      },
+      "stability": "proposed",
+      "maturity": "experimental",
+      "primitives": [
+        "trend",
+        "metric",
+        "badge",
+        "prose",
+        "cite"
+      ],
+      "explanationTemplate": {
+        "why": "Plotted as a baseline-anchored trend line with explicit numeric delta because change over time is the primary signal.",
+        "omitted": "Confidence intervals and seasonal decomposition beyond the observed series points are omitted."
+      }
+    }
+  ],
+  "primitives": [
+    {
+      "id": "stack",
+      "displayName": "Stack",
+      "category": "layout",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "structural"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "group"
+    },
+    {
+      "id": "row",
+      "displayName": "Row",
+      "category": "layout",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "structural"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "group"
+    },
+    {
+      "id": "grid",
+      "displayName": "Grid",
+      "category": "layout",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "structural"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "group"
+    },
+    {
+      "id": "split",
+      "displayName": "Split Pane",
+      "category": "layout",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "structural"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "region"
+    },
+    {
+      "id": "region",
+      "displayName": "Region",
+      "category": "layout",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "structural"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "region"
+    },
+    {
+      "id": "tabs",
+      "displayName": "Tabs",
+      "category": "layout",
+      "bertinChannels": [
+        "position",
+        "shape"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "tablist"
+    },
+    {
+      "id": "disclosure",
+      "displayName": "Disclosure",
+      "category": "layout",
+      "bertinChannels": [
+        "position",
+        "shape"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "hierarchical",
+        "structural"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "disclosure"
+    },
+    {
+      "id": "when",
+      "displayName": "Conditional When",
+      "category": "layout",
+      "bertinChannels": [],
+      "clevelandRank": null,
+      "dataTypes": [
+        "boolean"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven"
+    },
+    {
+      "id": "each",
+      "displayName": "Collection Each",
+      "category": "layout",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "collection"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "list"
+    },
+    {
+      "id": "heading",
+      "displayName": "Heading",
+      "category": "text",
+      "bertinChannels": [
+        "size",
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "text"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "heading"
+    },
+    {
+      "id": "prose",
+      "displayName": "Prose",
+      "category": "text",
+      "bertinChannels": [
+        "position",
+        "size"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "text"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven"
+    },
+    {
+      "id": "label",
+      "displayName": "Mono Label",
+      "category": "text",
+      "bertinChannels": [
+        "position",
+        "size"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "text"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven"
+    },
+    {
+      "id": "badge",
+      "displayName": "Status Badge",
+      "category": "text",
+      "bertinChannels": [
+        "color",
+        "shape"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "categorical",
+        "status"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven"
+    },
+    {
+      "id": "metric",
+      "displayName": "Metric Figure",
+      "category": "text",
+      "bertinChannels": [
+        "size",
+        "color"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "quantitative"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven"
+    },
+    {
+      "id": "callout",
+      "displayName": "Editorial Callout",
+      "category": "text",
+      "bertinChannels": [
+        "color",
+        "shape",
+        "texture"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "text",
+        "status"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "note"
+    },
+    {
+      "id": "keyvalue",
+      "displayName": "Key-Value List",
+      "category": "text",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "entity",
+        "categorical",
+        "quantitative"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "definition-list"
+    },
+    {
+      "id": "cite",
+      "displayName": "Provenance Citation",
+      "category": "text",
+      "bertinChannels": [
+        "shape",
+        "color"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "provenance"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven"
+    },
+    {
+      "id": "divider",
+      "displayName": "Hairline Divider",
+      "category": "text",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "structural"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "separator"
+    },
+    {
+      "id": "table",
+      "displayName": "Data Table",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "size",
+        "color"
+      ],
+      "clevelandRank": 3,
+      "dataTypes": [
+        "collection",
+        "quantitative",
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "table"
+    },
+    {
+      "id": "bars",
+      "displayName": "Zero-Baseline Bars",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "size",
+        "color",
+        "texture"
+      ],
+      "clevelandRank": 1,
+      "dataTypes": [
+        "quantitative",
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "img-with-table-fallback"
+    },
+    {
+      "id": "matrix",
+      "displayName": "Comparison Matrix",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "value",
+        "size",
+        "color"
+      ],
+      "clevelandRank": 6,
+      "dataTypes": [
+        "quantitative",
+        "ordinal",
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "grid"
+    },
+    {
+      "id": "graph",
+      "displayName": "Layered Dependency Graph",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "shape",
+        "color"
+      ],
+      "clevelandRank": 1,
+      "dataTypes": [
+        "network",
+        "dependency"
+      ],
+      "supportsCompact": false,
+      "maturity": "proven",
+      "ariaPattern": "img-with-list-fallback"
+    },
+    {
+      "id": "gantt",
+      "displayName": "Timeline / Gantt",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "size",
+        "color",
+        "texture"
+      ],
+      "clevelandRank": 1,
+      "dataTypes": [
+        "temporal",
+        "dependency",
+        "quantitative"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "img-with-keyboard-controls"
+    },
+    {
+      "id": "dots",
+      "displayName": "Scatter / Dot Plot",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "shape",
+        "color"
+      ],
+      "clevelandRank": 1,
+      "dataTypes": [
+        "quantitative",
+        "correlation"
+      ],
+      "supportsCompact": false,
+      "maturity": "proven",
+      "ariaPattern": "img-with-table-fallback"
+    },
+    {
+      "id": "field",
+      "displayName": "2D Sensitivity Field",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "color",
+        "texture",
+        "value"
+      ],
+      "clevelandRank": 6,
+      "dataTypes": [
+        "quantitative",
+        "categorical",
+        "sensitivity"
+      ],
+      "supportsCompact": false,
+      "maturity": "proven",
+      "ariaPattern": "grid"
+    },
+    {
+      "id": "steps",
+      "displayName": "Ordered Stepper",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "shape",
+        "color"
+      ],
+      "clevelandRank": 1,
+      "dataTypes": [
+        "sequence",
+        "ordinal"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "tablist"
+    },
+    {
+      "id": "slider",
+      "displayName": "Recessed Fader / Slider",
+      "category": "control",
+      "bertinChannels": [
+        "position",
+        "size"
+      ],
+      "clevelandRank": 1,
+      "dataTypes": [
+        "quantitative"
+      ],
+      "supportsCompact": false,
+      "maturity": "proven",
+      "ariaPattern": "slider"
+    },
+    {
+      "id": "segmented",
+      "displayName": "Segmented Switch",
+      "category": "control",
+      "bertinChannels": [
+        "position",
+        "shape"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "radiogroup"
+    },
+    {
+      "id": "choice",
+      "displayName": "Choice Selector",
+      "category": "control",
+      "bertinChannels": [
+        "position",
+        "shape",
+        "color"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "radiogroup-or-checkbox-group"
+    },
+    {
+      "id": "toggle",
+      "displayName": "Binary Toggle",
+      "category": "control",
+      "bertinChannels": [
+        "position",
+        "shape"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "boolean"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "switch"
+    },
+    {
+      "id": "search",
+      "displayName": "Filter Search Input",
+      "category": "control",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "text"
+      ],
+      "supportsCompact": false,
+      "maturity": "proven",
+      "ariaPattern": "searchbox"
+    },
+    {
+      "id": "button",
+      "displayName": "Honest Action Button",
+      "category": "control",
+      "bertinChannels": [
+        "shape",
+        "color"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "action"
+      ],
+      "supportsCompact": true,
+      "maturity": "proven",
+      "ariaPattern": "button"
+    },
+    {
+      "id": "custom",
+      "displayName": "Registered Custom Surface",
+      "category": "escape-hatch",
+      "bertinChannels": [
+        "position"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "spatial",
+        "anatomy",
+        "freeform"
+      ],
+      "supportsCompact": false,
+      "maturity": "proven",
+      "ariaPattern": "region-sandboxed-iframe"
+    },
+    {
+      "id": "entity",
+      "displayName": "Entity Card / Fact Sheet",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "shape",
+        "color"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "entity",
+        "categorical",
+        "provenance"
+      ],
+      "supportsCompact": true,
+      "maturity": "candidate",
+      "ariaPattern": "article"
+    },
+    {
+      "id": "board",
+      "displayName": "State Board / Kanban",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "shape",
+        "color",
+        "texture"
+      ],
+      "clevelandRank": null,
+      "dataTypes": [
+        "state",
+        "collection",
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "candidate",
+      "ariaPattern": "region-columns-with-move-menu"
+    },
+    {
+      "id": "breakdown",
+      "displayName": "Part-to-Whole Stacked Bar",
+      "category": "data",
+      "bertinChannels": [
+        "size",
+        "position",
+        "color",
+        "texture"
+      ],
+      "clevelandRank": 2,
+      "dataTypes": [
+        "composition",
+        "quantitative",
+        "categorical"
+      ],
+      "supportsCompact": true,
+      "maturity": "candidate",
+      "ariaPattern": "img-with-table-fallback"
+    },
+    {
+      "id": "trend",
+      "displayName": "Trend / Sparkline",
+      "category": "data",
+      "bertinChannels": [
+        "position",
+        "orientation",
+        "color"
+      ],
+      "clevelandRank": 1,
+      "dataTypes": [
+        "temporal",
+        "quantitative",
+        "evolution"
+      ],
+      "supportsCompact": true,
+      "maturity": "experimental",
+      "ariaPattern": "img-with-summary-text"
+    }
+  ]
+}

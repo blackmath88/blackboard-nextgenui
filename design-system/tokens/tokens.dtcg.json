@@ -1,0 +1,900 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Blackboard Surround Design System — W3C DTCG Token Specification (Issue #44). Calibrated for WCAG 2.1 AA/AAA compliance and CVD-safe categorical distinction.",
+  "color": {
+    "surface": {
+      "field": {
+        "$type": "color",
+        "$value": "#2a2c2f",
+        "$description": "Dark dotted Surround workspace backdrop behind peripheral sheets and centre chat.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(29.23% 0.0061 258.4)",
+            "contrast": "Dark ground; ink.on-dark.primary achieves 12.26:1 (AAA)."
+          }
+        }
+      },
+      "substrate": {
+        "$type": "color",
+        "$value": "#2d2f32",
+        "$description": "Recessed seam ground separating hardware-inspired instrument plates.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(30.44% 0.0061 258.4)",
+            "contrast": "Structural seam divider beneath plates."
+          }
+        }
+      },
+      "paper": {
+        "$type": "color",
+        "$value": "#fbfbfa",
+        "$description": "Warm reading paper ground for the central conversation transcript.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(98.78% 0.0013 106.4)",
+            "contrast": "Light reading ground; ink.primary achieves 16.51:1 (AAA)."
+          }
+        }
+      },
+      "plate": {
+        "$type": "color",
+        "$value": "#f3f4f5",
+        "$description": "Primary raised instrument plate surface for Surround sheets.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(96.67% 0.0017 247.8)",
+            "contrast": "Light instrument ground; ink.primary achieves 15.52:1 (AAA)."
+          }
+        }
+      },
+      "plate-2": {
+        "$type": "color",
+        "$value": "#e6e8ea",
+        "$description": "Secondary recessed well and table header plate surface.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(93.00% 0.0035 247.9)",
+            "contrast": "Worst-case light text ground; ink.muted achieves 4.86:1 (AA)."
+          }
+        }
+      },
+      "plate-3": {
+        "$type": "color",
+        "$value": "#d6d9dc",
+        "$description": "Deeply recessed fader grooves, meter tracks, and structural inset wells.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(88.38% 0.0053 247.9)",
+            "contrast": "Non-text control track surface."
+          }
+        }
+      },
+      "cap": {
+        "$type": "color",
+        "$value": "#fbfbfc",
+        "$description": "Tactile raised keycap and fader cap face.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(98.84% 0.0013 286.4)",
+            "contrast": "Light interactive cap; ink.primary achieves 16.57:1 (AAA)."
+          }
+        }
+      },
+      "cap-dark": {
+        "$type": "color",
+        "$value": "#232629",
+        "$description": "Dark machined cap and Unforgeable Host Chrome secondary ground.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(26.68% 0.0071 248.1)",
+            "contrast": "Dark chrome ground; ink.on-dark.primary achieves 13.31:1 (AAA)."
+          }
+        }
+      },
+      "display": {
+        "$type": "color",
+        "$value": "#111315",
+        "$description": "Deep instrument LCD / glass display ground and primary Unforgeable Host Chrome bar.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(18.54% 0.0052 248.1)",
+            "contrast": "Deepest dark ground; ink.on-dark.primary achieves 16.30:1 (AAA), glass achieves 12.05:1 (AAA)."
+          }
+        }
+      },
+      "display-2": {
+        "$type": "color",
+        "$value": "#1a1d20",
+        "$description": "Dark bezel and elevated panel within instrument displays and host chrome.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(22.89% 0.0074 248.1)",
+            "contrast": "Dark bezel ground; ink.on-dark.primary achieves 14.87:1 (AAA)."
+          }
+        }
+      },
+      "glass": {
+        "$type": "color",
+        "$value": "#a9d6f2",
+        "$description": "Phosphor-cyan readout accent reserved for dark instrument displays and host telemetry.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(85.36% 0.0612 235.8)",
+            "contrast": "12.05:1 on display (#111315), 9.06:1 on field (#2a2c2f)."
+          }
+        }
+      },
+      "alu": {
+        "$type": "color",
+        "$value": "#c2c5c8",
+        "$description": "Anodised aluminium chassis perimeter framing instrument groups.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(82.20% 0.0054 247.9)",
+            "contrast": "Structural chassis trim."
+          }
+        }
+      },
+      "alu-hi": {
+        "$type": "color",
+        "$value": "#eceef0",
+        "$description": "Top specular chamfer highlight on anodised aluminium frames.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(94.82% 0.0034 247.9)",
+            "contrast": "1px chamfer highlight."
+          }
+        }
+      },
+      "alu-lo": {
+        "$type": "color",
+        "$value": "#8e9296",
+        "$description": "Bottom shadow chamfer on anodised aluminium frames.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(65.79% 0.0075 247.9)",
+            "contrast": "1px chamfer shadow."
+          }
+        }
+      },
+      "highlight": {
+        "$type": "color",
+        "$value": "#fff3c4",
+        "$description": "Warm temporary flash highlight for cross-highlighted turns and referenced entities.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(96.21% 0.0619 95.4)",
+            "contrast": "ink.primary achieves 15.53:1 (AAA) on highlight."
+          }
+        }
+      }
+    },
+    "ink": {
+      "primary": {
+        "$type": "color",
+        "$value": "#1a1c1e",
+        "$description": "Primary body, heading, and figure ink on light paper and plate surfaces.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(22.52% 0.0049 248.0)",
+            "contrast": "16.51:1 on paper, 15.52:1 on plate, 13.91:1 on plate-2, 5.00:1 on orange.mark."
+          }
+        }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#4c5156",
+        "$description": "Secondary prose, subheadings, and supporting metadata on light surfaces.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(43.22% 0.0105 248.1)",
+            "contrast": "7.74:1 on paper, 7.28:1 on plate, 6.53:1 on plate-2 (AA/AAA)."
+          }
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "#5f646a",
+        "$description": "Minimum-contrast WCAG AA muted ink for mono legends, units, and timestamps on light surfaces (replaces failing #8d9297).",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(50.09% 0.0114 252.9)",
+            "contrast": "5.77:1 on paper, 5.42:1 on plate, 4.86:1 on plate-2 (AA)."
+          }
+        }
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#8d9297",
+        "$description": "Strictly restricted to non-interactive disabled controls and decorative hairlines; NEVER used for active legends or captions.",
+        "$extensions": {
+          "dev.blackboard.color": {
+            "oklch": "oklch(65.74% 0.0094 248.0)",
+            "contrast": "Exempt WCAG 1.4.3 disabled state only (2.56:1 on plate-2)."
+          }
+        }
+      },
+      "on-dark": {
+        "primary": {
+          "$type": "color",
+          "$value": "#eef0f2",
+          "$description": "Primary text and readouts on dark display, cap-dark, and field surfaces.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(95.42% 0.0034 247.9)",
+              "contrast": "16.30:1 on display, 13.31:1 on cap-dark, 12.26:1 on field (AAA)."
+            }
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "#c6cbd1",
+          "$description": "Secondary labels and metadata on dark display, cap-dark, and field surfaces.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(84.00% 0.0100 252.8)",
+              "contrast": "11.41:1 on display, 9.32:1 on cap-dark, 8.58:1 on field (AAA)."
+            }
+          }
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#9ea4ab",
+          "$description": "Muted captions and secondary legends on dark host chrome and field surfaces.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(71.60% 0.0123 252.1)",
+              "contrast": "7.41:1 on display, 6.05:1 on cap-dark, 5.57:1 on field (AA+)."
+            }
+          }
+        }
+      }
+    },
+    "signal": {
+      "navy": {
+        "light": {
+          "$type": "color",
+          "$value": "#2b3550",
+          "$description": "Restrained accent / selected / anchored identity signal on light plates.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(33.27% 0.0499 268.1)",
+              "contrast": "9.89:1 on plate-2 (AAA)."
+            }
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "#86a5ff",
+          "$description": "Accent / anchored identity signal calibrated for dark display and field surfaces.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(73.63% 0.1354 268.5)",
+              "contrast": "5.89:1 on field, 7.84:1 on display (AA/AAA)."
+            }
+          }
+        }
+      },
+      "positive": {
+        "light": {
+          "$type": "color",
+          "$value": "#1f6f4a",
+          "$description": "Positive margin, verified state, or confirmed commitment signal on light plates.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(48.38% 0.0973 158.9)",
+              "contrast": "4.98:1 on plate-2 (AA)."
+            }
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "#67cf98",
+          "$description": "Positive margin or verified telemetry signal on dark display and field surfaces.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(77.74% 0.1264 158.4)",
+              "contrast": "7.30:1 on field, 9.71:1 on display (AAA)."
+            }
+          }
+        }
+      },
+      "ochre": {
+        "text": {
+          "$type": "color",
+          "$value": "#7c5d26",
+          "$description": "Caution / proposal / trade-off text signal calibrated for WCAG AA on light plates.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(49.91% 0.0823 79.1)",
+              "contrast": "4.95:1 on plate-2 (AA text)."
+            }
+          }
+        },
+        "mark": {
+          "$type": "color",
+          "$value": "#9e7d47",
+          "$description": "Caution / movable bar / proposed fill graphical mark on light plates.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(60.95% 0.0826 78.6)",
+              "contrast": "3.12:1 on plate-2 (AA graphical)."
+            }
+          }
+        },
+        "screen": {
+          "$type": "color",
+          "$value": "#f0c27a",
+          "$description": "Caution / proposed readout signal on dark display, cap-dark, and field surfaces.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(83.93% 0.1042 77.8)",
+              "contrast": "8.47:1 on field, 11.26:1 on display (AAA)."
+            }
+          }
+        }
+      },
+      "orange": {
+        "text": {
+          "$type": "color",
+          "$value": "#b83511",
+          "$description": "Scarce critical / conflict / deadline-overrun text signal on light plates.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(52.32% 0.1733 34.9)",
+              "contrast": "4.81:1 on plate-2 (AA text)."
+            }
+          }
+        },
+        "mark": {
+          "$type": "color",
+          "$value": "#ee5a32",
+          "$description": "Scarce hardware orange mark/badge fill. MUST ALWAYS pair with ink.primary (#1a1c1e), NEVER white (#fff).",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(65.69% 0.1906 35.8)",
+              "contrast": "3.10:1 on plate (AA graphical); ink.primary (#1a1c1e) on orange.mark is 5.00:1 (AA text)."
+            }
+          }
+        },
+        "screen": {
+          "$type": "color",
+          "$value": "#ff784f",
+          "$description": "Scarce critical / live-focus readout signal on dark display and field surfaces.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(72.49% 0.1743 37.5)",
+              "contrast": "5.37:1 on field, 7.14:1 on display (AA/AAA)."
+            }
+          }
+        }
+      }
+    },
+    "cat": {
+      "k0": {
+        "light": {
+          "$type": "color",
+          "$value": "#1a5aa4",
+          "$description": "Categorical series 0 (CVD-safe blue) for light surfaces; paired with solid fill and circle glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(46.95% 0.1350 255.1)",
+              "contrast": "5.62:1 on plate-2 (AA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 0,
+              "hatch": "solid",
+              "glyph": "●",
+              "glyphName": "circle"
+            }
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "#70adfb",
+          "$description": "Categorical series 0 (CVD-safe sky blue) for dark surfaces; paired with solid fill and circle glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(73.87% 0.1303 255.2)",
+              "contrast": "6.04:1 on field (AA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 0,
+              "hatch": "solid",
+              "glyph": "●",
+              "glyphName": "circle"
+            }
+          }
+        }
+      },
+      "k1": {
+        "light": {
+          "$type": "color",
+          "$value": "#007654",
+          "$description": "Categorical series 1 (CVD-safe teal-green) for light surfaces; paired with 45-deg diagonal hatch and triangle glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(50.12% 0.1057 164.8)",
+              "contrast": "4.60:1 on plate-2 (AA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 1,
+              "hatch": "diagonal-45",
+              "glyph": "▲",
+              "glyphName": "triangle"
+            }
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "#6ed5ab",
+          "$description": "Categorical series 1 (CVD-safe mint-teal) for dark surfaces; paired with 45-deg diagonal hatch and triangle glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(79.93% 0.1149 164.9)",
+              "contrast": "7.85:1 on field (AAA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 1,
+              "hatch": "diagonal-45",
+              "glyph": "▲",
+              "glyphName": "triangle"
+            }
+          }
+        }
+      },
+      "k2": {
+        "light": {
+          "$type": "color",
+          "$value": "#8c5c0d",
+          "$description": "Categorical series 2 (CVD-safe amber-ochre) for light surfaces; paired with crosshatch and square glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(51.49% 0.1055 72.3)",
+              "contrast": "4.68:1 on plate-2 (AA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 2,
+              "hatch": "crosshatch",
+              "glyph": "■",
+              "glyphName": "square"
+            }
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "#f4c170",
+          "$description": "Categorical series 2 (CVD-safe warm amber) for dark surfaces; paired with crosshatch and square glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(83.99% 0.1150 77.7)",
+              "contrast": "8.47:1 on field (AAA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 2,
+              "hatch": "crosshatch",
+              "glyph": "■",
+              "glyphName": "square"
+            }
+          }
+        }
+      },
+      "k3": {
+        "light": {
+          "$type": "color",
+          "$value": "#78377c",
+          "$description": "Categorical series 3 (CVD-safe plum-magenta) for light surfaces; paired with dot pattern and diamond glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(45.04% 0.1297 325.2)",
+              "contrast": "6.49:1 on plate-2 (AA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 3,
+              "hatch": "dotted",
+              "glyph": "◆",
+              "glyphName": "diamond"
+            }
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "#ca84ce",
+          "$description": "Categorical series 3 (CVD-safe lilac-magenta) for dark surfaces; paired with dot pattern and diamond glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(71.02% 0.1297 324.9)",
+              "contrast": "5.14:1 on field (AA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 3,
+              "hatch": "dotted",
+              "glyph": "◆",
+              "glyphName": "diamond"
+            }
+          }
+        }
+      },
+      "k4": {
+        "light": {
+          "$type": "color",
+          "$value": "#5f646a",
+          "$description": "Neutral overflow / Other bucket (5th+ category folded into neutral) for light surfaces; paired with horizontal stripe and ring glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(50.09% 0.0114 252.9)",
+              "contrast": "4.86:1 on plate-2 (AA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 4,
+              "hatch": "horizontal",
+              "glyph": "○",
+              "glyphName": "ring"
+            }
+          }
+        },
+        "dark": {
+          "$type": "color",
+          "$value": "#b4bac1",
+          "$description": "Neutral overflow / Other bucket for dark surfaces; paired with horizontal stripe and ring glyph.",
+          "$extensions": {
+            "dev.blackboard.color": {
+              "oklch": "oklch(78.63% 0.0120 252.1)",
+              "contrast": "7.16:1 on field (AAA)."
+            },
+            "dev.blackboard.categorical": {
+              "index": 4,
+              "hatch": "horizontal",
+              "glyph": "○",
+              "glyphName": "ring"
+            }
+          }
+        }
+      }
+    }
+  },
+  "space": {
+    "none": {
+      "$type": "dimension",
+      "$value": "0px",
+      "$description": "Zero spacing — flush seam or directly adjacent stacked parts."
+    },
+    "tight": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "Tight spacing — closely bound label/value pairs, compact pips, inline chips."
+    },
+    "normal": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "Standard spacing — default inter-control and inter-item rhythm inside plates."
+    },
+    "loose": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "Generous editorial spacing — section breaks and primary Surround sheet breathing room."
+    },
+    "shell": {
+      "topbar-height": {
+        "$type": "dimension",
+        "$value": "52px",
+        "$description": "Fixed height of the top Unforgeable Host Chrome bar."
+      },
+      "chat-min": {
+        "$type": "dimension",
+        "$value": "600px",
+        "$description": "Minimum comfortable reading width of the centre conversation shell on desktop."
+      },
+      "chat-max": {
+        "$type": "dimension",
+        "$value": "780px",
+        "$description": "Maximum measure of the centre conversation shell."
+      },
+      "zone-gap": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "Gap between peripheral sheets in Left and Right Surround zones."
+      },
+      "sheet-pad": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "Internal padding of a standard Surround sheet plate."
+      },
+      "host-rail": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "Reserved 4px left structural rail on Unforgeable Host Chrome elements."
+      },
+      "host-knurl": {
+        "$type": "dimension",
+        "$value": "3px",
+        "$description": "Reserved 3px diagonal micro-knurl pattern pitch on Unforgeable Host Chrome."
+      }
+    }
+  },
+  "depth": {
+    "flat": {
+      "seam": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "Hairline seam width in flat depth mode."
+      },
+      "lift": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "Zero shadow elevation multiplier in flat depth mode."
+      },
+      "hi": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "Zero specular edge highlight multiplier in flat depth mode."
+      }
+    },
+    "standard": {
+      "seam": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "Default calibrated instrument seam width."
+      },
+      "lift": {
+        "$type": "number",
+        "$value": 1,
+        "$description": "Default elevation shadow multiplier."
+      },
+      "hi": {
+        "$type": "number",
+        "$value": 1,
+        "$description": "Default specular bevel highlight multiplier."
+      }
+    },
+    "machined": {
+      "seam": {
+        "$type": "dimension",
+        "$value": "3px",
+        "$description": "Deep milled seam width in machined depth mode (plate stays #f3f4f5 and plate-2 stays #e6e8ea to preserve WCAG 2.1 AA contrast)."
+      },
+      "lift": {
+        "$type": "number",
+        "$value": 1.8,
+        "$description": "Pronounced physical elevation shadow multiplier in machined depth mode (expresses depth via bevels and seams rather than darkening plate surfaces)."
+      },
+      "hi": {
+        "$type": "number",
+        "$value": 1.15,
+        "$description": "Enhanced specular edge highlight multiplier in machined depth mode."
+      }
+    }
+  },
+  "typography": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "\"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif",
+        "$description": "Neutral neo-grotesque reading and UI sans-serif."
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+        "$description": "Tabular technical monospace for legends, units, provenance, and instrument readouts."
+      }
+    },
+    "prose": {
+      "chat": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontSize": "15px",
+          "fontWeight": 400,
+          "lineHeight": 1.68,
+          "letterSpacing": "0em"
+        },
+        "$description": "Measured conversational prose in the centre paper transcript."
+      },
+      "lead": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontSize": "16.5px",
+          "fontWeight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": "-0.01em"
+        },
+        "$description": "Opening thesis or executive lead sentence inside a surface."
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "lineHeight": 1.55,
+          "letterSpacing": "0em"
+        },
+        "$description": "Standard surface body prose and table cell copy."
+      },
+      "small": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontSize": "12.5px",
+          "fontWeight": 400,
+          "lineHeight": 1.45,
+          "letterSpacing": "0em"
+        },
+        "$description": "Supporting notes, mitigations, and compact descriptions."
+      }
+    },
+    "heading": {
+      "1": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontSize": "22px",
+          "fontWeight": 600,
+          "lineHeight": 1.25,
+          "letterSpacing": "-0.025em"
+        },
+        "$description": "Primary view or sheet headline."
+      },
+      "2": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontSize": "17px",
+          "fontWeight": 600,
+          "lineHeight": 1.3,
+          "letterSpacing": "-0.015em"
+        },
+        "$description": "Region or section heading inside a surface."
+      },
+      "3": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.sans}",
+          "fontSize": "14.5px",
+          "fontWeight": 600,
+          "lineHeight": 1.35,
+          "letterSpacing": "-0.01em"
+        },
+        "$description": "Card title or sub-group heading."
+      }
+    },
+    "legend": {
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.mono}",
+          "fontSize": "10.5px",
+          "fontWeight": 500,
+          "lineHeight": 1.3,
+          "letterSpacing": "0.11em"
+        },
+        "$description": "Minimum SVG/instrument axis, data label, and chip font size floor (10.5px)."
+      },
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.mono}",
+          "fontSize": "9.5px",
+          "fontWeight": 500,
+          "lineHeight": 1.25,
+          "letterSpacing": "0.12em"
+        },
+        "$description": "Absolute minimum mono legend floor for uppercase structural tags and turn indices (9.5px)."
+      }
+    },
+    "metric": {
+      "compact": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.mono}",
+          "fontSize": "18px",
+          "fontWeight": 600,
+          "lineHeight": 1.1,
+          "letterSpacing": "-0.02em"
+        },
+        "$description": "Tabular numeric readout inside compact sheet summaries."
+      },
+      "normal": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.mono}",
+          "fontSize": "26px",
+          "fontWeight": 600,
+          "lineHeight": 1.05,
+          "letterSpacing": "-0.025em"
+        },
+        "$description": "Standard metric KPI figure."
+      },
+      "large": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.family.mono}",
+          "fontSize": "36px",
+          "fontWeight": 600,
+          "lineHeight": 1.0,
+          "letterSpacing": "-0.03em"
+        },
+        "$description": "Hero single-figure metric paired with a lead sentence."
+      }
+    }
+  },
+  "motion": {
+    "ease": {
+      "instrument": {
+        "$type": "cubicBezier",
+        "$value": [0.2, 0.7, 0.2, 1],
+        "$description": "Crisp physical detent easing for faders, caps, and Surround sheet lift."
+      },
+      "ui": {
+        "$type": "cubicBezier",
+        "$value": [0.25, 0.1, 0.25, 1],
+        "$description": "Standard UI fade and disclosure easing."
+      }
+    },
+    "duration": {
+      "press": {
+        "$type": "duration",
+        "$value": "90ms",
+        "$description": "Tactile keycap press and immediate detent feedback."
+      },
+      "state": {
+        "$type": "duration",
+        "$value": "220ms",
+        "$description": "Toggle, tab indicator, and compact/full state transition."
+      },
+      "reveal": {
+        "$type": "duration",
+        "$value": "380ms",
+        "$description": "Drawer, rationale disclosure, and inline slip entrance."
+      },
+      "lift": {
+        "$type": "duration",
+        "$value": "820ms",
+        "$description": "Signature functional lift from inline chat preview to Surround workspace slot."
+      },
+      "reduced": {
+        "$type": "duration",
+        "$value": "0ms",
+        "$description": "Zero-duration override under prefers-reduced-motion or [data-motion=\"reduced\"]."
+      }
+    }
+  },
+  "radius": {
+    "chassis": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "Outer anodised aluminium chassis corner radius."
+    },
+    "chat": {
+      "$type": "dimension",
+      "$value": "26px",
+      "$description": "Outer centre conversation shell bezel radius."
+    },
+    "screen": {
+      "$type": "dimension",
+      "$value": "21px",
+      "$description": "Inner paper reading screen radius."
+    },
+    "grid": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "Substrate recessed grid container radius."
+    },
+    "plate": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "Sharp machined plate corner radius."
+    },
+    "cap": {
+      "$type": "dimension",
+      "$value": "3px",
+      "$description": "Tactile keycap and fader handle radius."
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "999px",
+      "$description": "Full pill radius for linked chips and badges."
+    }
+  }
+}

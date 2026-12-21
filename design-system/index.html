@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-depth="standard" data-motion="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blackboard Surround — Editorial Instrument Design System (Issue #44)</title>
+  <meta name="description" content="Blackboard Surround unified design system showcase: Editorial Instrument workbench, 37-primitive sheet, 18-family catalogue, and live perceptual & stability linter.">
+  <link rel="stylesheet" href="tokens/generated/tokens.css">
+  <link rel="stylesheet" href="showcase/app.css">
+</head>
+<body>
+  <a class="bb-skip" href="#bb-main">Skip to workspace</a>
+
+  <header id="bb-topbar" class="bb-host-bar bb-topbar" role="banner" aria-label="Blackboard host bar">
+    <div class="bb-topbar-brand">
+      <span class="bb-brand-mark" aria-hidden="true"></span>
+      <span class="bb-brand-title">BLACKBOARD <strong>SURROUND</strong></span>
+      <span class="bb-lcd-bezel" title="Instrument status display">
+        <canvas id="bb-lcd" class="bb-dm-canvas" width="69" height="21" role="img" aria-label="Instrument state: READY"></canvas>
+      </span>
+    </div>
+    <nav class="bb-view-nav" aria-label="Showcase views" id="bb-view-nav"></nav>
+    <div class="bb-topbar-controls" id="bb-topbar-controls"></div>
+  </header>
+
+  <main id="bb-main" class="bb-main" tabindex="-1">
+    <div class="bb-boot">Loading Editorial Instrument workspace…</div>
+  </main>
+
+  <div id="bb-live" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+  <noscript>
+    <div class="bb-noscript" role="alert">
+      <h1>Blackboard Surround Design System</h1>
+      <p>This interactive showcase requires a modern browser with ES Modules enabled. It hosts three live views built directly on the W3C DTCG tokens, 18-family catalogue, and 10-rule perceptual &amp; stability linter:</p>
+      <ul>
+        <li><strong>Surround Workbench</strong> (<code>?view=workbench</code>) — 3-zone Editorial Instrument workspace with two domains, tactile recessed faders, 7-segment displays, interactive Kanban board, and unforgeable host chrome.</li>
+        <li><strong>Primitive Sheet</strong> (<code>?view=primitives</code>) — Live specimens of all 4 new v1 primitives, OKLCH &amp; CVD categorical ramps, stability tiers, and the complete 37-primitive table.</li>
+        <li><strong>Catalogue &amp; Linter</strong> (<code>?view=catalogue</code>) — Filterable 18-family reconciliation matrix, 6 behaviour rules, 5 trust rules, and live perceptual &amp; stability linter playground.</li>
+      </ul>
+    </div>
+  </noscript>
+
+  <script type="module" src="showcase/app.mjs"></script>
+</body>
+</html>
