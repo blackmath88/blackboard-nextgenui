@@ -109,13 +109,13 @@ function thread(lang,d,placement,o={}){const m=W(d)
  const sendBtn=h('button',{type:'button',class:'send','data-cid':'conversation.send','aria-label':'Send',onclick:()=>sendComposer(d)},lang==='Basic'?'Send':'↑')
  const composer=h('div',{class:'composer'},input,lang==='Teenage'&&h('span',{class:'legend dim board'},h('i',{class:'pip doing'}),'Board context'),sendBtn)
  const title=d==='hermes'?'Riverside handover':'Concert planning'
- return h('section',{class:'conv conv-'+lc(lang)+' '+placement,'data-part':'Conversation','data-cid':'conversation.thread','aria-label':'Conversation'},
+ return h('section',{class:'conv conv-'+lc(lang)+' '+placement,'data-part':'Conversation','data-cid':'conversation.thread','aria-label':o.label||'Conversation'},
   lang==='Teenage'&&h('div',{class:'conv-head'},h('span',{class:'t-dm'},'READY'),h('span',{},title),h('span',{class:'legend dim'},m.turns.length+' turns')),
   lang==='Basic'&&h('div',{class:'conv-head'},h('h2',{},'Conversation'),h('small',{},'Guided local reply · no model')),
   list,h('div',{class:'dock'},o.above,context,suggest,composer),
   lang!=='Basic'&&h('small',{class:'fine'},'Scripted local replies. No model, nothing sent.'))
 }
-function conversation(lang,placement,c){return thread(lang,c.d||'concert',placement,{attach:t=>t.offer&&h('span',{class:'chip old'},Script.display[t.offer]+' offered')})}
+function conversation(lang,placement,c){return thread(lang,c.d||'concert',placement,{label:'Conversation · '+lang,attach:t=>t.offer&&h('span',{class:'chip old'},Script.display[t.offer]+' offered')})}
 
 // ---------- Library ----------
 function libraryPage(){const L=ui.lib,q=L.q.trim().toLowerCase(),dom=ui.domain

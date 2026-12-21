@@ -100,11 +100,11 @@ const P={
  kv(lang,rows){return h('dl',{class:{Basic:'b-kv',Teenage:'t-kv',Apple:'a-kv'}[lang]},rows.map(r=>[h('dt',{},r.k),h('dd',{class:r.v==null?'unknown':''},r.v==null?'Unknown · not in any source':r.v,r.note&&h('small',{},r.note))]))},
  note(lang,text,tone='info'){return h('p',{class:'inote inote-'+tone,role:tone==='warn'?'note':null},text)},
  source(text){return h('p',{class:'isource'},h('span',{class:'k'},'Source'),' '+text)},
- table(lang,{caption,cols,rows,sel,onPick,cid,rowLabel}){return h('table',{class:{Basic:'b-table',Teenage:'t-table',Apple:'a-table'}[lang]},h('caption',{class:'sr'},caption),
+ table(lang,{caption,cols,rows,sel,onPick,cid,rowLabel}){return h('div',{class:'tscroll',tabindex:'0',role:'region','aria-label':caption+' · '+lang},h('table',{class:{Basic:'b-table',Teenage:'t-table',Apple:'a-table'}[lang]},h('caption',{class:'sr'},caption),
   h('thead',{},h('tr',{},cols.map((c,i)=>h('th',{scope:'col',class:c.num?'num':''},c.label)))),
   h('tbody',{},rows.map(r=>h('tr',{class:r.id===sel?'selected':''},cols.map((c,i)=>{const v=c.get(r),cell=v==null?h('span',{class:'unknown'},'Unknown'):v
    if(i===0&&onPick)return h('th',{scope:'row'},h('button',{type:'button',class:'cellpick','aria-pressed':String(r.id===sel),'data-cid':cid+'.'+r.id,'aria-label':(rowLabel?rowLabel(r):String(v))+(r.id===sel?', selected':''),onclick:()=>onPick(r.id,cid+'.'+r.id)},cell))
-   return i===0?h('th',{scope:'row'},cell):h('td',{class:c.num?'num':''},cell)})))))}
+   return i===0?h('th',{scope:'row'},cell):h('td',{class:c.num?'num':''},cell)}))))))}
 }
 
 // Keeps chart text at a constant on-screen size whatever width the chart is given.

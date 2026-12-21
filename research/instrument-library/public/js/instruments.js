@@ -108,7 +108,7 @@ function bStatus(list,placement,m,d){return h('div',{class:'b-tasks '+placement}
  h('select',{class:'basic-input basic-select','data-cid':'tasks.status.'+t.id,onchange:e=>send(M.MoveTask(d,t.id,e.target.value),'tasks.status.'+t.id)},Fixture.statuses.map(s=>h('option',{value:s.id,selected:s.id===t.status},s.label))))))}
 function bChecklist(list,placement,m,d){return h('div',{class:'b-tasks '+placement},bHead(m),list.map(t=>h('div',{class:'b-check-row'},kit.checkbox({label:t.title,checked:t.status==='done',cid:'tasks.check.'+t.id,onToggle:c=>send(M.CheckTask(d,t.id,c),'tasks.check.'+t.id),extra:t.status==='doing'&&h('span',{class:'b-tag'},'Doing')}))))}
 function bKanban(list,placement,m,d){return h('div',{class:'b-kanban '+placement},Fixture.statuses.map(s=>{const items=list.filter(t=>t.status===s.id)
- return h('section',{class:'b-lane','aria-label':s.label+', '+items.length+' tasks',...dropLane(s,d)},h('p',{class:'lane-title'},s.label,h('span',{},items.length)),
+ return h('div',{role:'group',class:'b-lane','aria-label':s.label+', '+items.length+' tasks',...dropLane(s,d)},h('p',{class:'lane-title'},s.label,h('span',{},items.length)),
   h('ul',{},items.map(t=>{const p=laneStep(t,-1),n=laneStep(t,1)
    return h('li',{class:'b-card','data-cid':'tasks.card.'+t.id,tabindex:'-1',...dragCard(t)},h('span',{},t.title),h('span',{class:'b-moves'},
     kit.button('←',()=>send(M.MoveTask(d,t.id,p.id),moveFocus(t,-1)),'quiet',{cid:'tasks.move.'+t.id+'.prev',disabled:!p,label:p?'Move '+t.title+' to '+p.label:'Already first'}),
@@ -122,7 +122,7 @@ function tChecklist(list,placement,m,d){return h('div',{class:'t-instrument t-ta
  h('button',{type:'button',role:'checkbox',class:'t-toggle','aria-checked':String(t.status==='done'),'aria-label':t.title,'data-cid':'tasks.check.'+t.id,onclick:()=>send(M.CheckTask(d,t.id,t.status!=='done'),'tasks.check.'+t.id)},h('span',{class:'cap'})),
  h('span',{class:'title'},t.title),t.status==='doing'&&h('span',{class:'legend ochre'},pip('doing'),'Doing')))))}
 function tKanban(list,placement,m,d){return h('div',{class:'t-instrument t-kanban '+placement},tMeter(m),h('div',{class:'t-bays'},Fixture.statuses.map(s=>{const items=list.filter(t=>t.status===s.id)
- return h('section',{class:'t-bay','aria-label':s.label+', '+items.length+' tasks',...dropLane(s,d)},h('div',{class:'t-plate head'},pip(s.id),h('span',{class:'legend'},s.label),tLcd(pad(items.length),'small')),
+ return h('div',{role:'group',class:'t-bay','aria-label':s.label+', '+items.length+' tasks',...dropLane(s,d)},h('div',{class:'t-plate head'},pip(s.id),h('span',{class:'legend'},s.label),tLcd(pad(items.length),'small')),
   h('ul',{},items.map(t=>{const p=laneStep(t,-1),n=laneStep(t,1)
    return h('li',{class:'t-plate t-card','data-cid':'tasks.card.'+t.id,tabindex:'-1',...dragCard(t)},h('span',{class:'title'},t.title),h('span',{class:'t-moves'},
     h('button',{type:'button',class:'t-mini','data-cid':'tasks.move.'+t.id+'.prev',disabled:!p,'aria-label':p?'Move '+t.title+' to '+p.label:'Already first',onclick:()=>send(M.MoveTask(d,t.id,p.id),moveFocus(t,-1))},'◀'),
@@ -134,7 +134,7 @@ function aStatus(list,placement,m,d){return h('div',{class:'a-tasks '+placement}
 function aChecklist(list,placement,m,d){return h('div',{class:'a-tasks '+placement},aHead(m),h('div',{class:'a-group'},list.map(t=>h('button',{type:'button',role:'checkbox',class:'a-task a-checkrow','aria-checked':String(t.status==='done'),'data-cid':'tasks.check.'+t.id,onclick:()=>send(M.CheckTask(d,t.id,t.status!=='done'),'tasks.check.'+t.id)},
  h('span',{class:'check'}),h('span',{class:'a-name'},t.title,t.status==='doing'&&h('small',{},'In progress'))))))}
 function aKanban(list,placement,m,d){return h('div',{class:'a-tasks a-kanban '+placement},aHead(m),h('div',{class:'a-lanes'},Fixture.statuses.map(s=>{const items=list.filter(t=>t.status===s.id)
- return h('section',{class:'a-lane','aria-label':s.label+', '+items.length+' tasks',...dropLane(s,d)},h('p',{class:'lane-title'},s.label,h('span',{},items.length)),
+ return h('div',{role:'group',class:'a-lane','aria-label':s.label+', '+items.length+' tasks',...dropLane(s,d)},h('p',{class:'lane-title'},s.label,h('span',{},items.length)),
   h('ul',{},items.map(t=>h('li',{class:'a-card','data-cid':'tasks.card.'+t.id,tabindex:'-1',...dragCard(t)},h('span',{},t.title),aMoveMenu(t,d)))),
   !items.length&&h('p',{class:'a-empty'},'Nothing here'))})))}
 function aMoveMenu(t,d){
@@ -151,13 +151,14 @@ const NARRATIVE={'venue.depot':'Cheapest to hire and the largest room. The stati
 function columnsView(lang,placement){const m=C(),rows=Fixture.venues.map(v=>rank(m.weight).find(r=>r.id===v.id)),sel=m.selected
  const open=!!ui.disclose['weights.'+lang]
  return P.frame(lang,{title:'Venues side by side',meta:'Read first, score second',cid:'comparison.columns',cls:'columns '+placement},[
-  h('div',{class:'cols'},rows.map(v=>h('section',{class:'col'+(v.id===sel?' selected':''),'aria-label':v.name},h('p',{class:'col-name'},v.name),h('p',{class:'col-text'},NARRATIVE[v.id]),
+  h('div',{class:'cols'},rows.map(v=>h('div',{role:'group',class:'col'+(v.id===sel?' selected':''),'aria-label':v.name},h('p',{class:'col-name'},v.name),h('p',{class:'col-text'},NARRATIVE[v.id]),
    P.kv(lang,[{k:'Capacity',v:v.capacity+' people'},{k:'Walk to station',v:v.walk+' min'},{k:'Score at ×'+m.weight,v:String(v.score)}]),
    P.button(lang,v.id===sel?'Selected':'Select '+v.name,()=>send(M.Select(v.id),'comparison.select.'+v.id),{cid:'comparison.select.'+v.id,small:true,label:(v.id===sel?'Selected: ':'Select ')+v.name})))),
   h('div',{class:'disclose'},h('button',{type:'button',class:'disclose-btn','aria-expanded':String(open),'data-cid':'comparison.weights',onclick:()=>{ui.disclose['weights.'+lang]=!open;render('comparison.weights')}},open?'Hide the weighting':'Show the weighting'),
    open&&h('div',{class:'disclose-body'},P.slider(lang,{...WEIGHT,cid:'comparison.weight',label:'Last train · importance',short:'Train',value:m.weight,format:v=>'×'+v,live:'×#',scale:['Equal to price','5× price'],ticks:[1,2,3,4,5].map(v=>({v,label:v}))})))])}
 
 // ---------- shared helpers for the new families ----------
+const short=iso=>{const d=new Date(iso+'T12:00:00Z');return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]}
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const days=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5)
 const pick=(c,inst)=>(id,cid)=>send(M.Pick(c.d,inst,id),cid)
@@ -280,14 +281,12 @@ function depItems(c){if(c.d==='concert')return ConcertData.deps.map(d=>({...d,st
  return HermesData.wps.map(w=>({id:w.id,title:w.title,dependsOn:w.dependsOn,status:w.status}))}
 function iDependencies(c){const {lang,m}=c,items=depItems(c),sel=m.sel.dependencies,by=id=>items.find(i=>i.id===id)
  const depth={},dep=i=>depth[i.id]??(depth[i.id]=i.dependsOn.length?1+Math.max(...i.dependsOn.map(x=>dep(by(x)))):0);items.forEach(dep)
- const cols=Math.max(...Object.values(depth))+1,rowsIn={},pos={};items.forEach(i=>{const d=depth[i.id];rowsIn[d]=(rowsIn[d]||0)+1;pos[i.id]={col:d,row:rowsIn[d]-1}})
- const maxRows=Math.max(...Object.values(rowsIn)),W=100/cols,bw=W*.78,bh=Math.min(14,70/maxRows),gy=(100-maxRows*bh)/(maxRows+1)
- const box=id=>({x:pos[id].col*W+(W-bw)/2,y:gy+pos[id].row*(bh+gy)})
- const it=by(sel)||items[0],waits=it.dependsOn.map(by),blocks=items.filter(i=>i.dependsOn.includes(it.id))
- const svg=s('svg',{viewBox:'0 0 100 100',class:'chart deps','aria-hidden':'true'},s('defs',{},s('marker',{id:'arrow-'+lang+c.d+c.placement,viewBox:'0 0 6 6',refX:5,refY:3,markerWidth:4,markerHeight:4,orient:'auto'},s('path',{d:'M0,0 L6,3 L0,6 z',class:'ch-arrow'}))),
-  items.flatMap(i=>i.dependsOn.map(d=>{const a=box(d),b=box(i.id);return s('line',{x1:a.x+bw,y1:a.y+bh/2,x2:b.x-1,y2:b.y+bh/2,class:'edge'+(i.id===it.id||d===it.id?' on':''),'marker-end':'url(#arrow-'+lang+c.d+c.placement+')'})})),
-  items.map(i=>{const b=box(i.id);return s('g',{class:'node st-'+i.status+(i.id===it.id?' sel':''),onclick:()=>send(M.Pick(c.d,'dependencies',i.id),'dependencies.pick.'+i.id)},s('rect',{x:b.x,y:b.y,width:bw,height:bh,rx:1.2}),s('text',{x:b.x+bw/2,y:b.y+bh/2+1.4,'text-anchor':'middle'},i.title.length>18?i.title.slice(0,17)+'…':i.title))}))
- return P.frame(lang,{title:'What must happen first',meta:cols+' stages',cid:'dependencies.chain'},[{screen:svg},
+ const it=by(sel)||items[0],ancestors=new Set(),walkUp=i=>i.dependsOn.forEach(x=>{ancestors.add(x);walkUp(by(x))}),descendants=new Set(),walkDown=id=>items.filter(i=>i.dependsOn.includes(id)).forEach(i=>{descendants.add(i.id);walkDown(i.id)});walkUp(it);walkDown(it.id)
+ const waits=it.dependsOn.map(by),blocks=items.filter(i=>i.dependsOn.includes(it.id)),stages=Math.max(...Object.values(depth))+1
+ const rel=i=>i.id===it.id?'sel':ancestors.has(i.id)?'pre':descendants.has(i.id)?'post':'far'
+ const flow=h('div',{class:'flow','aria-hidden':'true'},Array.from({length:stages},(_,k)=>h('div',{class:'flow-stage'},h('span',{class:'flow-k'},'Stage '+(k+1)),items.filter(i=>depth[i.id]===k).map(i=>h('div',{class:'flow-node st-'+i.status+' '+rel(i),onclick:()=>send(M.Pick(c.d,'dependencies',i.id),'dependencies.pick.'+i.id)},h('i',{class:'pip '+(statusTone[i.status]||'todo')}),h('span',{},i.title))))))
+ return P.frame(lang,{title:'What must happen first',meta:stages+' stages',cid:'dependencies.chain'},[{screen:flow},
+  h('p',{class:'summary-line'},'Selected: '+it.title+'. Highlighted before it: what it waits for. After it: what it holds up.'),
   h('div',{class:'split'},P.rows(lang,'Items',items.map(i=>({value:i.id,label:i.title,i})),it.id,pick(c,'dependencies'),'dependencies.pick',o=>[h('i',{class:'pip '+(statusTone[o.i.status]||'todo'),'aria-hidden':'true'}),h('span',{class:'row-title'},o.i.title),h('span',{class:'row-meta'},STATUS_TEXT[o.i.status])]),
    P.kv(lang,[{k:'Waits for',v:waits.length?waits.map(x=>x.title+' ('+STATUS_TEXT[x.status].toLowerCase()+')').join(', '):'Nothing'},{k:'Blocks',v:blocks.length?blocks.map(x=>x.title).join(', '):'Nothing'},it.status==='blocked'&&{k:'Blocked by',v:HermesData.wps.find(w=>w.id===it.id).blocker}].filter(Boolean)))])}
 
@@ -325,7 +324,7 @@ function iSchedule(c){const {lang,m}=c,items=schedItems(c),dated=items.filter(x=
  const label=x=>fmtDate(x.date)+(x.time?' '+x.time:'')
  const choose=pick(c,'schedule')
  if(c.rep==='agenda'){const months=[...new Set(dated.map(x=>x.date.slice(0,7)))]
-  return P.frame(lang,{title:'Agenda',meta:dated.length+' dated'+scen,cid:'schedule.agenda'},[h('div',{class:'agenda'},months.map(mo=>h('section',{'aria-label':MONTHS[+mo.slice(5)-1]+' '+mo.slice(0,4)},h('p',{class:'sub'},MONTHS[+mo.slice(5)-1]+' '+mo.slice(0,4)),
+  return P.frame(lang,{title:'Agenda',meta:dated.length+' dated'+scen,cid:'schedule.agenda'},[h('div',{class:'agenda'},months.map(mo=>h('div',{role:'group','aria-label':MONTHS[+mo.slice(5)-1]+' '+mo.slice(0,4)},h('p',{class:'sub'},MONTHS[+mo.slice(5)-1]+' '+mo.slice(0,4)),
    P.rows(lang,'Items in '+MONTHS[+mo.slice(5)-1],dated.filter(x=>x.date.startsWith(mo)).map(x=>({value:x.id,label:x.title,x})),sel,choose,'schedule.pick',o=>[h('span',{class:'row-num'},label(o.x)),h('span',{class:'row-title'},o.x.title),o.x.base&&o.x.base!==o.x.date?h('span',{class:'row-meta'},'was '+fmtDate(o.x.base)):h('span',{class:'row-meta'},STATUS_TEXT[o.x.status]||'')])))),undatedNote])}
  if(c.rep==='milestones'){const ms=dated.filter(x=>x.kind!=='task')
   if(c.placement==='inline')return h('div',{class:'inline-lead lang-'+lc(lang)},h('ol',{class:'ms-inline'},ms.map(x=>h('li',{class:x.status==='done'?'done':''},h('b',{},fmtDate(x.date)),' '+x.title))))
@@ -369,11 +368,11 @@ function iTrend(c){const {lang,m}=c,D=(c.d==='concert'?ConcertData:HermesData).t
  const svg=s('svg',{viewBox:'0 0 100 100',class:'chart trend','aria-hidden':'true'},s('line',{x1:10,y1:86,x2:96,y2:86,class:'ch-axis'}),
   segs.map(sg=>s('polyline',{points:sg.map(p=>X(p.date)+','+Y(p.value)).join(' '),class:'ch-line'})),
   pts.filter(p=>p.prior!=null).map(p=>[s('line',{x1:X(p.date),y1:Y(p.prior),x2:X(p.date),y2:Y(p.value),class:'prior-link'}),s('circle',{cx:X(p.date),cy:Y(p.prior),r:1.8,class:'ghost'})]),
-  pts.map(p=>s('g',{class:'dot'+(p.id===sel?' sel':'')+(p.value==null?' gap':''),onclick:()=>send(M.Pick(c.d,'trend',p.id),'trend.pick.'+p.id)},p.value==null?[s('line',{x1:X(p.date),y1:20,x2:X(p.date),y2:86,class:'gapline'}),s('text',{x:X(p.date),y:17,'text-anchor':'middle'},'?')]:s('circle',{cx:X(p.date),cy:Y(p.value),r:p.id===sel?2.8:2}),
-   s('text',{x:X(p.date),y:95,'text-anchor':'middle',class:'ch-label'},fmtDate(p.date)),p.event&&s('text',{x:X(p.date),y:Y(p.value)-5,'text-anchor':'middle',class:'ch-event'},p.event))))
+  pts.map((p,i)=>s('g',{class:'dot'+(p.id===sel?' sel':'')+(p.value==null?' gap':''),onclick:()=>send(M.Pick(c.d,'trend',p.id),'trend.pick.'+p.id)},p.value==null?[s('line',{x1:X(p.date),y1:20,x2:X(p.date),y2:86,class:'gapline'}),s('text',{x:X(p.date),y:17,'text-anchor':'middle'},'?')]:s('circle',{cx:X(p.date),cy:Y(p.value),r:p.id===sel?2.8:2}),
+   (c.placement==='full'||i%2===0||i===pts.length-1)&&s('text',{x:X(p.date),y:95,'text-anchor':'middle',class:'ch-label'},short(p.date)),p.event&&s('text',{x:X(p.date),y:Y(p.value)-5,'text-anchor':'middle',class:'ch-event'},p.event))))
  const p=pts.find(x=>x.id===sel)||pts[pts.length-1]
  return P.frame(lang,{title:D.label,meta:fmtDate(t0)+' – '+fmtDate(pts[pts.length-1].date),cid:'trend.line'},[{screen:svg},
-  P.seg(lang,'Date',pts.map(x=>({value:x.id,label:fmtDate(x.date),aria:fmtDate(x.date)+': '+(x.value==null?'unknown':x.value)})),p.id,pick(c,'trend'),'trend.pick'),
+  P.seg(lang,'Date',pts.map(x=>({value:x.id,label:short(x.date),aria:fmtDate(x.date)+': '+(x.value==null?'unknown':x.value)})),p.id,pick(c,'trend'),'trend.pick'),
   P.kv(lang,[{k:fmtDate(p.date),v:p.value==null?null:String(p.value)},p.prior!=null&&{k:'Prior value',v:String(p.prior)},(p.note||p.event)&&{k:'Note',v:p.note||p.event}].filter(Boolean))])}
 
 // ---------- Scenario · Simulation ----------
@@ -393,10 +392,10 @@ function iScenario(c){const {lang,m}=c;if(c.d!=='hermes')return P.note(lang,Cata
 // ---------- Weight sweep · Sensitivity ----------
 function iSweep(c){const {lang,m}=c;if(c.d!=='concert')return P.note(lang,Catalogue.UNSUPPORTED_DOMAIN_NOTE)
  const lo=0.5,hi=5,steps=90,bands=[];for(let i=0;i<steps;i++){const w=lo+(hi-lo)*(i+.5)/steps,l=leaderAt(w);if(bands.length&&bands[bands.length-1].id===l.id)bands[bands.length-1].to=i+1;else bands.push({id:l.id,name:l.name,from:i,to:i+1})}
- const tips=bands.slice(1).map(b=>+(lo+(hi-lo)*b.from/steps).toFixed(2)),X=w=>4+(w-lo)/(hi-lo)*92
+ const tips=bands.slice(1).map(b=>{let a=lo+(hi-lo)*(b.from-1)/steps,z=lo+(hi-lo)*b.from/steps;const L=leaderAt(a).id;for(let k=0;k<30;k++){const mid=(a+z)/2;if(leaderAt(mid).id===L)a=mid;else z=mid}return +z.toFixed(2)}),X=w=>4+(w-lo)/(hi-lo)*92
  if(c.placement==='inline')return h('div',{class:'inline-lead lang-'+lc(lang)},h('p',{},'Depot leads below ×'+tips[0]+', River only between ×'+tips[0]+' and ×'+tips[1]+', and Hall from ×'+tips[1]+'. You are at ×'+m.weight+'.'))
- const svg=s('svg',{viewBox:'0 0 100 34',class:'chart sweep','aria-hidden':'true'},bands.map(b=>s('g',{class:'band v-'+b.id.split('.')[1]},s('rect',{x:4+92*b.from/steps,y:6,width:92*(b.to-b.from)/steps,height:12}),(b.to-b.from)/steps>.08&&s('text',{x:4+92*(b.from+b.to)/2/steps,y:14,'text-anchor':'middle'},b.name))),
-  tips.map(t=>[s('line',{x1:X(t),y1:3,x2:X(t),y2:21,class:'tip'}),s('text',{x:X(t),y:27,'text-anchor':'middle',class:'ch-label'},'×'+t)]),
+ const svg=s('svg',{viewBox:'0 -2 100 36',class:'chart sweep','aria-hidden':'true'},bands.map(b=>s('g',{class:'band v-'+b.id.split('.')[1]},s('rect',{x:4+92*b.from/steps,y:6,width:92*(b.to-b.from)/steps,height:12}),(b.to-b.from)/steps>.08&&s('text',{x:4+92*(b.from+b.to)/2/steps,y:14,'text-anchor':'middle'},b.name))),
+  tips.map((t,i)=>[s('line',{x1:X(t),y1:i%2?6:3,x2:X(t),y2:i%2?24:18,class:'tip'}),s('text',{x:X(t)+(i%2?1:-1),y:i%2?29:2.5,'text-anchor':i%2?'start':'end',class:'ch-label'},'×'+t)]),
   s('path',{d:'M'+X(m.weight)+' 21 l-2 4 h4z',class:'now'}),s('text',{x:X(m.weight),y:32,'text-anchor':'middle',class:'ch-label now-label'},'now ×'+m.weight))
  return P.frame(lang,{title:'What would reverse the result?',meta:'Leader across weights',cid:'sweep.strip'},[{screen:svg},
   h('p',{class:'summary-line'},'The leader changes at ×'+tips[0]+' and ×'+tips[1]+'. Above ×'+tips[1]+' Hall stays ahead up to ×5.'),
