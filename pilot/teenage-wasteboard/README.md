@@ -10,6 +10,10 @@ Start with a conversation. Let the right instrument appear when it becomes usefu
 
 Begin with a question and finish with a working project. The conversation keeps its place in the centre. The left side remembers the work. The right side holds the instruments for exploring it. Keep the original reading measure, generous empty space, restrained colour, small legends, faders, segment scores, dot display and optional sound. Let the eye follow each answer onto the board.
 
+## Beyond milestone 01 (concept scope)
+
+[Contextual workspaces](CONTEXTUAL-WORKSPACES.md) and [#29](https://github.com/blackmath88/blackboard-nextgenui/issues/29) describe selectable daily, knowledge, project, Blackboard and method-specific HERMES / PRINCE2 surfaces, shared role-aware work and the paired HTML study in Wasteland. This is a design extension, not a change to milestone 01 acceptance or a claim of implemented collaboration.
+
 ## What counts as working
 
 The whole journey is the target. The [matrix proof](https://github.com/blackmath88/blackboard-nextgenui/tree/68db2bfe76995725d17dcbe317c1ca181a2702ce/research/surround-16/matrix-proof) is a starting point. Keep the reference immutable. Its Git blob is bc6717730b9edcff9d96654a7ce85c0deff0035b. Reuse CSS, build native DOM and SVG, never mount the original as an iframe or execute its script.
