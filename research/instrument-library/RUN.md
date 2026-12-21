@@ -26,16 +26,16 @@ main merged an alternative Studio 02 (PR #45, preview `studio-02b`) that rewrite
 - [x] 04 Adaptation Lab: three conditions, proposals, pin, undo, stale, trial log (first pass)
 - [x] 05 all 18 families working (21 instruments, 357 views render without errors), compositions, mixed languages
 - [x] Feedback upgrade (section, family, pattern, policy, scenario …), 01.1/02 migration kept
-- [ ] Browser tests for HTML 03 journeys, visual review pass, mobile pass
+- [x] Browser tests for HTML 03 journeys (tests/studio.cjs), catalogue sweep (tests/sweep.cjs), visual pass at 390/1440
 - [ ] Full checks, Firefox/WebKit attempt, screenshots, deploy studio-02, PR update
 
 ## Last passing checkpoint
 
-HTML 03 wiring · check.cjs (HTML 02 regression, 128 layouts) and tests/logic.cjs pass.
+`node check-all.cjs` passes on Chromium: logic, HTML 02 regression (128 layouts), HTML 03 journeys, sweep (868 views, axe).
 
 ## Next task
 
-Write browser tests for HTML 03 (destinations, both journeys, Lab, mixed languages, feedback context), then visual review at 390/1440.
+Firefox/WebKit attempt, second visual pass (Atlas, Patterns, Coverage, Lab at 390), docs, deploy studio-02, PR.
 
 ## Known problems
 

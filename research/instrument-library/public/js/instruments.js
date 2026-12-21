@@ -384,7 +384,7 @@ function iScenario(c){const {lang,m}=c;if(c.d!=='hermes')return P.note(lang,Cata
    s('rect',{x:X(bb.start),y:y+1,width:X(bb.end)-X(bb.start),height:6,class:'base',rx:.8}),s('rect',{x:X(sp.start),y:y+2.2,width:X(sp.end)-X(sp.start),height:3.6,class:'scen'+(sp.end!==bb.end?' moved':''),rx:.6}))}))
  const fmt=v=>'+'+v+' weeks'
  return P.frame(lang,{title:'Migration delay',meta:m.delay?'Scenario · baseline unchanged':'Baseline',cid:'scenario.delay'},[
-  P.slider(lang,{cid:'scenario.delay',label:'Extra weeks for data migration',short:'Delay',value:m.delay,min:0,max:12,step:1,format:fmt,scale:['Baseline','+12 weeks'],ticks:[0,4,8,12].map(v=>({v,label:'+'+v})),onCommit:(v,cid)=>send(M.SetDelay(v),cid)}),
+  P.slider(lang,{cid:'scenario.weeks',label:'Extra weeks for data migration',short:'Delay',value:m.delay,min:0,max:12,step:1,format:fmt,scale:['Baseline','+12 weeks'],ticks:[0,4,8,12].map(v=>({v,label:'+'+v})),onCommit:(v,cid)=>send(M.SetDelay(v),cid)}),
   {screen:svg},h('div',{class:'readouts'},P.readout(lang,fmtDate(b.goLive),'baseline go-live'),P.readout(lang,fmtDate(p.goLive),'scenario go-live',{warn:p.overrunWeeks>0}),P.readout(lang,p.overrunWeeks?p.overrunWeeks+' w':'0','past the deadline',{warn:p.overrunWeeks>0})),
   h('div',{class:'row-actions'},P.button(lang,'Reset to baseline',()=>send(M.SetDelay(0),'scenario.reset'),{cid:'scenario.reset',disabled:!m.delay}),P.button(lang,'Show 14-week estimate',()=>send(M.SetDelay(8),'scenario.fourteen'),{cid:'scenario.fourteen',disabled:m.delay===8})),
   P.note(lang,'A scenario is an assumption you own. The baseline plan never changes and nothing is committed.')])}
@@ -413,7 +413,7 @@ function iDecisions(c){const {lang,m}=c
  return P.frame(lang,{title:'Decisions',meta:ds.filter(d=>d.status==='open').length+' open',cid:'decisions.record'},[
   ...ds.filter(d=>d.status==='recorded').map(d=>h('div',{class:'decision'},P.tag(lang,'done','Recorded'),h('p',{class:'dec-title'},d.title+(d.chosen?': '+d.chosen:'')),h('p',{class:'dec-meta'},d.by+' · '+d.when+' · '+(d.sourceTurn?'turn '+d.sourceTurn.slice(1):d.source)))),
   open&&h('div',{class:'decision open'},P.tag(lang,'doing','Open'),h('p',{class:'dec-title'},open.title),P.seg(lang,'Option',open.options.map(o=>({value:o,label:o})),pickv||null,(v,cid)=>{ui.disclose['dec.'+lang]=v;render(cid)},'decisions.option'),
-   h('div',{class:'row-actions'},P.button(lang,'Record decision',()=>send(M.Decide(open.id,pickv),'decisions.record'),{cid:'decisions.record',primary:true,disabled:!pickv})),P.note(lang,'Recording is your action. The assistant can explain the options but cannot record one.'))])}
+   h('div',{class:'row-actions'},P.button(lang,'Record decision',()=>send(M.Decide(open.id,pickv),'decisions.commit'),{cid:'decisions.commit',primary:true,disabled:!pickv})),P.note(lang,'Recording is your action. The assistant can explain the options but cannot record one.'))])}
 
 // ---------- Evidence · Argumentation ----------
 function iEvidence(c){const {lang,m}=c,D=c.d==='concert'?ConcertData:HermesData,f=ui.disclose['ev.'+c.d+lang]||'all',claims=D.claims.filter(x=>f==='all'||x.stance===f),sel=m.sel.evidence,cl=D.claims.find(x=>x.id===sel)||D.claims[0]
