@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instrument Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body class="basics">
+<a class="skip" href="#app">Skip to the specimen</a>
+<header class="chrome">
+ <a class="brand" href="#index" data-route-link><span class="logo" aria-hidden="true"></span>Blackboard</a>
+ <small class="crumb">Instrument Studio <span aria-hidden="true">/</span> HTML 02 · concert-01 · local simulation</small>
+ <button id="copy" type="button" class="basic-button primary">Copy feedback</button>
+</header>
+<div id="app" tabindex="-1"></div>
+<section class="review-wrap" aria-labelledby="review-title">
+ <div class="review-head"><h2 id="review-title">Review notes</h2><p>One note per field. Fields are separate for each language and view. Pick a control to point at it. Keep a note to add a second observation of the same component in another state.</p></div>
+ <div id="review"></div>
+</section>
+<footer class="foot"><small id="status" role="status"></small><button id="clear" type="button" class="basic-button secondary small">Clear all notes</button></footer>
+<div id="announce" class="sr" aria-live="polite"></div>
+<dialog id="manual" aria-labelledby="manual-title"><h2 id="manual-title">Copy manually</h2><p>Clipboard access failed. Select all and copy.</p><label class="sr" for="packet">Feedback packet</label><textarea readonly rows="12" id="packet"></textarea><button id="close" type="button" class="basic-button secondary">Close</button></dialog>
+<script src="fixture.js"></script>
+<script src="studio.js"></script>
+</body></html>
