@@ -2,7 +2,7 @@
 
 [Concept](CONCEPT.md) · [Long-running mission](AGENT.md) · [Research #44](https://github.com/blackmath88/blackboard-nextgenui/issues/44)
 
-HTML 02 at `5252413` is the baseline. Phases 03–05 are the agreed HTML direction. These are targets, not claims about the current preview.
+HTML 02 at `5252413` is the baseline. Phases 03–05 are built in HTML 03 on this branch (see RUN.md and Coverage in the Studio). Human review is pending, so the status is built, not accepted.
 
 ## 01 · HTML review loop (done)
 
@@ -18,7 +18,7 @@ Keep both note fields. Extend the reference with representation, placement, comp
 
 HTML 02 status: nine cells, six representations and three placements are browsable. Shared state, task IDs, drafts, decision snapshots and source links survive language and view changes. Notes carry control targets and multiple observations. Open after review: whether Apple should keep the side sheet on desktop, whether Teenage needs sound or a power-on, and which Basic controls need clearer labels. See README and EFFECT-UI.md.
 
-## 03 · Reconcile the catalogue and make it navigable
+## 03 · Reconcile the catalogue and make it navigable (built in HTML 03)
 
 Build the six linked destinations below from shared data. Keep Library the default. Let people move from a question to a live example to Surround and back without losing their place. Keep the research controls outside the conversation. Preserve all HTML 02 routes and unsupported-placement explanations.
 
@@ -33,13 +33,13 @@ Build the six linked destinations below from shared data. Keep Library the defau
 
 Start with the current nine cells. Reconcile the seven documented gaps plus partial Network and Correlation. Prove the new catalogue with Entity, Hierarchy and Evolution before expanding it. Add the fictional handover fixture now. Run a reference-integrity test and show unresolved mappings explicitly.
 
-## 04 · Adaptation Lab
+## 04 · Adaptation Lab (built in HTML 03)
 
 Replay the same seeded events with resets between conditions. A is manual, B automatically applies eligible reversible layout changes, C proposes disruptive changes. All honour pins, preserve work and require explicit commitment for decisions. Use a correct suggestion and a plausible wrong suggestion in each comparable trial. Include a topic change, a pinned comparison, an edited task, a rejected proposal and a stale proposal.
 
 Expose a small “Why this view?” explanation tied to the trigger and evidence. Make layout history inspectable. Use one announcement per meaningful change. Preserve selection, focus and source turn on return. Record local trial observations separately from design comments. Compare completion, errors, time to recover the prior view, incorrect suggestions caught, and a short explanation in the person's own words. Counterbalance order in human sessions. A scripted replay tests mechanics only. Do not report user trust or infer success from acceptance alone.
 
-## 05 · Complete the HTML study
+## 05 · Complete the HTML study (built in HTML 03)
 
 Cover each family with at least one working example. Reuse instruments and data. These are proposed examples, not new canonical pattern numbers.
 
@@ -67,6 +67,8 @@ Cover each family with at least one working example. Reuse instruments and data.
 Apply the three languages to each supported instrument. Reuse simple controls where their behaviour is identical. Give each family at least one meaningful interaction and a legible fallback. Keep one source for dates, IDs, evidence and calculations. Label all synthetic facts, keep undated work visible and never manufacture missing values. Support mixed languages per instrument in Compositions after the single-language paths work. Keep the same task ID and conversation across the switch.
 
 Exit when a reviewer can complete both journeys in [AGENT.md](AGENT.md), see evidence for every working example, export feedback and return to a stable preview. Record any shortfall explicitly. Preserve outstanding human review questions.
+
+HTML 03 status: all 18 families have a working instrument (21 instruments, 357 specimen views across both fixtures and three languages). Both journeys and the three adaptation conditions are covered by tests/studio.cjs. Shortfalls: the Lab replays one seeded concert trial (no HERMES trial yet); a second set of unfamiliar questions exists only as the fallback and prose cases in script.js; pattern demos for 1 and 20–24 use language fonts but not full language styling; the sensitivity view is one-dimensional.
 
 ## 06–08 · Later, outside this HTML mission
 

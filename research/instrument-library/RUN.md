@@ -27,7 +27,8 @@ main merged an alternative Studio 02 (PR #45, preview `studio-02b`) that rewrite
 - [x] 05 all 18 families working (21 instruments, 357 views render without errors), compositions, mixed languages
 - [x] Feedback upgrade (section, family, pattern, policy, scenario …), 01.1/02 migration kept
 - [x] Browser tests for HTML 03 journeys (tests/studio.cjs), catalogue sweep (tests/sweep.cjs), visual pass at 390/1440
-- [ ] Full checks, Firefox/WebKit attempt, screenshots, deploy studio-02, PR update
+- [x] Firefox and WebKit: journeys and sweep pass (Firefox also with axe)
+- [ ] Deploy studio-02, verify live, screenshots, PR update
 
 ## Last passing checkpoint
 
@@ -35,8 +36,10 @@ main merged an alternative Studio 02 (PR #45, preview `studio-02b`) that rewrite
 
 ## Next task
 
-Firefox/WebKit attempt, second visual pass (Atlas, Patterns, Coverage, Lab at 390), docs, deploy studio-02, PR.
+Deploy studio-02, verify live, capture screenshots, update PR #42.
 
 ## Known problems
 
-None recorded yet.
+- WebKit throttles history.pushState beyond 100 calls per 10 s, so the sweep sets the route directly; URL routing is covered by the journeys.
+- axe cannot resolve backgrounds behind SVG text; chart labels are excluded from axe and checked by a direct contrast test instead.
+- The Lab has one seeded concert trial; a HERMES trial is not built.

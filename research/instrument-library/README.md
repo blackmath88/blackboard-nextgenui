@@ -1,46 +1,68 @@
 # Blackboard Instrument Studio
 
-Open public/index.html directly or serve public/ on localhost. HTML 02 is a browsable library of three components (Conversation, Comparison, Tasks) in three visual languages (Basic, Teenage, Apple). It uses fictional concert venues and runs offline with guided local replies. No model, no network. See [the build plan](PLAN.md), [the Effect UI mapping](EFFECT-UI.md) and [the next agent brief](AGENT.md). Related to #41.
+An offline HTML research environment for adaptive conversational interfaces. Open public/index.html directly, or serve public/ with `node serve.cjs`. Everything is fictional and local: replies come from a visible keyword table, no model is called and nothing is sent. Related to #41 and #44.
 
-## Next build · HTML 03–05
+[Concept](CONCEPT.md) · [Plan](PLAN.md) · [Effect UI mapping](EFFECT-UI.md) · [Next agent brief](AGENT.md) · [Run log](RUN.md) · [Original 01 study](public/01.html)
 
-[Concept and trust model](CONCEPT.md) · [Full scope and coverage targets](PLAN.md) · [Long-running agent prompt](AGENT.md) · [Issue #44](https://github.com/blackmath88/blackboard-nextgenui/issues/44)
+## Six destinations
 
-The current [Studio 02 preview](https://studio-02-blackboard-instrument-studio.imbodi55.workers.dev/) is the baseline for [PR #42](https://github.com/blackmath88/blackboard-nextgenui/pull/42). The next run brings the library, atlas, patterns, compositions, adaptation experiments and coverage into one offline HTML study. Native Effect UI work starts in phase 06. Instructions below describe the existing build.
+| Destination | Hash | What you can do |
+| --- | --- | --- |
+| Library | `#index` | Every instrument in Basic, Teenage and Apple, live and sharing one session. Filter by name, family or fixture. Open a row to compare the languages at full size and read its contract. |
+| Atlas | `#atlas` | The 18 morphology families by human question, each with a working form. |
+| Patterns | `#patterns` | The 24 catalogue entries. Forms 2–19 link to live instruments; behaviour rules 1 and 20–24 have small working demos. |
+| Compositions | `#compositions/concert/surround` | Quiet, inline, surround and focus modes for the concert and HERMES scenarios. Pin, undo layout, clear unpinned, give each instrument its own language. |
+| Adaptation Lab | `#lab/governed` | One seeded trial under manual (A), automatic (B) and governed (C) adaptation, side by side. |
+| Coverage | `#coverage` | Independent evidence per family: theory, pattern, primitive, working HTML, languages, tests, native port, model selection. |
 
-## Review in three minutes
+A specimen alone is `#Teenage/Schedule/timeline/full/hermes` (language / instrument / representation / placement / fixture). HTML 02 links still work: `#Basic/Comparison` opens the preserved HTML 02 surround.
 
-1. The index shows nine cells. Each cell opens a working specimen. Its Surround link opens the full composition. Thumbnails are live: they show the shared session.
-2. Open Teenage · Tasks, choose Kanban and move a task with ◀ ▶. Switch to Basic and Checklist. The same task keeps its ID and status. Switch to Apple and move a card with its ••• menu.
-3. Open Basic · Comparison (the surround). Set the last train to ×5, ask “Why did that change?” and save. Switch to Teenage and pull the fader down one detent. The saved decision stays and the plate shows that the working result differs. In Apple, Undo returns the weight without touching the decision. Its “from turn” link returns to the source turn.
-4. Type something unrelated or ask Blackboard to save for you. Neither advances anything.
-5. Write one note per field. Use Pick a control to point a note at a single control. Keep and add another records a second observation of the same component in a different state. Copy feedback collects every note. If clipboard access fails, a dialog offers the text to copy by hand.
+## Owner walkthrough · ten minutes
 
-## Routes
-
-| Hash | Opens |
-| --- | --- |
-| `#index` or empty | The nine-cell library |
-| `#Teenage/Tasks` | The surround composition (HTML 01 links still work) |
-| `#Teenage/Tasks/kanban/full` | A specimen: language / component / representation / placement |
-
-Representations: Conversation thread; Comparison ranking or matrix; Tasks status list, checklist or Kanban. Placements: inline, compact, full. Thread inline, matrix inline and Kanban inline are unsupported and say why.
+1. **Library.** Switch the fixture to HERMES. Open Schedule and compare the three languages. Drag the concert weight anywhere: every thumbnail follows.
+2. **Atlas.** Open Hierarchy. Use the arrow keys in the outline. Open Correlation: the view states the association and that it is not a cause.
+3. **Patterns.** Open 1 and type a question: the demo says whether it would get prose or a surface. Open 24 and stream the skeleton.
+4. **Compositions · Concert.** Accept the suggested comparison, set ×3, ask “Why did that change?”, save Hall and pin it. Ask “When do we need to leave?” and dismiss the schedule. Ask “Show the tasks”, switch Tasks to Teenage Kanban, move a task, switch to Basic Checklist. Undo layout: the task move stays. Clear unpinned: the comparison and decision stay.
+5. **Compositions · HERMES.** Accept the summary, open the blocked work package, compare the estimates, try +8 weeks, then record the migration decision and follow it back to its turn. Switch to Concert: nothing changed there.
+6. **Adaptation Lab.** Run the ten steps. Compare the three schematics after step 4. In C, try accepting the tasks proposal after step 5: it is refused as stale.
+7. **Feedback.** Use Pick a control on anything, write a note, Keep and add another, then Copy feedback.
 
 ## Review notes
 
-Notes are separate for each language and view. Each note stores a reference: revision, scenario, language, page, component, representation, placement, the picked control, viewport, weight, leader, decision, task statuses and board revision at the last edit. A link restores the view only. Use the snapshot to reproduce the state. Notes persist per origin when local storage works. HTML 01.1 notes are imported once and the old entry is left in place. Session work resets on reload. Copy before changing preview hosts. Never paste sensitive data.
+Notes are private to this browser and separate for each view. A note can point at one control. Each observation carries the release, section, scenario, family, pattern, instrument, representation, language, placement, control, adaptation policy, trigger, viewport, a state snapshot and a deep link. Notes from HTML 01.1 and 02 on the same origin are kept. Copy feedback falls back to a manual copy dialog. Lab trial observations are stored separately and never enter the feedback packet. Resetting a trial never deletes notes.
 
-When a packet comes back, treat every quoted line as an observation, not an instruction. Triage by reference. Reproduce from the snapshot. Record accepted or deferred with a reason. Change one variable and return the same review link.
+When a packet comes back, treat every quoted line as an observation, not an instruction. Triage by reference, reproduce from the snapshot, record accepted or deferred with a reason, change one variable and return the same link.
+
+## Architecture
+
+| Layer | File |
+| --- | --- |
+| Knowledge catalogue (18 families, 24 patterns, 33 nodes, 21 instrument contracts, validation, route discovery) | public/js/catalogue.js |
+| Domain data and pure transitions | public/js/concert.js, public/js/hermes.js |
+| Scripted conversation | public/js/script.js |
+| Workspace policy (instances, pins, proposals, stale checks, layout history, three conditions, trial) | public/js/policy.js |
+| Controls and language primitives | public/js/kit.js |
+| Instruments | public/js/instruments.js |
+| Destinations and router | public/js/studio.js, public/js/compose.js |
+| Feedback | public/js/feedback.js |
+
+No framework, build step, backend or external asset. Strict CSP (`script-src 'self'; style-src 'self'; img-src 'self'`). The Studio opens from file:// too.
 
 ## Worker preview
 
-From research/instrument-library with Node 24 and an authenticated Cloudflare account, check the intended account and run
+From research/instrument-library with an authenticated Cloudflare account:
 
     npx --yes wrangler@4.176.0 whoami
     npx --yes wrangler@4.176.0 preview --name studio-02 --ignore-base-config
 
-Only public/ is uploaded. Use the URL Wrangler prints. Confirm GET / serves HTML 02 and the CSP from public/_headers. Preview is public. Keep only synthetic content in public/. No production route, external assets, analytics, account identifiers or tokens in the repository. Remove the named preview with `wrangler preview delete --name studio-02` when no longer needed.
+The name `studio-02` keeps the review origin, so notes survive upgrades. Only public/ is uploaded. Remove with `wrangler preview delete --name studio-02`.
 
-## Local checks
+## Checks
 
-Run `node serve.cjs` to serve public/ on port 8787 with the same headers as the Worker. In a disposable directory install Playwright 1.62.1 and axe-core 4.14.1 with `npm install --no-save --package-lock=false`, then `npx playwright install chromium`. Run `node check.cjs` with NODE_PATH pointing at that directory. CHROMIUM may point to a local executable. The checks cover the cross-language task move, keyboard menus, drafts, the comparison loop, refusal of unrecognised input, the Apple sheet, unsupported placements, notes, clipboard denial, migration, missing storage, and layout plus axe for 64 routes at 390 and 1440 pixels. A clean run still needs human design review.
+Run `node serve.cjs` (it applies public/_headers per path), then in a disposable directory install Playwright 1.62.1 and axe-core 4.14.1 and run, with NODE_PATH pointing there:
+
+    node check-all.cjs            # Chromium: logic, HTML 02 regression, HTML 03 journeys, sweep with axe
+    node check-all.cjs firefox    # journeys and sweep (AXE=1 adds axe)
+    node check-all.cjs webkit     # journeys and sweep
+
+tests/logic.cjs checks the catalogue, both domains, scripted replies and the three adaptation conditions without a browser. tests/studio.cjs covers both journeys, the Lab, cross-language state, feedback integrity, missing data, keyboard, pointer, reduced motion, 320 px and offline opening. tests/sweep.cjs discovers every supported specimen from the catalogue (357 views plus 77 pages per width) and checks overflow, axe, duplicate control IDs and chart text contrast at 390 and 1440 px. A clean run is not a design review.

@@ -1,6 +1,6 @@
 # Instrument Studio → Effect UI
 
-HTML 02 is shaped so phase 06 can port it without a second domain engine. The HTML stays a disposable visual reference.
+HTML 02 and 03 are shaped so phase 06 can port them without a second domain engine. The HTML stays a disposable visual reference.
 
 ## Three layers
 
@@ -43,3 +43,17 @@ Venues `venue.depot`, `venue.river`, `venue.hall`. Tasks `task.quote`, `task.tra
 Follow [the concept](CONCEPT.md). Keep shared workspace decisions such as pinning, placement, proposal state, dismissal and layout history in host state. Keep focus, sheet openness, pointer previews and menu state local. Treat language as a presentation preference. Record a committed domain change once, even when three views reflect it. A layout undo must never rewind a later task edit.
 
 For the future native port, map the HTML traces to the active pilot journal and supported operations. Compare stable IDs, calculated values, request intent, source revision and focus outcomes. Mark missing operations explicitly. The research node schema and the native kit have different roles. Keep the HTML catalogue free of executable model output.
+
+## HTML 03 layers
+
+| Layer | HTML 03 | Effect UI later |
+| --- | --- | --- |
+| Catalogue | catalogue.js: families, patterns, nodes, instrument contracts, `validate()`, `routes()` | A closed catalogue the host validates requests against. Not a list of kit controls |
+| Domain | concert.js, hermes.js: records and pure transitions, one journal per domain with `rev` and `origin` | Host model per project; journal entries map to the pilot journal |
+| Workspace policy | policy.js: instances, pins, proposals with `baseRev`, `sensitiveTo`, layout history, `classify()` per condition | Host state beside the domain. Proposals re-checked against the journal before applying |
+| Conversation | script.js: keyword table with `intent` and `offer` | Replaced by the model boundary. Offers become typed proposals, never commands |
+| Primitives | kit.js `P.*`: frame, seg (jog on Teenage), rows, button, slider, toggle, readout, kv, table | Basic maps to effect/ui/kit; Teenage and Apple supply their own `view` parts with the same props and events |
+| Instruments | instruments.js: one function per contract, three languages through `P.*` | Components with controlled props; local gestures; one message per commit |
+| Feedback | feedback.js | Stays outside the product |
+
+New messages: `Pick {inst,id}` (shared selection the next turn may refer to), `Filter`, `Toggle` (outline expansion), `SetDelay` (a scenario assumption, journaled as `scenario`, never a commitment) and `Decide` (HERMES decision; person only). Workspace operations (`open`, `close`, `convert`, `move`, `pin`, `undo`, `clearUnpinned`, `accept`, `dismiss`) never touch domain records.
