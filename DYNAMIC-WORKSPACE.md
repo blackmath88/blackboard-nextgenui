@@ -1,6 +1,8 @@
 # Mission 01C · Make the board listen both ways
 
-## Claude Code launch prompt
+> **Historical mission brief.** Start current work from `main`. See the [current workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) and the [integration record](docs/consolidation/02/REPORT.md). The branch names below describe the original dispatch.
+
+## Original Claude Code launch prompt
 
 Read VISION.md first. Build the dynamic conversation experience in Teenage Wasteboard. Use up to four hours, finish early if verified, and reserve the final 30 minutes for evidence. Prioritize one working unscripted loop over new modules, new research pages or a redesign of the catalogue.
 

@@ -1,6 +1,7 @@
 // The 6000-byte packet, late in a journey: what the assistant can see, and that the user is told what it could not.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { guided } from './support.ts'
 import * as B from '../src/bridge/engine.ts'
 import * as A from '../src/workspace/actions.ts'
 import { derive } from '../src/workspace/derive.ts'
@@ -11,7 +12,7 @@ import type { Entry } from '../src/workspace/journal.ts'
 const x = experienceById('project-discovery')
 const long = () => {
   let j: ReadonlyArray<Entry> = []
-  const ask = (q: string) => { const r = A.ask(x, j, q, [])!; j = [...j, r.entry]; j = [...j, A.reply(j, r.request.requestId, replayRespond(r.request))] }
+  const ask = (q: string) => { const r = A.ask(x, j, q, [])!; j = [...j, r.entry]; j = [...j, A.reply(j, r.request.requestId, replayRespond(guided(r.request)))] }
   const opt = (label: string) => B.options(derive(x, j).state).find((o) => o.label === label)!.id
   j = [...j, A.human(j, 'comparison', { kind: 'select', entity: opt('Partner with makerspace') })]
   for (const q of ['What are our options?', 'What speaks against the makerspace partnership?', 'Turn this into a project plan', 'Help me compare the approaches', 'What speaks against Postpone?', 'Summarise for management']) ask(q)

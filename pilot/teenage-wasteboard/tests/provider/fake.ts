@@ -53,7 +53,7 @@ export const startProxy = async (o: { upstream: string; budgetPath?: string; cap
     ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}),
     env: o.env ?? { MISTRAL_API_KEY: FAKE_KEY },
     log: (l: string) => logs.push(l),
-    adapterOptions: { mistral: { baseUrl: o.upstream }, 'openai-compat': { baseUrl: o.upstream } },
+    adapterOptions: { mistral: { baseUrl: o.upstream }, 'openai-compat': { baseUrl: o.upstream }, morrow: { baseUrl: o.upstream.replace(/\/v1$/, '') } },
   })
   const port = await proxy.listen()
   const base = `http://127.0.0.1:${port}`

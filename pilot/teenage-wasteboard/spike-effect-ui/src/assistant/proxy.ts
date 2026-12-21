@@ -6,6 +6,7 @@
 // `{ board: raw }` with no workspace channel, so the host turns the views the model placed into mount *proposals*
 // (src/workspace/derive.ts) — validated like any other proposal. Nothing from the model is patched or repaired.
 import { Effect, Layer } from 'effect'
+import { isOpenRequest } from '../open/protocol.ts'
 import { Assistant, AssistantError, type AssistantFailure } from './Assistant.ts'
 
 const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost):[0-9]{1,5}$/
@@ -28,15 +29,17 @@ export const proxyLayer = (o: ProxyOptions) => Layer.succeed(Assistant)({
   label: `live · ${o.provider}/${o.model}`,
   respond: (req) => {
     if (!LOOPBACK.test(o.origin)) return Effect.fail(new AssistantError({ failure: 'config', message: 'the proxy must be on a loopback origin' }))
-    const url = `${o.origin}/reply?provider=${encodeURIComponent(o.provider)}&model=${encodeURIComponent(o.model)}`
+    // Open sessions use the proxy's /open route (open protocol, own prompt and schema); the reply is the raw object.
+    const open = isOpenRequest(req)
+    const url = `${o.origin}/${open ? 'open' : 'reply'}?provider=${encodeURIComponent(o.provider)}&model=${encodeURIComponent(o.model)}`
     return Effect.tryPromise({
       try: async (signal) => {
-        const res = await (o.fetch ?? fetch)(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req.packet), signal })
+        const res = await (o.fetch ?? fetch)(url, { method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json' }, body: JSON.stringify(open ? req : req.packet), signal })
         let body: unknown = null
         try { body = await res.json() } catch { body = null }
         return unwrap(res.status, body)
       },
       catch: (e) => new AssistantError({ failure: 'unavailable', message: e instanceof Error ? e.message.slice(0, 200) : 'network error' }),
-    }).pipe(Effect.flatMap((r) => (r.ok ? Effect.succeed({ board: r.raw }) : Effect.fail(new AssistantError({ failure: r.failure, message: r.message })))))
+    }).pipe(Effect.flatMap((r) => (r.ok ? Effect.succeed(open ? r.raw : { board: r.raw }) : Effect.fail(new AssistantError({ failure: r.failure, message: r.message })))))
   },
 })

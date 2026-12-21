@@ -1,6 +1,6 @@
 # Teenage Wasteboard · composable workspace (Effect UI)
 
-**[Product vision](../../../VISION.md) · [Current implementation brief](../../../DYNAMIC-WORKSPACE.md) · [Effect UI workspace PR](https://github.com/blackmath88/blackboard-nextgenui/pull/35)**
+**[Product vision](../../../VISION.md) · [Consolidation record](../../../docs/consolidation/02/REPORT.md)**
 
 Start with a conversation. Let the right instrument appear when it becomes useful. Move a control and ask “Why did that change?” The answer should reflect the edit. Close the instrument and keep the decision. This two-way interaction is the product goal. Guided replay is one test of it.
 
@@ -9,8 +9,7 @@ experimental preview). A conversation and a catalogue of instruments (comparison
 evidence, tasks, summary, activity) compose around one decision. Instruments join and leave as the activity
 changes. **Accepted state lives in one record, never in the instruments.**
 
-Original Mission 01 status: **built**. The original run had no axe scan or independent reviewer verdict.
-Everything runs offline with a deterministic replay assistant. No live model was called.
+The default route opens an empty conversation using offline rules. Guided replay lives under **Examples**. Open sessions support comparisons, stated plans, tasks, decisions, evidence and revision-aware context. See [01C findings](research/01c/FINDINGS-01C.md) and [01D findings](research/01d/FINDINGS-01D.md) for the original evidence, including the unrun live-model column.
 
 ## Run it
 
@@ -24,20 +23,18 @@ npm ci --ignore-scripts && npm --prefix spike-effect-ui ci --ignore-scripts
 npm --prefix spike-effect-ui run dev
 ```
 
-That serves the app on a loopback port only: http://127.0.0.1:4342/. There is no tailnet preview, because this
-mission found no authorized preview infrastructure to use.
+Open [the workspace on loopback](http://127.0.0.1:4342/).
 
 ```bash
 npm --prefix spike-effect-ui run check
 ```
 
-`check` runs typechecking for source and tests, the workspace suite (`tests/*.test.ts`) and a production build.
-
-For an offline browser regression, install Python Playwright and its Chromium browser in an isolated environment. After the build, run `python spike-effect-ui/tests/browser.py` from the parent. Set `CHROMIUM` to a local browser executable if needed. The test uses fresh browser contexts, writes synthetic captures under `judge/workspace/` and compares two manual timeline edits with identical follow-ups.
+`check` typechecks source and tests, runs the workspace test suite and builds for production. After the build, the guided browser regression runs from the parent directory with `python spike-effect-ui/tests/browser.py` in a dedicated Playwright environment.
 
 | URL | What |
 |---|---|
-| `/` or `?experience=technology-selection` | Workspace A: choose a learning platform |
+| `/` | **Open conversation**: empty, instruments emerge from what you say (offline rule-based provider) |
+| `?experience=technology-selection` | Guided example A: choose a learning platform (replay) |
 | `?experience=event-planning` | Workspace B: repair café festival (weights fixed by the committee) |
 | `?experience=project-discovery` | Workspace C: library tool lending (evidence-led; nothing auto-applies) |
 | `?app=comparison&experience=…` | The comparison as a standalone app over **the same saved record** |
@@ -46,11 +43,34 @@ For an offline browser regression, install Python Playwright and its Chromium br
 | `&assistant=fault:<kind>` | A controlled failure (see below) |
 | `&scale=1..6` | Open a scale on an in-memory copy (your saved record is untouched) |
 
-The record is saved per experience in `localStorage`. **Reset** in the footer clears it after a confirm.
+The record is saved per experience in `localStorage`. **New conversation…** clears the open session after confirmation.
 
-## What to try first
+## Open conversation
 
-1. Open `/` and pick **Help me choose a learning platform**. The comparison joins on the right. The answer shows the
+Open `/`. Nothing is preloaded. Try this, in your own words if you like (the rules match families of phrasing, not
+these sentences):
+
+1. *We have three places for a neighbourhood concert. Can we talk it through?* It asks which places. No instrument
+   appears yet.
+2. Name them, then say what matters (*the last train matters more than price*). The comparison emerges on the right,
+   and **Established** appears on the left. The weight it suggests waits for your click.
+3. Rate each place by pressing the segments, or say *Harbour Hall is great for the last train*. Ratings from
+   your words carry your quote. Only a single clearly stated rating for a named cell in the current turn applies automatically. Other readings wait for confirmation.
+4. Drag a weight. Nothing is sent while you drag. On release, a chip appears above the composer:
+   `WEIGHT LAST TRAIN ×1 → ×3 · SENT WITH YOUR NEXT MESSAGE`. Press the chip to withhold it. Later requests leave out current board and plan projections and interaction snapshots at and after the withheld edit. The local journal keeps all accepted work.
+5. Ask *Why did that one move up?* The answer names the change, the before and after ranks and scores, and the
+   ratings that caused it. These are the engine's numbers, recorded when you moved the fader. Change a different
+   weight, ask again, and you get a different answer. If nothing moved, it says so.
+6. *Let's just talk for a moment.* Unpinned instruments recede. Established keeps the record and offers
+   **Bring back comparison**. *Bring back the comparison* restores it with the same state. Pin it first, and it stays.
+7. Close an instrument yourself and it won't be re-placed on an unrelated turn, only when you ask for it.
+   **New conversation…** is the only delete, and it asks first.
+
+Live models use the same protocol through the proxy's `/open` route (see [Commissioning](#commissioning-a-live-model)).
+
+## What to try first (guided example A)
+
+1. Open **Examples → Guided · Technology selection** and pick **Help me choose a learning platform**. The comparison joins on the right. The answer shows the
    proposal `add comparison … applied`, because this experience lets layout proposals apply by policy.
 2. Click **Lumen**, then ask **Include the consequences for our timeline**.
 3. Ask **What happens if we prioritise teaching?** It proposes `set TEACH to 3` and **waits**: scenario changes never
@@ -60,7 +80,7 @@ The record is saved per experience in `localStorage`. **Reset** in the footer cl
 5. Ask **Remove the planning tools and return to our discussion**, then **Apply all**. You are back to the
    conversation alone. Reopen any instrument from **Add module**: every decision is still there.
 6. Reload the page. Everything comes back by replay.
-7. Open **Comparison app** in the top bar. It is the same selection and the same weights, with no conversation and no
+7. Open **Comparison app** from the examples menu. It is the same selection and the same weights, with no conversation and no
    assistant. Change a weight there, then go back to the workspace.
 8. Try `?assistant=fault:forged-op`, `fault:escalate` and `fault:hang`. For `hang`, close the conversation while it
    waits.
@@ -97,35 +117,24 @@ The record is saved per experience in `localStorage`. **Reset** in the footer cl
 ### Assistant service (Section 5)
 
 `src/assistant/Assistant.ts` is one `Context.Service`. The workspace never knows which implementation answers, and
-the footer always says which one does.
+the workspace header identifies the active adapter.
 
 | Implementation | Selected by | What it is |
 |---|---|---|
-| `replay` (default) | nothing | The engine's existing template provider for the board, plus keyword intents for workspace proposals (`replay.ts`). It reads only the request and is labelled `replay` everywhere. **Not a model.** |
+| `rules` (open default) | `/` | Local interpretation with a bounded vocabulary. The [independent 01D judgement](research/eval-01d/JUDGED-RULE.md) recorded 15 of 170 unseen goal expectations. |
+| `replay` (guided default) | Choose a guided example | The engine's existing template provider for the board, plus keyword intents for workspace proposals (`replay.ts`). It reads only the request and is labelled `replay` everywhere. **Not a model.** |
 | `fault:<kind>` | `?assistant=fault:…` | `unavailable`, `timeout`, `budget`, `malformed`, `stale-board`, `stale-layout`, `forged-op`, `escalate`, `wrong-request`, `slow` (2.5 s) and `hang` (`faults.ts`). |
-| `live` | `?assistant=live&provider=<adapter>&model=<model>` | Posts the engine packet to the pilot's existing loopback proxy (`../proxy/server.mjs`). The proxy speaks the existing board contract; the views a model places become *mount proposals*, validated like any other. |
+| `live` | `?assistant=live&provider=<adapter>&model=<model>` | Uses the [loopback proxy](../proxy/server.mjs) and an explicitly configured server-side adapter. |
 
 #### Commissioning a live model
 
-This mission did not commission one. No key was read, no paid request was sent, and the proxy was not started. A
-check found no local model endpoint on 127.0.0.1:11434. To commission one, the owner would:
+The [proxy](../proxy/server.mjs) serves `/open` for open sessions and `/reply` for guided sessions. It binds to loopback and checks the request Host and Origin. An operator can configure `MORROW_URL` to an approved governed origin and provide `MORROW_SERVICE_TOKEN` in the proxy process environment. Start the proxy with `node proxy/server.mjs` from the parent directory. Its `/health` endpoint reports adapter readiness. The workspace selects it with `?assistant=live&provider=morrow&model=<model>`.
 
-1. Choose an adapter and set its environment in the shell that runs the proxy.
-   - **Local model (Ollama or LM Studio), no key, no cost:** set `OPENAI_COMPAT_URL`, for example
-     `http://127.0.0.1:11434/v1`.
-   - **Paid provider:** set `MISTRAL_API_KEY` or `OPENAI_COMPAT_API_KEY`, following `../proxy/credentials.mjs`.
-     These count against the owner's budget.
-2. Run `node proxy/server.mjs` from `pilot/teenage-wasteboard/`. It binds port 4350 on loopback and refuses other
-   Host headers. `GET /health` shows which adapters are ready without revealing values.
-3. Open `?assistant=live&provider=openai-compat&model=<name>`. Add `&proxy=http://127.0.0.1:<port>` if the proxy
-   runs on a different port.
-
-What has been tested is the contract: envelope unwrapping, the error mapping and the mount-proposal path. It has not
-been tested against a real model, so model compliance with the workspace channel is unknown.
+The Morrow tests use a fake loopback upstream. They exercise configuration, the governed request, policy refusals, synthetic-response refusal and provider failures. Real-model adaptation remains unverified. Use synthetic fixtures.
 
 ### Proposals (Section 9)
 
-The model can propose `mount`, `unmount`, `present`, `adjust`, `select` and `review`, and nothing else
+A guided reply can propose `mount`, `unmount`, `present`, `adjust`, `select` and `review`
 (`src/assistant/contract.ts`). Decoding is strict: an extra key such as `grant` or `script` refuses the whole reply.
 
 `validate.ts` checks each operation in this order: stale basis (layout revision at send = claimed = now), then
@@ -184,7 +193,7 @@ src/modules/<8 modules>/    each a self-contained Effect UI component with its s
 src/apps/ComparisonApp.ts   standalone host (scales 01 and 06)
 src/research/               Matrix, Scales, levels.ts (sub-module pieces, honestly marked shared/duplicated/missing)
 research/eval-weighting/    Section 12 architecture evaluation (own tests; see its RESULTS.md)
-tests/                      workspace tests (see FINDINGS.md for the original coverage)
+tests/                      61 tests (see FINDINGS.md for what each group proves)
 shots/                      screenshots of the offline journey (desktop @2x, mobile)
 ```
 

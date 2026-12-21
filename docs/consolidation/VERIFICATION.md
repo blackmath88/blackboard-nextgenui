@@ -1,5 +1,7 @@
 # Verification record · 19 December 2026
 
+> **Historical proposal checkpoint.** See [Consolidation 02](02/REPORT.md) for the current implementation and branch record.
+
 ## What was exercised
 
 The candidate was assembled with `git merge-tree --write-tree` and disposable parent objects, in [operator order](CLEANUP-PLAN.md), starting at `2439850a44b14ca2cf67f418326e01519b95ec27`. All five changes combined without a conflict. No remote merge occurred.
