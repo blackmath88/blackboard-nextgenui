@@ -50,3 +50,22 @@ The current language list, layout assumptions and renderers are distributed acro
 Run existing regressions plus the supported Neutral routes at 320, 390 and 1440px. Inspect zoom, keyboard, focus return, touch targets, text contrast, unknown values, long labels, clipboard failure and reduced motion. Check a real phone when available. Record engines tested and any gaps. Preserve same-state captures with and without inspection controls.
 
 In short paired sessions alternate which language appears first. Before clicking, ask the reviewer to name the current leader, the saved choice and the next available action. Ask them to recover a source, explain the ranking change and spot the unresolved estimate. Record wrong answers, missed actions, time to find evidence and quoted observations. If a cleaner layout hides uncertainty or makes recovery harder, revise it. A screenshot or test pass cannot establish human preference.
+
+## HTML study 01 · implementation and sources
+
+The Library puts Neutral directly after Basic. Basic remains the kit reference and startup fallback. Neutral is the first custom option for Conversation, Comparison, Tasks and Evidence. Compare a row at #library/comparison, open #Neutral/Comparison for the concert workspace, switch to Reading mode, or inspect #Neutral/Evidence/inspector/full/hermes. This pass does not offer Neutral in the larger governed composition or Lab. Missing specimens are marked explicitly.
+
+The implementation reuses the HTML controls and state transitions. It adds a scoped stylesheet, an answer-first text treatment, optional calculation and event detail, a quiet saved state, and a reading mode for the concert surround. No React dependency, vendor assets or copied application code. See [neutral.js](public/js/neutral.js) and [neutral.css](public/neutral.css).
+
+### How to write a design note
+
+Use “Why this design?” below a review field. Pick a control first for its ID. The builder writes the decision, the alternative or failure it addresses, what survives a switch and one thing to test. Add an authoritative link with the specific idea it informs. Describe project choices as hypotheses. Do not attribute local values, such as font sizes, to another product. Keep essential information in the component itself. Links open only on request. The field and Copy feedback still work offline.
+
+| Reference | What we used | What remains our decision |
+| --- | --- | --- |
+| [OpenAI UI guidelines](https://developers.openai.com/plugins/concepts/ui-guidelines) and [Apps SDK UI source](https://github.com/openai/apps-sdk-ui) | Compact in-conversation UI and familiar control anatomy | Emphasis on the opening sentence, control density and typography |
+| [Claude Artifacts](https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them) | Open the work beside its source conversation | Keep one editable record across the study languages |
+| [GOV.UK Details](https://design-system.service.gov.uk/components/details/) | Disclose occasional detail while preserving primary facts | Hide event IDs and the formula, retain score, draft context and saved state |
+| [W3C modal pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) | Focus containment, Escape and return to the invoking control | Write feedback moves directly to that field by explicit request |
+
+Run tests/neutral.cjs with the same Node environment and local server as check.cjs. It exercises shared state, target selection, dialog focus, draft preservation and axe at 320, 390 and 1440px. The current language is a design study awaiting human feedback.
