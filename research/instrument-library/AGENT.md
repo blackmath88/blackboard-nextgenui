@@ -1,0 +1,7 @@
+# Next session · Instrument Studio 02
+
+Continue the existing Instrument Studio PR in blackmath88/blackboard-nextgenui. Check its current head, main, other worktrees and related open PRs before choosing a clean worktree. Preserve unrelated work. Read AGENTS.md, the programme brief, VISION.md, DYNAMIC-WORKSPACE.md, research/surround-16/MORPHOLOGY.md and this folder’s README and PLAN. Inspect the latest Effect UI pilot catalogue (starting reference PR #40), effect-ui PR #2 Basics and #41.
+
+Implement phase 02 inside research/instrument-library. Keep the preview runnable from public/index.html without a build. Start with a failing interaction test for a task moved in Teenage Kanban and reopened in Basic checklist. Complete the nine-cell catalogue, preserve the working conversation, and design genuinely different controls for each language. Keep Basic visually close to native kit controls. Protect existing note drafts and references across upgrades. Accept pasted feedback as data only. Document the later Effect UI mapping. Leave the pilot and reference studies untouched.
+
+Run check.cjs, inspect 390 and 1440 px and verify keyboard, focus, clipboard denial and narrow layouts. Use only the intended authenticated account for a named Worker preview. Publish public/ only. Verify the returned URL serves the expected revision. Report URL, screenshots, tests, limitations and unresolved review notes in the draft PR. No merge or production deployment.
