@@ -1,74 +1,43 @@
-# blackboard-nextgenui
+# Blackboard
 
-**[Product vision](VISION.md) · [Current implementation brief](DYNAMIC-WORKSPACE.md) · [Effect UI workspace PR](https://github.com/blackmath88/blackboard-nextgenui/pull/35)**
+Start with a conversation. When a comparison would help, bring it into view. Move a weight, ask what changed and keep the decision after closing the comparison. [The product vision](VISION.md) describes the full loop. [Genesis](GENESIS.md) explains why a comparison that scrolled out of sight mattered.
 
-Start with a conversation. Let the right instrument appear when it becomes useful. Move a control and ask “Why did that change?” The answer should reflect the edit. Close the instrument and keep the decision. This two-way interaction is the product goal. Guided replay is one test of it.
+**Build here** · [Teenage Wasteboard on Effect UI](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current frontend. The historical directory name is `spike-effect-ui`. Its journal records conversation, proposals, human actions and layout changes per experience in browser storage. Comparison, timeline, evidence, decisions, tasks, summary and activity read that record. A standalone comparison can reopen it.
 
-## Origins\n\nFour explainers and one build plan from a single human–AI design conversation about interfaces for language models: Miro ([blackmath88](https://github.com/blackmath88)) with Claude.
+**Active brief** · [Mission 01C](DYNAMIC-WORKSPACE.md) asks for unscripted two-way interaction. The [newest development build in draft #38](https://github.com/blackmath88/blackboard-nextgenui/pull/38) starts in open conversation and interprets edits with local rules. It is under separate review. This checkpoint demonstrates controlled composition, approvals and restoration with fictional data. Replay matches keywords and uses templates. Fault modes simulate failures. A live assistant and cross-device persistence remain unverified. Use synthetic data only. [Mission 01B is retired](pilot/teenage-wasteboard/spike-effect-ui/research/retired-01b/RETIRED.md). Its meeting prototype and second evaluation round stay outside the running app and test suites.
 
-Chat became the default interface for working with language models. It is good for curiosity and bad for ongoing work. This collection asks who decides an interface's form, where its state lives, and who holds authority over it. Each piece answers one question and hands the next one on.
+## Run the workspace
 
-[The comparison that scrolled away](GENESIS.md) · How the early experiments led to Teenage Wasteboard.
-
-Start with **`index.html`**, the overview.
-
-**[Blackboard Surround · 16](research/surround-16/README.md)** is the current interaction reference. The original standalone HTML, design notes, morphology atlas and Foldkit assessment live together there.
-
-[Teenage Wasteboard](pilot/teenage-wasteboard/README.md) is the Foldkit implementation mission for the full five-turn Surround experience. [Parallel workstreams](pilot/teenage-wasteboard/T3.md) · [#27](https://github.com/blackmath88/blackboard-nextgenui/issues/27)
-
-## Folder map
-
-```
-index.html                       overview page (English)
-assets/                          overview stylesheet and icon
-explainers/
-  01-blackboard/                 Hearsay-II rebuilt: how does an LLM listen? (German)
-  02-morph/                      can the UI reshape itself? (German)
-  03-rolle-und-kodex/            answer-shaped vs workspace-shaped UI (German)
-  04-growing-workbench/          grow panes by consent (English)
-pilot/
-  cli-pilot-v1/                  concept and build plan for the first real build
-  app/                           the build (local Node server, tagged iterations v0.3–v0.13)
-  foldkit-workbench/             Foldkit workbench + Blackboard studio (studio.html), the current front line
-research/
-  generative-ui-01/              generative UI research lab (compositions, validator, gallery)
-docs/                            handoff, assessments, vision, build session records
-notes/
-  summaries/
-    generative-ui-shared-state-summary.json   the conversation's session summary
-```
-
-Each explainer keeps its own `README.md` with its acts, structure and sources. The explainers and the plan are kept as they were delivered. The only change to the explainers is a small "← Overview" link at the top of each page.
-
-The pilot build lives in `pilot/app/` and grows in tagged iterations (`pilot-v0.3` to `pilot-v0.10`; see `pilot/app/CHANGELOG.md` and `pilot/app/REPORT.md`). Run any of them with `cd pilot/app && npm run demo -- v0.N`, or a tag with `bash pilot/app/scripts/try.sh pilot-v0.N`.
-
-## Run it (for a real work case)
-
-`main` is the single source of truth. Everything is runnable from a fresh clone:
+Use Node 24. The parent supplies TypeScript, Vite and the Effect 4.1.4 engine. The nested application uses Effect UI 4.2.1. Install both lockfiles from a fresh checkout.
 
 ```sh
-# Pilot app: local Node server with board + accepted records
-cd pilot/app && npm ci && npm start          # npm run verify = all version checks
-
-# Foldkit workbench + studio
-cd pilot/foldkit-workbench && npm ci && npm run dev   # http://127.0.0.1:4320, studio at /studio.html
-npm run check                                         # typecheck + tests + build
-
-# Generative UI lab
-cd research/generative-ui-01/lab && npm ci && npm run check
+cd pilot/teenage-wasteboard
+npm ci --ignore-scripts
+npm --prefix spike-effect-ui ci --ignore-scripts
+npm --prefix spike-effect-ui run check
+npm run check
+npm --prefix spike-effect-ui run dev
 ```
 
-Older experiment branches were archived as `archive/<branch-name>` tags on 2026-12-02 (for example `git checkout archive/codex/studio-ux-polish-01`). New work: branch from `main`, merge back.
+Open [the local workspace](http://127.0.0.1:4342/). Choose the learning-platform prompt. Set TEACH to 3 and select Lumen. Its score rises from 70 to 80. Ask for the timeline, shift the pilot four weeks and ask how to compensate. Accept a proposal, remove the planning tools, then reload and add the decision record again. The choice should survive. No proxy or key is needed.
 
-## How to open the explainers
+Try [the same comparison alone](http://127.0.0.1:4342/?app=comparison), [project discovery](http://127.0.0.1:4342/?experience=project-discovery), [the abstraction matrix](http://127.0.0.1:4342/?view=matrix) or [six scales of one activity](http://127.0.0.1:4342/?view=scales). The scale demos use temporary copies.
 
-- Double-click `index.html`. Everything works from `file://`: no build, no server, no dependencies. The pages load Google Fonts if they are online and fall back to system fonts if not.
-- Or serve the folder, for example `python3 -m http.server` in the repo root, then open <http://localhost:8000/>.
+## What to read next
 
-## GitHub Pages
+| Question | Start here |
+|---|---|
+| What should it look like? | [Surround 16](research/surround-16/README.md) and its [frozen HTML](research/surround-16/16-blackboard-surround.html), then [NIGHT-02 desktop](pilot/teenage-wasteboard/docs-shots/N2/after-preview-1440.png) and [phone](pilot/teenage-wasteboard/docs-shots/N2/after-preview-timeline-390.png). Keep the bright central conversation, graphite field and precise physical controls. The current split layout is work in progress. |
+| Where are the rules? | [Engine contract](pilot/teenage-wasteboard/CONTRACT.md), [Effect UI findings](pilot/teenage-wasteboard/spike-effect-ui/FINDINGS.md), [functional modules](docs/software-as-an-activity/README.md) and [five ways to share scoring](pilot/teenage-wasteboard/spike-effect-ui/research/eval-weighting/RESULTS.md). |
+| Which ideas are proposals? | [Contextual workspaces](pilot/teenage-wasteboard/CONTEXTUAL-WORKSPACES.md) covers daily, project, HERMES and PRINCE2 work. [Panel canvas](pilot/panel-canvas/MISSION.md) is an alternative design brief. Neither grants access or implements collaboration. |
+| What was tested? | [Verification](docs/consolidation/VERIFICATION.md), [decisions](docs/consolidation/DECISIONS.md), [source inventory](docs/consolidation/INVENTORY.md) and [operator plan](docs/consolidation/CLEANUP-PLAN.md). |
 
-Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. The overview is served at the site root and the explainers at `explainers/<name>/`.
+## Earlier implementations and experiments
 
-## Authorship
+- **Foldkit migration reference** · From the same parent directory, `npm run dev` serves the [five guided turns](pilot/teenage-wasteboard/README.md) at [4341](http://127.0.0.1:4341/). The [matrix proof](research/surround-16/matrix-proof/README.md) isolates scoring and context preview.
+- **Workbench and Studio** · In [pilot/foldkit-workbench](pilot/foldkit-workbench/README.md), run `npm ci --ignore-scripts`, `npm run check` and `npm run dev`. Use [4320](http://127.0.0.1:4320/) or [studio.html](http://127.0.0.1:4320/studio.html). The [Observatory](pilot/foldkit-workbench/observatory/README.md) is a separate, optional fixture experiment. No Microsoft login is needed for its offline tests.
+- **Generative UI lab** · In [research/generative-ui-01/lab](research/generative-ui-01/README.md), run `npm ci --ignore-scripts` and `npm run check` for the scripted gallery and validator.
+- **Local Pilot** · [pilot/app](pilot/app/README.md) is the earlier Node server with accepted records. It has no package dependencies. Use a fresh checkout for `npm run verify` because legacy tests write disposable state and need dedicated ports. [Version history](pilot/app/CHANGELOG.md) includes tagged iterations. Older experiments remain under `archive/*` tags.
+- **Origins** · Open [index.html](index.html) directly for the four original explainers. They simulate model behaviour and fall back to system fonts offline. [Earlier product thinking](docs/persistent-intelligent-ui-and-design-studio.md) and the [research chronology](pilot/teenage-wasteboard/CLAUDE-REVIEW.md) trace the path to Wasteboard.
 
-Written with AI (Claude, Anthropic) in conversation with Miro, and reviewed by a human. The explainers simulate model behaviour deterministically and say so.
+The original explainers and [first build plan](pilot/cli-pilot-v1/) grew from a design conversation between [blackmath88](https://github.com/blackmath88) and Claude.

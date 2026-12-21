@@ -122,7 +122,8 @@ check "/stats in the server prints exactly the lines of npm run stats (same dir,
 check "the live server_start counts as a restart: '4 server starts (3 restarts)', nothing lost" "$(echo "$WEB" | grep -q '4 server starts (3 restarts)' && echo "$WEB" | grep -q 'nothing lost' && echo true)"
 for id in m-f002 m-f010 m-f014; do post metric "{\"event\":\"index_jump\",\"target\":\"$id\"}" > /dev/null; done
 check "three index jumps now -> usefulness PASS (3 in this session)" "$(statlines | grep -q '^usefulness  PASS ' && statlines | grep -q 'most in one session: 3' && echo true)"
-cp $C/modules.json $T/mods.json; sed -i '' 's/"consentId": "c-f03"/"consentId": "c-hand"/' $C/modules.json
+cp "$C/modules.json" "$T/mods.json"
+sed 's/"consentId": "c-f03"/"consentId": "c-hand"/' "$T/mods.json" > "$C/modules.json"
 check "a hand-written answer in modules.json -> consent NOT YET, 'pane index ... no consent event (file edit)'" "$(statlines | grep -q '^consent     NOT YET' && statlines | grep -q 'pane index is shown with answer "yes" that has no consent event (file edit)' && echo true)"
 cp $T/mods.json $C/modules.json
 check "signal counts the hand-made decision of dec-8 as 'decided by file edit'" "$(statlines | grep -q '1 decided by file edit' && echo true)"

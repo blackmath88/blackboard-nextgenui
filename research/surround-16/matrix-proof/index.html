@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Surround · Comparison study</title>
+    <!-- reference -->
+    <style>
+      html,
+      body {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+      }
+      .study {
+        --chat: clamp(600px, 48vw, 780px);
+        height: 100vh;
+        min-height: 630px;
+        position: relative;
+      }
+      .study > .legend {
+        position: absolute;
+        top: 20px;
+        left: 22px;
+        color: #ccc;
+      }
+      .study .chat {
+        top: 58px;
+      }
+      .study .po {
+        z-index: 6;
+        top: 58px;
+        width: calc((100% - var(--chat)) / 2 - 50px);
+        right: 22px;
+        height: calc((100% - 80px) * 0.56 - 7px);
+        min-height: 320px;
+        --c: var(--navy);
+      }
+      .study .hf:focus-within {
+        outline: 2px solid #2f6fe4;
+        outline-offset: 2px;
+      }
+      .study .hf input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+      }
+      .study .thread {
+        padding: 32px;
+      }
+      .study .shdr {
+        grid-template-columns: 1fr;
+      }
+      .study .slip {
+        padding: 14px;
+        color: var(--tx2);
+      }
+      .study .dock {
+        padding-bottom: 22px;
+      }
+      .study .from {
+        text-decoration: none;
+        display: grid;
+        align-items: center;
+      }
+      .study #live {
+        padding: 12px 0;
+        min-height: 58px;
+        font-size: 13px;
+        color: var(--tx2);
+      }
+      .study .chat .btn {
+        color: var(--ink);
+      }
+      .study .mini {
+        color: var(--ink);
+      }
+      .study .po .why {
+        visibility: hidden;
+      }
+      .study .po.flip .why {
+        visibility: visible;
+      }
+      @media (max-width: 1399px) {
+        .study {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          padding: 20px 10px;
+          min-width: 320px;
+          height: auto;
+          align-items: center;
+        }
+        .study > .legend,
+        .study .chat,
+        .study .po {
+          z-index: 6;
+          position: relative;
+          inset: auto;
+          transform: none;
+          width: min(100%, 640px);
+        }
+        .study .chat {
+          height: auto;
+        }
+        .study .po {
+          z-index: 6;
+          height: 340px;
+          order: 1;
+        }
+        .study .chat {
+          order: 2;
+        }
+        .study .thread {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 370px) {
+        .study .face {
+          padding-inline: 6px;
+        }
+        .study .mrow,
+        .study .mhead {
+          grid-template-columns: 12px 1fr repeat(4, 28px) 32px;
+          gap: 3px;
+          padding-inline: 4px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .study * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-depth="layered">
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
