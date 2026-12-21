@@ -598,7 +598,7 @@ function conversation(lang, place, m, ctx) {
   const turn = t => {
     const who = t.role === 'user' ? 'You' : t.role === 'assistant' ? 'Blackboard' : 'Board'
     return h('li', { key: t.id, class: 'turn ' + t.role, 'data-role': t.role, 'data-turn': t.id, tabindex: ids ? '-1' : null, 'aria-label': `${who}, ${t.id}` },
-      t.role === 'event' ? h('p', { class: 'event' }, h('span', { class: 'event-tag' }, lang === 'Teenage' ? 'EVENT' : 'Board'), t.text) : [
+      t.role === 'event' ? h('p', { class: 'event-line' }, h('span', { class: 'event-tag' }, lang === 'Teenage' ? 'EVENT' : 'Board'), t.text) : [
         h('span', { class: 'who' }, who, h('span', { class: 'tid' }, t.id)),
         h('p', { class: 'text' }, t.text),
         (t.attach || []).map(a => h('div', { key: a, class: 'attach' }, a === 'comparison' ? comparison(lang, 'inline', m, { ...ctx, turn: t.id }) : tasks(lang, 'list', 'inline', m, { ...ctx, turn: t.id }))),

@@ -115,7 +115,7 @@ dialog textarea{width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px
 .turn .attach{margin-top:10px}
 .turn.flash{animation:flash 1.2s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 4px #ffd96a}100%{box-shadow:0 0 0 4px transparent}}
-.event{font-size:13px;display:flex;gap:8px;align-items:baseline}
+.event-line{font-size:13px;display:flex;gap:8px;align-items:baseline}
 .event-tag{font:11px ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em}
 .dock{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .projection{font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
@@ -188,7 +188,7 @@ dialog textarea{width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px
 .conv-basic .c-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
 .conv-basic .c-head h2{font-size:18px;font-weight:550;letter-spacing:-.03em}
 .conv-basic .turn.user .text{background:var(--soft);padding:10px 14px;border-radius:12px}
-.conv-basic .event{color:var(--muted);border-left:2px solid var(--accent);padding-left:10px}
+.conv-basic .event-line{color:var(--muted);border-left:2px solid var(--accent);padding-left:10px}
 .conv-basic .projection{color:var(--accent)}.conv-basic .proj-label{color:var(--muted)}
 .conv-basic .chip{background:#fff;border:1px solid var(--line);border-radius:8px}
 .conv-basic .chip:hover{background:var(--soft)}
@@ -278,7 +278,7 @@ dialog textarea{width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px
 .t-glass{font:600 13px var(--mono);letter-spacing:.18em;color:var(--glass);background:var(--display);padding:6px 10px;border-radius:4px;box-shadow:var(--recess-deep)}
 .conv-teenage .who{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em}
 .conv-teenage .turn.user .text{background:#f0f1f2;padding:10px 14px;border-radius:14px}
-.conv-teenage .event{font:12px var(--mono);color:var(--ink-2);background:#f0f1f2;border-radius:6px;padding:6px 10px}
+.conv-teenage .event-line{font:12px var(--mono);color:var(--ink-2);background:#f0f1f2;border-radius:6px;padding:6px 10px}
 .conv-teenage .event-tag{color:#a2401f;font-weight:700}
 .conv-teenage .projection{font:12px var(--mono);color:var(--ink)}.conv-teenage .proj-label{color:var(--ink-2)}
 .conv-teenage .chip{background:#fff;border:1px solid #d6d9dc;border-radius:16px;font-family:var(--sans)}
@@ -370,7 +370,7 @@ dialog textarea{width:100%;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px
 .conv-apple .tid{display:none}
 .conv-apple .turn.user .who{display:none}
 .conv-apple .turn.user .text{background:var(--blue);color:#fff;border-radius:20px 20px 6px 20px;padding:10px 16px}
-.conv-apple .event{color:var(--muted);justify-content:center;text-align:center;font-size:14px}
+.conv-apple .event-line{color:var(--muted);justify-content:center;text-align:center;font-size:14px}
 .conv-apple .event-tag{display:none}
 .conv-apple .dock{position:sticky;bottom:0;z-index:2;padding:16px 0 12px;background:linear-gradient(rgb(246 245 241/0),#f6f5f1 36px)}
 .conv-apple .turn{scroll-margin-bottom:260px}
