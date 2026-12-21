@@ -30,7 +30,7 @@ function renderReview(){
   const keepBtn=h('button',{type:'button',class:'basic-button secondary small',disabled:!item,onclick:()=>{const it=activeItem(slot);if(!it)return;it.kept=true;save();delete fb.target[slot];delete fb.targetCtx[slot];renderReview();$('#note-'+part).focus();status('Observation kept. Write a second one for the same component in a different state.')}},'Keep and add another')
   return h('div',{class:'note','data-part-note':part},h('label',{for:'note-'+part},label),
    h('div',{class:'target',id:'target-'+part},targetLine(slot,part)),area,
-   h('div',{class:'note-tools'},h('button',{type:'button',class:'basic-button quiet small','aria-pressed':String(fb.pick===slot),onclick:()=>startPick(slot,part)},fb.pick===slot?'Picking… press Escape to cancel':'Pick a control'),keepBtn),
+   h('div',{class:'note-tools'},h('button',{type:'button',class:'basic-button quiet small','aria-pressed':String(fb.pick===slot),onclick:()=>startPick(slot,part)},fb.pick===slot?'Picking… press Escape to cancel':'Pick a control'),keepBtn,designButton(part,slot)),
    kept.length?h('ul',{class:'kept','aria-label':'Kept observations'},kept.map((k,i)=>h('li',{},h('span',{},'#'+(i+1)+' '),h('code',{},k.ref.control||k.ref.component||k.slot),' “'+k.comment.split('\n')[0].slice(0,70)+'”',
     h('button',{type:'button',class:'basic-button quiet small','aria-label':'Remove kept observation '+(i+1),onclick:()=>{store.items.splice(store.items.indexOf(k),1);save();renderReview();counts()}},'Remove')))):null)}))
  counts()
