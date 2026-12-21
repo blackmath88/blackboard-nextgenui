@@ -2,6 +2,12 @@
 
 Open public/index.html directly or serve public/ on localhost. HTML 02 is a browsable library of three components (Conversation, Comparison, Tasks) in three visual languages (Basic, Teenage, Apple). It uses fictional concert venues and runs offline with guided local replies. No model, no network. See [the build plan](PLAN.md), [the Effect UI mapping](EFFECT-UI.md) and [the next agent brief](AGENT.md). Related to #41.
 
+## Next build · HTML 03–05
+
+[Concept and trust model](CONCEPT.md) · [Full scope and coverage targets](PLAN.md) · [Long-running agent prompt](AGENT.md) · [Issue #44](https://github.com/blackmath88/blackboard-nextgenui/issues/44)
+
+The current [Studio 02 preview](https://studio-02-blackboard-instrument-studio.imbodi55.workers.dev/) is the baseline for [PR #42](https://github.com/blackmath88/blackboard-nextgenui/pull/42). The next run brings the library, atlas, patterns, compositions, adaptation experiments and coverage into one offline HTML study. Native Effect UI work starts in phase 06. Instructions below describe the existing build.
+
 ## Review in three minutes
 
 1. The index shows nine cells. Each cell opens a working specimen. Its Surround link opens the full composition. Thumbnails are live: they show the shared session.
