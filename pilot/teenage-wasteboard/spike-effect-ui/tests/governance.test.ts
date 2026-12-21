@@ -1,5 +1,6 @@
 // Section 13's deliberate failures, against the pure host. Each test names the attack and the expected refusal.
 import { test } from 'node:test'
+import { guided } from './support.ts'
 import assert from 'node:assert/strict'
 import { Effect } from 'effect'
 import { faultRespond, type Fault } from '../src/assistant/faults.ts'
@@ -26,7 +27,7 @@ test('duplicate message: the same entry id appended twice changes nothing', () =
 
 test('duplicate reply: a second delivery for the same request is refused, the board is applied once', () => {
   const { j, a } = sent()
-  const raw = replayRespond(a.request)
+  const raw = replayRespond(guided(a.request))
   const once = [...j, A.reply(j, a.request.requestId, raw)]
   const twice = [...once, A.reply(once, a.request.requestId, raw)]
   assert.equal(derive(tech, twice).state.revision, derive(tech, once).state.revision)
@@ -41,7 +42,7 @@ test('a second question while one is in flight is refused by the host', () => {
 test('delayed reply after cancel (or after the conversation is closed): dropped, board unchanged', () => {
   const { j, a } = sent()
   const c = [...j, A.cancelled(j, a.request.requestId)]
-  const late = [...c, A.reply(c, a.request.requestId, replayRespond(a.request))]
+  const late = [...c, A.reply(c, a.request.requestId, replayRespond(guided(a.request)))]
   const d = derive(tech, late)
   assert.equal(d.turns[0]!.status, 'cancelled')
   assert.equal(d.instances.length, 1, 'no proposal from the late reply')
@@ -68,7 +69,7 @@ test('tampered snapshot: a module outside the experience cannot be mounted, even
 
 test('stale decision: a proposal accepted twice applies once; a forged re-application is refused', () => {
   let { j, a } = sent()
-  j = [...j, A.reply(j, a.request.requestId, replayRespond(a.request))]
+  j = [...j, A.reply(j, a.request.requestId, replayRespond(guided(a.request)))]
   const p = derive(tech, j).turns[0]!.proposals[0]!
   j = [...j, A.acceptProposal(tech, j, p.id)!]
   assert.equal(A.acceptProposal(tech, j, p.id), null)
@@ -81,22 +82,22 @@ test('stale decision: a proposal accepted twice applies once; a forged re-applic
 test('a layout change between question and answer makes its workspace proposals stale', () => {
   let { j, a } = sent()
   j = [...j, A.layout(j, { op: 'mount', module: 'evidence', mode: 'full', region: 'right' })]
-  j = [...j, A.reply(j, a.request.requestId, replayRespond(a.request))]
+  j = [...j, A.reply(j, a.request.requestId, replayRespond(guided(a.request)))]
   const ps = derive(tech, j).turns[0]!.proposals
   assert.ok(ps.length > 0 && ps.every((p) => p.status === 'refused' && /stale/.test(p.reason)))
 })
 
 test('the assistant may not propose what the experience does not allow (discovery: no adjust)', () => {
   let { j, a } = sent(discovery, [], 'What happens if we prioritise impact?')
-  assert.ok(!a.request.workspace.may.includes('adjust'))
-  const forged = { ...replayRespond(a.request), workspace: { basis: { layout: 0 }, ops: [{ op: 'adjust', assumption: 'x', value: 1 }] } }
+  assert.ok(!guided(a.request).workspace.may.includes('adjust'))
+  const forged = { ...replayRespond(guided(a.request)), workspace: { basis: { layout: 0 }, ops: [{ op: 'adjust', assumption: 'x', value: 1 }] } }
   j = [...j, A.reply(j, a.request.requestId, forged)]
   assert.match(derive(discovery, j).turns[0]!.proposals[0]!.reason, /may not propose "adjust"/)
 })
 
 const withFault = async (fault: Fault) => {
   const { j, a } = sent()
-  const r = await Effect.runPromise(Effect.result(faultRespond(fault, a.request)))
+  const r = await Effect.runPromise(Effect.result(faultRespond(fault, guided(a.request))))
   const e = r._tag === 'Success' ? A.reply(j, a.request.requestId, r.success) : A.failed(j, a.request.requestId, r.failure.failure, r.failure.message)
   return derive(tech, [...j, e])
 }
@@ -141,8 +142,8 @@ test('context selection: excluded atoms are not in the packet', () => {
   const all = A.ask(tech, j, 'When could we be ready?')!
   const ex = A.ask(tech, j, 'When could we be ready?', [optionId(tech, 'Lumen')])!
   const ids = (p: unknown) => ((p as { board: { atoms: { id: string }[] } }).board.atoms).map((a) => a.id)
-  assert.ok(ids(all.request.packet).includes(optionId(tech, 'Lumen')))
-  assert.ok(!ids(ex.request.packet).includes(optionId(tech, 'Lumen')))
+  assert.ok(ids(guided(all.request).packet).includes(optionId(tech, 'Lumen')))
+  assert.ok(!ids(guided(ex.request).packet).includes(optionId(tech, 'Lumen')))
 })
 
 test('two instances of one module are independent views of one record', () => {

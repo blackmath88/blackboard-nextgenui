@@ -1,5 +1,7 @@
 # Operator cleanup plan
 
+> **Historical proposal checkpoint.** See [Consolidation 02](02/REPORT.md) for the current implementation and branch record.
+
 **Proposal only · 19 December 2026.** No shared branch has been rewritten or removed. No PR has been merged or closed by this work. Start state 18 remote heads and seven open drafts. With active #38 and three preparation drafts the review state is 22 heads and eleven drafts. If all gates pass, five merges, four superseded reviews and sixteen remote deletions leave **six heads and two open drafts**. Keep all tags, local branches and dirty worktrees.
 
 ## Review in order

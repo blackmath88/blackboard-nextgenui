@@ -41,6 +41,8 @@ export const ComparisonApp = Html.component({
         onEmit: {
           RequestedWeight: (e) => ComparisonAppMessage.Decided({ decision: { kind: 'assumption', assumption: e.assumption, value: e.value } }),
           RequestedSelect: (e) => ComparisonAppMessage.Decided({ decision: { kind: 'select', entity: e.entity } }),
+          RequestedRate: () => undefined, // ratings belong to open sessions
+          RequestedRemove: () => undefined, // so does removing an alternative
         },
       }),
       h.p.class('app-note').children(`Same record as the workspace · ${model.journal.length} entries · ${d.receipts.filter((r) => r.verdict === 'refused').length} refused`),

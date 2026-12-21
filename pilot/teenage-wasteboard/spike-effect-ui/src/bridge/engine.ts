@@ -26,7 +26,8 @@ export const decide = (state: State, d: HumanDecision, now: string): State | str
     : d.kind === 'decision' ? (d.accept ? Engine.acceptDecision(state, d.decision, now) : Engine.withdrawDecision(state, d.decision, now))
     : d.kind === 'fact' ? (d.accept ? Engine.acceptFact(state, d.fact, now) : Engine.rejectFact(state, d.fact, now))
     : d.kind === 'adopt-project' ? Engine.adoptProject(state, now)
-    : Engine.moveTask(state, d.task, d.status, now),
+    : d.kind === 'task' ? Engine.moveTask(state, d.task, d.status, now)
+    : { _tag: 'Failure', failure: 'ratings belong to open sessions' },
   )
   return r._tag === 'Success' ? r.success : r.failure
 }

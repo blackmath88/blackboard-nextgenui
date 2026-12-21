@@ -56,4 +56,4 @@ Empty space is a valid state. Start a fresh session without a compulsory scenari
 
 **Evidence levels.** A deterministic replay proves a repeatable journey. A simulated provider can prove protocol handling. Only an actual model receiving previously unseen turns can demonstrate live adaptation. Record each level separately. A passing five-turn script alone cannot close the product milestone.
 
-For current implementation context see [PR #35](https://github.com/blackmath88/blackboard-nextgenui/pull/35) and the [builder brief](DYNAMIC-WORKSPACE.md). Inspect current branch tips before choosing a base.
+See the [current Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) and its [historical builder brief](DYNAMIC-WORKSPACE.md). Start new work from current `main`.

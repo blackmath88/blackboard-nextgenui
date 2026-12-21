@@ -85,11 +85,7 @@ a { color: var(--navy); }
 .ws-purpose { margin: 0; padding: 20px 24px 0; font-size: 22px; font-weight: 500; letter-spacing: -.015em; max-width: 1100px; }
 .ws-notice { margin: 8px 24px 0; font: 11px var(--mono); color: var(--ink-2); }
 .ws-grid { display: grid; gap: 1px; background: var(--seam); margin: 16px 24px 0; border: 1px solid var(--seam); border-radius: 6px; overflow: hidden; align-items: start; }
-.ws.no-right .ws-grid { grid-template-columns: minmax(0, 760px); justify-content: center; background: transparent; border-color: transparent; }
-.ws.has-right .ws-grid { grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); }
 .ws-col { display: grid; gap: 1px; background: var(--seam); align-content: start; min-height: 100%; }
-.ws.no-right .ws-col { background: transparent; gap: 12px; }
-.ws.no-right .inst { border: 1px solid var(--seam); border-radius: 6px; }
 .ws-foot { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; padding: 14px 24px 20px; font: 10px var(--mono); letter-spacing: .08em; color: var(--ink-3); }
 .ws-add { display: inline-flex; gap: 6px; margin-left: auto; }
 .ws-add select { font: 11px var(--mono); padding: 5px 6px; border: 1px solid var(--seam); background: var(--cap); border-radius: 3px; }
@@ -259,8 +255,6 @@ button { cursor: pointer; }
 .sc .bad { color: var(--sig-bad); font: 11px var(--mono); }
 
 @media (max-width: 900px) {
-  .ws.has-right .ws-grid, .ws.no-right .ws-grid { grid-template-columns: minmax(0, 1fr); }
-  .ws-grid { margin: 12px 0 0; border-radius: 0; border-left: 0; border-right: 0; }
   .ws-purpose { font-size: 18px; padding: 14px 16px 0; }
   .ws-bar { padding: 10px 16px; }
   .ws-views { margin-left: 0; }
@@ -276,8 +270,6 @@ button { cursor: pointer; }
 }
 /* fixes after first screenshot */
 .ws.has-right .ws-grid { align-items: stretch; }
-.ws.has-right .ws-col { background: var(--plate); gap: 0; }
-.ws.has-right .ws-col > .inst + .inst { border-top: 1px solid var(--seam); }
 .cmp .cmp-row th button { all: unset; cursor: pointer; font-weight: 500; border-bottom: 1px dashed var(--ink-3); padding: 2px 0; }
 .cmp .cmp-row.is-selected th button { color: var(--navy); font-weight: 600; border-bottom-color: var(--navy); }
 .cmp .cmp-row th button:focus-visible { outline: 2px solid var(--navy-s); outline-offset: 2px; }

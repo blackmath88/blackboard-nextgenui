@@ -324,7 +324,7 @@ test('budget lock: an OLD lock of a live owner is never broken; a dead owner\'s 
   assert.equal(readBudget(path2).calls, 1)
 })
 
-test('CORS: only http://127.0.0.1:4341 gets CORS headers; a foreign origin is refused before any call', async () => {
+test('CORS: only the two loopback apps (4341 Foldkit, 4342 Effect UI) get CORS headers; a foreign origin is refused before any call', async () => {
   const up = await fakeUpstream([ok()])
   const p = await startProxy({ upstream: up.url })
   try {
@@ -335,7 +335,10 @@ test('CORS: only http://127.0.0.1:4341 gets CORS headers; a foreign origin is re
     const allowed = await p.post('mistral', 'm', undefined, { origin: 'http://127.0.0.1:4341' })
     assert.equal(allowed.status, 200)
     assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://127.0.0.1:4341')
-    for (const origin of ['http://evil.example', 'http://localhost:4341', 'http://127.0.0.1:4342', 'null']) {
+    const effectUi = await p.post('mistral', 'm', undefined, { origin: 'http://127.0.0.1:4342' })
+    assert.equal(effectUi.status, 200)
+    assert.equal(effectUi.headers.get('access-control-allow-origin'), 'http://127.0.0.1:4342')
+    for (const origin of ['http://evil.example', 'http://localhost:4341', 'http://localhost:4342', 'http://127.0.0.1:4343', 'null']) {
       const fp = await fetch(`${p.base}/reply?provider=mistral&model=m`, { method: 'OPTIONS', headers: { origin } })
       assert.equal(fp.headers.get('access-control-allow-origin'), null, origin)
       assert.equal(fp.status, 403)
@@ -343,7 +346,7 @@ test('CORS: only http://127.0.0.1:4341 gets CORS headers; a foreign origin is re
       assert.equal(fr.status, 403)
       assert.equal(fr.headers.get('access-control-allow-origin'), null)
     }
-    assert.equal(up.seen.length, 1, 'foreign origins never reached the provider')
+    assert.equal(up.seen.length, 2, 'foreign origins never reached the provider')
   } finally { await p.close(); await up.close() }
 })
 

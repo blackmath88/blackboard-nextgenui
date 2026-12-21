@@ -40,7 +40,7 @@ def journey(browser, width, weeks, date):
                             offline=True, reduced_motion="reduce")
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/*", serve)
-    page.goto("http://localhost/")
+    page.goto("http://localhost/?experience=technology-selection")
     expect(page.locator(".cv-who")).to_contain_text("replay")
     prefix = f"{width}-{weeks}w"
     capture(page, prefix + "-empty")
@@ -75,7 +75,7 @@ def journey(browser, width, weeks, date):
     expect(accepted).to_have_text(decision)
     capture(page, prefix + "-restored")
 
-    page.goto("http://localhost/?app=comparison")
+    page.goto("http://localhost/?app=comparison&experience=technology-selection")
     expect(lumen.get_by_role("button")).to_have_attribute("aria-pressed", "true")
     expect(lumen.locator(".cmp-delta")).to_have_text("+10")
     page.close()

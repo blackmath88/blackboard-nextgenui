@@ -35,7 +35,7 @@ Independent Codex review is **pending**: the Codex CLI is unavailable on the bui
 
 # Integration 02 in progress — 2026-11-29
 
-Exclusive worktree `/home/nuc/Projects/mcp/.lab/blackboard-studio-integration-02`, branch `codex/studio-integration-02`, draft PR [20](https://github.com/blackmath88/blackboard-nextgenui/pull/20), base `codex/studio-integration-01@cc638f0`. Original PR18 e0c85c8, PR19 f4a42c6 and UX/isolation3786f7b heads were verified and remain unchanged. No application inference, UniBas, deployment or merge. Original mission stop: 11:40 UTC; no scheduled continuation.
+Exclusive worktree `<local checkout>`, branch `codex/studio-integration-02`, draft PR [20](https://github.com/blackmath88/blackboard-nextgenui/pull/20), base `codex/studio-integration-01@cc638f0`. Original PR18 e0c85c8, PR19 f4a42c6 and UX/isolation3786f7b heads were verified and remain unchanged. No application inference, UniBas, deployment or merge. Original mission stop: 11:40 UTC; no scheduled continuation.
 
 Claude builds because allowance could not be read and its probe succeeded; no quota response or fallback. Codex coordinates isolated tests and independently reviews. Studio source is frozen at `2d146c2` (includes zero-weight/accessible-tab corrections); final guard/typecheck/unit/build/dev/prod acceptance/UX/journeys/shots run `blackboard-int02-studio-2d146` is active. Prior `4809f6b` passes114 units, typecheck/build and dev71 acceptance/95 UX, but journeys fails an exact bare-tab-name lookup after human edits; its full receipt is retained. New tests target the corrected lookup and scrolled phone matrix. Final pass is not yet claimed.
 
@@ -51,7 +51,7 @@ Earlier pending tool counts were misinterpreted as possible permission blocking;
 
 # Integration closure — historical, 2026-11-28
 
-Codex is primary by explicit owner instruction to conserve Claude allowance. Separate branch/worktree: `codex/studio-integration-01`, `/home/nuc/Projects/mcp/.lab/blackboard-studio-integration-01`. Accepted closure3786f7b is reconciled with PR #18 f14c803, mobile1a7a23e and offline preparatione0c85c8. Final product commitbbd35b2; verification helper checkpoint5088096. PR #18, its dedicated Session02 handoff and the original Mac worktree are untouched. No merge/deploy/institutional route/application inference.
+Codex is primary by explicit owner instruction to conserve Claude allowance. Separate branch/worktree: `codex/studio-integration-01`, `<local checkout>`. Accepted closure3786f7b is reconciled with PR #18 f14c803, mobile1a7a23e and offline preparatione0c85c8. Final product commitbbd35b2; verification helper checkpoint5088096. PR #18, its dedicated Session02 handoff and the original Mac worktree are untouched. No merge/deploy/institutional route/application inference.
 
 **Verdict: verified studio candidate, not repository-wide merge-ready.** Final dev and production each pass71 acceptance,93 UX/21 clean axe states and152 journey checks;108 units, typecheck, build, guards, responsive screenshots and six motion captures per environment pass. Final outer exit0 and owned-server shutdown are recorded. Independent Codex product/safety/visual reviews are advisory; actual motion frames sampled, not continuously played. Safari, real devices, screen readers and live generation remain unverified.
 
@@ -87,7 +87,7 @@ Current state of the Blackboard studio work. Newest entry first.
 
 ## 2026-11-28 — Session 01.5: studio UX polish — branch checkpoint
 
-**State.** Implementation finished in the worktree `/home/nuc/Projects/mcp/.lab/blackboard-studio-ux-polish-01` on `codex/studio-ux-polish-01`, based on `4279278ae5d03a42635c2bf50b61b3626df51c96`. This handoff accompanies the separate branch checkpoint; PR #18 and its source branch remain untouched. Independent Codex review and finding dispositions are recorded in `REVIEW.md`. Full record: [build/STUDIO-UX-SESSION-015.md](build/STUDIO-UX-SESSION-015.md).
+**State.** Implementation finished in the worktree `<local checkout>` on `codex/studio-ux-polish-01`, based on `4279278ae5d03a42635c2bf50b61b3626df51c96`. This handoff accompanies the separate branch checkpoint; PR #18 and its source branch remain untouched. Independent Codex review and finding dispositions are recorded in `REVIEW.md`. Full record: [build/STUDIO-UX-SESSION-015.md](build/STUDIO-UX-SESSION-015.md).
 
 **What changed** (studio only — `pilot/foldkit-workbench/src/studio/**`, three scripts, README, two dependencies):
 

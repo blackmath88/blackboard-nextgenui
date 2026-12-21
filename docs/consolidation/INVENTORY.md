@@ -1,5 +1,7 @@
 # Branch and review inventory
 
+> **Historical proposal checkpoint.** See [Consolidation 02](02/REPORT.md) for the current implementation and branch record.
+
 GitHub · 19 December 2026 · public repository. Initial fetch found **18 remote heads, 7 open drafts, 21 closed PRs, 7 open issues and 31 tags**. The active 01C branch and draft #38 appeared later. Its first observed head was `72f07a9f57b392833e60aa480f6764f87537f7a7`. The updated pin below includes the evaluation fixes. No prior local checkout was used for writes. Source evidence came from Git, GitHub and direct inspection. Blackboard has no root PLAN.md or current Observatory snapshot.
 
 ## Remote heads

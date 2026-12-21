@@ -17,10 +17,23 @@ const props = (mandate: ComparisonProps['mandate']): ComparisonProps => ({
   mode: 'full',
 })
 
-test('a fader move becomes a weight request; the prop is untouched', () => {
+test('dragging a fader is local; releasing it is one weight request; the prop is untouched', () => {
   const s = Story.start(Comparison, props({ select: true, weigh: true }))
+  s.send(ComparisonMessage.MovedFader({ assumption: 'a1', value: 2 }))
   s.send(ComparisonMessage.MovedFader({ assumption: 'a1', value: 3 }))
+  assert.deepEqual(s.model.drag, { a1: 3 })
+  s.send(ComparisonMessage.ReleasedFader({ assumption: 'a1', value: 3 }))
   s.emitted(ComparisonEvents.RequestedWeight({ assumption: 'a1', value: 3 }))
+  assert.deepEqual(s.model.drag, {})
+})
+
+test('with a rate mandate a cell is a request; without one it is a reading', () => {
+  const s = Story.start(Comparison, props({ select: true, weigh: true, rate: true }))
+  s.send(ComparisonMessage.ClickedRating({ entity: 'e1', criterion: 'c1', value: 2 }))
+  s.emitted(ComparisonEvents.RequestedRate({ entity: 'e1', criterion: 'c1', value: 2 }))
+  const r = Story.start(Comparison, props({ select: true, weigh: true }))
+  r.send(ComparisonMessage.ClickedRating({ entity: 'e1', criterion: 'c1', value: 2 }))
+  assert.deepEqual(r.model, { hovered: null, drag: {} })
 })
 
 test('clicking the selected option asks to clear it; another asks to select it', () => {
@@ -34,8 +47,9 @@ test('clicking the selected option asks to clear it; another asks to select it',
 test('outside its mandate the module asks for nothing', () => {
   const s = Story.start(Comparison, props({ select: false, weigh: false }))
   s.send(ComparisonMessage.MovedFader({ assumption: 'a1', value: 3 }))
+  s.send(ComparisonMessage.ReleasedFader({ assumption: 'a1', value: 3 }))
   s.send(ComparisonMessage.ClickedOption({ entity: 'e1' }))
-  assert.deepEqual(s.model, { hovered: null })
+  assert.deepEqual(s.model, { hovered: null, drag: {} })
 })
 
 test('hover is the module\'s own state', () => {

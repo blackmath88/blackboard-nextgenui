@@ -1,5 +1,7 @@
 # What belongs on main
 
+> **Historical proposal checkpoint.** See [Consolidation 02](02/REPORT.md) for the current implementation and branch record.
+
 Proposed on 19 December 2026. The [inventory](INVENTORY.md) gives the exact source commits. The [operator plan](CLEANUP-PLAN.md) separates review from permission to remove a branch. All five changes target main. None needs a merge of the intermediate stacks.
 
 ## One application path

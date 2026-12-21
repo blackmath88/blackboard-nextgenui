@@ -1,7 +1,7 @@
 // The host wired to its modules: Ask is issued by the host, resolved here by hand; cancel interrupts it; an instance
 // moved "in chat" is rendered inside the conversation's slot.
 import { test } from 'node:test'
-import { run } from './support.ts'
+import { guided, run } from './support.ts'
 import assert from 'node:assert/strict'
 import { Effect } from 'effect'
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
@@ -24,7 +24,7 @@ test('send → the host issues Ask → the answer is checked, recorded and the c
     const s = yield* HtmlScene.make(Workspace, props)
     const request = A.ask(x, [], Q)!.request
     s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, undefined)
-      .resolve(Ask, { ok: true, requestId: request.requestId, raw: replayRespond(request) }).resolve(Save, undefined)
+      .resolve(Ask, { ok: true, requestId: request.requestId, raw: replayRespond(guided(request)) }).resolve(Save, undefined)
       .expect(Locator.text('comparison-1')).toExist()
       .expect(Locator.text('RECORD 3 entries')).toExist()
   })))
@@ -51,8 +51,8 @@ test('moving an instance "in chat" places it in the conversation slot, compact',
   run(Effect.gen(function* () {
     const initial = A.applyAll([], [(j) => A.layout(j, { op: 'mount', module: 'comparison', mode: 'compact', region: 'right' })])
     const s = yield* HtmlScene.make(Workspace, { ...props, initial: [...initial] })
-    s.click(HtmlLocator.role('button', { name: 'In chat: Comparison' })).resolve(Save, undefined)
-      .expect(HtmlLocator.role('button', { name: 'In chat: Comparison' })).toBeAbsent()
+    s.click(HtmlLocator.role('button', { name: 'Show Comparison in chat' })).resolve(Save, undefined)
+      .expect(HtmlLocator.role('button', { name: 'Show Comparison in chat' })).toBeAbsent()
       .expect(HtmlLocator.role('button', { name: 'Move Comparison right' })).toExist()
     assert.ok(true)
   })))
@@ -74,7 +74,7 @@ test('a decision the assistant minted can be accepted from the conversation; the
     j = [...j, A.human(j, 'comparison', { kind: 'select', entity: B.options(s0).find((o) => o.label === 'Lumen')!.id })]
     j = [...j, A.human(j, 'timeline', { kind: 'assumption', assumption: B.adjustable(s0).find((a) => a.label === 'Pilot')!.assumption, value: 6 })]
     const a = A.ask(x, j, 'How could we compensate for that?')!
-    j = [...j, a.entry, A.reply([...j, a.entry], a.request.requestId, replayRespond(a.request))]
+    j = [...j, a.entry, A.reply([...j, a.entry], a.request.requestId, replayRespond(guided(a.request)))]
     const minted = derive(x, j).turns.at(-1)!.minted.find((id) => derive(x, j).state.atoms[id]?._tag === 'decision')!
     assert.ok(minted, 'a decision was proposed')
     const s = yield* HtmlScene.make(Workspace, { ...props, initial: [...j] })
