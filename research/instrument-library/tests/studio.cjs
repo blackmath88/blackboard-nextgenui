@@ -131,6 +131,7 @@ await page.fill('#note-Section','<img src=x onerror="window.__x=1"> tree needs\n
 await route(page,'lab/governed');await page.fill('#note-Workspace','Proposal wording is long')
 await route(page,'compositions/concert/surround');await page.fill('#note-Workspace','Pinned badge is subtle')
 assert.equal(await page.evaluate(()=>window.__x),undefined,'markup in a note is never executed');assert.equal(await page.locator('#review img').count(),0)
+if(engine!=='chromium')await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('denied'))}}))
 await page.click('#copy')
 const packet=engine==='chromium'?await page.evaluate(()=>navigator.clipboard.readText()):await page.inputValue('#packet')
 assert.match(packet,/"section":"atlas"[^\n]*"family":"hierarchy"[^\n]*"control":"outline\.node\.wp\.2"/)

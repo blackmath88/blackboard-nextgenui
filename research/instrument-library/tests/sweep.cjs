@@ -13,7 +13,7 @@ assert.equal(specimens.length,expected,'route discovery covers every supported s
 let n=0
 for(const w of widths){await page.setViewportSize({width:w,height:w<500?844:900})
  for(const r of [...pages.map(hash=>({hash})),...specimens]){
-  await page.evaluate(h=>{history.pushState(null,'','#'+h);applyRoute()},r.hash);n++
+  await page.evaluate(h=>{ui.route=parseRoute('#'+h);if(ui.route.rep)ui.rep[ui.route.inst||ui.route.tool.toLowerCase()]=ui.route.rep;if(ui.route.page==='compositions'){ui.comp.d=ui.route.d;ui.comp.mode=ui.route.mode}render()},r.hash);n++
   if(r.inst){const dup=await page.evaluate(()=>{const ids=[...document.querySelectorAll('#app .frame [data-cid]')].map(e=>e.dataset.cid);return ids.filter((x,i)=>ids.indexOf(x)!==i)});assert.deepEqual(dup,[],'duplicate control IDs in '+r.hash)}
   if(r.inst)assert.equal(await page.locator('#app .frame [data-instrument="'+r.inst+'"]').count()+(await page.locator('#app .unsupported').count()),1,'specimen renders '+r.hash)
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+w+' '+r.hash)
@@ -21,7 +21,7 @@ for(const w of widths){await page.setViewportSize({width:w,height:w<500?844:900}
    assert.deepEqual(v,[],w+' '+r.hash+' '+JSON.stringify(v))}}}
 // axe cannot resolve backgrounds behind SVG text, so chart labels are checked directly against their container.
 const low=await page.evaluate(()=>{const rgb=c=>c.match(/[\d.]+/g).slice(0,3).map(Number),lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
- const out=[];for(const l of ['Basic','Teenage','Apple'])for(const hash of [l+'/Trend/line/full/concert',l+'/Schedule/timeline/full/hermes',l+'/Pairs/scatter/full/hermes',l+'/Stakeholders/graph/full/concert']){history.pushState(null,'','#'+hash);applyRoute()
+ const out=[];for(const l of ['Basic','Teenage','Apple'])for(const hash of [l+'/Trend/line/full/concert',l+'/Schedule/timeline/full/hermes',l+'/Pairs/scatter/full/hermes',l+'/Stakeholders/graph/full/concert']){ui.route=parseRoute('#'+hash);render()
   for(const t of document.querySelectorAll('#app svg.chart text')){let el=t.closest('.t-glass,.b-screen,.a-screen,.b-frame,.a-frame,.frame');let bg=getComputedStyle(el).backgroundColor;if(bg==='rgba(0, 0, 0, 0)')bg=getComputedStyle(el.parentElement).backgroundColor
    const cs=getComputedStyle(t),fill=rgb(cs.fill),op=+cs.opacity,b=rgb(bg),mix=fill.map((v,i)=>v*op+b[i]*(1-op)),L1=lum(mix),L2=lum(b),ratio=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05)
    if(ratio<4.5)out.push(hash+' “'+t.textContent+'” '+ratio.toFixed(2))}}return out})
