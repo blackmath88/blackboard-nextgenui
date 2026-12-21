@@ -1,0 +1,463 @@
+{
+ "scenario": "typeface-family",
+ "optionNoun": "Family",
+ "title": "Choosing a typeface family",
+ "note": "Second-domain smoke fixture. Facts only; local keys; the host mints ids.",
+ "entities": [
+  {
+   "key": "fieldstone",
+   "label": "Fieldstone",
+   "role": "option"
+  },
+  {
+   "key": "quarry",
+   "label": "Quarry Sans",
+   "role": "option"
+  },
+  {
+   "key": "ledger",
+   "label": "Ledger Mono",
+   "role": "option"
+  }
+ ],
+ "criteria": [
+  {
+   "key": "read",
+   "label": "READ"
+  },
+  {
+   "key": "range",
+   "label": "RANGE"
+  },
+  {
+   "key": "cost",
+   "label": "COST"
+  },
+  {
+   "key": "terms",
+   "label": "TERMS"
+  }
+ ],
+ "quantities": [
+  {
+   "key": "fieldstone-read",
+   "subject": "fieldstone",
+   "measure": "score",
+   "criterion": "read",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "fieldstone-range",
+   "subject": "fieldstone",
+   "measure": "score",
+   "criterion": "range",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "fieldstone-cost",
+   "subject": "fieldstone",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "fieldstone-terms",
+   "subject": "fieldstone",
+   "measure": "score",
+   "criterion": "terms",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "fieldstone-rollout",
+   "subject": "fieldstone",
+   "measure": "rollout",
+   "criterion": null,
+   "value": 5,
+   "unit": "weeks",
+   "source": {
+    "who": "Fieldstone (foundry)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "quarry-read",
+   "subject": "quarry",
+   "measure": "score",
+   "criterion": "read",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "quarry-range",
+   "subject": "quarry",
+   "measure": "score",
+   "criterion": "range",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "quarry-cost",
+   "subject": "quarry",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "quarry-terms",
+   "subject": "quarry",
+   "measure": "score",
+   "criterion": "terms",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "quarry-rollout",
+   "subject": "quarry",
+   "measure": "rollout",
+   "criterion": null,
+   "value": 4,
+   "unit": "weeks",
+   "source": {
+    "who": "Quarry Sans (foundry)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "ledger-read",
+   "subject": "ledger",
+   "measure": "score",
+   "criterion": "read",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "ledger-range",
+   "subject": "ledger",
+   "measure": "score",
+   "criterion": "range",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "ledger-cost",
+   "subject": "ledger",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "ledger-terms",
+   "subject": "ledger",
+   "measure": "score",
+   "criterion": "terms",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "ledger-rollout",
+   "subject": "ledger",
+   "measure": "rollout",
+   "criterion": null,
+   "value": 3,
+   "unit": "weeks",
+   "source": {
+    "who": "Ledger Mono (foundry)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "license-duration",
+   "subject": "license",
+   "measure": "duration",
+   "criterion": null,
+   "value": 2,
+   "unit": "weeks",
+   "source": {
+    "who": "Brand plan",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "specimens-duration",
+   "subject": "specimens",
+   "measure": "duration",
+   "criterion": null,
+   "value": 3,
+   "unit": "weeks",
+   "source": {
+    "who": "Brand plan",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "guide-duration",
+   "subject": "guide",
+   "measure": "duration",
+   "criterion": null,
+   "value": 2,
+   "unit": "weeks",
+   "source": {
+    "who": "Brand plan",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "ship-duration",
+   "subject": "ship",
+   "measure": "duration",
+   "criterion": null,
+   "value": 1,
+   "unit": "weeks",
+   "source": {
+    "who": "Brand plan",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  }
+ ],
+ "claims": [
+  {
+   "key": "quarry-v",
+   "subject": "quarry",
+   "point": "script coverage",
+   "text": "Covers Greek and Cyrillic",
+   "polarity": "pro",
+   "source": {
+    "who": "Quarry Sans (foundry)",
+    "kind": "vendor"
+   },
+   "contradicts": "quarry-r",
+   "status": "accepted"
+  },
+  {
+   "key": "quarry-r",
+   "subject": "quarry",
+   "point": "script coverage",
+   "text": "Cyrillic is incomplete in the beta",
+   "polarity": "con",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "contradicts": "quarry-v",
+   "status": "accepted"
+  },
+  {
+   "key": "ledger-v",
+   "subject": "ledger",
+   "point": "licence terms",
+   "text": "Unlimited web licence",
+   "polarity": "pro",
+   "source": {
+    "who": "Ledger Mono (foundry)",
+    "kind": "vendor"
+   },
+   "contradicts": "ledger-r",
+   "status": "accepted"
+  },
+  {
+   "key": "ledger-r",
+   "subject": "ledger",
+   "point": "licence terms",
+   "text": "Web licence capped at 1M views",
+   "polarity": "con",
+   "source": {
+    "who": "Type review panel",
+    "kind": "reference"
+   },
+   "contradicts": "ledger-v",
+   "status": "accepted"
+  }
+ ],
+ "milestones": [
+  {
+   "key": "start",
+   "label": "Kick-off",
+   "date": "2027-02-01",
+   "role": "start",
+   "source": {
+    "who": "Brand plan",
+    "kind": "reference"
+   }
+  },
+  {
+   "key": "deadline",
+   "label": "Rebrand launch",
+   "date": "2027-06-01",
+   "role": "deadline",
+   "source": {
+    "who": "Brand plan",
+    "kind": "requirement"
+   }
+  }
+ ],
+ "tasks": [
+  {
+   "key": "license",
+   "title": "License",
+   "durationFrom": null,
+   "dependsOn": [],
+   "flexible": false
+  },
+  {
+   "key": "specimens",
+   "title": "Test specimens",
+   "durationFrom": null,
+   "dependsOn": [
+    "license"
+   ],
+   "flexible": true
+  },
+  {
+   "key": "rollout",
+   "title": "Rollout",
+   "durationFrom": "rollout",
+   "dependsOn": [
+    "specimens"
+   ],
+   "flexible": false
+  },
+  {
+   "key": "guide",
+   "title": "Update brand guide",
+   "durationFrom": null,
+   "dependsOn": [
+    "rollout"
+   ],
+   "flexible": false
+  },
+  {
+   "key": "ship",
+   "title": "Ship",
+   "durationFrom": null,
+   "dependsOn": [
+    "guide"
+   ],
+   "flexible": false
+  }
+ ],
+ "assumptions": [
+  {
+   "key": "w-read",
+   "label": "READ weight",
+   "subject": "read",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-range",
+   "label": "RANGE weight",
+   "subject": "range",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-cost",
+   "label": "COST weight",
+   "subject": "cost",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-terms",
+   "label": "TERMS weight",
+   "subject": "terms",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "specimens-shift",
+   "label": "Specimen shift",
+   "subject": "specimens",
+   "proposed": 0,
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "unit": "wks"
+  }
+ ]
+}

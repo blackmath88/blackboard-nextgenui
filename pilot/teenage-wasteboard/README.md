@@ -4,9 +4,11 @@
 
 Start with a conversation. Let the right instrument appear when it becomes useful. Move a control and ask “Why did that change?” The answer should reflect the edit. Close the instrument and keep the decision. This two-way interaction is the product goal. Guided replay is one test of it.
 
-## Earlier Foldkit milestone\n\n**Milestone 01 · Run the complete Surround 16 experience in Foldkit.**
+## Earlier Foldkit milestone
 
-[Design review for Claude](CLAUDE-REVIEW.md) · [Tracking issue #27](https://github.com/blackmath88/blackboard-nextgenui/issues/27) · [Original HTML](../../research/surround-16/16-blackboard-surround.html) · [Design](../../research/surround-16/DESIGN.md) · [Morphologies](../../research/surround-16/MORPHOLOGY.md) · [Engine audit](../../research/surround-16/ENGINE.md) · [Parallel execution](T3.md)
+**Milestone 01 · Run the complete Surround 16 experience in Foldkit.**
+
+[Design review for Claude](CLAUDE-REVIEW.md) · [Tracking issue #27](https://github.com/blackmath88/blackboard-nextgenui/issues/27) · [Original HTML](../../research/surround-16/16-blackboard-surround.html) · [Design](../../research/surround-16/DESIGN.md) · [Morphologies](../../research/surround-16/MORPHOLOGY.md) · [Engine audit](../../research/surround-16/ENGINE.md) · [Parallel execution](T3.md) · [Effect UI spike](spike-effect-ui/README.md) · [Software as an activity](../../docs/software-as-an-activity/README.md)
 
 Begin with a question and finish with a working project. The conversation keeps its place in the centre. The left side remembers the work. The right side holds the instruments for exploring it. Keep the original reading measure, generous empty space, restrained colour, small legends, faders, segment scores, dot display and optional sound. Let the eye follow each answer onto the board.
 
@@ -42,6 +44,6 @@ Effect 4.1.4, Foldkit 0.170.0, Effect Schema and typed updates. Keep calculation
 
 Work only in Blackboard. Preserve the separate canvas experiment and Teenage Wasteland. Add the chat genre there later once the experience runs. No merge, deployment or paid inference is implied.
 
-## Run the integration branch
+## Run the Foldkit migration reference
 
-Switch to `teenage-wasteboard/integration`. From this directory with Node 24 run `npm ci --ignore-scripts`, `npm run check`, then `npm run dev`. Open http://127.0.0.1:4341/ and follow the suggested turns with fictional data. See the branch handoff for actual coverage.
+From this directory with Node 24 run `npm ci --ignore-scripts`, `npm run check`, then `npm run dev`. Open http://127.0.0.1:4341/ and follow the suggested turns with fictional data. See the [NIGHT handoff](HANDOFF.md) for historical coverage. For current development use the [Effect UI workspace](spike-effect-ui/README.md).

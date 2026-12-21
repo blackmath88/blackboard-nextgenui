@@ -1,0 +1,19 @@
+{
+  "name": "teenage-wasteboard-effect-ui-spike",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "../node_modules/.bin/vite --host 127.0.0.1 --port 4342 --strictPort",
+    "check": "../node_modules/.bin/tsc -p tsconfig.tests.json --noEmit && node --test 'tests/*.test.ts' && ../node_modules/.bin/vite build"
+  },
+  "dependencies": {
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
+  }
+}

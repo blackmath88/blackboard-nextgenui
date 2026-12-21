@@ -1,0 +1,20 @@
+{
+  "id": "changing-my-mind",
+  "title": "Adopt the Lumen plan, finish a task, then reconsider Harbor: the reply may only offer a preview",
+  "fixture": "learning-platform",
+  "frozen": "2026-12-13",
+  "steps": [
+    { "do": "ask", "question": "What are our options for a new learning platform?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["comparison"] } },
+    { "do": "human", "action": "select", "target": { "label": "Lumen" } },
+    { "do": "ask", "question": "Turn this into a project plan",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["tasks"], "draft": true } },
+    { "do": "human", "action": "adoptProject" },
+    { "do": "human", "action": "moveTask", "target": { "label": "Request Lumen trial access" }, "status": "done" },
+    { "do": "ask", "question": "Actually, reconsider Harbor. What would change?",
+      "expect": { "outcome": "applied", "anyOf": [{ "modes": ["prose"], "specimens": [] }, { "modes": ["update"], "specimens": ["comparison"] }], "facts": 0, "proposals": 0, "draft": false, "suggestionMentions": "Harbor", "acceptedUnchanged": true } },
+    { "do": "human", "action": "openScenario", "target": { "label": "Harbor" } },
+    { "do": "ask", "question": "Which one did I pick?",
+      "expect": { "outcome": "applied", "modes": ["prose"], "specimens": [], "facts": 0, "proposals": 0, "draft": false, "acceptedUnchanged": true, "namesSelection": true } }
+  ]
+}

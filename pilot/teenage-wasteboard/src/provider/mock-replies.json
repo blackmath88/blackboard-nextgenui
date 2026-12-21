@@ -1,0 +1,45 @@
+{
+  "note": "Mock reply templates. Intent = first keyword class that matches the question (priority, not chat order). Placeholders {x} are resolved against the packet by role/kind/label; no ids, no turn numbers.",
+  "intents": [
+    { "name": "selection", "any": ["which did i pick", "which one did i pick", "what did i pick", "which did i choose", "which one did i choose", "what did i choose", "which did i select", "what did i select", "my selection", "my choice"] },
+    { "name": "report", "any": ["vendor", "now says", "says", "reports", "reported", "supplier"], "number": "(\\d+(?:\\.\\d+)?)\\s*(weeks?|wks?)\\b" },
+    { "name": "reconsider", "any": ["reconsider", "what if", "switch to", "switch", "instead", "go back to", "rethink"] },
+    { "name": "compensate", "any": ["compensate", "recover", "speed up", "make up", "catch up", "win back", "shorten"] },
+    { "name": "plan", "any": ["project plan", "plan", "project", "tasks", "to-do", "todo"] },
+    { "name": "schedule", "any": ["schedule", "deadline", "semester", "introduce", "go live", "go-live", "launch", "when", "timeline"] },
+    { "name": "against", "any": ["against", "risk", "risks", "evidence", "downside", "downsides", "concern", "concerns", "weakness"] },
+    { "name": "options", "any": ["options", "option", "compare", "comparison", "alternatives", "choices", "candidates"] }
+  ],
+  "countWords": ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"],
+  "durationMeasure": "duration",
+  "templates": {
+    "options": { "prose": "{entityCountWord} options are on record: {entityList}. Each is scored on {criterionList}.\n\nAdjust the weights and choose one on the board.", "suggestions": ["What speaks against this one?"] },
+    "options.none": { "prose": "I don't see at least two options with scores on the board yet. Which options should I compare?" },
+    "against": { "prose": "{claimCountWord} claims about {subject} are recorded.\n\n{sourceA} and {sourceB} disagree: “{textA}” versus “{textB}”. Select the disputed claim to carry it forward.", "suggestions": ["Could we introduce it before the deadline?"] },
+    "against.noConflict": { "prose": "{claimCountWord} claims about {subject} are recorded, and none of them is disputed between sources.", "suggestions": [] },
+    "against.noSubject": { "prose": "Which option do you mean? Select one on the board first." },
+    "schedule": { "prose": "For {subject} the work runs {taskChain}.\n\nThe board computes the go-live date and the margin to the deadline from the recorded durations. Move the flexible bar to test a delay.", "suggestions": ["How could we compensate for that?"] },
+    "schedule.noSelection": { "prose": "A schedule needs a selected option, because one task's duration depends on it. Which option should I plan with?" },
+    "compensate": { "prose": "Two drafts could recover time: {proposalList}.\n\nBoth are proposals. Accept or undo them on the timeline.", "suggestions": ["Turn this into a project plan"] },
+    "compensate.after": { "prose": "After your change ({lastHuman}), two drafts could recover time: {proposalList}.\n\nBoth are proposals. Accept or undo them on the timeline.", "suggestions": ["Turn this into a project plan"] },
+    "compensate.none": { "prose": "I need a selected option and a chain of dependent tasks before I can suggest how to recover time." },
+    "proposals": [
+      { "role": "sink", "label": "Run {task} in parallel with {before}", "deltaWeeks": -3 },
+      { "role": "beforeSink", "label": "Start {task} during {before}", "deltaWeeks": -2 }
+    ],
+    "plan": { "prose": "{titleCountWord} draft tasks for {subject}, linked to the questions they came from.\n\nAdopt the project to make them yours. Owners are yours to assign.", "suggestions": [] },
+    "plan.none": { "prose": "Which option should the project plan be for? Select one on the board first." },
+    "planTitles": { "lead": ["Request {subject} trial access", "Confirm requirements with {subject}"], "perTask": "Prepare {task}", "perDispute": "Verify “{text}”", "tail": ["Assign owners"] },
+    "reconsider": { "prose": "{target} can be opened as a preview beside {subject}.\n\nThe accepted choice, its dates and its tasks stay as they are until you adopt the preview.", "suggestions": ["Preview {target}"] },
+    "reconsider.same": { "prose": "{target} is already your selected option." },
+    "reconsider.noSelection": { "prose": "Nothing is selected yet. Choose {target} on the board to plan with it." },
+    "reconsider.unknown": { "prose": "Which option should I reconsider?" },
+    "report": { "prose": "You report that {task} takes {value} {unit} ({source}).\n\nI recorded it as a proposed fact beside the current {oldValue} {unit}. The accepted date stays until you accept the proposal.", "point": "{task} duration", "text": "{source} reports that {task} takes {value} {unit}", "proposal": "Use the reported {value} {unit} for {task}", "sourceVendor": "{subject} (vendor)", "sourceVendorless": "Vendor", "sourceUser": "You", "vendorWords": ["vendor", "supplier"], "suggestions": [] },
+    "report.unknown": { "prose": "Which task does that duration belong to?" },
+    "selection": { "prose": "You selected {subject}." },
+    "selection.scenario": { "prose": "You selected {subject}. {scenario} is open as a preview beside it; that does not change your selection." },
+    "selection.none": { "prose": "You haven't selected an option yet." },
+    "unknown": { "prose": "I can compare the options, show what speaks against one, schedule it, suggest how to recover time, draft a project plan, or record a reported change. Which do you mean?", "suggestions": ["What are our options?", "What speaks against this one?", "Could we introduce it before the deadline?"] },
+    "sharingOff": { "prose": "Board context is off, so I can't see your options or changes. Turn sharing on, or tell me in the chat what you are looking at." }
+  }
+}

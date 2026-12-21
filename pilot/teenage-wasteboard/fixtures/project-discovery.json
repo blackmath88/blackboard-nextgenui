@@ -1,0 +1,615 @@
+{
+ "scenario": "project-discovery",
+ "optionNoun": "Approach",
+ "title": "Should our town library start a tool-lending service?",
+ "note": "Synthetic, fictional fixture. Facts only; local keys; the host mints every id. EFFORT and RISK score high when effort or risk is LOW.",
+ "entities": [
+  {
+   "key": "shelf",
+   "label": "Lending shelf pilot",
+   "role": "option"
+  },
+  {
+   "key": "makerspace",
+   "label": "Partner with makerspace",
+   "role": "option"
+  },
+  {
+   "key": "postpone",
+   "label": "Postpone",
+   "role": "option"
+  }
+ ],
+ "criteria": [
+  {
+   "key": "impact",
+   "label": "IMPACT"
+  },
+  {
+   "key": "effort",
+   "label": "EFFORT"
+  },
+  {
+   "key": "risk",
+   "label": "RISK"
+  },
+  {
+   "key": "fit",
+   "label": "FIT"
+  }
+ ],
+ "quantities": [
+  {
+   "key": "shelf-impact",
+   "subject": "shelf",
+   "measure": "score",
+   "criterion": "impact",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "shelf-effort",
+   "subject": "shelf",
+   "measure": "score",
+   "criterion": "effort",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "shelf-risk",
+   "subject": "shelf",
+   "measure": "score",
+   "criterion": "risk",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "shelf-fit",
+   "subject": "shelf",
+   "measure": "score",
+   "criterion": "fit",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-impact",
+   "subject": "makerspace",
+   "measure": "score",
+   "criterion": "impact",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-effort",
+   "subject": "makerspace",
+   "measure": "score",
+   "criterion": "effort",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-risk",
+   "subject": "makerspace",
+   "measure": "score",
+   "criterion": "risk",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-fit",
+   "subject": "makerspace",
+   "measure": "score",
+   "criterion": "fit",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "postpone-impact",
+   "subject": "postpone",
+   "measure": "score",
+   "criterion": "impact",
+   "value": 1,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "postpone-effort",
+   "subject": "postpone",
+   "measure": "score",
+   "criterion": "effort",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "postpone-risk",
+   "subject": "postpone",
+   "measure": "score",
+   "criterion": "risk",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "postpone-fit",
+   "subject": "postpone",
+   "measure": "score",
+   "criterion": "fit",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Discovery working group",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "shelf-design",
+   "subject": "shelf",
+   "measure": "design",
+   "criterion": null,
+   "value": 4,
+   "unit": "weeks",
+   "source": {
+    "who": "Branch manager",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-design",
+   "subject": "makerspace",
+   "measure": "design",
+   "criterion": null,
+   "value": 6,
+   "unit": "weeks",
+   "source": {
+    "who": "Ironworks Makerspace",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "postpone-design",
+   "subject": "postpone",
+   "measure": "design",
+   "criterion": null,
+   "value": 1,
+   "unit": "weeks",
+   "source": {
+    "who": "Branch manager",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-design-quick",
+   "subject": "makerspace",
+   "measure": "design",
+   "criterion": null,
+   "value": 3,
+   "unit": "weeks",
+   "source": {
+    "who": "Ironworks Makerspace",
+    "kind": "vendor"
+   },
+   "status": "proposed"
+  },
+  {
+   "key": "survey-duration",
+   "subject": "survey",
+   "measure": "duration",
+   "criterion": null,
+   "value": 2,
+   "unit": "weeks",
+   "source": {
+    "who": "Outreach librarian",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "interviews-duration",
+   "subject": "interviews",
+   "measure": "duration",
+   "criterion": null,
+   "value": 3,
+   "unit": "weeks",
+   "source": {
+    "who": "Outreach librarian",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "memo-duration",
+   "subject": "memo",
+   "measure": "duration",
+   "criterion": null,
+   "value": 1,
+   "unit": "weeks",
+   "source": {
+    "who": "Branch manager",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  }
+ ],
+ "claims": [
+  {
+   "key": "shelf-cost-v",
+   "subject": "shelf",
+   "point": "running cost",
+   "text": "Runs on the existing lending budget",
+   "polarity": "pro",
+   "source": {
+    "who": "Branch staff",
+    "kind": "user"
+   },
+   "contradicts": "shelf-cost-r",
+   "status": "accepted"
+  },
+  {
+   "key": "shelf-cost-r",
+   "subject": "shelf",
+   "point": "running cost",
+   "text": "Needs about 4,000 a year for repairs and insurance",
+   "polarity": "con",
+   "source": {
+    "who": "Budget office",
+    "kind": "reference"
+   },
+   "contradicts": "shelf-cost-v",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "shelf",
+   "point": "demand",
+   "text": "61% would borrow a drill or ladder at least once a year",
+   "polarity": "pro",
+   "source": {
+    "who": "Residents survey (n=412)",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "shelf",
+   "point": "Fits the library-of-things strategy",
+   "text": "Fits the library-of-things strategy",
+   "polarity": "pro",
+   "source": {
+    "who": "Branch staff",
+    "kind": "user"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "shelf",
+   "point": "storage",
+   "text": "Back office has room for about 60 tools",
+   "polarity": "neutral",
+   "source": {
+    "who": "Branch staff",
+    "kind": "user"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "shelf",
+   "point": "Needs PAT testing for power tools",
+   "text": "Needs PAT testing for power tools",
+   "polarity": "con",
+   "source": {
+    "who": "Northfield Library (comparable)",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-reach-v",
+   "subject": "makerspace",
+   "point": "reach",
+   "text": "Our members would welcome library users",
+   "polarity": "pro",
+   "source": {
+    "who": "Ironworks Makerspace",
+    "kind": "vendor"
+   },
+   "contradicts": "makerspace-reach-r",
+   "status": "accepted"
+  },
+  {
+   "key": "makerspace-reach-r",
+   "subject": "makerspace",
+   "point": "reach",
+   "text": "Partnership lending stalled after one year",
+   "polarity": "con",
+   "source": {
+    "who": "Northfield Library (comparable)",
+    "kind": "reference"
+   },
+   "contradicts": "makerspace-reach-v",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "makerspace",
+   "point": "Experts on hand to show people how",
+   "text": "Experts on hand to show people how",
+   "polarity": "pro",
+   "source": {
+    "who": "Ironworks Makerspace",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "makerspace",
+   "point": "Already insures its tools",
+   "text": "Already insures its tools",
+   "polarity": "pro",
+   "source": {
+    "who": "Ironworks Makerspace",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "makerspace",
+   "point": "Members-only opening hours",
+   "text": "Members-only opening hours",
+   "polarity": "con",
+   "source": {
+    "who": "Residents survey (n=412)",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "postpone-grant-v",
+   "subject": "postpone",
+   "point": "grant",
+   "text": "The community grant can be reapplied for next year",
+   "polarity": "pro",
+   "source": {
+    "who": "Budget office",
+    "kind": "reference"
+   },
+   "contradicts": "postpone-grant-r",
+   "status": "accepted"
+  },
+  {
+   "key": "postpone-grant-r",
+   "subject": "postpone",
+   "point": "grant",
+   "text": "The grant scheme ends after 2027",
+   "polarity": "con",
+   "source": {
+    "who": "Community foundation",
+    "kind": "reference"
+   },
+   "contradicts": "postpone-grant-v",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "postpone",
+   "point": "No new cost this year",
+   "text": "No new cost this year",
+   "polarity": "pro",
+   "source": {
+    "who": "Budget office",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "postpone",
+   "point": "Survey interest may fade",
+   "text": "Survey interest may fade",
+   "polarity": "con",
+   "source": {
+    "who": "Residents survey (n=412)",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "shelf-donations",
+   "subject": "shelf",
+   "point": "donations",
+   "text": "Hardware store offered to donate 20 tools",
+   "polarity": "pro",
+   "source": {
+    "who": "You",
+    "kind": "user"
+   },
+   "contradicts": null,
+   "status": "proposed"
+  }
+ ],
+ "assumptions": [
+  {
+   "key": "w-impact",
+   "label": "IMPACT weight",
+   "subject": "impact",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-effort",
+   "label": "EFFORT weight",
+   "subject": "effort",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-risk",
+   "label": "RISK weight",
+   "subject": "risk",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-fit",
+   "label": "FIT weight",
+   "subject": "fit",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "interviews-shift",
+   "label": "Interview shift",
+   "subject": "interviews",
+   "proposed": 0,
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "unit": "wks"
+  }
+ ],
+ "tasks": [
+  {
+   "key": "survey",
+   "title": "Survey analysis (outreach)",
+   "durationFrom": null,
+   "dependsOn": [],
+   "flexible": false
+  },
+  {
+   "key": "interviews",
+   "title": "Interviews (outreach)",
+   "durationFrom": null,
+   "dependsOn": [
+    "survey"
+   ],
+   "flexible": true
+  },
+  {
+   "key": "design",
+   "title": "Pilot design (manager)",
+   "durationFrom": "design",
+   "dependsOn": [
+    "interviews"
+   ],
+   "flexible": false
+  },
+  {
+   "key": "memo",
+   "title": "Decision memo (manager)",
+   "durationFrom": null,
+   "dependsOn": [
+    "design"
+   ],
+   "flexible": false
+  }
+ ],
+ "milestones": [
+  {
+   "key": "start",
+   "label": "Discovery starts",
+   "date": "2027-01-11",
+   "role": "start",
+   "source": {
+    "who": "Branch manager",
+    "kind": "reference"
+   }
+  },
+  {
+   "key": "deadline",
+   "label": "Board meeting",
+   "date": "2027-04-14",
+   "role": "deadline",
+   "source": {
+    "who": "Library board",
+    "kind": "requirement"
+   }
+  }
+ ],
+ "questions": [
+  "Does anyone want it?",
+  "What does it cost to run?",
+  "Who carries the risk?"
+ ]
+}

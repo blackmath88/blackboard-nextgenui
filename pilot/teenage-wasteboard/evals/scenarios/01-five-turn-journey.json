@@ -1,0 +1,22 @@
+{
+  "id": "five-turn-journey",
+  "title": "The five turns, with the human actions between them",
+  "fixture": "learning-platform",
+  "frozen": "2026-12-13",
+  "steps": [
+    { "do": "ask", "question": "What are our options for a new learning platform?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["comparison"], "facts": 0, "proposals": 0, "draft": false } },
+    { "do": "human", "action": "setAssumption", "target": { "label": "TEACH weight" }, "value": 3 },
+    { "do": "human", "action": "select", "target": { "label": "Lumen" } },
+    { "do": "ask", "question": "What speaks against Lumen?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["evidence"], "facts": 0, "proposals": 0, "draft": false } },
+    { "do": "ask", "question": "Could we introduce it before the autumn semester?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["timeline"], "facts": 0, "proposals": 0, "draft": false } },
+    { "do": "human", "action": "setAssumption", "target": { "label": "Pilot shift" }, "value": 4 },
+    { "do": "ask", "question": "How could we compensate for that?",
+      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 0, "proposals": 2, "draft": false, "acceptedUnchanged": true } },
+    { "do": "human", "action": "acceptDecision", "target": { "decisionDelta": -3 } },
+    { "do": "ask", "question": "Turn this into a project plan",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["tasks"], "facts": 0, "proposals": 0, "draft": true, "acceptedUnchanged": true } }
+  ]
+}

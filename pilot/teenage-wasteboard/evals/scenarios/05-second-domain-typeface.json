@@ -1,0 +1,23 @@
+{
+  "id": "second-domain-typeface",
+  "title": "The same engine on the typeface fixture: zero domain code",
+  "fixture": "typeface-family",
+  "frozen": "2026-12-13",
+  "steps": [
+    { "do": "ask", "question": "Which typeface options do we have for the rebrand?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["comparison"], "facts": 0, "proposals": 0, "draft": false } },
+    { "do": "human", "action": "select", "target": { "label": "Ledger Mono" } },
+    { "do": "ask", "question": "What speaks against Ledger Mono?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["evidence"], "facts": 0, "proposals": 0, "draft": false } },
+    { "do": "ask", "question": "Can we ship before the rebrand launch deadline?",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["timeline"], "facts": 0, "proposals": 0, "draft": false } },
+    { "do": "human", "action": "setAssumption", "target": { "label": "Specimen shift" }, "value": 8 },
+    { "do": "ask", "question": "How could we compensate for the specimen delay?",
+      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 0, "proposals": 2, "draft": false, "acceptedUnchanged": true } },
+    { "do": "human", "action": "acceptDecision", "target": { "decisionDelta": -3 } },
+    { "do": "ask", "question": "Turn this into a project plan",
+      "expect": { "outcome": "applied", "modes": ["new_view"], "specimens": ["tasks"], "facts": 0, "proposals": 0, "draft": true, "acceptedUnchanged": true } },
+    { "do": "ask", "question": "The vendor now says rollout takes 2 weeks",
+      "expect": { "outcome": "applied", "modes": ["proposal"], "specimens": ["decisions"], "facts": 1, "factKind": "quantity", "proposals": 1, "hostFact": { "kind": "quantity", "subject": "Ledger Mono", "measure": "rollout", "value": 2, "unit": "weeks", "sourceKind": "vendor", "sourceNamesSelection": true, "quoteHasValue": true }, "draft": false, "acceptedUnchanged": true } }
+  ]
+}

@@ -1,0 +1,69 @@
+/* Meeting review module. Tokens from src/style.css (Surround 16 palette). Quiet, instrument-like: mono labels,
+   hairline seams, one accent (ochre) for "evidence on show", navy for accepted. Layout follows the panel width
+   through a container query, not the viewport, so it reads the same in a narrow column or a full page. */
+.mt { container-type: inline-size; display: grid; gap: 14px; color: var(--ink); }
+.mt-intro { display: grid; gap: 4px; }
+.mt-title { margin: 0; font: 600 15px/1.3 var(--sans); }
+.mt-who, .mt-prov, .mt-counts { margin: 0; font-size: 12px; color: var(--ink-2); }
+.mt-prov { font-size: 11px; }
+.mt-tally { margin: 2px 0 0; font: 11px var(--mono); letter-spacing: .06em; color: var(--navy); }
+.mt-note { margin: 4px 0 0; padding: 6px 10px; font-size: 12px; color: var(--ink-2); background: var(--plate-2); border-radius: 3px; }
+
+.mt-body { display: grid; gap: 18px; }
+@container (min-width: 760px) {
+  .mt-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+  .mt-transcript { position: sticky; top: 0; }
+  .mt-segs { max-height: min(70vh, 640px); overflow-y: auto; overscroll-behavior: contain; }
+}
+.mt-group-head { margin: 0 0 6px; }
+.mt-group + .mt-group { margin-top: 16px; }
+
+/* proposals: a stack of plates on one seam, like the decision record */
+.mt-props, .mt-open { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--plate-3); border: 1px solid var(--plate-3); border-radius: 4px; overflow: hidden; }
+.mt-prop, .mt-open-item { display: grid; gap: 6px; padding: 10px 12px; background: var(--cap); }
+.mt-prop-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.mt-state, .mt-kind, .mt-tag { font: 9px var(--mono); letter-spacing: .1em; color: var(--ink-2); flex: none; }
+.mt-state { width: 64px; }
+.mt-tag { padding: 1px 5px; border: 1px dashed var(--ochre); border-radius: 2px; color: #6e5634; }
+.mt-text { font-size: 13px; flex: 1 1 220px; }
+.mt-prop.is-accepted { box-shadow: inset 3px 0 0 var(--navy); }
+.mt-prop.is-accepted .mt-state { color: var(--navy); font-weight: 600; }
+.mt-prop.is-rejected .mt-text { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.mt-prop.is-tentative:not(.is-accepted):not(.is-rejected) { background: linear-gradient(90deg, rgba(179,148,104,.08), transparent 40%), var(--cap); }
+.mt-owner { margin: 0; font: 11px var(--mono); color: var(--ink-2); }
+
+.mt-evidence { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.mt .mt-ev { display: inline-flex; gap: 6px; align-items: baseline; max-width: 100%; padding: 3px 8px; font-size: 11px; text-align: left;
+  background: var(--plate); color: var(--ink); border: 1px solid var(--plate-3); border-radius: 3px; }
+.mt .mt-ev:hover { border-color: var(--ochre); }
+.mt .mt-ev.is-active { border-color: var(--ochre); background: rgba(179,148,104,.18); }
+.mt-ev-at { font: 10px var(--mono); color: var(--ink-2); flex: none; }
+.mt-ev-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.mt-actions { display: flex; gap: 6px; }
+.mt .mt-reject { background: transparent; color: var(--ink-2); border-color: var(--plate-3); }
+.mt .mt-reject:hover { border-color: var(--ink-3); color: var(--ink); }
+
+/* transcript: an ordered log, speaker and time as a mono gutter */
+.mt-segs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--plate-3); }
+.mt-seg { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; padding: 7px 4px; border-bottom: 1px solid var(--plate-3); scroll-margin: 24px; transition: background-color .2s ease; }
+.mt-seg.is-shown { background: rgba(179,148,104,.12); box-shadow: inset 3px 0 0 var(--ochre); }
+.mt-seg-meta { display: grid; align-content: start; font: 10px/1.5 var(--mono); }
+.mt-seg-who { color: var(--ink); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-seg-at { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mt-seg-text { margin: 0; font-size: 13px; line-height: 1.5; }
+.mt-q { background: none; color: inherit; border-bottom: 1px solid var(--ochre); padding: 0 1px; }
+.mt-q.is-active { background: rgba(179,148,104,.35); border-bottom-width: 2px; }
+
+.mt-compact { gap: 8px; }
+.mt-compact .mt-title { font-size: 13px; }
+.mt-open-item { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 10px; }
+.mt-open-item .mt-actions { grid-column: 2; }
+
+@container (max-width: 420px) {
+  .mt-seg { grid-template-columns: minmax(0, 1fr); }
+  .mt-seg-meta { grid-auto-flow: column; justify-content: start; gap: 8px; }
+  .mt-state { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .mt-seg { transition: none; } }
+@media (forced-colors: active) { .mt-q, .mt-q.is-active { border-bottom: 2px solid Mark; } .mt-seg.is-shown { outline: 2px solid Highlight; } }

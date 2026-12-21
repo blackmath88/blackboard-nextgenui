@@ -1,0 +1,28 @@
+{
+  "entities": [
+    { "key": "serif-a", "label": "Fieldstone", "role": "option" },
+    { "key": "sans-b", "label": "Quarry Sans", "role": "option" }
+  ],
+  "criteria": [{ "key": "read", "label": "READ" }, { "key": "range", "label": "RANGE" }],
+  "tasks": [
+    { "key": "license", "title": "License", "durationFrom": null, "dependsOn": [], "flexible": false },
+    { "key": "rollout", "title": "Rollout", "durationFrom": "rollout", "dependsOn": ["license"], "flexible": true }
+  ],
+  "milestones": [
+    { "key": "go", "label": "Go", "date": "2027-01-04", "role": "start", "source": { "who": "Plan", "kind": "reference" } }
+  ],
+  "quantities": [
+    { "key": "a-read", "subject": "serif-a", "measure": "score", "criterion": "read", "value": 4, "unit": "1-5", "source": { "who": "Sheet", "kind": "reference" }, "status": "accepted" },
+    { "key": "b-read", "subject": "sans-b", "measure": "score", "criterion": "read", "value": 3, "unit": "1-5", "source": { "who": "Sheet", "kind": "reference" }, "status": "accepted" },
+    { "key": "license-d", "subject": "license", "measure": "duration", "criterion": null, "value": 2, "unit": "weeks", "source": { "who": "Plan", "kind": "reference" }, "status": "accepted" },
+    { "key": "a-roll", "subject": "serif-a", "measure": "rollout", "criterion": null, "value": 3, "unit": "weeks", "source": { "who": "Foundry", "kind": "vendor" }, "status": "accepted" },
+    { "key": "b-roll", "subject": "sans-b", "measure": "rollout", "criterion": null, "value": 5, "unit": "weeks", "source": { "who": "Foundry", "kind": "vendor" }, "status": "accepted" }
+  ],
+  "claims": [
+    { "key": "c1", "subject": "sans-b", "point": "hinting", "text": "Excellent hinting", "polarity": "pro", "source": { "who": "Foundry", "kind": "vendor" }, "contradicts": "c2", "status": "accepted" },
+    { "key": "c2", "subject": "sans-b", "point": "hinting", "text": "Hinting breaks at 11px", "polarity": "con", "source": { "who": "Studio test", "kind": "reference" }, "contradicts": "c1", "status": "accepted" }
+  ],
+  "assumptions": [
+    { "key": "w-read", "label": "READ weight", "subject": "read", "proposed": 1, "min": 0, "max": 3, "step": 0.5, "unit": "x" }
+  ]
+}

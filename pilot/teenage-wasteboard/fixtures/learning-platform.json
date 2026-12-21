@@ -1,0 +1,628 @@
+{
+ "scenario": "learning-platform",
+ "optionNoun": "Platform",
+ "title": "New learning platform",
+ "note": "Facts only. Local keys; the host mints every id at load. Nothing here names a turn, a view or a reply.",
+ "entities": [
+  {
+   "key": "harbor",
+   "label": "Harbor",
+   "role": "option"
+  },
+  {
+   "key": "kiln",
+   "label": "Kiln",
+   "role": "option"
+  },
+  {
+   "key": "lumen",
+   "label": "Lumen",
+   "role": "option"
+  }
+ ],
+ "criteria": [
+  {
+   "key": "cost",
+   "label": "COST"
+  },
+  {
+   "key": "ops",
+   "label": "OPS"
+  },
+  {
+   "key": "teach",
+   "label": "TEACH"
+  },
+  {
+   "key": "fit",
+   "label": "FIT"
+  }
+ ],
+ "quantities": [
+  {
+   "key": "harbor-cost",
+   "subject": "harbor",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "harbor-ops",
+   "subject": "harbor",
+   "measure": "score",
+   "criterion": "ops",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "harbor-teach",
+   "subject": "harbor",
+   "measure": "score",
+   "criterion": "teach",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "harbor-fit",
+   "subject": "harbor",
+   "measure": "score",
+   "criterion": "fit",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "harbor-migration",
+   "subject": "harbor",
+   "measure": "migration",
+   "criterion": null,
+   "value": 6,
+   "unit": "weeks",
+   "source": {
+    "who": "Harbor (vendor)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "kiln-cost",
+   "subject": "kiln",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "kiln-ops",
+   "subject": "kiln",
+   "measure": "score",
+   "criterion": "ops",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "kiln-teach",
+   "subject": "kiln",
+   "measure": "score",
+   "criterion": "teach",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "kiln-fit",
+   "subject": "kiln",
+   "measure": "score",
+   "criterion": "fit",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "kiln-migration",
+   "subject": "kiln",
+   "measure": "migration",
+   "criterion": null,
+   "value": 8,
+   "unit": "weeks",
+   "source": {
+    "who": "Kiln (vendor)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "lumen-cost",
+   "subject": "lumen",
+   "measure": "score",
+   "criterion": "cost",
+   "value": 3,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "lumen-ops",
+   "subject": "lumen",
+   "measure": "score",
+   "criterion": "ops",
+   "value": 2,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "lumen-teach",
+   "subject": "lumen",
+   "measure": "score",
+   "criterion": "teach",
+   "value": 5,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "lumen-fit",
+   "subject": "lumen",
+   "measure": "score",
+   "criterion": "fit",
+   "value": 4,
+   "unit": "1-5",
+   "source": {
+    "who": "Evaluation sheet",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "lumen-migration",
+   "subject": "lumen",
+   "measure": "migration",
+   "criterion": null,
+   "value": 10,
+   "unit": "weeks",
+   "source": {
+    "who": "Lumen (vendor)",
+    "kind": "vendor"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "procurement-duration",
+   "subject": "procurement",
+   "measure": "duration",
+   "criterion": null,
+   "value": 6,
+   "unit": "weeks",
+   "source": {
+    "who": "Procurement office",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "pilot-duration",
+   "subject": "pilot",
+   "measure": "duration",
+   "criterion": null,
+   "value": 6,
+   "unit": "weeks",
+   "source": {
+    "who": "Project plan",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  },
+  {
+   "key": "training-duration",
+   "subject": "training",
+   "measure": "duration",
+   "criterion": null,
+   "value": 4,
+   "unit": "weeks",
+   "source": {
+    "who": "Project plan",
+    "kind": "reference"
+   },
+   "status": "accepted"
+  }
+ ],
+ "claims": [
+  {
+   "key": null,
+   "subject": "harbor",
+   "point": "Lowest operational workload",
+   "text": "Lowest operational workload",
+   "polarity": "pro",
+   "source": {
+    "who": "Harbor (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "harbor",
+   "point": "Swiss hosting included",
+   "text": "Swiss hosting included",
+   "polarity": "pro",
+   "source": {
+    "who": "Harbor (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "harbor",
+   "point": "Dated authoring tools",
+   "text": "Dated authoring tools",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "harbor",
+   "point": "Licence rises 12% in year three",
+   "text": "Licence rises 12% in year three",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "harbor-claim-vendor",
+   "subject": "harbor",
+   "point": "quiz import",
+   "text": "One-click Moodle import",
+   "polarity": "pro",
+   "source": {
+    "who": "Harbor (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": "harbor-claim-ref",
+   "status": "accepted"
+  },
+  {
+   "key": "harbor-claim-ref",
+   "subject": "harbor",
+   "point": "quiz import",
+   "text": "Quizzes needed manual rework",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": "harbor-claim-vendor",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "kiln",
+   "point": "Lowest licence cost",
+   "text": "Lowest licence cost",
+   "polarity": "pro",
+   "source": {
+    "who": "Kiln (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "kiln",
+   "point": "Open-source core",
+   "text": "Open-source core",
+   "polarity": "pro",
+   "source": {
+    "who": "Kiln (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "kiln",
+   "point": "Needs about 1.5 FTE to operate",
+   "text": "Needs about 1.5 FTE to operate",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "kiln",
+   "point": "Analytics costs extra",
+   "text": "Analytics costs extra",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "kiln-claim-vendor",
+   "subject": "kiln",
+   "point": "uptime",
+   "text": "99.9% availability",
+   "polarity": "pro",
+   "source": {
+    "who": "Kiln (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": "kiln-claim-ref",
+   "status": "accepted"
+  },
+  {
+   "key": "kiln-claim-ref",
+   "subject": "kiln",
+   "point": "uptime",
+   "text": "Three outages in one semester",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": "kiln-claim-vendor",
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "lumen",
+   "point": "Best teaching experience",
+   "text": "Best teaching experience",
+   "polarity": "pro",
+   "source": {
+    "who": "Lumen (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "lumen",
+   "point": "Strong mobile app",
+   "text": "Strong mobile app",
+   "polarity": "pro",
+   "source": {
+    "who": "Lumen (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "lumen",
+   "point": "Heaviest migration",
+   "text": "Heaviest migration",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": null,
+   "subject": "lumen",
+   "point": "Small support team in Switzerland",
+   "text": "Small support team in Switzerland",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": null,
+   "status": "accepted"
+  },
+  {
+   "key": "lumen-claim-vendor",
+   "subject": "lumen",
+   "point": "migration time",
+   "text": "Migration in 6 weeks",
+   "polarity": "pro",
+   "source": {
+    "who": "Lumen (vendor)",
+    "kind": "vendor"
+   },
+   "contradicts": "lumen-claim-ref",
+   "status": "accepted"
+  },
+  {
+   "key": "lumen-claim-ref",
+   "subject": "lumen",
+   "point": "migration time",
+   "text": "Migration took 14 weeks",
+   "polarity": "con",
+   "source": {
+    "who": "Reference university",
+    "kind": "reference"
+   },
+   "contradicts": "lumen-claim-vendor",
+   "status": "accepted"
+  }
+ ],
+ "assumptions": [
+  {
+   "key": "w-cost",
+   "label": "COST weight",
+   "subject": "cost",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-ops",
+   "label": "OPS weight",
+   "subject": "ops",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-teach",
+   "label": "TEACH weight",
+   "subject": "teach",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "w-fit",
+   "label": "FIT weight",
+   "subject": "fit",
+   "proposed": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.5,
+   "unit": "x"
+  },
+  {
+   "key": "pilot-shift",
+   "label": "Pilot shift",
+   "subject": "pilot",
+   "proposed": 0,
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "unit": "wks"
+  }
+ ],
+ "tasks": [
+  {
+   "key": "procurement",
+   "title": "Procurement",
+   "durationFrom": null,
+   "dependsOn": [],
+   "flexible": false
+  },
+  {
+   "key": "pilot",
+   "title": "Pilot",
+   "durationFrom": null,
+   "dependsOn": [
+    "procurement"
+   ],
+   "flexible": true
+  },
+  {
+   "key": "migration",
+   "title": "Migration",
+   "durationFrom": "migration",
+   "dependsOn": [
+    "pilot"
+   ],
+   "flexible": false
+  },
+  {
+   "key": "training",
+   "title": "Training",
+   "durationFrom": null,
+   "dependsOn": [
+    "migration"
+   ],
+   "flexible": false
+  }
+ ],
+ "milestones": [
+  {
+   "key": "start",
+   "label": "Project start",
+   "date": "2027-03-01",
+   "role": "start",
+   "source": {
+    "who": "Project plan",
+    "kind": "reference"
+   }
+  },
+  {
+   "key": "deadline",
+   "label": "Semester start",
+   "date": "2027-09-14",
+   "source": {
+    "who": "University requirements",
+    "kind": "requirement"
+   },
+   "role": "deadline"
+  }
+ ],
+ "requirements": [
+  "SSO",
+  "Moodle import",
+  "Swiss hosting"
+ ]
+}
