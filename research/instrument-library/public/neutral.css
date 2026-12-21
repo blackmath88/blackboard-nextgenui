@@ -1,0 +1,49 @@
+/* Place the first study next to its reference. A dash marks an unimplemented pairing. */
+@media(min-width:1080px){.lib-row{grid-template-columns:190px repeat(4,minmax(0,1fr))}}
+@media(max-width:1079px) and (min-width:701px){.lib-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lib-meta{grid-column:1/-1}.lib-colheads{display:none}}
+@media(max-width:700px){.lib-row{grid-template-columns:minmax(0,1fr)}}
+.unbuilt{font-size:13px;color:#62626a;padding:12px}
+@media(max-width:1079px){.unbuilt{display:none}}
+@media(min-width:1080px){.triple.study-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lang-neutral{--accent:#215c9f;--ink:#202124;--muted:#565961;--soft:#f4f5f6;--panel:white;--line:#dedfe2;color:var(--ink)}
+.frame.lang-neutral{background:white;border:1px solid var(--line);border-radius:10px}
+.lang-neutral .conv{padding:8px 0;max-width:68ch;margin-inline:auto;width:100%;gap:22px}
+.lang-neutral .conv-head h2{font-size:16px;font-weight:600}
+.lang-neutral .thread{gap:24px}
+.lang-neutral .turn p{font-size:16px;line-height:1.58}
+.lang-neutral .turn strong{font-weight:600}
+.lang-neutral .turn.user p{background:#f3f4f5;padding:9px 15px;border-radius:18px}
+.lang-neutral .turn .who{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.lang-neutral .turn .chip,.lang-neutral .context,.lang-neutral .conv-head small{background:transparent;color:#555b64;font-size:13px;padding:0}
+.lang-neutral .turn .chip{justify-self:start}
+.lang-neutral .composer{border:1px solid #a3a6ac;border-radius:21px;padding:6px;align-items:center}
+.lang-neutral .composer input{border-color:transparent;background:transparent}
+.lang-neutral .send,.lang-neutral .basic-button.primary{background:#212328;color:white;border-color:#212328;border-radius:20px}
+.lang-neutral .n-saved{color:#41454b;cursor:default}
+.lang-neutral .b-track{height:5px;background:#eeeef0}
+.lang-neutral .b-track i{background:#797f87}
+.lang-neutral [aria-checked=true] .b-track i{background:var(--accent)}
+.lang-neutral .b-scores b{font-size:17px}
+.lang-neutral .b-compare{gap:20px}
+.lang-neutral .b-foot{border-top:1px solid var(--line);padding-top:16px}
+.n-details{font-size:13px;color:#555b64}
+.n-details summary,.n-open{cursor:pointer}
+.n-details summary:hover,.n-open:hover{text-decoration:underline}
+.n-open{justify-self:start;background:none;color:#215c9f;border:0;padding:8px 0;font:inherit;font-size:14px;font-weight:550}
+.surround.lang-neutral .sur-grid{max-width:1140px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:42px}
+.surround.lang-neutral .est{grid-column:1/-1;order:3;border-top:1px solid var(--line);padding-top:20px}
+.surround.lang-neutral .inst{padding:18px;border:1px solid var(--line);border-radius:14px}
+.surround.lang-neutral:not(.has-tool) .sur-grid{grid-template-columns:minmax(0,1fr);max-width:680px}
+.surround.lang-neutral:not(.has-tool) .inst{border:0;padding:0}
+@media(max-width:900px){.surround.lang-neutral .sur-grid{grid-template-columns:minmax(0,1fr);gap:24px}.surround.lang-neutral .inst{padding:12px}}
+.reading :is(.chrome,.review-wrap,.foot),.reading .sur-bar>:not([data-cid="neutral.read"]){display:none}
+.reading .sur-bar{justify-content:flex-end}
+.design-note{color:#202124;background:white;width:min(540px,94vw);max-height:88dvh;margin:auto;padding:clamp(18px,4vw,34px);border:1px solid #ddd;border-radius:18px;overscroll-behavior:contain;line-height:1.55;overflow-wrap:anywhere}
+.design-note::backdrop{background:rgb(16 20 28/.32)}
+.design-note .n-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#525862}
+.design-note h2{font-size:23px;letter-spacing:-.035em;line-height:1.25;margin:18px 0 10px}
+.design-note h3{font-size:15px;margin:22px 0 5px}
+.design-note ul{list-style:none;padding:0;margin:10px 0 24px}
+.design-note li{margin:12px 0;font-size:14px}
+.design-note a{color:#185299;font-weight:550;text-decoration:underline;text-underline-offset:3px}
+.design-note code{display:block;margin:14px 0;color:#555b64}
