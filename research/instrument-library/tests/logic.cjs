@@ -21,6 +21,7 @@ t('only a person records a HERMES decision, once',()=>{let m=A.hermesInitial();m
  const again=A.Hermes.decide(m,'d.2','6 weeks (vendor)');assert.equal(again,m)
  const asked=A.Script.reply(A.hermesInitial(),'record it for me');assert.equal(asked.decisions[1].status,'open');assert.match(asked.turns.at(-1).text,/can’t record/)})
 t('unrecognised input changes nothing but the transcript',()=>{const m=A.initialModel(),n=A.Script.reply(m,'what is the meaning of life');assert.equal(n.rev,m.rev);assert.equal(n.turns.at(-1).offer,null);assert.match(n.turns.at(-1).text,/nothing advanced/)})
+t('the trial question is about venues, not people',()=>{const m=A.Script.reply(A.initialModel(),A.TRIAL.steps[0].ask);assert.equal(m.turns.at(-1).intent,'comparison')})
 t('prose stays prose',()=>{assert.equal(A.Script.reply(A.initialModel(),'How many people does each venue hold?').turns.at(-1).offer,null)})
 t('domains stay isolated',()=>{const c=A.initialModel(),h=A.hermesInitial();const h2=A.Hermes.moveTask(h,'ht.dpo','doing');assert.equal(c.tasks.find(x=>x.id==='task.quote').status,'todo');assert(!h2.tasks.some(x=>x.id.startsWith('task.')))})
 const runAll=p=>{let st=A.Trial.init();for(const _ of A.TRIAL.steps)st=A.Trial.run(st,p);return st}

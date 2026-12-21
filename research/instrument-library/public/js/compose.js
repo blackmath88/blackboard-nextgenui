@@ -9,7 +9,7 @@ const ZONE={summary:'left',decisions:'left'}
 // Turns a scripted offer into a suggestion. Explicit when the person named the view ("show the schedule").
 function suggestionFor(t,d){const def=Catalogue.instrument(t.offer),q=(t.question||'').toLowerCase()
  return {key:'open.'+t.offer,label:'Open '+def.name.toLowerCase(),op:{type:'open',inst:t.offer,zone:ZONE[t.offer]||'right'},trigger:{turn:t.id,question:t.question,intent:t.intent},
-  why:(t.question?'You asked “'+t.question+'”. ':'')+'The '+def.name.toLowerCase()+' answers “'+def.question+'”',explicit:/\b(show|open|see|display|bring)\b/.test(q)&&KEYWORDS[t.offer]&&KEYWORDS[t.offer].test(q),sensitiveTo:t.offer==='tasks'?['task']:[]}}
+  why:(t.question?'You asked “'+t.question+'”. ':'')+'The '+def.name.toLowerCase()+' answers “'+def.question+'”.',explicit:/\b(show|open|see|display|bring)\b/.test(q)&&KEYWORDS[t.offer]&&KEYWORDS[t.offer].test(q),sensitiveTo:t.offer==='tasks'?['task']:[]}}
 function afterAsk(d){if(ui.route.page!=='compositions')return;const t=W(d).turns[W(d).turns.length-1];if(!t.offer)return
  wsC[d]=Workspace.suggest(wsC[d],suggestionFor(t,d),'governed',W(d).rev);if(wsC[d].announce)announce(wsC[d].announce)}
 // Seed the opening offer of each scenario so a fresh composition starts with a proposal, not an instrument.
@@ -50,7 +50,7 @@ function offerView(d,lang){return t=>{if(!t.offer)return null;const ws=wsC[d],p=
  if(p.status==='stale')return h('p',{class:'offer-stale',role:'status'},'Refused: this suggestion was made before your later edit. Ask again for a fresh one.')
  const prev=!!ui.comp.preview[p.id]
  return h('div',{class:'offer'+(quiet?' quiet':''),'data-cid':'offer.'+p.id},
-  h('p',{class:'offer-line'},h('span',{class:'offer-k'},'Suggested view'),' ',h('b',{},def.name),' · ',p.s.why+'.'),
+  h('p',{class:'offer-line'},h('span',{class:'offer-k'},'Suggested view'),' ',h('b',{},def.name),' · ',p.s.why),
   h('div',{class:'offer-actions'},h('button',{type:'button',class:'offer-btn','aria-expanded':String(prev),'data-cid':'offer.preview.'+p.id,onclick:()=>{ui.comp.preview[p.id]=!prev;render('offer.preview.'+p.id)}},prev?'Hide preview':'Preview'),
    h('button',{type:'button',class:'offer-btn primary','data-cid':'offer.accept.'+p.id,onclick:()=>{wsC[d]=Workspace.accept(wsC[d],p.id,W(d));announce(wsC[d].announce);if(ui.comp.mode==='quiet')ui.comp.mode='inline';ui.entering=true;const ok=wsC[d].instances.some(i=>i.inst===t.offer);render(ok?'inst.head.'+t.offer:'offer.'+p.id)}},'Open'),
    h('button',{type:'button',class:'offer-btn','data-cid':'offer.dismiss.'+p.id,onclick:()=>compAct(d,ws=>Workspace.dismiss(ws,p.id),'conversation.composer')},'Not now')),
@@ -119,7 +119,7 @@ function labPage(r){const policy=r.policy,pol=POLICIES.find(p=>p.id===policy),st
  const preview=i=>h('div',{class:'lab-inst lang-'+lc(i.lang||lang)},h('div',{class:'ic-head'},h('i',{class:'pip st-'+Workspace.stability(i),'aria-hidden':'true'}),h('h3',{class:'ic-title'},Catalogue.instrument(i.inst).name),
    h('span',{class:'ic-tools'},h('button',{type:'button',class:'ic-btn'+(i.pinned?' on':''),'aria-pressed':String(i.pinned),'data-cid':'lab.pin.'+i.inst,onclick:()=>labAct(policy,w=>Workspace.pin(w,i.id,!i.pinned),'lab.pin.'+i.inst)},i.pinned?'Pinned':'Pin'),
     h('button',{type:'button',class:'ic-btn','data-cid':'lab.close.'+i.inst,'aria-label':'Close '+Catalogue.instrument(i.inst).name,onclick:()=>labAct(policy,(w,dm)=>Workspace.close(w,i.id,dm.rev),'lab.undo')},'Close'))),
-  i.reason&&i.reason.why&&h('p',{class:'lab-why'},h('b',{},'Why this view? '),i.reason.why+'.'+(i.origin==='policy'?' Applied automatically.':'')),
+  i.reason&&i.reason.why&&h('p',{class:'lab-why'},h('b',{},'Why this view? '),i.reason.why+(i.origin==='policy'?' Applied automatically.':'')),
   h('div',{class:'lab-body',inert:'','aria-hidden':'true'},withWorld('concert',st.domain,()=>instrument({inst:i.inst,rep:i.rep,lang:i.lang||lang,placement:'compact',domain:'concert'}))))
  const proposals=Workspace.pending(ws)
  return h('main',{class:'page lab','data-policy':policy},
@@ -132,7 +132,7 @@ function labPage(r){const policy=r.policy,pol=POLICIES.find(p=>p.id===policy),st
     h('p',{class:'small dim'},'Steps run in every condition at once. Accept, dismiss, pin, close and undo act on the condition you are viewing.')),
    h('section',{class:'lab-main','aria-labelledby':'lab-main-h'},h('div',{class:'lab-cond-head'},h('h2',{id:'lab-main-h'},pol.letter+' · '+pol.name),h('p',{},pol.rule)),
     h('div',{class:'lab-transcript','aria-label':'Transcript'},st.domain.turns.length?st.domain.turns.slice(-4).map(t=>h('p',{class:'lt '+t.role},h('b',{},t.role==='user'?'You: ':'Blackboard: '),t.text)):h('p',{class:'dim'},'Run step 1 to begin. The workspace starts empty in every condition.')),
-    proposals.length?h('div',{class:'lab-proposals'},h('h3',{},'Proposals'),proposals.map(p=>h('div',{class:'offer','data-cid':'lab.offer.'+p.id},h('p',{class:'offer-line'},h('span',{class:'offer-k'},'Proposed'),' ',h('b',{},p.s.label),' · '+p.s.why+'. ',h('span',{class:'small dim'},'('+p.why+')')),
+    proposals.length?h('div',{class:'lab-proposals'},h('h3',{},'Proposals'),proposals.map(p=>h('div',{class:'offer','data-cid':'lab.offer.'+p.id},h('p',{class:'offer-line'},h('span',{class:'offer-k'},'Proposed'),' ',h('b',{},p.s.label),' · '+p.s.why+' ',h('span',{class:'small dim'},'('+p.why+')')),
      h('div',{class:'offer-actions'},h('button',{type:'button',class:'offer-btn','aria-expanded':String(!!ui.lab.preview[p.id]),'data-cid':'lab.preview.'+p.id,onclick:()=>{ui.lab.preview[p.id]=!ui.lab.preview[p.id];render('lab.preview.'+p.id)}},ui.lab.preview[p.id]?'Hide preview':'Preview'),
       h('button',{type:'button',class:'offer-btn primary','data-cid':'lab.accept.'+p.id,onclick:()=>labAct(policy,(w,dm)=>Workspace.accept(w,p.id,dm),'lab.undo')},'Accept'),
       h('button',{type:'button',class:'offer-btn','data-cid':'lab.dismiss.'+p.id,onclick:()=>labAct(policy,w=>Workspace.dismiss(w,p.id),'lab.step')},'Dismiss')),
@@ -140,7 +140,7 @@ function labPage(r){const policy=r.policy,pol=POLICIES.find(p=>p.id===policy),st
     h('div',{class:'lab-ws'},h('div',{class:'lab-ws-head'},h('h3',{},'Workspace'),h('div',{class:'row-actions'},switcherState('Language',LANGS,lang,l=>{ui.lab.lang=l;render('lab.lang.'+l)},'lab.lang'),
       h('button',{type:'button',class:'basic-button secondary small','data-cid':'lab.undo',disabled:!ws.history.length,onclick:()=>labAct(policy,(w,dm)=>Workspace.undo(w,dm.rev),'lab.undo')},'Undo layout'+(ws.history.length?' ('+ws.history.length+')':'')))),
      ws.instances.length?h('div',{class:'lab-zones'},['left','right'].map(z=>h('div',{class:'lab-zone','aria-label':z==='left'?'Memory zone':'Instrument zone'},h('p',{class:'zone-k'},z==='left'?'Memory':'Instruments'),ws.instances.filter(i=>(i.zone==='left')===(z==='left')).map(preview)))):h('p',{class:'dim'},'No instruments open.'),
-     policy==='manual'&&h('label',{class:'shelf'},h('span',{},'Open from the shelf '),h('select',{'data-cid':'lab.shelf',onchange:e=>{const v=e.target.value;if(v)labAct(policy,(w,dm)=>Workspace.open(w,{inst:v,origin:'user',reason:{why:'You opened it from the shelf'}},dm.rev),'lab.shelf')}},h('option',{value:''},'Choose…'),['comparison','schedule','tasks','decisions','budget'].map(i=>h('option',{value:i},Catalogue.instrument(i).name)))))),
+     policy==='manual'&&h('label',{class:'shelf'},h('span',{},'Open from the shelf '),h('select',{'data-cid':'lab.shelf',onchange:e=>{const v=e.target.value;if(v)labAct(policy,(w,dm)=>Workspace.open(w,{inst:v,origin:'user',reason:{why:'You opened it from the shelf.'}},dm.rev),'lab.shelf')}},h('option',{value:''},'Choose…'),['comparison','schedule','tasks','decisions','budget'].map(i=>h('option',{value:i},Catalogue.instrument(i).name)))))),
    h('section',{class:'lab-side','aria-labelledby':'lab-log-h'},h('h2',{id:'lab-log-h'},'Trial log'),h('ol',{class:'lab-log'},ws.log.slice().reverse().map(l=>h('li',{class:'log-'+l.kind},h('span',{class:'log-k'},l.kind),l.text))),
     h('h2',{},'Observations'),h('p',{class:'small dim'},'Trial observations stay separate from design feedback, in this browser only. Reset clears the trial, never these notes.'),
     h('div',{class:'obs'},kit.input('Incorrect suggestions caught',notes.caught,v=>{notes.caught=v;saveTrial()},'count',{cid:'obs.caught'}),kit.input('Time to recover the prior view (s)',notes.recover,v=>{notes.recover=v;saveTrial()},'seconds',{cid:'obs.recover'}),

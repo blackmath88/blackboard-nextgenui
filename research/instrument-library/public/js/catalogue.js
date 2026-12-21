@@ -161,7 +161,8 @@ const Catalogue={
  family:id=>FAMILIES.find(f=>f.id===id),pattern:n=>PATTERNS.find(p=>p.n===+n),node:id=>NODES.find(x=>x.id===id),
  instrument:id=>INSTRUMENTS.find(i=>i.id===id),
  rep:(inst,rep)=>{const i=INSTRUMENTS.find(x=>x.id===inst);return i&&i.reps.find(r=>r.id===rep)},
- instrumentsFor:family=>INSTRUMENTS.filter(i=>i.families.includes(family)),
+ // Instruments for a family, primary ones first (the family is their first family).
+ instrumentsFor:family=>INSTRUMENTS.filter(i=>i.families.includes(family)).sort((a,b)=>(a.families[0]===family?0:1)-(b.families[0]===family?0:1)),
  patternsFor:family=>PATTERNS.filter(p=>p.families.includes(family)),
  supports:(inst,rep,placement,domain)=>{const i=INSTRUMENTS.find(x=>x.id===inst),r=i&&i.reps.find(x=>x.id===rep);return !!(r&&r.placements.includes(placement)&&(!domain||i.domains.includes(domain)))},
  // Every supported specimen route. Tests discover coverage from this list so an omission fails.

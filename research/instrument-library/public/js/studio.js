@@ -248,7 +248,7 @@ function coveragePage(){const yes=(t,hr)=>h('span',{class:'cov yes'},hr?h('a',{h
  const rows=Catalogue.FAMILIES.map(f=>{const insts=Catalogue.instrumentsFor(f.id),pats=Catalogue.patternsFor(f.id),nodes=[...new Set(insts.flatMap(i=>i.nodes))],routes=Catalogue.routes().filter(r=>insts.some(i=>i.id===r.inst)).length
   return h('tr',{'data-family':f.id},h('th',{scope:'row'},h('a',{href:'#atlas/'+f.id},f.name),h('small',{},f.question)),
    h('td',{},yes('MORPHOLOGY')),
-   h('td',{},pats.length?yes(pats.map(p=>p.n).join(', '),'#patterns/'+pats[0].n):no('none in catalogue')),
+   h('td',{},pats.length?yes(pats.map(p=>p.n).join(', '),'#patterns/'+pats[0].n):no('none in catalogue'),h('small',{},'#44: '+f.gap+(pats.length&&f.gap!=='covered'?' · mapped here':''))),
    h('td',{},nodes.length?(insts.every(i=>/composed|new form|custom/.test(i.form))?part(nodes.join(', ')+' · composed'):yes(nodes.join(', '))):no('no node')),
    h('td',{},yes(insts.map(i=>i.name).join(', '),'#library/'+insts[0].id),h('small',{},routes*3+' views')),
    h('td',{},yes('B · T · A','#library/'+insts[0].id)),
