@@ -1,6 +1,6 @@
 # Instrument Studio → Effect UI
 
-HTML 02 is shaped so phase 03 can port it without a second domain engine. The HTML stays a disposable visual reference.
+HTML 02 is shaped so phase 06 can port it without a second domain engine. The HTML stays a disposable visual reference.
 
 ## Three layers
 
@@ -37,3 +37,9 @@ Venues `venue.depot`, `venue.river`, `venue.hall`. Tasks `task.quote`, `task.tra
 - Save copies the selected venue, its score, the weight and the latest assistant turn. Later edits never rename it.
 - “Why” explains the net change since the last reply, then task moves.
 - Requests to save, and unrecognised input, add a reply and change nothing else.
+
+## Boundary for HTML phases 03–05
+
+Follow [the concept](CONCEPT.md). Keep shared workspace decisions such as pinning, placement, proposal state, dismissal and layout history in host state. Keep focus, sheet openness, pointer previews and menu state local. Treat language as a presentation preference. Record a committed domain change once, even when three views reflect it. A layout undo must never rewind a later task edit.
+
+For the future native port, map the HTML traces to the active pilot journal and supported operations. Compare stable IDs, calculated values, request intent, source revision and focus outcomes. Mark missing operations explicitly. The research node schema and the native kit have different roles. Keep the HTML catalogue free of executable model output.
