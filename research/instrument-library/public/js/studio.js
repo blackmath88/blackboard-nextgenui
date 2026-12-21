@@ -7,6 +7,7 @@ const DEST=[{id:'library',name:'Library',hash:'index'},{id:'atlas',name:'Atlas',
 const LEGACY_TOOLS=['Conversation','Comparison','Tasks']
 const tok=id=>id[0].toUpperCase()+id.slice(1)
 const KIT_NOTE={
+ Neutral:'Basic controls with quieter emphasis and detail on demand. The host keeps the same IDs, values and actions.',
  Basic:'Button, Input, Checkbox, Switch and Tabs follow effect/ui/kit anatomy and the Basics tokens. Range and select stay native until the kit exposes Slider and Select.',
  Teenage:'Faders, register keys, round toggles and key caps. Each keeps its gesture local and emits the same message as Basic on release.',
  Apple:'Glide sliders, segmented controls, inset groups and move menus. Same messages as Basic; presentation and input behaviour differ.'}
@@ -57,7 +58,7 @@ function parseRoute(hash){
  if(a==='lab')return {page:'lab',policy:POLICIES.some(x=>x.id===b)?b:'governed'}
  if(a==='coverage')return {page:'coverage'}
  const inst=b&&Catalogue.instrument(b.toLowerCase())
- if(!LANGS.includes(a)||!inst)return {page:'library'}
+ if(!inst||!studyLanguages(inst.id).includes(a))return {page:'library'}
  if(c===undefined&&LEGACY_TOOLS.includes(b))return {page:'surround',lang:a,tool:b}
  const rep=inst.reps.some(r=>r.id===c)?c:(ui.rep[inst.id]||inst.reps[0].id)
  return {page:'specimen',lang:a,inst:inst.id,rep,placement:PLACEMENTS.includes(d)?d:'full',domain:inst.domains.includes(e)?e:inst.domains[0]}
@@ -83,9 +84,9 @@ function switcherState(label,values,cur,onPick,cid,names){return h('div',{class:
 function lede(text){return h('p',{class:'lede'},text)}
 function pageHead(title,text,extra){return h('header',{class:'page-head'},h('div',{},h('h1',{},title),text&&lede(text)),extra)}
 function thumb(inst,lang,o={}){const def=Catalogue.instrument(inst),rep=o.rep||def.reps.find(r=>r.placements.includes('compact')).id,dom=o.domain&&def.domains.includes(o.domain)?o.domain:def.domains[0]
- return h('div',{class:'thumb lang-'+lc(lang),inert:'','aria-hidden':'true'},instrument({inst,rep,lang,placement:'compact',domain:dom}))}
+ return h('div',{class:'thumb lang-'+lc(lang),inert:'','aria-hidden':'true'},studyInstrument({inst,rep,lang,placement:'compact',domain:dom}))}
 // Follows an instrument link from inside a specimen: opens that instrument's specimen in the same language.
-const specimenFollow=(lang,domain)=>(inst)=>{const r=specimenRoute(inst,lang,{domain});history.pushState(null,'',href(r));applyRoute()}
+const specimenFollow=(lang,domain)=>(inst)=>{const r=specimenRoute(inst,studyLanguages(inst).includes(lang)?lang:"Basic",{domain});history.pushState(null,'',href(r));applyRoute()}
 function showTurn(id){const r=ui.route
  if(r.page==='compositions'){ui.flash=id;render('conversation.turn.'+id);scrollToTurn(id);return}
  ui.flash=id;go({page:'surround',lang:r.lang||ui.lang,tool:r.page==='surround'?r.tool:'Conversation'},'conversation.turn.'+id);scrollToTurn(id)}
@@ -124,16 +125,16 @@ function libraryPage(){const L=ui.lib,q=L.q.trim().toLowerCase(),dom=ui.domain
   h('label',{class:'lib-search'},h('span',{class:'sr'},'Filter instruments'),h('input',{type:'search',value:L.q,placeholder:'Filter by name, question or family','data-cid':'library.search',oninput:e=>{L.q=e.target.value;render('library.search')}})),
   switcherState('Family',['all',...Catalogue.CLUSTERS.map(c=>c.id)],L.cluster,v=>{L.cluster=v;render('library.cluster.'+v)},'library.cluster',{all:'All',...Object.fromEntries(Catalogue.CLUSTERS.map(c=>[c.id,c.name]))}),
   switcherState('Fixture',DOMAINS,dom,v=>{ui.domain=v;render('library.domain.'+v)},'library.domain',{concert:'Concert',hermes:'HERMES'}))
- const head=h('div',{class:'lib-row lib-colheads','aria-hidden':'true'},h('div',{}),LANGS.map(l=>h('div',{class:'colhead'},h('b',{},l),h('small',{},Catalogue.LANGUAGES.find(x=>x.id===l).note))))
+ const head=h('div',{class:'lib-row lib-colheads','aria-hidden':'true'},h('div',{}),studyOrder.map(l=>h('div',{class:'colhead'},h('b',{},l),h('small',{},languageNote(l)))))
  const rows=list.map(i=>{const supported=i.domains.includes(dom)
   return h('section',{class:'lib-row','aria-label':i.name,'data-instrument':i.id},
    h('div',{class:'lib-meta'},h('h2',{},h('a',{href:'#library/'+i.id,'data-cid':'library.open.'+i.id},i.name)),h('p',{},i.question),
     i.families.length?famChips(i.families):h('p',{class:'dim small'},'Container, not a family'),
     h('p',{class:'small dim'},i.reps.map(r=>r.name).join(' · ')+(supported?'':' · no '+NAMES[dom]+' records'))),
-   LANGS.map(l=>h('div',{class:'lib-cell','data-lang':l},thumb(i.id,l,{domain:dom}),
+   studyOrder.map(l=>!studyLanguages(i.id).includes(l)?h('span',{class:'unbuilt'},'Outside first study'):h('div',{class:'lib-cell','data-lang':l},thumb(i.id,l,{domain:dom}),
     h('a',{class:'cell-link',href:href(specimenRoute(i.id,l,{domain:dom})),'data-cid':'library.specimen.'+i.id+'.'+l,'aria-label':l+' '+i.name+' specimen'},l),
     LEGACY_TOOLS.includes(tok(i.id))&&h('a',{class:'cell-surround',href:'#'+l+'/'+tok(i.id),'data-cid':'index.surround.'+l+'.'+tok(i.id),'aria-label':l+' '+i.name+' surround'},'Surround →'))))})
- return h('main',{class:'page lib'},pageHead('Library','Every instrument in three visual languages, live and sharing one session. Change a weight or move a task anywhere and it holds everywhere. Open a row to compare the languages at full size.',
+ return h('main',{class:'page lib'},pageHead('Library','Basic is the kit reference. Neutral is the first custom study for Conversation, Comparison, Tasks and Evidence. Change a weight or move a task anywhere and it holds everywhere. Open a row to compare the languages at full size.',
   h('dl',{class:'ix-state'},h('dt',{},'Weight'),h('dd',{},'×'+C().weight),h('dt',{},'Saved'),h('dd',{},savedText()||'—'),h('dt',{},'Tasks'),h('dd',{},done(C())+' of '+C().tasks.length+' done'),h('dt',{},'Scenario'),h('dd',{},W('hermes').delay?'+'+W('hermes').delay+' weeks':'Baseline'))),
   filters,h('div',{class:'lib-grid'},head,rows.length?rows:h('p',{class:'empty-note'},'No instrument matches this filter.')))}
 
@@ -147,7 +148,7 @@ function instrumentPage(r){const def=Catalogue.instrument(r.inst),rep=ui.rep[def
   h('div',{class:'switches'},def.reps.length>1&&switcherState('Representation',def.reps.map(x=>x.id),R.id,v=>{ui.rep[def.id]=v;render('inst.rep.'+v)},'inst.rep',Object.fromEntries(def.reps.map(x=>[x.id,x.name]))),
    switcherState('Placement',R.placements,pl,v=>{ui.disclose['pl.'+def.id]=v;render('inst.pl.'+v)},'inst.pl',NAMES),
    def.domains.length>1&&switcherState('Fixture',def.domains,dom,v=>{ui.domain=v;render('inst.dom.'+v)},'inst.dom',{concert:'Concert',hermes:'HERMES'})),
-  h('div',{class:'triple'},LANGS.map(l=>h('section',{class:'triple-col','aria-label':l,'data-lang':l},h('div',{class:'triple-head'},h('h2',{},l),h('a',{href:href(specimenRoute(def.id,l,{rep:R.id,placement:pl,domain:dom})),'data-cid':'inst.alone.'+l},'Open alone →')),
+  h('div',{class:'triple'+(studyLanguages(def.id).length===4?' study-four':'')},studyLanguages(def.id).map(l=>h('section',{class:'triple-col','aria-label':l,'data-lang':l},h('div',{class:'triple-head'},h('h2',{},l),h('a',{href:href(specimenRoute(def.id,l,{rep:R.id,placement:pl,domain:dom})),'data-cid':'inst.alone.'+l},'Open alone →')),
    h('div',{class:'frame frame-'+pl+' lang-'+lc(l)},placementHost(def.id,R.id,l,pl,dom,{follow:specimenFollow(l,dom)}))))),
   contract(def))}
 function contract(def){const row=(k,v)=>v&&(Array.isArray(v)?v.length:true)?[h('dt',{},k),h('dd',{},Array.isArray(v)?v.join(', '):v)]:null
@@ -157,7 +158,7 @@ function contract(def){const row=(k,v)=>v&&(Array.isArray(v)?v.length:true)?[h('
 // ---------- Specimen page ----------
 function placementHost(inst,rep,lang,placement,domain,ctx={}){const note=Catalogue.PLACEMENT_NOTES[(inst==='conversation'?'conversation':rep)+'/'+placement]
  if(note||!Catalogue.supports(inst,rep,placement))return null
- const body=instrument({inst,rep,lang,placement,domain,ctx})
+ const body=studyInstrument({inst,rep,lang,placement,domain,ctx})
  if(placement!=='inline'||inst==='conversation')return body
  const q=domain==='hermes'?HermesData.question:Fixture.question
  return h('div',{class:'inline-host'},h('p',{class:'q'},q),h('div',{class:'a'},h('strong',{},'Blackboard'),h('p',{},'Here is the '+Catalogue.instrument(inst).name.toLowerCase()+' as it stands.'),body))}
@@ -171,19 +172,19 @@ function specimenPage(r){
  const m=W(domain)
  return h('main',{class:'page spec'+(ui.bare?' bare':''),'data-instrument':def.id},
   h('nav',{class:'crumbs','aria-label':'Breadcrumb'},h('a',{href:'#index','data-cid':'spec.library'},'Library'),' / ',h('a',{href:'#library/'+def.id},def.name),' / ',lang),
-  h('div',{class:'spec-head'},h('div',{},h('h1',{},lang+' · '+def.name),h('p',{},Catalogue.LANGUAGES.find(x=>x.id===lang).note)),
+  h('div',{class:'spec-head'},h('div',{},h('h1',{},lang+' · '+def.name),h('p',{},languageNote(lang))),
    h('div',{class:'spec-actions'},h('button',{type:'button',class:'basic-button secondary','aria-pressed':String(ui.bare),'data-cid':'spec.bare',onclick:()=>{ui.bare=!ui.bare;ui.bareScroll=scrollY;render('spec.bare');if(!ui.bare)scrollTo(0,ui.bareScroll||0)}},ui.bare?'Show catalogue':'Inspect alone'),
-    LEGACY_TOOLS.includes(tool)?h('a',{class:'basic-button primary as-link',href:'#'+lang+'/'+tool,'data-cid':'spec.surround'},'Open surround composition →')
+    lang==='Neutral'&&domain==='hermes'?h('a',{class:'basic-button secondary as-link',href:'#library/'+r.inst},'Compare languages'):LEGACY_TOOLS.includes(tool)?h('a',{class:'basic-button primary as-link',href:'#'+lang+'/'+tool,'data-cid':'spec.surround'},'Open surround composition →')
      :h('a',{class:'basic-button primary as-link',href:'#compositions/'+domain+'/surround','data-cid':'spec.compose','onclick':()=>{ui.comp.lang=lang;ui.comp.d=domain;compOpen(domain,def.id,R.id)}},'Use in a composition →'))),
   !ui.bare&&h('div',{class:'switches'},
-   switcher('Language',LANGS.map(l=>({label:l,route:{...r,lang:l},current:l===lang,cid:'spec.lang.'+l}))),
+   switcher('Language',studyLanguages(def.id).map(l=>({label:l,route:{...r,lang:l},current:l===lang,cid:'spec.lang.'+l}))),
    def.reps.length>1&&switcher('Representation',def.reps.map(x=>({label:x.name,route:{...r,rep:x.id},current:x.id===R.id,no:!x.placements.includes(placement),cid:'spec.rep.'+x.id}))),
    switcher('Placement',PLACEMENTS.map(p=>({label:NAMES[p],route:{...r,placement:p},current:p===placement,no:!R.placements.includes(p),cid:'spec.place.'+p}))),
    def.domains.length>1&&switcher('Fixture',def.domains.map(x=>({label:x==='concert'?'Concert':'HERMES',route:{...r,domain:x},current:x===domain,cid:'spec.dom.'+x})))),
   h('div',{class:'spec-body'},frame,
    !ui.bare&&h('aside',{class:'spec-aside'},h('h2',{},'Shared state'),domain==='concert'?h('dl',{},h('dt',{},'Last train'),h('dd',{},'×'+m.weight),h('dt',{},'Leader'),h('dd',{},leader(m.weight).name+' ('+leader(m.weight).score+')'),h('dt',{},'Saved'),h('dd',{},savedText()||'—'),h('dt',{},'Tasks'),h('dd',{},STATUSES.map(s=>s.label+' '+m.tasks.filter(t=>t.status===s.id).length).join(' · ')),h('dt',{},'Revision'),h('dd',{},'r'+m.rev))
      :h('dl',{},h('dt',{},'Scenario'),h('dd',{},m.delay?'+'+m.delay+' weeks':'Baseline'),h('dt',{},'Go-live'),h('dd',{},fmtDate(plan(m.delay).goLive)),h('dt',{},'Decisions'),h('dd',{},m.decisions.filter(x=>x.status==='recorded').length+' recorded'),h('dt',{},'Revision'),h('dd',{},'r'+m.rev)),
-    h('h2',{},'Contract'),h('p',{},def.why),h('p',{class:'small'},h('a',{href:'#library/'+def.id},'Compare the three languages →')),
+    h('h2',{},'Contract'),h('p',{},def.why),h('p',{class:'small'},h('a',{href:'#library/'+def.id},'Compare languages →')),
     h('h2',{},'Effect UI mapping'),h('p',{},KIT_NOTE[lang]),
     cids.length?[h('h2',{},'Control IDs'),h('ul',{class:'cids'},cids.map(c=>h('li',{},h('code',{},c))))]:null)))}
 
@@ -277,6 +278,7 @@ function legacyAttach(lang,tool,openTool){return t=>{const m=C(),last=[...m.turn
  if(last!==t)return h('span',{class:'chip old'},t.attach+' · earlier')
  const from=lang==='Apple'&&t.attach==='Comparison'?'comparison.expand':lang==='Basic'?(t.attach==='Comparison'?'comparison.open':'tasks.open'):'conversation.attach.'+t.id
  const open=()=>openTool(t.attach,from)
+ if(lang==='Neutral')return h('button',{type:'button',class:'n-open','data-cid':from,onclick:open},tool===t.attach?'Go to '+t.attach.toLowerCase()+' →':'Open '+t.attach.toLowerCase()+' →')
  if(lang==='Apple'&&t.attach==='Comparison')return h('div',{class:'attach'},comparison('Apple','ranking','inline',{open,expanded:tool==='Comparison'}))
  if(lang==='Basic')return h('div',{class:'attach'},t.attach==='Comparison'?comparison('Basic','ranking','inline',{open}):tasks('Basic','checklist','inline',{open,domain:'concert'}))
  return h('button',{type:'button',class:lang==='Teenage'?'t-chip':'a-chip','data-cid':'conversation.attach.'+t.id,'aria-expanded':String(tool===t.attach),onclick:open},
@@ -285,13 +287,13 @@ function surroundPage(r){
  const {lang}=r,tool=r.tool==='Conversation'?null:r.tool,key=tool&&tool.toLowerCase(),rep=tool&&ui.rep[key],REPS2={Comparison:['ranking','matrix'],Tasks:['status','checklist','kanban']},NM={ranking:'Ranking',matrix:'Matrix',status:'Status list',checklist:'Checklist',kanban:'Kanban'}
  const openTool=(t,from)=>{ui.returnTo=from||null;ui.entering=true;ui.returnScroll=scrollY;go({page:'surround',lang,tool:t},'instrument.heading')}
  const closeTool=()=>{const back=ui.returnTo;ui.returnTo=null;ui.route={page:'surround',lang,tool:'Conversation'};history.replaceState(null,'','#'+routeHash(ui.route));render(back||'conversation.composer');if(lang==='Apple'&&ui.returnScroll!=null&&innerWidth<=900)scrollTo(0,ui.returnScroll)}
- const repTabs=tool&&(lang==='Basic'?kit.tabs(tool+' representation',REPS2[tool].map(x=>({value:x,label:NM[x]})),rep,(x,c)=>{ui.rep[key]=x;render(c)},null,'rep')
+ const repTabs=tool&&(['Basic','Neutral'].includes(lang)?kit.tabs(tool+' representation',REPS2[tool].map(x=>({value:x,label:NM[x]})),rep,(x,c)=>{ui.rep[key]=x;render(c)},null,'rep')
   :radios(tool+' representation',REPS2[tool].map(x=>({value:x,label:NM[x]})),rep,(x,c)=>{ui.rep[key]=x;render(c)},{cid:'rep',cls:lang==='Teenage'?'t-register rep':'a-segmented rep'}))
  const safeRep=tool&&(REPS2[tool].includes(rep)?rep:REPS2[tool][0])
- const body=tool&&(tool==='Comparison'?comparison(lang,safeRep,'full',{}):tasks(lang,safeRep,'full',{domain:'concert'}))
+ const body=tool&&(lang==='Neutral'?studyInstrument({inst:key,rep:safeRep,lang,placement:'full',domain:'concert'}):tool==='Comparison'?comparison(lang,safeRep,'full',{}):tasks(lang,safeRep,'full',{domain:'concert'}))
  if(body){body.dataset.instrument=key;body.dataset.rep=safeRep;body.dataset.lang=lang}
  let inst
- if(lang==='Basic')inst=h('section',{class:'inst inst-basic','data-part':tool||'Workspace','aria-label':'Instrument'},
+ if(lang==='Basic'||lang==='Neutral')inst=h('section',{class:'inst inst-basic','data-part':tool||'Workspace','aria-label':'Instrument'},
   tool?[h('div',{class:'b-row inst-head'},h('h2',{tabindex:'-1','data-cid':'instrument.heading'},'Instrument'),kit.button('Close',closeTool,'quiet',{cid:'instrument.close',label:'Close '+tool})),
    kit.tabs('Instrument',['Comparison','Tasks'].map(x=>({value:x,label:x})),tool,x=>openTool(x),h('div',{},repTabs,body),'inst')]
   :h('div',{class:'empty'},h('h2',{tabindex:'-1','data-cid':'instrument.heading'},'No instrument open'),h('p',{},'Plain chat can stay plain. Open an instrument when it helps.'),h('div',{class:'b-actions'},kit.button('Open comparison',()=>openTool('Comparison'),'secondary',{cid:'instrument.open.Comparison'}),kit.button('Open tasks',()=>openTool('Tasks'),'secondary',{cid:'instrument.open.Tasks'}))))
@@ -302,10 +304,10 @@ function surroundPage(r){
   h('div',{class:'sheet-head'},h('span',{class:'grab','aria-hidden':'true'}),h('h2',{tabindex:'-1','data-cid':'instrument.heading'},tool),h('button',{type:'button',class:'a-close','data-cid':'instrument.close','aria-label':'Done, close '+tool,onclick:closeTool},'Done')),repTabs,body)
  return h('main',{class:'surround lang-'+lc(lang)+(tool?' has-tool':'')},h('h1',{class:'sr'},lang+' surround composition'),
   h('div',{class:'sur-bar'},h('a',{href:'#index','data-cid':'surround.library'},'← Library'),
-   switcher('Language',LANGS.map(l=>({label:l,route:{...r,lang:l},current:l===lang,cid:'surround.lang.'+l}))),
+   switcher('Language',studyOrder.map(l=>({label:l,route:{...r,lang:l},current:l===lang,cid:'surround.lang.'+l}))),
    tool&&h('a',{href:href(specimenRoute(key,lang,{rep:safeRep})),'data-cid':'surround.specimen'},'Specimen →'),
-   h('a',{href:'#compositions/concert/surround','data-cid':'surround.compositions'},'Compositions →'),h('span',{class:'legacy-tag'},'HTML 02 surround · preserved')),
-  h('div',{class:'sur-grid'},established(lang),thread(lang,'concert','full',{attach:legacyAttach(lang,tool,openTool),instrument:tool}),inst||h('div',{class:'inst-space','aria-hidden':'true'})))}
+   h('a',{href:'#compositions/concert/surround','data-cid':'surround.compositions'},'Compositions →'),lang==='Neutral'?readingButton():h('span',{class:'legacy-tag'},'HTML 02 surround · preserved')),
+  h('div',{class:'sur-grid'},established(lang),lang==='Neutral'?neutralThread(tool,openTool):thread(lang,'concert','full',{attach:legacyAttach(lang,tool,openTool),instrument:tool}),inst||h('div',{class:'inst-space','aria-hidden':'true'})))}
 
 // ---------- page context for feedback ----------
 function pageContext(){const r=ui.route,base=routeHash(r)
@@ -340,6 +342,7 @@ function render(focus){
  const counts={concert:W('concert').turns.length,hermes:W('hermes').turns.length},grew=d=>counts[d]!==ui.turns[d];const g={concert:grew('concert'),hermes:grew('hermes')};ui.turns=counts
  const r=ui.route,page={library:libraryPage,instrument:instrumentPage,atlas:atlasPage,family:familyPage,patterns:patternsPage,pattern:patternPage,coverage:coveragePage,compositions:compositionsPage,lab:labPage,surround:surroundPage,specimen:specimenPage}[r.page]
  document.title=titleOf(r)+' · Instrument Studio'
+ document.body.classList.toggle('reading',!!ui.reading&&r.lang==='Neutral'&&r.page==='surround')
  app.replaceChildren(page(r))
  fitCharts(app)
  app.querySelectorAll('[data-scroll]').forEach(el=>{const k=el.dataset.scroll,d=k.includes('hermes')?'hermes':'concert';el.scrollTop=g[d]||!(k in scrolls)?el.scrollHeight:scrolls[k]})
