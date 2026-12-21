@@ -17,7 +17,7 @@ function laneStep(t,dir){const s=Fixture.statuses,i=s.findIndex(x=>x.id===t.stat
 function dragCard(t){return {draggable:'true',ondragstart:e=>{e.dataTransfer.setData('text/plain',t.id);e.dataTransfer.effectAllowed='move'}}}
 function dropLane(s,d){return {ondragover:e=>{e.preventDefault();e.currentTarget.classList.add('over')},ondragleave:e=>e.currentTarget.classList.remove('over'),ondrop:e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');send(M.MoveTask(d,id,s.id),'tasks.card.'+id)}}}
 function savedText(){const c=C().choice;return c?c.name+' ('+c.score+') at ×'+c.weight:null}
-function sourceLink(cls,text){const c=C().choice;return c&&h('button',{type:'button',class:cls,'data-cid':'comparison.source','aria-label':'Show source turn '+c.sourceTurn.slice(1)+' in the conversation',onclick:()=>showTurn(c.sourceTurn)},text||'from turn '+c.sourceTurn.slice(1))}
+function sourceLink(cls,text){const c=C().choice;return c&&h('button',{type:'button',class:cls,'data-cid':'comparison.source','aria-label':(text||'from turn '+c.sourceTurn.slice(1))+' · show source in conversation',onclick:()=>showTurn(c.sourceTurn)},text||'from turn '+c.sourceTurn.slice(1))}
 function drift(){const c=C().choice;if(!c)return null;const l=leader(C().weight);return (l.id!==c.venueId||C().weight!==c.weight)?'Working result '+l.name+' ('+l.score+') at ×'+C().weight+' · saved '+c.name+' ('+c.score+') at ×'+c.weight:null}
 function draftRow(lang,d){const m=W(d)
 
