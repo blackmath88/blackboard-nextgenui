@@ -1,0 +1,2212 @@
+<!doctype html>
+<html lang="en" data-page="compositions">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission 06 · Composed Teenage Wasteboard</title>
+  <link rel="stylesheet" href="../assets/material.css">
+  <link rel="stylesheet" href="../instruments/instruments.css">
+  <style>
+    /* ── Responsive Two-Row Hardware Shell (Zero Overflow 320px–1920px) ── */
+    .m6-bar-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .m6-controls {
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+
+    .m6-ctl {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 760px) {
+      .m6-bar-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ── Workspace Container ── */
+    .wb-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 16px 56px;
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .wb-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 0 4px;
+    }
+
+    /* ── Top Mode Strip (5 Composition Modes A–E + Live Shared Bus) ── */
+    .wb-mode-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+      align-items: stretch;
+    }
+
+    .wb-mode-plate {
+      padding: 12px 16px;
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+
+    .wb-mode-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wb-mode-head h1 {
+      margin: 0;
+      font: 500 clamp(18px, 2vw, 22px)/1.18 var(--sans);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .wb-mode-slot {
+      width: 100%;
+      max-width: 660px;
+      height: 34px;
+    }
+
+    .wb-mode-slot button {
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      padding: 0 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .m6-ctl .slot.wb-domain-slot {
+      width: auto;
+      min-width: 168px;
+      max-width: 100%;
+      flex: 0 1 auto;
+    }
+
+    .m6-ctl .slot.wb-domain-slot button {
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .wb-mode-desc {
+      margin: 0;
+      font: 400 13px/1.45 var(--sans);
+      color: var(--tx2);
+      max-width: 70ch;
+    }
+
+    /* Live Shared-Bus Readout Plate */
+    .wb-bus-plate {
+      padding: 10px 12px;
+      display: grid;
+      align-content: center;
+    }
+
+    .wb-bus-glass {
+      padding: 10px 12px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .wb-bus-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font: 10px/1.25 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c2cad2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wb-bus-row strong {
+      color: var(--glass);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .wb-bus-row strong.warn {
+      color: var(--orange-s);
+    }
+
+    /* ── Device Summon / Toggle Drawer Strip (Mode C) ── */
+    .wb-drawer-plate {
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wb-drawer-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .wb-dev-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 27px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--plate-2);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+      font: 9.5px/1 var(--mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      transition: background var(--t-state), color var(--t-state), box-shadow var(--t-press);
+    }
+
+    .wb-dev-pill:hover {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .wb-dev-pill[aria-pressed="true"] {
+      background: var(--cap-dark);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .wb-dev-pill[aria-pressed="true"] .pip {
+      background: var(--glass);
+      box-shadow: none;
+    }
+
+    .wb-dev-pill[data-pinned="true"] .pip {
+      background: var(--ochre-s);
+      box-shadow: none;
+    }
+
+    .wb-drawer-note {
+      font: 10px/1.3 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    /* ── Mode Panels ── */
+    .wb-stage[hidden] {
+      display: none !important;
+    }
+
+    /* ── Calm Warm-Paper Conversation Anchor (R8: Clean Where Clean) ── */
+    .conv-paper {
+      width: 100%;
+      max-width: 560px;
+      background: var(--paper);
+      color: var(--tx);
+      border-radius: 10px;
+      box-shadow:
+        0 0 0 1px var(--fill2),
+        0 calc(8px * var(--lift)) calc(22px * var(--lift)) rgb(10 14 20 / 0.08);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .conv-paper.wide-quiet {
+      max-width: 650px;
+      margin: 12px auto 24px;
+    }
+
+    .conv-paper.wide-inline {
+      max-width: 680px;
+      margin: 6px auto 20px;
+    }
+
+    .conv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--fill2);
+      background: var(--paper);
+    }
+
+    .conv-title-wrap {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .conv-title-wrap strong {
+      font: 500 14.5px/1.2 var(--sans);
+      color: var(--tx);
+    }
+
+    .conv-title-wrap span {
+      font: 11px/1.3 var(--sans);
+      color: var(--tx2);
+    }
+
+    .conv-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .conv-btn-quiet {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--fill);
+      box-shadow: inset 0 0 0 1px var(--fill2);
+      font: 10px/1 var(--mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--tx2);
+      transition: background var(--t-state), color var(--t-state);
+    }
+
+    .conv-btn-quiet:hover {
+      background: var(--fill2);
+      color: var(--tx);
+    }
+
+    .conv-btn-quiet.accent {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .conv-btn-quiet.accent:hover {
+      background: #1f273c;
+    }
+
+    /* Transcript Stream */
+    .conv-stream {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+
+    .conv-turn {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .conv-turn-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font: 10px/1 var(--mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--tx3);
+    }
+
+    .conv-turn.is-user .conv-bubble {
+      background: var(--fill);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--tx);
+      font: 400 14px/1.52 var(--sans);
+    }
+
+    .conv-turn.is-assistant .conv-bubble {
+      padding: 2px 2px;
+      color: var(--tx);
+      font: 400 14.5px/1.62 var(--sans);
+    }
+
+    .conv-sent-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .conv-sent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 11px;
+      background: #ffffff;
+      box-shadow: var(--hairline);
+      font: 9.5px/1 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tx2);
+    }
+
+    .conv-sent-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c, var(--navy));
+    }
+
+    /* Inline Mode B Container inside Turn #01 */
+    .inline-mount-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--env);
+      box-shadow: inset 0 0 0 1px var(--fill2);
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .inline-mount-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-lift-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--cap-dark);
+      color: #ffffff;
+      font: 10px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background var(--t-state), box-shadow var(--t-press);
+    }
+
+    .inline-lift-btn:hover {
+      background: var(--navy);
+    }
+
+    .inline-lift-btn:active {
+      box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.28);
+    }
+
+    .inline-mount-host .inst-matrix.is-compact {
+      max-width: 100%;
+    }
+
+    /* Governed Adaptation Proposal Bar (Inside Conversation, Non-Authoritative) */
+    .prop-stack {
+      display: grid;
+      gap: 10px;
+      padding: 0 18px 12px;
+    }
+
+    .prop-stack:empty {
+      display: none;
+    }
+
+    .prop-card {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px var(--ochre), 0 1px 2px rgb(0 0 0 / 0.04);
+      padding: 11px 13px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .prop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prop-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font: 600 13px/1.25 var(--sans);
+      color: var(--tx);
+    }
+
+    .prop-reason {
+      margin: 0;
+      font: 400 12.5px/1.45 var(--sans);
+      color: var(--tx2);
+    }
+
+    .prop-preview {
+      padding: 8px 10px;
+      border-radius: 5px;
+      background: var(--fill);
+      font: 11.5px/1.45 var(--mono);
+      color: var(--ink);
+    }
+
+    .prop-preview[hidden] {
+      display: none;
+    }
+
+    .prop-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Pending FROM BOARD Chips & Composer */
+    .conv-foot {
+      border-top: 1px solid var(--fill2);
+      padding: 12px 16px 15px;
+      background: var(--paper);
+      display: grid;
+      gap: 10px;
+    }
+
+    .conv-board-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .conv-board-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .board-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: var(--hairline);
+      font: 9.5px/1 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .board-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c, var(--navy));
+    }
+
+    .board-chip.is-withheld {
+      background: var(--fill);
+      color: var(--tx3);
+      text-decoration: line-through;
+      box-shadow: inset 0 0 0 1px var(--fill2);
+    }
+
+    .board-chip-rm {
+      border: 0;
+      background: transparent;
+      padding: 0 2px;
+      font: 600 11px/1 var(--mono);
+      color: var(--tx3);
+    }
+
+    .board-chip-rm:hover {
+      color: var(--orange);
+    }
+
+    .conv-prompts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--fill);
+      font: 11.5px/1 var(--sans);
+      color: var(--tx2);
+      transition: background var(--t-state), color var(--t-state);
+    }
+
+    .prompt-pill:hover {
+      background: var(--fill2);
+      color: var(--tx);
+    }
+
+    .conv-composer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 6px 6px 14px;
+      border-radius: var(--r-composer);
+      background: #ffffff;
+      box-shadow: var(--composer);
+      transition: box-shadow var(--t-state);
+    }
+
+    .conv-composer:focus-within {
+      box-shadow: var(--composer-focus);
+    }
+
+    .conv-composer input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 7px 0;
+      font: 14px/1.4 var(--sans);
+      color: var(--tx);
+    }
+
+    .conv-composer input:focus {
+      outline: none;
+    }
+
+    .conv-composer input::placeholder {
+      color: var(--tx3);
+    }
+
+    .conv-tx-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #ffffff;
+      font: 600 10px/1 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: box-shadow var(--t-press), background var(--t-state);
+    }
+
+    .conv-tx-btn:hover {
+      background: #dc4f28;
+    }
+
+    .conv-tx-btn:active {
+      box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.22);
+    }
+
+    /* ── Mode C: Deliberate Asymmetric Surround Grid ── */
+    .surround-grid,
+    .comp-surround {
+      display: grid;
+      grid-template-columns: minmax(296px, 316px) minmax(420px, 1fr) minmax(356px, 390px);
+      gap: 18px;
+      align-items: start;
+      justify-content: center;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .surround-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 18px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .surround-centre {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      position: sticky;
+      top: 14px;
+    }
+
+    /* Individual Mounted Instrument Slot (Preserves Heterogeneous Proportions, Zero Overlap) */
+    .inst-slot {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      max-width: min(var(--slot-max, 100%), 100%);
+      min-width: 0;
+    }
+
+    .inst-slot-host,
+    .pinned-host {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .inst-slot-host > .inst,
+    .pinned-host > .inst {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Keep wide instruments clean & unclipped inside Mode C side rails (356–390px) */
+    .surround-rail .tl-top,
+    .surround-rail .tl-overlaps,
+    .surround-rail .ev-body,
+    .surround-rail .rb-tracks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .surround-rail .tl-wheel-plate {
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-items: start;
+      gap: 12px;
+    }
+
+    .surround-rail .tl-wheel-foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .surround-rail .cm-meter-bar {
+      width: 72px;
+    }
+
+    .surround-rail .inst-matrix.is-compact .inst-compact-row,
+    .surround-rail .inst-matrix.is-compact .dmix-compact-weights {
+      flex-wrap: wrap;
+    }
+
+    .inst-slot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .inst-slot-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      font: 9px/1.1 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inst-slot-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: none;
+    }
+
+    .slot-micro-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 21px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--plate);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+      font: 9px/1 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      white-space: nowrap;
+      transition: background var(--t-state), color var(--t-state);
+    }
+
+    .slot-micro-btn:hover {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .slot-micro-btn[aria-pressed="true"] {
+      background: var(--cap-dark);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .slot-micro-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .inst-slot.is-highlight {
+      outline: 2px solid var(--navy);
+      outline-offset: 4px;
+      border-radius: 14px;
+    }
+
+    /* ── Mode D: Focused Full-Size Instrument Stage ── */
+    .focus-shell {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .focus-top-plate {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .focus-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+      gap: 24px;
+      align-items: start;
+      justify-items: center;
+      padding: 8px 0 16px;
+    }
+
+    .focus-device-host {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .focus-aside {
+      width: 100%;
+      display: grid;
+      gap: 12px;
+    }
+
+    .focus-aside-plate {
+      padding: 14px 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .focus-aside-plate h2 {
+      margin: 0;
+      font: 500 17px/1.2 var(--sans);
+      color: var(--ink);
+    }
+
+    .focus-aside-plate p {
+      margin: 0;
+      font: 400 13px/1.48 var(--sans);
+      color: var(--tx2);
+    }
+
+    /* ── Mode E: Compact Desktop Collection of Pinned Instruments ── */
+    .pinned-shell {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .pinned-ctrl-plate {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pinned-tray {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 6px 2px 12px;
+      min-height: 160px;
+    }
+
+    .pinned-item {
+      flex: 1 1 360px;
+      max-width: 560px;
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pinned-empty {
+      width: 100%;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--tx2);
+      font: 14px/1.5 var(--sans);
+    }
+
+    /* ── Quiet Mode A Hint Strip ── */
+    .quiet-empty-note {
+      max-width: 650px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 0 4px;
+    }
+
+    /* ── Responsive Breakpoints (Zero Horizontal Overflow 320px–1920px) ── */
+    @media (max-width: 1240px) {
+      .surround-grid,
+      .comp-surround {
+        grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      }
+      .surround-rail[data-rail="left"] {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        order: 3;
+      }
+      .surround-rail[data-rail="left"] .inst-slot {
+        flex: 1 1 290px;
+      }
+      .surround-centre {
+        position: static;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .wb-mode-grid,
+      .surround-grid,
+      .comp-surround,
+      .focus-stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .surround-centre {
+        order: 1;
+        align-items: stretch;
+      }
+      .surround-rail[data-rail="right"] {
+        order: 2;
+      }
+      .surround-rail[data-rail="left"] {
+        order: 3;
+      }
+      .conv-paper {
+        max-width: 100%;
+      }
+      .inst-slot {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wb-wrap {
+        padding: 10px 10px 44px;
+      }
+      .m6-ctl {
+        flex-wrap: wrap;
+      }
+      .m6-brand {
+        flex-wrap: wrap;
+        white-space: normal;
+      }
+      .m6-ctl .slot.wb-domain-slot {
+        width: 100%;
+        min-width: 0;
+      }
+      .wb-mode-slot {
+        height: 32px;
+      }
+      .wb-mode-slot button {
+        font-size: 8.5px;
+        letter-spacing: 0.03em;
+        padding: 0 2px;
+      }
+      .conv-head,
+      .conv-stream,
+      .conv-foot {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .pinned-item {
+        flex: 1 1 100%;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .wb-mode-slot button {
+        font-size: 7.5px;
+        letter-spacing: 0;
+        padding: 0 1px;
+      }
+    }
+  </style>
+</head>
+<body data-depth="flat">
+  <!-- ═════════ STANDARD MISSION 06 TOP REVIEW SHELL ═════════ -->
+  <header class="m6-shell">
+    <div class="m6-bar" data-r="9">
+      <div class="m6-bar-grid" data-nest>
+        <a class="m6-brand" href="../index.html">
+          <span class="pip hot" aria-hidden="true"></span>
+          <b>06 · Wasteboard</b>
+          <span>Composed Bench</span>
+        </a>
+
+        <nav class="m6-nav" aria-label="Mission 06 review pages">
+          <a href="../index.html"><span class="pip sm" aria-hidden="true"></span>Overview</a>
+          <a href="../references/index.html"><span class="pip sm" aria-hidden="true"></span>Audit &amp; References</a>
+          <a href="../directions/index.html"><span class="pip sm" aria-hidden="true"></span>Directions A/B/C</a>
+          <a href="../instruments/index.html"><span class="pip sm" aria-hidden="true"></span>Instruments</a>
+          <a href="./index.html" aria-current="page"><span class="pip sm" aria-hidden="true"></span>Wasteboard</a>
+          <a href="../review/gallery.html"><span class="pip sm" aria-hidden="true"></span>Cycles &amp; Rubric</a>
+        </nav>
+
+        <div class="m6-controls">
+          <div class="m6-ctl">
+            <span class="legend">Depth</span>
+            <div class="slot" data-shell="depth" role="tablist" aria-label="Surface depth mode">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-depth="flat" aria-selected="true">Flat</button>
+              <button type="button" role="tab" data-depth="layered" aria-selected="false">Layer</button>
+              <button type="button" role="tab" data-depth="machined" aria-selected="false">Mach</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Sound</span>
+            <button type="button" class="sw sm" data-shell="sound" role="switch" aria-checked="false" aria-label="Toggle optional tactile sound">
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false" title="Expose substrate seam grid">
+              <span class="pip sm" aria-hidden="true"></span>Seams
+            </button>
+            <button type="button" class="m6-pill-btn" data-shell="motion" aria-pressed="false" title="Toggle reduced motion">
+              <span class="pip sm" aria-hidden="true"></span>Reduced
+            </button>
+            <button type="button" class="m6-pill-btn" data-fb-export aria-label="Export feedback JSON">
+              <span>JSON</span>
+              <span class="m6-fb-count" data-fb-count data-nonzero="false">0</span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Domain</span>
+            <div class="slot wb-domain-slot" id="wb-domain-slot" role="tablist" aria-label="Switch synthetic domain" style="--n:2;--i:0">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-val="learning-platform" aria-selected="true" aria-label="Learning Platform domain">Platform</button>
+              <button type="button" role="tab" data-val="concert-venue" aria-selected="false" aria-label="Concert Venue domain">Venue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wb-wrap">
+    <div class="wb-meta-line">
+      <span class="legend">Panel 06 / Composed Teenage Wasteboard · 5 Spatial Modes · One Shared Governed Store</span>
+      <span class="legend" id="wb-domain-banner">Autumn Learning Platform · 14 Sep 2027 Semester Start</span>
+    </div>
+
+    <!-- ═════════ 5-MODE COMPOSITION SELECTOR + LIVE SHARED TELEMETRY ═════════ -->
+    <section class="chassis" data-r="12" aria-label="Composition mode selector">
+      <div class="grid wb-mode-grid" data-nest>
+        <div class="plate wb-mode-plate">
+          <div class="wb-mode-head">
+            <h1>Composed Teenage Wasteboard</h1>
+            <span class="tag" id="wb-mode-badge">Mode C · Surround</span>
+          </div>
+
+          <div class="slot wb-mode-slot" id="wb-mode-slot" role="tablist" aria-label="Composition spatial modes" style="--n:5;--i:2">
+            <span class="ins" aria-hidden="true"></span>
+            <button type="button" role="tab" data-val="quiet" aria-selected="false">A Quiet</button>
+            <button type="button" role="tab" data-val="inline" aria-selected="false">B Inline</button>
+            <button type="button" role="tab" data-val="surround" aria-selected="true">C Surround</button>
+            <button type="button" role="tab" data-val="focus" aria-selected="false">D Focus</button>
+            <button type="button" role="tab" data-val="pinned" aria-selected="false">E Pinned</button>
+          </div>
+
+          <p class="wb-mode-desc" id="wb-mode-desc">
+            Central warm-paper conversation stays rock-steady while heterogeneous-proportion anodised instruments flank it over one shared reactive store.
+          </p>
+        </div>
+
+        <div class="plate wb-bus-plate">
+          <div class="bezel">
+            <div class="glass wb-bus-glass" aria-live="polite">
+              <div class="wb-bus-row"><span>#1 Leader</span><strong id="bus-leader">Harbor · 75</strong></div>
+              <div class="wb-bus-row"><span>Scenario</span><strong id="bus-golive">30 Aug · 15d early</strong></div>
+              <div class="wb-bus-row"><span>Pinned / Open</span><strong id="bus-pins">2 Pinned · 5 Bench</strong></div>
+              <div class="wb-bus-row"><span>Context · Rev</span><strong id="bus-ctx">14.2k / 32k · R04</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ MODE A: QUIET CONVERSATION ═════════ -->
+    <section class="wb-stage" id="stage-quiet" data-stage="quiet" aria-label="Mode A Quiet conversation" hidden>
+      <div class="quiet-empty-note">
+        <span class="legend">Mode A · Calm Paper Bench · Zero Unsolicited Instruments</span>
+        <span class="legend">Ask directly to summon a device (e.g. “Open decision mixer” or “Show timeline”)</span>
+      </div>
+      <div id="conv-host-quiet"></div>
+    </section>
+
+    <!-- ═════════ MODE B: INLINE INSTRUMENT INSIDE TURN #01 ═════════ -->
+    <section class="wb-stage" id="stage-inline" data-stage="inline" aria-label="Mode B Inline instrument" hidden>
+      <div class="quiet-empty-note">
+        <span class="legend">Mode B · Live Compact Decision Mixer Mounted Inside Turn #01</span>
+        <span class="legend">Adjust weights inline, then lift onto the bench without losing state</span>
+      </div>
+      <div id="conv-host-inline"></div>
+    </section>
+
+    <!-- ═════════ MODE C: CONVERSATION SURROUNDED BY INSTRUMENTS (DEFAULT) ═════════ -->
+    <section class="wb-stage" id="stage-surround" data-stage="surround" aria-label="Mode C Conversation surrounded by instruments">
+      <!-- Unobtrusive Add / Toggle Device Drawer Strip -->
+      <div class="mini-chassis" data-r="9" style="margin-bottom:16px">
+        <div class="grid" data-nest>
+          <div class="plate wb-drawer-plate">
+            <div class="wb-drawer-pills" id="wb-device-drawer" role="group" aria-label="Add or toggle instruments on the bench"></div>
+            <div class="row" style="gap:8px">
+              <span class="wb-drawer-note" id="wb-drawer-status">Click any device pill to summon or hide</span>
+              <button type="button" class="m6-pill-btn" id="wb-tidy-btn" title="Close unpinned instruments while keeping pinned devices intact">
+                <span class="pip sm" aria-hidden="true"></span>Tidy Unpinned
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deliberate Asymmetric 3-Column Bench -->
+      <div class="surround-grid comp-surround">
+        <!-- Left Rail: Compact Task Register + Square Project Memory (+ summoned left devices) -->
+        <aside class="surround-rail" data-rail="left" id="rail-left" aria-label="Left instrument rail"></aside>
+
+        <!-- Centre Anchor: Calm Warm-Paper Conversation (max-width 560px) -->
+        <div class="surround-centre" id="conv-host-surround"></div>
+
+        <!-- Right Rail: Tall Silver Decision Mixer + Timeline Sequencer + Compact Orange Context Meter (+ summoned right devices) -->
+        <aside class="surround-rail" data-rail="right" id="rail-right" aria-label="Right instrument rail"></aside>
+      </div>
+    </section>
+
+    <!-- ═════════ MODE D: FOCUSED FULL-SIZE INSTRUMENT ═════════ -->
+    <section class="wb-stage focus-shell" id="stage-focus" data-stage="focus" aria-label="Mode D Focused full-size instrument" hidden>
+      <div class="mini-chassis" data-r="9">
+        <div class="grid" data-nest>
+          <div class="plate focus-top-plate">
+            <button type="button" class="conv-btn-quiet accent" id="focus-return-btn">← Return to conversation</button>
+            <div class="wb-drawer-pills" id="focus-selector-strip" role="tablist" aria-label="Select focused instrument"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="focus-stage">
+        <div class="focus-device-host" id="focus-device-host"></div>
+        <aside class="focus-aside">
+          <div class="mini-chassis" data-r="9">
+            <div class="grid" data-nest>
+              <div class="plate focus-aside-plate">
+                <span class="legend" id="focus-meta-code">01 · Aluminium</span>
+                <h2 id="focus-meta-name">Decision Mixer</h2>
+                <p id="focus-meta-role">Weighted criteria console &amp; live leader readout.</p>
+                <span class="legend dim">Signature Gesture</span>
+                <p id="focus-meta-gesture" style="color:var(--ink)"></p>
+                <div class="row" style="margin-top:6px;gap:8px">
+                  <button type="button" class="conv-btn-quiet" id="focus-pin-btn">Pin Instrument</button>
+                  <a class="conv-btn-quiet" id="focus-drawer-link" href="../instruments/index.html?focus=matrix">Open in Drawer ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═════════ MODE E: COMPACT DESKTOP COLLECTION OF PINNED INSTRUMENTS ═════════ -->
+    <section class="wb-stage pinned-shell" id="stage-pinned" data-stage="pinned" aria-label="Mode E Compact pinned instruments tray" hidden>
+      <div class="mini-chassis" data-r="9">
+        <div class="grid" data-nest>
+          <div class="plate pinned-ctrl-plate">
+            <div style="display:grid;gap:2px">
+              <span class="legend">Mode E · Pinned Desktop Collection (Compact Faces)</span>
+              <span style="font:13px/1.4 var(--sans);color:var(--tx2)">Toggle Pin on any of the 8 instruments below — all live weights, shifts, tasks, and revisions survive compacting and hiding.</span>
+            </div>
+            <div class="wb-drawer-pills" id="pinned-toggle-strip" role="group" aria-label="Pin or unpin instruments"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pinned-tray" id="pinned-tray" aria-label="Compact pinned instruments"></div>
+    </section>
+
+    <!-- ═════════ LOCAL REVIEW FEEDBACK BAR (comp-wasteboard) ═════════ -->
+    <section class="chassis" data-r="12" aria-label="Composed Wasteboard review feedback">
+      <div class="grid" data-nest>
+        <div class="plate" id="wb-feedback-host"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initShellControls, wireSlot, nestRadii, blip } from '../assets/engines.mjs';
+    import { createWasteboardStore, computeSchedule } from '../assets/data.mjs';
+    import { renderFeedbackBar, wireFeedbackBars } from '../assets/feedback.mjs';
+    import {
+      INSTRUMENT_META,
+      mountDecisionMixer,
+      mountEvidenceInspector,
+      mountTimelineSequencer,
+      mountTaskRegister,
+      mountRoutingBoard,
+      mountCommunicationReceiver,
+      mountContextMeter,
+      mountProjectMemory,
+    } from '../instruments/instruments.mjs';
+
+    const MOUNTERS = {
+      matrix: mountDecisionMixer,
+      evidence: mountEvidenceInspector,
+      timeline: mountTimelineSequencer,
+      tasks: mountTaskRegister,
+      routing: mountRoutingBoard,
+      receiver: mountCommunicationReceiver,
+      context: mountContextMeter,
+      memory: mountProjectMemory,
+    };
+
+    const META_BY_ID = new Map(INSTRUMENT_META.map((m) => [m.id, m]));
+
+    // Deliberate asymmetric Surround placement & heterogeneous slot widths
+    const SURROUND_LAYOUT = {
+      tasks:    { rail: 'left',  maxW: 316, defaultCompact: false },
+      memory:   { rail: 'left',  maxW: 316, defaultCompact: false },
+      receiver: { rail: 'left',  maxW: 316, defaultCompact: false },
+      matrix:   { rail: 'right', maxW: 390, defaultCompact: false },
+      timeline: { rail: 'right', maxW: 390, defaultCompact: false },
+      context:  { rail: 'right', maxW: 390, defaultCompact: true },
+      evidence: { rail: 'right', maxW: 390, defaultCompact: false },
+      routing:  { rail: 'right', maxW: 390, defaultCompact: false },
+    };
+
+    // Concise Mode C rail headers — zero ellipsis truncation next to Compact/Focus/Hide
+    const SLOT_LABELS = {
+      matrix:   '01 · Decision Mixer',
+      evidence: '02 · Evidence',
+      timeline: '03 · Timeline',
+      tasks:    '04 · Task Register',
+      routing:  '05 · Routing',
+      receiver: '06 · Receiver',
+      context:  '07 · Context Jar',
+      memory:   '08 · Memory',
+    };
+
+    const MODE_INFO = {
+      quiet: {
+        idx: 0,
+        badge: 'Mode A · Quiet',
+        desc: 'Calm warm-paper conversation centred on the plain #e5e6e7 bench with zero unsolicited instruments. Ask directly to summon any device.',
+      },
+      inline: {
+        idx: 1,
+        badge: 'Mode B · Inline',
+        desc: 'Live compact Decision Mixer mounted directly inside Turn #01. Adjust weights inline, then lift onto the bench without losing a single fader setting.',
+      },
+      surround: {
+        idx: 2,
+        badge: 'Mode C · Surround',
+        desc: 'Central warm-paper conversation stays rock-steady while heterogeneous-proportion anodised instruments flank it over one shared reactive store.',
+      },
+      focus: {
+        idx: 3,
+        badge: 'Mode D · Focus',
+        desc: 'Dedicated full-size single-instrument stage with an 8-device selector strip and instant return to your conversation.',
+      },
+      pinned: {
+        idx: 4,
+        badge: 'Mode E · Pinned',
+        desc: 'Compact desktop tray of all currently pinned instruments in their sculptural strip faces — proving live board state survives compacting and hiding.',
+      },
+    };
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // 1. Initialize global shell controls (Flat default, Sound OFF default, Seams, Reduced Motion)
+    initShellControls(document);
+
+    // 2. ONE shared reactive Blackboard store powering all 5 modes & all 8 instruments
+    const store = createWasteboardStore('learning-platform');
+
+    // Configure deliberate initial Surround bench:
+    // Left: Task Register + Project Memory | Right: Decision Mixer + Timeline Sequencer + Compact Context Meter
+    store.closeInstrument('evidence', { force: true });
+    // Ensure initial pins include matrix, memory, and context so Mode E looks rich right away
+    if (!store.isPinned('context')) store.togglePin('context');
+    // Clear the pin edit from initial pendingEdits so the bench starts clean
+    store.getState().pendingEdits = [];
+
+    // Local UI state for the composed workspace
+    let currentMode = 'surround';
+    let lastConversationMode = 'surround';
+    let focusedInstrumentId = 'matrix';
+    let surfacedProposalIds = new Set();
+    let previewedProposalIds = new Set();
+    let highlightTimer = null;
+
+    // Track mounted instrument handles per mode so there are zero leaked listeners/timers
+    const surroundMounts = new Map(); // id -> { slotEl, handle, compact }
+    let inlineMixerHandle = null;
+    let focusHandle = null;
+    const pinnedMounts = new Map(); // id -> { itemEl, handle }
+
+    // 3. Feedback bar
+    document.getElementById('wb-feedback-host').innerHTML = renderFeedbackBar(
+      'comp-wasteboard',
+      'Composed Teenage Wasteboard (Modes A–E)'
+    );
+    wireFeedbackBars(document);
+
+    // 4. Shared-bus telemetry updater
+    function updateSharedBus() {
+      const state = store.getState();
+      const domain = store.getDomain();
+      const rankings = store.getRankings();
+      const sched = store.getSchedule();
+
+      document.getElementById('wb-domain-banner').textContent = `${domain.title} · ${domain.schedule.deadlineLabel}`;
+      document.getElementById('bus-leader').textContent = `${rankings[0].name} · ${rankings[0].score}`;
+      const glEl = document.getElementById('bus-golive');
+      glEl.textContent = `${sched.scenario.goLiveLabel} · ${sched.scenario.marginText}`;
+      glEl.classList.toggle('warn', !sched.scenario.onTime);
+      document.getElementById('bus-pins').textContent = `${state.pins.size} Pinned · ${state.openInstruments.size} Bench`;
+      document.getElementById('bus-ctx').textContent = `${state.context.usedK.toFixed(1)}k / ${state.context.budgetK}k · R${String(state.revision).padStart(2, '0')}`;
+    }
+
+    // 5. Direct-request detector (Mode A / Mode B / Mode C natural summoning)
+    const SUMMON_PATTERNS = [
+      { id: 'matrix',   re: /\b(decision\s*mixer|mixer|matrix|weight|fader)/i },
+      { id: 'timeline', re: /\b(timeline|schedule|sequencer|deadline|pilot\s*rail)/i },
+      { id: 'evidence', re: /\b(evidence|conflict|inspector|for\s*\/\s*against|pro|con)/i },
+      { id: 'tasks',    re: /\b(task\s*register|tasks|todo|tally|checklist)/i },
+      { id: 'routing',  re: /\b(routing|kanban|track\s*router|cartridge)/i },
+      { id: 'receiver', re: /\b(receiver|talkie|oscilloscope|transceiver)/i },
+      { id: 'context',  re: /\b(context\s*meter|token\s*jar|context\s*jar|budget)/i },
+      { id: 'memory',   re: /\b(memory|tape\s*reel|snapshot|revision)/i },
+    ];
+
+    function detectDirectInstrumentRequest(text) {
+      const q = String(text || '').trim();
+      if (!/\b(open|show|summon|bring|inspect|mount|launch)\b/i.test(q)) return null;
+      const hit = SUMMON_PATTERNS.find((p) => p.re.test(q));
+      return hit ? hit.id : null;
+    }
+
+    // 6. Proposal preview text helper (pure deterministic projection, never mutates store!)
+    function getProposalPreview(prop) {
+      const state = store.getState();
+      const domain = store.getDomain();
+      if (prop.kind === 'overlap' && prop.payload?.overlapId) {
+        const curSched = store.getSchedule();
+        const simSched = computeSchedule({
+          ...state,
+          overlaps: { ...state.overlaps, [prop.payload.overlapId]: Boolean(prop.payload.value) },
+        });
+        const ov = domain.schedule.overlaps[prop.payload.overlapId];
+        return `Preview (uncommitted): ${ov?.label || prop.title} moves go-live from ${curSched.scenario.goLiveLabel} (${curSched.scenario.marginText}) → ${simSched.scenario.goLiveLabel} (${simSched.scenario.marginText}). Baseline ${curSched.baseline.goLiveLabel} stays untouched.`;
+      }
+      if (prop.kind === 'open-instrument' && prop.payload?.instrumentId) {
+        const meta = META_BY_ID.get(prop.payload.instrumentId);
+        return `Preview (uncommitted): Summons ${meta ? `${meta.code} ${meta.name}` : prop.payload.instrumentId} onto the right rail without closing any pinned devices.`;
+      }
+      return 'Preview: No committed board state is altered until you press Accept.';
+    }
+
+    // 7. Build Calm Warm-Paper Conversation Component (used in Modes A, B, and C)
+    function buildConversationPaper(mode) {
+      const state = store.getState();
+      const domain = store.getDomain();
+      const rankings = store.getRankings();
+      const sched = store.getSchedule();
+      const isQuiet = mode === 'quiet';
+      const isInline = mode === 'inline';
+      const isSurround = mode === 'surround';
+
+      const pendingProposals = state.proposals.filter(
+        (p) => p.status === 'pending' && surfacedProposalIds.has(p.id)
+      );
+
+      const quickPrompts = isQuiet
+        ? [
+            'Open decision mixer',
+            'Show timeline',
+            'Inspect evidence',
+            'What speaks against ' + (domain.options.find((o) => o.id === state.selectedOptionId)?.name || 'this') + '?',
+          ]
+        : [
+            'Why did that change?',
+            'How could we compensate?',
+            'What speaks against ' + (domain.options.find((o) => o.id === state.selectedOptionId)?.name || 'this') + '?',
+          ];
+
+      const paper = document.createElement('section');
+      paper.className = `conv-paper${isQuiet ? ' wide-quiet' : isInline ? ' wide-inline' : ''}`;
+      paper.setAttribute('aria-label', 'Conversation workspace');
+
+      const turnHtml = state.transcript.map((t, idx) => {
+        const roleLabel = t.role === 'user' ? `You · Turn #${String(t.turn).padStart(2, '0')}` : `Wasteboard · Turn #${String(t.turn).padStart(2, '0')}`;
+        const sentChips = (t.contextChips || []).length
+          ? `<div class="conv-sent-chips">${t.contextChips
+              .map(
+                (c) =>
+                  `<span class="conv-sent-chip"><span class="dot" style="--c:var(${esc(c.color || '--navy')})"></span>${esc(c.summary)}</span>`
+              )
+              .join('')}</div>`
+          : '';
+
+        // Mode B mounts a live compact Decision Mixer inline inside Turn #01 (assistant response)
+        const inlineBlock =
+          isInline && idx === 1
+            ? `
+              <div class="inline-mount-box">
+                <div class="inline-mount-top">
+                  <span class="legend">Inline Instrument · Turn #01 · ${esc(rankings[0].name)} ${rankings[0].score}/100 · ${esc(sched.scenario.goLiveLabel)}</span>
+                  <button type="button" class="inline-lift-btn" data-act="lift-bench">Lift onto bench ↗</button>
+                </div>
+                <div class="inline-mount-host" id="inline-mixer-host"></div>
+              </div>
+            `
+            : '';
+
+        return `
+          <article class="conv-turn ${t.role === 'user' ? 'is-user' : 'is-assistant'}">
+            <div class="conv-turn-meta">
+              <span>${esc(roleLabel)}</span>
+              ${t.withheldCount ? `<span>${t.withheldCount} withheld</span>` : ''}
+            </div>
+            <div class="conv-bubble">${esc(t.text)}</div>
+            ${sentChips}
+            ${inlineBlock}
+          </article>
+        `;
+      }).join('');
+
+      const proposalsHtml = isSurround
+        ? pendingProposals
+            .map((p) => {
+              const showPrev = previewedProposalIds.has(p.id);
+              return `
+                <article class="prop-card" data-prop-id="${esc(p.id)}">
+                  <div class="prop-head">
+                    <span class="prop-title"><span class="pip sm ochre" aria-hidden="true"></span>${esc(p.title)}</span>
+                    <span class="tag ochre">Proposal · Uncommitted</span>
+                  </div>
+                  <p class="prop-reason"><strong>Reason:</strong> ${esc(p.reason)}</p>
+                  <div class="prop-preview" ${showPrev ? '' : 'hidden'}>${esc(getProposalPreview(p))}</div>
+                  <div class="prop-actions">
+                    <button type="button" class="conv-btn-quiet" data-prop-act="preview" data-prop-id="${esc(p.id)}">${showPrev ? 'Hide preview' : 'Preview'}</button>
+                    <button type="button" class="conv-btn-quiet accent" data-prop-act="accept" data-prop-id="${esc(p.id)}">Accept</button>
+                    <button type="button" class="conv-btn-quiet" data-prop-act="dismiss" data-prop-id="${esc(p.id)}">Dismiss</button>
+                  </div>
+                </article>
+              `;
+            })
+            .join('')
+        : '';
+
+      const boardEditsHtml = state.pendingEdits.length
+        ? state.pendingEdits
+            .map(
+              (ed) => `
+                <span class="board-chip${ed.withheld ? ' is-withheld' : ''}">
+                  <button type="button" style="display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:0;font:inherit;color:inherit;text-decoration:inherit" data-edit-withhold="${esc(ed.id)}" title="${ed.withheld ? 'Click to include in next reply' : 'Click to withhold from next reply'}">
+                    <span class="dot" style="--c:var(${esc(ed.color || '--navy')})"></span>
+                    <span>${esc(ed.summary)}${ed.withheld ? ' · withheld' : ''}</span>
+                  </button>
+                  <button type="button" class="board-chip-rm" data-edit-remove="${esc(ed.id)}" aria-label="Remove ${esc(ed.summary)}">×</button>
+                </span>
+              `
+            )
+            .join('')
+        : `<span class="legend dim">No staged board edits — move any fader or timeline rail to stage context</span>`;
+
+      paper.innerHTML = `
+        <header class="conv-head">
+          <div class="conv-title-wrap">
+            <strong>${esc(domain.title)}</strong>
+            <span>${esc(domain.subtitle)}</span>
+          </div>
+          <div class="conv-head-actions">
+            ${
+              isSurround
+                ? `<button type="button" class="conv-btn-quiet" data-act="sim-proposal">Simulate inferred suggestion</button>`
+                : isQuiet
+                ? `<button type="button" class="conv-btn-quiet" data-act="go-surround">Open bench ↗</button>`
+                : ''
+            }
+          </div>
+        </header>
+
+        <div class="conv-stream" data-role="stream">${turnHtml}</div>
+
+        ${isSurround ? `<div class="prop-stack" data-role="proposals">${proposalsHtml}</div>` : ''}
+
+        <footer class="conv-foot">
+          ${
+            !isQuiet
+              ? `
+                <div class="conv-board-bar">
+                  <div class="conv-board-chips" aria-label="Pending edits from board">
+                    <span class="legend" style="margin-right:4px">From board</span>
+                    ${boardEditsHtml}
+                  </div>
+                  <button type="button" class="sw sm" data-act="toggle-board-ctx" role="switch" aria-checked="${state.boardContextEnabled}" aria-label="Include board context in next reply" title="Toggle board context attachment">
+                    <span class="track"><span class="knob"></span></span>
+                  </button>
+                </div>
+              `
+              : ''
+          }
+
+          <div class="conv-prompts" aria-label="Suggested prompts">
+            ${quickPrompts
+              .map((q) => `<button type="button" class="prompt-pill" data-prompt="${esc(q)}">${esc(q)}</button>`)
+              .join('')}
+          </div>
+
+          <form class="conv-composer" data-role="composer">
+            <input type="text" name="q" autocomplete="off" placeholder="${
+              isQuiet
+                ? 'Write in plain prose, or type “Open decision mixer” / “Show timeline”…'
+                : 'Ask “Why did that change?”, “How could we compensate?”, or summon a device…'
+            }" aria-label="Message the Wasteboard">
+            <button type="submit" class="conv-tx-btn" aria-label="Send message">Ask</button>
+          </form>
+        </footer>
+      `;
+
+      // Wire events on this conversation panel
+      paper.addEventListener('click', (e) => {
+        const liftBtn = e.target.closest('[data-act="lift-bench"]');
+        if (liftBtn) {
+          store.openInstrument('matrix', { source: 'user' });
+          blip(780, 0.035, 'square', 0.03);
+          setMode('surround', true);
+          highlightSlot('matrix');
+          return;
+        }
+
+        const goSurround = e.target.closest('[data-act="go-surround"]');
+        if (goSurround) {
+          blip(720, 0.03, 'square', 0.03);
+          setMode('surround', true);
+          return;
+        }
+
+        const simBtn = e.target.closest('[data-act="sim-proposal"]');
+        if (simBtn) {
+          const allProps = store.getState().proposals;
+          let nextPending = allProps.find((p) => p.status === 'pending' && !surfacedProposalIds.has(p.id));
+          if (!nextPending) {
+            // Re-surface a pending proposal or re-enable first dismissed one for testing
+            nextPending = allProps.find((p) => p.status === 'pending');
+            if (!nextPending) {
+              const dismissed = allProps.find((p) => p.status === 'dismissed');
+              if (dismissed) {
+                dismissed.status = 'pending';
+                nextPending = dismissed;
+              }
+            }
+          }
+          if (nextPending) {
+            surfacedProposalIds.add(nextPending.id);
+            blip(620, 0.03, 'square', 0.03);
+            renderConversation();
+          }
+          return;
+        }
+
+        const propBtn = e.target.closest('[data-prop-act]');
+        if (propBtn) {
+          const act = propBtn.dataset.propAct;
+          const pid = propBtn.dataset.propId;
+          if (act === 'preview') {
+            if (previewedProposalIds.has(pid)) previewedProposalIds.delete(pid);
+            else previewedProposalIds.add(pid);
+            blip(660, 0.02, 'square', 0.025);
+            renderConversation();
+          } else if (act === 'accept') {
+            store.acceptProposal(pid);
+            surfacedProposalIds.delete(pid);
+            previewedProposalIds.delete(pid);
+            blip(860, 0.04, 'square', 0.03);
+          } else if (act === 'dismiss') {
+            store.dismissProposal(pid);
+            surfacedProposalIds.delete(pid);
+            previewedProposalIds.delete(pid);
+            blip(420, 0.03, 'square', 0.025);
+          }
+          return;
+        }
+
+        const withholdBtn = e.target.closest('[data-edit-withhold]');
+        if (withholdBtn) {
+          store.withholdEdit(withholdBtn.dataset.editWithhold);
+          blip(540, 0.02, 'square', 0.025);
+          return;
+        }
+
+        const rmBtn = e.target.closest('[data-edit-remove]');
+        if (rmBtn) {
+          store.removeEdit(rmBtn.dataset.editRemove);
+          blip(460, 0.02, 'square', 0.025);
+          return;
+        }
+
+        const ctxSw = e.target.closest('[data-act="toggle-board-ctx"]');
+        if (ctxSw) {
+          store.toggleBoardContext();
+          blip(600, 0.025, 'square', 0.025);
+          return;
+        }
+
+        const promptBtn = e.target.closest('[data-prompt]');
+        if (promptBtn) {
+          submitConversationMessage(promptBtn.dataset.prompt);
+        }
+      });
+
+      const form = paper.querySelector('[data-role="composer"]');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = form.querySelector('input[name="q"]');
+        const val = input.value.trim();
+        if (!val) return;
+        input.value = '';
+        submitConversationMessage(val);
+      });
+
+      return paper;
+    }
+
+    function submitConversationMessage(text) {
+      const requestedId = detectDirectInstrumentRequest(text);
+      store.sendUserMessage(text);
+      blip(740, 0.03, 'square', 0.03);
+
+      if (requestedId) {
+        store.openInstrument(requestedId, { source: 'user' });
+        if (currentMode !== 'surround') {
+          setMode('surround', true);
+        } else {
+          syncSurroundRails();
+        }
+        highlightSlot(requestedId);
+      }
+    }
+
+    function renderConversation() {
+      // Tear down previous inline mixer if present
+      if (inlineMixerHandle) {
+        inlineMixerHandle.destroy();
+        inlineMixerHandle = null;
+      }
+
+      const hostMap = {
+        quiet: document.getElementById('conv-host-quiet'),
+        inline: document.getElementById('conv-host-inline'),
+        surround: document.getElementById('conv-host-surround'),
+      };
+
+      const host = hostMap[currentMode];
+      if (!host) return;
+
+      // Preserve composer draft if user is typing
+      const prevDraft = host.querySelector('input[name="q"]')?.value || '';
+      const wasFocused = document.activeElement === host.querySelector('input[name="q"]');
+
+      host.innerHTML = '';
+      const paper = buildConversationPaper(currentMode);
+      host.appendChild(paper);
+
+      // In Mode B, mount the live compact Decision Mixer inside Turn #01
+      if (currentMode === 'inline') {
+        const inlineHost = paper.querySelector('#inline-mixer-host');
+        if (inlineHost) {
+          inlineMixerHandle = mountDecisionMixer(inlineHost, store, { compact: true });
+        }
+      }
+
+      const nextInput = paper.querySelector('input[name="q"]');
+      if (nextInput && prevDraft) nextInput.value = prevDraft;
+      if (nextInput && wasFocused) nextInput.focus();
+
+      const stream = paper.querySelector('[data-role="stream"]');
+      if (stream && currentMode !== 'inline') {
+        stream.scrollTop = stream.scrollHeight;
+      }
+      requestAnimationFrame(() => nestRadii(paper));
+    }
+
+    // 8. Mode C Surround Rails + Device Drawer Strip
+    function renderDeviceDrawer() {
+      const state = store.getState();
+      const drawer = document.getElementById('wb-device-drawer');
+      if (!drawer) return;
+
+      drawer.innerHTML = INSTRUMENT_META.map((m) => {
+        const isOpen = state.openInstruments.has(m.id);
+        const isPinned = state.pins.has(m.id);
+        return `
+          <button type="button" class="wb-dev-pill" data-drawer-dev="${esc(m.id)}" aria-pressed="${isOpen}" data-pinned="${isPinned}" title="${isPinned ? 'Pinned on bench (unpin first to hide)' : isOpen ? 'Hide from bench' : 'Summon onto bench'}">
+            <span class="pip sm" aria-hidden="true"></span>
+            <span>${esc(m.code)} ${esc(m.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setDrawerNote(msg) {
+      const el = document.getElementById('wb-drawer-status');
+      if (el) el.textContent = msg;
+    }
+
+    function highlightSlot(instrumentId) {
+      clearTimeout(highlightTimer);
+      surroundMounts.forEach((rec, id) => {
+        rec.slotEl.classList.toggle('is-highlight', id === instrumentId);
+      });
+      const target = surroundMounts.get(instrumentId);
+      if (target) {
+        target.slotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        highlightTimer = setTimeout(() => {
+          target.slotEl.classList.remove('is-highlight');
+        }, 1800);
+      }
+    }
+
+    function createSurroundSlot(id) {
+      const meta = META_BY_ID.get(id);
+      const layout = SURROUND_LAYOUT[id] || { rail: 'right', maxW: 440, defaultCompact: false };
+      const isCompact = layout.defaultCompact;
+      const isPinned = store.isPinned(id);
+
+      const slotEl = document.createElement('div');
+      slotEl.className = 'inst-slot';
+      slotEl.dataset.slotId = id;
+      slotEl.style.setProperty('--slot-max', `${layout.maxW}px`);
+
+      slotEl.innerHTML = `
+        <div class="inst-slot-bar">
+          <span class="inst-slot-label">${esc(SLOT_LABELS[id] || `${meta.code} · ${meta.name}`)}</span>
+          <div class="inst-slot-btns">
+            <button type="button" class="slot-micro-btn" data-slot-compact="${esc(id)}" aria-pressed="${isCompact}">${isCompact ? 'Full' : 'Compact'}</button>
+            <button type="button" class="slot-micro-btn" data-slot-focus="${esc(id)}" title="Open ${esc(meta.name)} full-size in Mode D">Focus ↗</button>
+            <button type="button" class="slot-micro-btn" data-slot-hide="${esc(id)}" ${isPinned ? 'disabled title="Pinned — unpin first to hide"' : 'title="Hide from bench"'}>Hide</button>
+          </div>
+        </div>
+        <div class="inst-slot-host"></div>
+      `;
+
+      const railEl = document.getElementById(layout.rail === 'left' ? 'rail-left' : 'rail-right');
+      railEl.appendChild(slotEl);
+
+      const host = slotEl.querySelector('.inst-slot-host');
+      const handle = MOUNTERS[id](host, store, { compact: isCompact });
+
+      surroundMounts.set(id, { slotEl, handle, compact: isCompact });
+      requestAnimationFrame(() => nestRadii(slotEl));
+    }
+
+    function destroySurroundMounts() {
+      surroundMounts.forEach((rec) => {
+        rec.handle.destroy();
+        rec.slotEl.remove();
+      });
+      surroundMounts.clear();
+    }
+
+    function syncSurroundRails() {
+      if (currentMode !== 'surround') return;
+      const openSet = store.getState().openInstruments;
+      const pins = store.getState().pins;
+
+      // Remove closed instruments
+      for (const [id, rec] of [...surroundMounts.entries()]) {
+        if (!openSet.has(id)) {
+          rec.handle.destroy();
+          rec.slotEl.remove();
+          surroundMounts.delete(id);
+        }
+      }
+
+      // Mount newly opened instruments in canonical layout order
+      Object.keys(SURROUND_LAYOUT).forEach((id) => {
+        if (openSet.has(id) && !surroundMounts.has(id)) {
+          createSurroundSlot(id);
+        }
+      });
+
+      // Update pin-protected Hide buttons
+      surroundMounts.forEach((rec, id) => {
+        const hideBtn = rec.slotEl.querySelector(`[data-slot-hide="${id}"]`);
+        if (hideBtn) {
+          const pinned = pins.has(id);
+          hideBtn.disabled = pinned;
+          hideBtn.title = pinned ? 'Pinned — unpin first to hide' : 'Hide from bench';
+        }
+      });
+
+      renderDeviceDrawer();
+    }
+
+    // 9. Mode D: Focused Full-Size Instrument
+    function renderFocusMode() {
+      if (currentMode !== 'focus') return;
+      const meta = META_BY_ID.get(focusedInstrumentId) || INSTRUMENT_META[0];
+      focusedInstrumentId = meta.id;
+      const state = store.getState();
+
+      // Selector strip
+      const strip = document.getElementById('focus-selector-strip');
+      strip.innerHTML = INSTRUMENT_META.map((m) => {
+        const active = m.id === focusedInstrumentId;
+        const pinned = state.pins.has(m.id);
+        return `
+          <button type="button" class="wb-dev-pill" role="tab" data-focus-dev="${esc(m.id)}" aria-selected="${active}" aria-pressed="${active}" data-pinned="${pinned}">
+            <span class="pip sm" aria-hidden="true"></span>
+            <span>${esc(m.code)} ${esc(m.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Mount full-size device if changed
+      const host = document.getElementById('focus-device-host');
+      if (!focusHandle || host.dataset.mountedId !== focusedInstrumentId) {
+        if (focusHandle) {
+          focusHandle.destroy();
+          focusHandle = null;
+        }
+        host.innerHTML = '';
+        host.dataset.mountedId = focusedInstrumentId;
+        focusHandle = MOUNTERS[focusedInstrumentId](host, store, { compact: false });
+        requestAnimationFrame(() => nestRadii(host));
+      }
+
+      // Aside metadata
+      document.getElementById('focus-meta-code').textContent = `${meta.code} · ${meta.housing} · ${meta.silhouette}`;
+      document.getElementById('focus-meta-name').textContent = meta.name;
+      document.getElementById('focus-meta-role').textContent = meta.role;
+      document.getElementById('focus-meta-gesture').textContent = meta.gesture;
+      const pinBtn = document.getElementById('focus-pin-btn');
+      const isPinned = store.isPinned(focusedInstrumentId);
+      pinBtn.textContent = isPinned ? 'Unpin Instrument' : 'Pin Instrument';
+      pinBtn.classList.toggle('accent', isPinned);
+      document.getElementById('focus-drawer-link').href = `../instruments/index.html?focus=${encodeURIComponent(focusedInstrumentId)}`;
+    }
+
+    function destroyFocusMode() {
+      if (focusHandle) {
+        focusHandle.destroy();
+        focusHandle = null;
+      }
+      const host = document.getElementById('focus-device-host');
+      if (host) {
+        host.innerHTML = '';
+        delete host.dataset.mountedId;
+      }
+    }
+
+    // 10. Mode E: Compact Desktop Collection of Pinned Instruments
+    function destroyPinnedMounts() {
+      pinnedMounts.forEach((rec) => {
+        rec.handle.destroy();
+        rec.itemEl.remove();
+      });
+      pinnedMounts.clear();
+    }
+
+    function syncPinnedMode() {
+      if (currentMode !== 'pinned') return;
+      const pins = store.getState().pins;
+
+      // Render quick Pin / Unpin strip
+      const strip = document.getElementById('pinned-toggle-strip');
+      strip.innerHTML = INSTRUMENT_META.map((m) => {
+        const pinned = pins.has(m.id);
+        return `
+          <button type="button" class="wb-dev-pill" data-pin-toggle="${esc(m.id)}" aria-pressed="${pinned}" data-pinned="${pinned}">
+            <span class="pip sm" aria-hidden="true"></span>
+            <span>${esc(m.code)} ${esc(m.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const tray = document.getElementById('pinned-tray');
+
+      // Remove unpinned compact mounts
+      for (const [id, rec] of [...pinnedMounts.entries()]) {
+        if (!pins.has(id)) {
+          rec.handle.destroy();
+          rec.itemEl.remove();
+          pinnedMounts.delete(id);
+        }
+      }
+
+      // Empty state check
+      const prevEmpty = tray.querySelector('.pinned-empty');
+      if (pins.size === 0) {
+        if (!prevEmpty) {
+          const empty = document.createElement('div');
+          empty.className = 'plate pinned-empty';
+          empty.textContent = 'No instruments are pinned yet. Click any instrument pill above to pin its compact face into this desktop tray.';
+          tray.appendChild(empty);
+        }
+        return;
+      }
+      if (prevEmpty) prevEmpty.remove();
+
+      // Mount newly pinned instruments in compact mode
+      INSTRUMENT_META.forEach((m) => {
+        if (!pins.has(m.id) || pinnedMounts.has(m.id)) return;
+        const itemEl = document.createElement('div');
+        itemEl.className = 'pinned-item';
+        itemEl.dataset.pinnedId = m.id;
+        itemEl.innerHTML = `
+          <div class="inst-slot-bar">
+            <span class="inst-slot-label">${esc(m.code)} · ${esc(m.name)} · Compact Strip</span>
+            <div class="inst-slot-btns">
+              <button type="button" class="slot-micro-btn" data-pinned-focus="${esc(m.id)}">Focus ↗</button>
+              <button type="button" class="slot-micro-btn" data-pinned-surround="${esc(m.id)}">Bench ↗</button>
+            </div>
+          </div>
+          <div class="pinned-host"></div>
+        `;
+        tray.appendChild(itemEl);
+        const handle = MOUNTERS[m.id](itemEl.querySelector('.pinned-host'), store, { compact: true });
+        pinnedMounts.set(m.id, { itemEl, handle });
+        requestAnimationFrame(() => nestRadii(itemEl));
+      });
+    }
+
+    // 11. Master Mode Switcher (A Quiet | B Inline | C Surround | D Focus | E Pinned)
+    const modeSlotCtrl = wireSlot(document.getElementById('wb-mode-slot'), (_idx, val, fromUser) => {
+      if (val && fromUser) setMode(val, true);
+    });
+
+    function setMode(nextMode, pushUrl = false) {
+      if (!MODE_INFO[nextMode]) nextMode = 'surround';
+      if (['quiet', 'inline', 'surround'].includes(nextMode)) {
+        lastConversationMode = nextMode;
+      }
+
+      // Clean up heavy mounts from modes we are leaving
+      if (currentMode === 'surround' && nextMode !== 'surround') destroySurroundMounts();
+      if (currentMode === 'focus' && nextMode !== 'focus') destroyFocusMode();
+      if (currentMode === 'pinned' && nextMode !== 'pinned') destroyPinnedMounts();
+      if (currentMode === 'inline' && nextMode !== 'inline' && inlineMixerHandle) {
+        inlineMixerHandle.destroy();
+        inlineMixerHandle = null;
+      }
+
+      currentMode = nextMode;
+      const info = MODE_INFO[currentMode];
+
+      // Update mode slot & descriptive badge
+      modeSlotCtrl?.setIndex(info.idx, false);
+      document.getElementById('wb-mode-badge').textContent = info.badge;
+      document.getElementById('wb-mode-desc').textContent = info.desc;
+
+      // Toggle visible stage
+      document.querySelectorAll('.wb-stage').forEach((sec) => {
+        sec.hidden = sec.dataset.stage !== currentMode;
+      });
+
+      // Render active stage
+      if (currentMode === 'quiet' || currentMode === 'inline') {
+        renderConversation();
+      } else if (currentMode === 'surround') {
+        renderConversation();
+        syncSurroundRails();
+      } else if (currentMode === 'focus') {
+        renderFocusMode();
+      } else if (currentMode === 'pinned') {
+        syncPinnedMode();
+      }
+
+      if (pushUrl && window.history && window.history.replaceState) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', currentMode);
+        window.history.replaceState({}, '', url.toString());
+      }
+
+      requestAnimationFrame(() => nestRadii(document));
+    }
+
+    // 12. Domain Switcher (Learning Platform <-> Concert Venue)
+    wireSlot(document.getElementById('wb-domain-slot'), (_idx, val) => {
+      if (!val) return;
+      surfacedProposalIds.clear();
+      previewedProposalIds.clear();
+      store.setDomain(val);
+      store.closeInstrument('evidence', { force: true });
+      if (!store.isPinned('context')) store.togglePin('context');
+      store.getState().pendingEdits = [];
+      updateSharedBus();
+      if (currentMode === 'surround') syncSurroundRails();
+      if (currentMode === 'pinned') syncPinnedMode();
+      if (currentMode === 'focus') renderFocusMode();
+      renderConversation();
+    });
+
+    // 13. Delegated Click Handlers for Drawer, Slot Controls, Focus, and Pinned Modes
+    document.addEventListener('click', (e) => {
+      // Mode C Device Drawer pill
+      const devPill = e.target.closest('[data-drawer-dev]');
+      if (devPill) {
+        const id = devPill.dataset.drawerDev;
+        const isOpen = store.getState().openInstruments.has(id);
+        if (isOpen) {
+          const closed = store.closeInstrument(id);
+          if (!closed) {
+            setDrawerNote(`${META_BY_ID.get(id)?.name || id} is pinned — unpin first to hide`);
+            blip(340, 0.04, 'square', 0.03);
+          } else {
+            setDrawerNote(`Hid ${META_BY_ID.get(id)?.name || id} (state preserved)`);
+            blip(500, 0.025, 'square', 0.025);
+          }
+        } else {
+          store.openInstrument(id, { source: 'user' });
+          setDrawerNote(`Summoned ${META_BY_ID.get(id)?.name || id} onto the bench`);
+          blip(740, 0.03, 'square', 0.03);
+          syncSurroundRails();
+          highlightSlot(id);
+        }
+        return;
+      }
+
+      // Mode C Tidy Unpinned
+      if (e.target.closest('#wb-tidy-btn')) {
+        const openIds = [...store.getState().openInstruments];
+        let closedCount = 0;
+        openIds.forEach((id) => {
+          if (store.closeInstrument(id)) closedCount++;
+        });
+        setDrawerNote(
+          closedCount > 0
+            ? `Hid ${closedCount} unpinned device${closedCount > 1 ? 's' : ''} · pinned devices protected`
+            : 'All open devices are pinned — none closed'
+        );
+        blip(520, 0.03, 'square', 0.025);
+        return;
+      }
+
+      // Mode C Slot Compact toggle
+      const compactBtn = e.target.closest('[data-slot-compact]');
+      if (compactBtn) {
+        const id = compactBtn.dataset.slotCompact;
+        const rec = surroundMounts.get(id);
+        if (rec) {
+          rec.compact = !rec.compact;
+          rec.handle.update({ compact: rec.compact });
+          compactBtn.setAttribute('aria-pressed', String(rec.compact));
+          compactBtn.textContent = rec.compact ? 'Full' : 'Compact';
+          blip(660, 0.025, 'square', 0.025);
+        }
+        return;
+      }
+
+      // Mode C Slot Focus jump
+      const focusJump = e.target.closest('[data-slot-focus]');
+      if (focusJump) {
+        focusedInstrumentId = focusJump.dataset.slotFocus;
+        blip(760, 0.03, 'square', 0.03);
+        setMode('focus', true);
+        return;
+      }
+
+      // Mode C Slot Hide button
+      const hideBtn = e.target.closest('[data-slot-hide]');
+      if (hideBtn) {
+        const id = hideBtn.dataset.slotHide;
+        const ok = store.closeInstrument(id);
+        if (!ok) {
+          setDrawerNote(`${META_BY_ID.get(id)?.name || id} is pinned — unpin first to hide`);
+          blip(340, 0.04, 'square', 0.03);
+        } else {
+          setDrawerNote(`Hid ${META_BY_ID.get(id)?.name || id}`);
+          blip(500, 0.025, 'square', 0.025);
+        }
+        return;
+      }
+
+      // Mode D Focus return button
+      if (e.target.closest('#focus-return-btn')) {
+        blip(620, 0.025, 'square', 0.025);
+        setMode(lastConversationMode || 'surround', true);
+        return;
+      }
+
+      // Mode D Selector pill
+      const fDev = e.target.closest('[data-focus-dev]');
+      if (fDev) {
+        focusedInstrumentId = fDev.dataset.focusDev;
+        blip(700, 0.025, 'square', 0.025);
+        renderFocusMode();
+        return;
+      }
+
+      // Mode D Aside Pin button
+      if (e.target.closest('#focus-pin-btn')) {
+        store.togglePin(focusedInstrumentId);
+        blip(780, 0.03, 'square', 0.03);
+        return;
+      }
+
+      // Mode E Pin Toggle pill
+      const pToggle = e.target.closest('[data-pin-toggle]');
+      if (pToggle) {
+        store.togglePin(pToggle.dataset.pinToggle);
+        blip(720, 0.025, 'square', 0.025);
+        return;
+      }
+
+      // Mode E Jump to Focus
+      const pFocus = e.target.closest('[data-pinned-focus]');
+      if (pFocus) {
+        focusedInstrumentId = pFocus.dataset.pinnedFocus;
+        blip(760, 0.03, 'square', 0.03);
+        setMode('focus', true);
+        return;
+      }
+
+      // Mode E Jump to Surround Bench
+      const pBench = e.target.closest('[data-pinned-surround]');
+      if (pBench) {
+        const id = pBench.dataset.pinnedSurround;
+        store.openInstrument(id, { source: 'user' });
+        blip(740, 0.03, 'square', 0.03);
+        setMode('surround', true);
+        highlightSlot(id);
+      }
+    });
+
+    // 14. Subscribe to ONE shared store
+    store.subscribe((_state, actionType) => {
+      updateSharedBus();
+
+      if (currentMode === 'surround') {
+        if (['open-instrument', 'close-instrument', 'pin', 'accept-proposal'].includes(actionType)) {
+          syncSurroundRails();
+        }
+        if (
+          [
+            'message',
+            'weight',
+            'reset-weights',
+            'select',
+            'shift',
+            'overlap',
+            'task',
+            'conflict-status',
+            'accept-proposal',
+            'dismiss-proposal',
+            'restore-snapshot',
+            'withhold-edit',
+            'remove-edit',
+            'board-context',
+          ].includes(actionType)
+        ) {
+          renderConversation();
+        }
+      } else if (currentMode === 'quiet') {
+        if (['message', 'domain'].includes(actionType)) {
+          renderConversation();
+        }
+      } else if (currentMode === 'inline') {
+        // In Mode B, keep the live inline mixer mounted without recreating it on weight clicks!
+        if (['message', 'domain', 'withhold-edit', 'remove-edit', 'board-context', 'restore-snapshot'].includes(actionType)) {
+          renderConversation();
+        } else {
+          // Update the inline Turn #01 summary legend in place
+          const leg = document.querySelector('#conv-host-inline .inline-mount-top .legend');
+          if (leg) {
+            const r = store.getRankings();
+            const s = store.getSchedule();
+            leg.textContent = `Inline Instrument · Turn #01 · ${r[0].name} ${r[0].score}/100 · ${s.scenario.goLiveLabel}`;
+          }
+        }
+      } else if (currentMode === 'focus') {
+        if (['pin', 'domain'].includes(actionType)) {
+          renderFocusMode();
+        }
+      } else if (currentMode === 'pinned') {
+        if (['pin', 'domain'].includes(actionType)) {
+          syncPinnedMode();
+        }
+      }
+    });
+
+    // 15. Initial render (support ?mode=quiet|inline|surround|focus|pinned)
+    updateSharedBus();
+    const urlMode = (new URLSearchParams(window.location.search).get('mode') || 'surround').toLowerCase();
+    setMode(MODE_INFO[urlMode] ? urlMode : 'surround', false);
+  </script>
+</body>
+</html>

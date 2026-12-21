@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en" data-page="instruments">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission 06 · Flagship Instrument Drawer — Teenage Wasteboard</title>
+  <link rel="stylesheet" href="../assets/material.css">
+  <link rel="stylesheet" href="./instruments.css">
+  <style>
+    /* ── Responsive Two-Row Top Shell (Zero Overflow 320px–1920px) ── */
+    .m6-bar-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .m6-nav {
+      overflow-x: visible;
+    }
+
+    .m6-nav a {
+      padding: 8px 11px;
+    }
+
+    .m6-controls {
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+
+    .m6-ctl {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 760px) {
+      .m6-bar-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .m6-nav {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* ── Instrument Drawer Bench Layout (Sculptural Desk, NOT 8 Equal Cards) ── */
+    .drw-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 16px 64px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .drw-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+    }
+
+    /* Bench Control Chassis */
+    .drw-toolbar-grid {
+      grid-template-columns: minmax(0, 1.3fr) auto auto;
+      align-items: stretch;
+    }
+
+    .drw-intro {
+      padding: 18px 22px;
+      display: grid;
+      gap: 8px;
+      align-content: center;
+    }
+
+    .drw-intro h1 {
+      margin: 0;
+      font: 500 clamp(24px, 2.8vw, 34px)/1.08 var(--sans);
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .drw-intro p {
+      margin: 0;
+      max-width: 68ch;
+      font: 400 14px/1.48 var(--sans);
+      color: var(--tx2);
+    }
+
+    .drw-bench-ctls {
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+
+    .drw-ctl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .drw-domain-slot {
+      width: 268px;
+      height: 30px;
+    }
+
+    .drw-mode-slot {
+      width: 204px;
+      height: 30px;
+    }
+
+    /* Live shared-bus telemetry panel */
+    .drw-bus-plate {
+      padding: 10px 12px;
+      display: grid;
+      align-content: center;
+      min-width: 254px;
+    }
+
+    .drw-bus-glass {
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .drw-bus-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font: 10px/1.2 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c2cad2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drw-bus-row strong {
+      color: var(--glass);
+      font-weight: 600;
+    }
+
+    /* Focus selector strip (?focus=<id>) */
+    .drw-focus-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+    }
+
+    .drw-focus-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--plate-2);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+      font: 10px/1 var(--mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      text-decoration: none;
+      transition: background var(--t-state), color var(--t-state);
+    }
+
+    .drw-focus-btn:hover {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .drw-focus-btn[aria-pressed="true"] {
+      background: var(--cap-dark);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    /* Sculptural Architectural Bench — True Hardware Footprints */
+    .drw-bench {
+      display: grid;
+      gap: 28px;
+    }
+
+    .drw-cluster {
+      display: grid;
+      gap: 12px;
+    }
+
+    .drw-cluster-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 6px;
+      border-bottom: 1px solid var(--plate-3);
+      flex-wrap: wrap;
+    }
+
+    .drw-cluster-head h2 {
+      margin: 0;
+      font: 500 15px/1.2 var(--sans);
+      color: var(--ink);
+    }
+
+    .drw-cluster-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 26px 28px;
+    }
+
+    /* Individual Specimen Plinth — sized to each device's silhouette */
+    .drw-specimen {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      width: min(var(--spec-w, 380px), 100%);
+      max-width: 100%;
+      flex: 0 1 auto;
+    }
+
+    .drw-specimen[hidden] {
+      display: none;
+    }
+
+    .drw-specimen.is-compact-spec {
+      width: min(540px, 100%);
+    }
+
+    .drw-specimen.is-solo {
+      width: min(max(var(--spec-w, 380px), 440px), 100%);
+      margin: 8px auto;
+    }
+
+    .drw-specimen.is-solo .drw-mount-host > .inst {
+      margin-inline: auto;
+    }
+
+    .drw-spec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 2px;
+    }
+
+    .drw-spec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .drw-spec-title b {
+      font: 600 11px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .drw-spec-title span {
+      font: 12px/1.2 var(--sans);
+      color: var(--tx2);
+    }
+
+    .drw-spec-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .drw-mount-host {
+      display: block;
+      width: 100%;
+    }
+
+    /* Quiet specimen dossier + feedback bar below each hardware object */
+    .drw-dossier {
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 3px;
+    }
+
+    .drw-dossier-meta {
+      padding: 9px 12px;
+      display: grid;
+      gap: 5px;
+      background: var(--plate);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .drw-gesture-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drw-gesture-text {
+      font: 400 12px/1.38 var(--sans);
+      color: var(--tx);
+    }
+
+    .drw-ref-link {
+      font: 9.5px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .drw-ref-link:hover {
+      text-decoration: underline;
+    }
+
+    .drw-dossier .m6-fb {
+      border-top: 0;
+      padding: 8px 11px;
+    }
+
+    .drw-dossier .m6-fb-input {
+      min-width: 120px;
+      flex: 1 1 150px;
+    }
+
+    /* Solo inspection banner */
+    .drw-solo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+    }
+
+    .drw-solo-banner.visible {
+      display: flex;
+    }
+
+    @media (max-width: 1120px) {
+      .drw-toolbar-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .drw-bus-plate {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .drw-wrap {
+        padding: 10px 10px 44px;
+      }
+      .m6-ctl {
+        flex-wrap: wrap;
+      }
+      .m6-brand {
+        flex-wrap: wrap;
+        white-space: normal;
+      }
+      .drw-domain-slot {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body data-depth="flat">
+  <!-- ═════════ TOP REVIEW SHELL ═════════ -->
+  <header class="m6-shell">
+    <div class="m6-bar" data-r="9">
+      <div class="m6-bar-grid" data-nest>
+        <a class="m6-brand" href="../index.html">
+          <span class="pip hot" aria-hidden="true"></span>
+          <b>06 · Wasteboard</b>
+          <span>Return to Instruments</span>
+        </a>
+
+        <nav class="m6-nav" aria-label="Mission 06 review pages">
+          <a href="../index.html"><span class="pip sm" aria-hidden="true"></span>Overview</a>
+          <a href="../references/index.html"><span class="pip sm" aria-hidden="true"></span>Audit</a>
+          <a href="../directions/index.html"><span class="pip sm" aria-hidden="true"></span>Directions</a>
+          <a href="./index.html" aria-current="page"><span class="pip sm" aria-hidden="true"></span>Instruments</a>
+          <a href="../compositions/index.html"><span class="pip sm" aria-hidden="true"></span>Wasteboard</a>
+          <a href="../review/gallery.html"><span class="pip sm" aria-hidden="true"></span>Gallery</a>
+        </nav>
+
+        <div class="m6-controls">
+          <div class="m6-ctl">
+            <span class="legend">Depth</span>
+            <div class="slot" data-shell="depth" role="tablist" aria-label="Surface depth mode">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-depth="flat" aria-selected="true">Flat</button>
+              <button type="button" role="tab" data-depth="layered" aria-selected="false">Layer</button>
+              <button type="button" role="tab" data-depth="machined" aria-selected="false">Mach</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Sound</span>
+            <button type="button" class="sw sm" data-shell="sound" role="switch" aria-checked="false" aria-label="Toggle optional tactile sound">
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false" title="Expose substrate seam grid (Anatomy)">
+              <span class="pip sm" aria-hidden="true"></span>Seams
+            </button>
+            <button type="button" class="m6-pill-btn" data-shell="motion" aria-pressed="false" title="Toggle reduced motion">
+              <span class="pip sm" aria-hidden="true"></span>Reduced
+            </button>
+            <button type="button" class="m6-pill-btn" id="m6-fb-export" data-fb-export aria-label="Export feedback JSON">
+              <span>JSON</span>
+              <span class="m6-fb-count" data-fb-count data-nonzero="false">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="drw-wrap">
+    <div class="drw-meta-line">
+      <span class="legend">Panel 06 / Flagship Instrument Drawer · 8 Sculptural Devices · Shared Reactive Bus</span>
+      <span class="legend">Slide a fader in 01 to watch 06 Context Chips, 07 Sand Jar &amp; 08 Live Diff respond</span>
+    </div>
+
+    <!-- ═════════ BENCH TOOLBAR CHASSIS ═════════ -->
+    <section class="chassis" data-r="12" aria-label="Instrument bench controls">
+      <div class="grid drw-toolbar-grid" data-nest>
+        <div class="plate drw-intro">
+          <span class="legend">The Instrument Drawer · Full &amp; Compact Faces</span>
+          <h1>Eight unmistakable hardware instruments, wired to one live board.</h1>
+          <p>
+            Every device stands at its own physical silhouette and finish — tall aluminium console, landscape graphite analyser,
+            wide timeline sequencer, ochre tally register, navy 3-track router, Talkie receiver, vertical orange 22×40 sand jar,
+            and square windable tape-reel memory bank. Inspect all eight together or solo any single instrument via <code>?focus=&lt;id&gt;</code>.
+          </p>
+        </div>
+
+        <div class="plate drw-bench-ctls">
+          <div class="drw-ctl-row">
+            <span class="legend">Domain</span>
+            <div class="slot drw-domain-slot" id="drw-domain-slot" role="tablist" aria-label="Switch synthetic domain">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-val="learning-platform" aria-selected="true">Learning Platform</button>
+              <button type="button" role="tab" data-val="concert-venue" aria-selected="false">Concert Venue</button>
+            </div>
+          </div>
+          <div class="drw-ctl-row">
+            <span class="legend">Faces</span>
+            <div class="slot drw-mode-slot" id="drw-mode-slot" role="tablist" aria-label="Toggle all full or all compact">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-val="full" aria-selected="true">All Full</button>
+              <button type="button" role="tab" data-val="compact" aria-selected="false">All Compact</button>
+            </div>
+          </div>
+          <div class="drw-ctl-row">
+            <span class="legend">Anatomy</span>
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false">
+              <span class="pip sm" aria-hidden="true"></span>Expose Seams
+            </button>
+          </div>
+        </div>
+
+        <div class="plate drw-bus-plate">
+          <div class="bezel">
+            <div class="glass drw-bus-glass" aria-live="polite">
+              <span class="legend" style="color:rgb(255 255 255 / .6)">Shared Store Bus</span>
+              <div class="drw-bus-row"><span>Leader</span><strong id="bus-leader">Harbor · 75</strong></div>
+              <div class="drw-bus-row"><span>Go-Live</span><strong id="bus-golive">30 Aug · 15d early</strong></div>
+              <div class="drw-bus-row"><span>Tasks / Chips</span><strong id="bus-tasks">1/6 Done · 0 Edits</strong></div>
+              <div class="drw-bus-row"><span>Telemetry</span><strong id="bus-ctx">14.2k / 32k · R04</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Focus / Solo Filter Bar -->
+      <div class="grid" style="margin-top:var(--seam)" data-nest>
+        <div class="plate drw-focus-bar" id="drw-focus-bar" role="group" aria-label="Focus single instrument or view all">
+          <span class="legend" style="margin-right:4px">Focus</span>
+          <button type="button" class="drw-focus-btn" data-focus="all" aria-pressed="true">All 8</button>
+        </div>
+        <div class="plate drw-solo-banner" id="drw-solo-banner">
+          <span class="legend" id="drw-solo-label">Solo inspection</span>
+          <button type="button" class="m6-pill-btn" data-focus="all">Show All 8 Instruments</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ SCULPTURAL INSTRUMENT DESK ═════════ -->
+    <div class="drw-bench" id="drw-bench">
+      <!-- Cluster 1: Decision, Signal & Memory -->
+      <section class="drw-cluster" data-cluster="decision">
+        <div class="drw-cluster-head">
+          <h2>01 · Decision, Signal &amp; Tape Memory</h2>
+          <span class="legend">Aluminium Console · Graphite Analyser · Square Wind-Reel Bank</span>
+        </div>
+        <div class="drw-cluster-stage" id="stage-decision"></div>
+      </section>
+
+      <!-- Cluster 2: Time & Track Routing -->
+      <section class="drw-cluster" data-cluster="flow">
+        <div class="drw-cluster-head">
+          <h2>02 · Temporal Sequencing &amp; Cartridge Routing</h2>
+          <span class="legend">Wide Horizontal Sequencer · Wide Navy 3-Track Router</span>
+        </div>
+        <div class="drw-cluster-stage" id="stage-flow"></div>
+      </section>
+
+      <!-- Cluster 3: Tally, Field Receiver & Deep-Glass Telemetry -->
+      <section class="drw-cluster" data-cluster="telemetry">
+        <div class="drw-cluster-head">
+          <h2>03 · Mechanical Tally, Desk Talkie &amp; Sand-Physics Context Jar</h2>
+          <span class="legend">Compact Ochre Tally · Tall Ochre Talkie · Vertical Orange Token Jar</span>
+        </div>
+        <div class="drw-cluster-stage" id="stage-telemetry"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initShellControls, wireSlot, nestRadii, blip } from '../assets/engines.mjs';
+    import { createWasteboardStore } from '../assets/data.mjs';
+    import { renderFeedbackBar, wireFeedbackBars } from '../assets/feedback.mjs';
+    import {
+      INSTRUMENT_META,
+      mountDecisionMixer,
+      mountEvidenceInspector,
+      mountTimelineSequencer,
+      mountTaskRegister,
+      mountRoutingBoard,
+      mountCommunicationReceiver,
+      mountContextMeter,
+      mountProjectMemory,
+    } from './instruments.mjs';
+
+    const MOUNTERS = {
+      mountDecisionMixer,
+      mountEvidenceInspector,
+      mountTimelineSequencer,
+      mountTaskRegister,
+      mountRoutingBoard,
+      mountCommunicationReceiver,
+      mountContextMeter,
+      mountProjectMemory,
+    };
+
+    const CLUSTERS = {
+      matrix: 'stage-decision',
+      evidence: 'stage-decision',
+      memory: 'stage-decision',
+      timeline: 'stage-flow',
+      routing: 'stage-flow',
+      tasks: 'stage-telemetry',
+      receiver: 'stage-telemetry',
+      context: 'stage-telemetry',
+    };
+
+    // 1. Initialize global shell controls (Flat/Layer/Mach, Sound OFF default, Seams, Reduced Motion)
+    initShellControls(document);
+
+    // 2. Create ONE shared reactive Wasteboard store wired to all 8 instruments
+    const store = createWasteboardStore('learning-platform');
+    const mounted = new Map();
+    const specimenEls = new Map();
+
+    // 3. Build sculptural specimens in their natural clusters
+    const focusBar = document.getElementById('drw-focus-bar');
+
+    INSTRUMENT_META.forEach((meta) => {
+      // Add focus pill
+      const fBtn = document.createElement('button');
+      fBtn.type = 'button';
+      fBtn.className = 'drw-focus-btn';
+      fBtn.dataset.focus = meta.id;
+      fBtn.setAttribute('aria-pressed', 'false');
+      fBtn.innerHTML = `<span>${meta.code}</span> ${meta.name}`;
+      focusBar.appendChild(fBtn);
+
+      // Build specimen plinth
+      const spec = document.createElement('article');
+      spec.className = 'drw-specimen';
+      spec.id = `spec-${meta.id}`;
+      spec.dataset.specId = meta.id;
+      spec.style.setProperty('--spec-w', `${meta.widthHint + 24}px`);
+
+      spec.innerHTML = `
+        <div class="drw-spec-head">
+          <div class="drw-spec-title">
+            <b>${meta.code} · ${meta.name}</b>
+            <span>${meta.silhouette}</span>
+          </div>
+          <div class="drw-spec-controls">
+            <button type="button" class="m6-pill-btn" data-toggle-compact="${meta.id}" aria-pressed="false" title="Toggle Full or Compact face for ${meta.name}">
+              <span class="pip sm" aria-hidden="true"></span><span>Compact</span>
+            </button>
+            <button type="button" class="m6-pill-btn" data-focus="${meta.id}" title="Inspect ${meta.name} solo">
+              Solo
+            </button>
+          </div>
+        </div>
+
+        <div class="drw-mount-host" data-mount="${meta.id}"></div>
+
+        <div class="drw-dossier">
+          <div class="drw-dossier-meta">
+            <div class="drw-gesture-row">
+              <span class="legend">${meta.housing} · ~${meta.widthHint}px</span>
+              <a class="drw-ref-link" href="../references/index.html${meta.referenceAnchor || ''}">Ref: ${meta.reference} →</a>
+            </div>
+            <div class="drw-gesture-text">${meta.gesture}</div>
+          </div>
+          ${renderFeedbackBar(meta.feedbackId, `${meta.code} · ${meta.name}`)}
+        </div>
+      `;
+
+      const stage = document.getElementById(CLUSTERS[meta.id] || 'stage-decision');
+      stage.appendChild(spec);
+      specimenEls.set(meta.id, spec);
+
+      const mountFn = MOUNTERS[meta.mountKey];
+      const host = spec.querySelector(`[data-mount="${meta.id}"]`);
+      const handle = mountFn(host, store, { compact: false });
+      mounted.set(meta.id, { handle, compact: false, meta });
+    });
+
+    // 4. Wire local feedback bars (inst-01 .. inst-08) & export modal
+    wireFeedbackBars(document);
+
+    // 5. Shared-Bus live telemetry readout
+    const updateBusReadout = () => {
+      const state = store.getState();
+      const rankings = store.getRankings();
+      const sched = store.getSchedule();
+      const done = state.tasks.filter((t) => t.col === 'done').length;
+      const activeEdits = state.pendingEdits.filter((e) => !e.withheld).length;
+
+      document.getElementById('bus-leader').textContent = `${rankings[0].name} · ${rankings[0].score}`;
+      document.getElementById('bus-golive').textContent = `${sched.scenario.goLiveLabel} · ${sched.scenario.marginText}`;
+      document.getElementById('bus-tasks').textContent = `${done}/${state.tasks.length} Done · ${activeEdits} Edits`;
+      document.getElementById('bus-ctx').textContent = `${state.context.usedK.toFixed(1)}k / ${state.context.budgetK}k · R${String(state.revision).padStart(2, '0')}`;
+    };
+    store.subscribe(updateBusReadout);
+    updateBusReadout();
+
+    // 6. Wire Domain Switcher (Learning Platform <-> Concert Venue)
+    wireSlot(document.getElementById('drw-domain-slot'), (_idx, val) => {
+      if (val) store.setDomain(val);
+    });
+
+    // 7. Wire All Full | All Compact Switcher + Individual Device Switches
+    const applyCompactFor = (id, isCompact) => {
+      const rec = mounted.get(id);
+      const spec = specimenEls.get(id);
+      if (!rec || !spec) return;
+      rec.compact = Boolean(isCompact);
+      rec.handle.update({ compact: rec.compact });
+      spec.classList.toggle('is-compact-spec', rec.compact);
+      const btn = spec.querySelector(`[data-toggle-compact="${id}"]`);
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(rec.compact));
+        const sp = btn.querySelector('span:last-child');
+        if (sp) sp.textContent = rec.compact ? 'Full' : 'Compact';
+      }
+    };
+
+    wireSlot(document.getElementById('drw-mode-slot'), (_idx, val) => {
+      const toCompact = val === 'compact';
+      INSTRUMENT_META.forEach((m) => applyCompactFor(m.id, toCompact));
+      requestAnimationFrame(() => nestRadii(document));
+    });
+
+    document.addEventListener('click', (e) => {
+      const cBtn = e.target.closest('[data-toggle-compact]');
+      if (cBtn) {
+        const id = cBtn.dataset.toggleCompact;
+        const rec = mounted.get(id);
+        if (rec) {
+          applyCompactFor(id, !rec.compact);
+          blip(680, 0.025, 'square', 0.03);
+        }
+        return;
+      }
+
+      const fBtn = e.target.closest('[data-focus]');
+      if (fBtn) {
+        applyFocus(fBtn.dataset.focus, true);
+        blip(740, 0.025, 'square', 0.03);
+      }
+    });
+
+    // 8. ?focus=<instrument-id> solo inspection support
+    const normalizeFocusId = (raw) => {
+      if (!raw || raw === 'all') return null;
+      const clean = String(raw).trim().toLowerCase();
+      const match = INSTRUMENT_META.find(
+        (m) => m.id === clean || m.code === clean || m.feedbackId === clean
+      );
+      return match ? match.id : null;
+    };
+
+    const applyFocus = (rawId, pushUrl = false) => {
+      const targetId = normalizeFocusId(rawId);
+      const soloBanner = document.getElementById('drw-solo-banner');
+      const soloLabel = document.getElementById('drw-solo-label');
+
+      document.querySelectorAll('#drw-focus-bar [data-focus]').forEach((btn) => {
+        const match = targetId ? btn.dataset.focus === targetId : btn.dataset.focus === 'all';
+        btn.setAttribute('aria-pressed', String(match));
+      });
+
+      INSTRUMENT_META.forEach((m) => {
+        const spec = specimenEls.get(m.id);
+        if (!spec) return;
+        const show = !targetId || targetId === m.id;
+        spec.hidden = !show;
+        spec.classList.toggle('is-solo', Boolean(targetId && targetId === m.id));
+      });
+
+      document.querySelectorAll('.drw-cluster').forEach((cl) => {
+        const hasVisible = [...cl.querySelectorAll('.drw-specimen')].some((el) => !el.hidden);
+        cl.hidden = !hasVisible;
+      });
+
+      if (targetId) {
+        const meta = INSTRUMENT_META.find((m) => m.id === targetId);
+        soloBanner.classList.add('visible');
+        soloLabel.textContent = `Solo focus · ${meta.code} ${meta.name} (?focus=${meta.id})`;
+      } else {
+        soloBanner.classList.remove('visible');
+      }
+
+      if (pushUrl && window.history && window.history.replaceState) {
+        const url = new URL(window.location.href);
+        if (targetId) url.searchParams.set('focus', targetId);
+        else url.searchParams.delete('focus');
+        window.history.replaceState({}, '', url.toString());
+      }
+
+      requestAnimationFrame(() => nestRadii(document));
+    };
+
+    const initialFocus = new URLSearchParams(window.location.search).get('focus');
+    applyFocus(initialFocus, false);
+  </script>
+</body>
+</html>

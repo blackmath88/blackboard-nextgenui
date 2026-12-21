@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en" data-page="hub">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Mission 06 · Return to Instruments — Teenage Wasteboard</title>
+  <link rel="stylesheet" href="./assets/material.css">
+  <style>
+    /* ── Responsive Two-Row Top Shell (Zero Overflow 320px–1920px) ── */
+    .m6-bar-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .m6-controls {
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+
+    .m6-ctl {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 760px) {
+      .m6-bar-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* ── Zero Serif & Clean Action Links ── */
+    html,
+    body,
+    p,
+    li,
+    h1,
+    h2,
+    h3 {
+      font-family: var(--sans);
+    }
+
+    a.btn,
+    a.btn > span,
+    .m6-cta,
+    .jump-pill {
+      text-decoration: none;
+    }
+
+    /* ── Calm 35-options Swiss-PANEL Gallery Layout ── */
+    .hub-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+      display: grid;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .hub-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 0 4px;
+    }
+
+    /* Hero Masthead */
+    .hub-hero {
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+      align-items: stretch;
+    }
+
+    .hub-hero-copy {
+      padding: 32px 34px 30px;
+      display: grid;
+      gap: 14px;
+      align-content: center;
+    }
+
+    .hub-kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hub-hero-copy h1 {
+      margin: 0;
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: clamp(36px, 4.8vw, 58px);
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+
+    .hub-hero-copy p {
+      margin: 0;
+      max-width: 62ch;
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--tx2);
+    }
+
+    .hub-hero-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .hub-hero-aside {
+      padding: 22px 24px;
+      background: var(--plate-2);
+      display: grid;
+      gap: 14px;
+      align-content: space-between;
+    }
+
+    .hub-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .hub-stat-cell {
+      background: var(--plate);
+      padding: 12px 13px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .hub-stat-cell b {
+      font: 500 22px/1 var(--sans);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hub-stat-cell span {
+      font: 9.5px/1.3 var(--mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .hub-fb-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    /* ── 5 Clear Entry Bays (01–05 Swiss-PANEL Numbered Grid) ── */
+    .bays-grid {
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .bay-row {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1.35fr) minmax(0, 1fr) 172px;
+      gap: var(--seam);
+      background: var(--substrate);
+      align-items: stretch;
+    }
+
+    .bay-num {
+      display: grid;
+      place-items: center;
+      padding: 18px 8px;
+      background: var(--plate);
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bay-num.priority {
+      background: var(--plate-2);
+    }
+
+    .bay-main {
+      padding: 20px 24px;
+      display: grid;
+      gap: 7px;
+      align-content: center;
+    }
+
+    .bay-main-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bay-main h2 {
+      margin: 0;
+      font: 500 20px/1.18 var(--sans);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .bay-main h2 a {
+      text-decoration: none;
+    }
+
+    .bay-main h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .bay-main p {
+      margin: 0;
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--tx2);
+      max-width: 64ch;
+    }
+
+    .bay-links {
+      padding: 18px 20px;
+      display: grid;
+      gap: 9px;
+      align-content: center;
+      background: var(--plate);
+    }
+
+    .jump-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 13px;
+      background: var(--plate-2);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+      text-decoration: none;
+      font: 9.5px/1 var(--mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      transition: background var(--t-state), color var(--t-state);
+    }
+
+    .jump-pill:hover {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .jump-pill.priority {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .jump-pill.priority:hover {
+      background: #1f2840;
+      color: #ffffff;
+    }
+
+    .bay-action {
+      padding: 16px 12px;
+      display: grid;
+      place-items: center;
+      background: var(--plate);
+    }
+
+    /* ── Quick Before vs. After Visual Preview Strip ── */
+    .ba-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+    }
+
+    .ba-plate {
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .ba-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ba-head h3 {
+      margin: 0;
+      font: 500 17px/1.2 var(--sans);
+      color: var(--ink);
+    }
+
+    .ba-shot-link {
+      display: block;
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #1a1c1e;
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+      text-decoration: none;
+    }
+
+    .ba-shot-link img {
+      display: block;
+      width: 100%;
+      height: 236px;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    /* Clean Architectural After Preview (Direction B & Composed Wasteboard) */
+    .after-stage {
+      height: 236px;
+      border-radius: 4px;
+      background: var(--env);
+      box-shadow: inset 0 0 0 1px var(--plate-3);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr) 118px;
+      gap: 10px;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .after-left-col {
+      display: grid;
+      gap: 8px;
+    }
+
+    .after-ochre {
+      background: var(--body-media);
+      border-radius: 7px;
+      padding: 5px;
+      display: grid;
+      gap: 3px;
+      box-shadow: inset 0 1px 0 #e2c9a4, inset 0 -1px 0 #8d7451;
+    }
+
+    .after-ochre-lcd {
+      height: 22px;
+      border-radius: 2px;
+      background: var(--lcd);
+      display: grid;
+      place-items: center;
+      font: 600 9.5px/1 var(--mono);
+      color: var(--ink);
+    }
+
+    .after-ochre-row {
+      height: 11px;
+      border-radius: 2px;
+      background: var(--plate);
+    }
+
+    .after-reel {
+      background: var(--body-input);
+      border-radius: 7px;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 var(--alu-hi), inset 0 -1px 0 var(--alu-lo);
+    }
+
+    .after-reel-disc {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--display);
+      display: grid;
+      place-items: center;
+    }
+
+    .after-reel-disc i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--plate);
+      display: block;
+    }
+
+    .after-paper {
+      height: 100%;
+      background: var(--paper);
+      border-radius: 7px;
+      box-shadow: var(--hairline);
+      padding: 11px 13px;
+      display: grid;
+      align-content: space-between;
+      gap: 8px;
+    }
+
+    .after-paper-lines {
+      display: grid;
+      gap: 6px;
+    }
+
+    .after-line {
+      height: 7px;
+      border-radius: 3px;
+      background: var(--fill2);
+    }
+
+    .after-line.short {
+      width: 68%;
+    }
+
+    .after-line.accent {
+      background: var(--fill);
+      height: 26px;
+      border-radius: 5px;
+    }
+
+    .after-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .after-chip {
+      height: 16px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background: var(--fill);
+      font: 8.5px/16px var(--mono);
+      color: var(--ink-2);
+    }
+
+    .after-right-col {
+      display: grid;
+      gap: 8px;
+    }
+
+    .after-mixer {
+      background: var(--body-input);
+      border-radius: 7px;
+      padding: 5px;
+      display: grid;
+      gap: 4px;
+      box-shadow: inset 0 1px 0 var(--alu-hi), inset 0 -1px 0 var(--alu-lo);
+    }
+
+    .after-mixer-glass {
+      height: 24px;
+      border-radius: 2px;
+      background: var(--display);
+      color: var(--glass);
+      font: 600 10px/24px var(--mono);
+      padding: 0 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .after-faders {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      height: 46px;
+      padding: 4px;
+      background: var(--plate);
+      border-radius: 2px;
+    }
+
+    .after-fader {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .after-fader::before {
+      content: "";
+      width: 2px;
+      height: 100%;
+      background: var(--substrate);
+    }
+
+    .after-fader i {
+      position: absolute;
+      width: 11px;
+      height: 6px;
+      border-radius: 1px;
+      background: var(--c, var(--navy));
+    }
+
+    .after-jar {
+      background: var(--body-commerce);
+      border-radius: 7px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 22px;
+      gap: 5px;
+      align-items: center;
+      box-shadow: inset 0 1px 0 #ff906e, inset 0 -1px 0 #a9401f;
+    }
+
+    .after-jar-glass {
+      height: 32px;
+      border-radius: 2px;
+      background: var(--display);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .after-jar-sand {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48%;
+      background: linear-gradient(180deg, var(--glass) 0 25%, var(--ochre-s) 25% 60%, var(--navy-s) 60% 100%);
+    }
+
+    .after-jar-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--navy);
+    }
+
+    .ba-notes {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 5px;
+      font: 13px/1.45 var(--sans);
+      color: var(--tx2);
+    }
+
+    .ba-notes li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    /* ── Owner Rules R1–R15 & Laws L1–L12 Compliance Strip ── */
+    .rules-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .rule-cell {
+      padding: 15px 16px;
+      display: grid;
+      gap: 5px;
+      align-content: start;
+    }
+
+    .rule-cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rule-cell strong {
+      font: 500 13.5px/1.25 var(--sans);
+      color: var(--ink);
+    }
+
+    .rule-cell p {
+      margin: 0;
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--tx2);
+    }
+
+    /* ── Responsive Collapse (Zero Horizontal Overflow 320px–1920px) ── */
+    @media (max-width: 1120px) {
+      .hub-hero,
+      .ba-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .rules-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .bay-row {
+        grid-template-columns: 64px minmax(0, 1fr);
+      }
+      .bay-links,
+      .bay-action {
+        grid-column: 1 / -1;
+      }
+      .bay-action {
+        justify-items: start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hub-wrap {
+        padding: 12px 10px 44px;
+        gap: 16px;
+      }
+      .m6-ctl {
+        flex-wrap: wrap;
+      }
+      .m6-brand {
+        flex-wrap: wrap;
+        white-space: normal;
+      }
+      .hub-hero-copy {
+        padding: 20px 18px;
+      }
+      .hub-hero-aside {
+        padding: 16px;
+      }
+      .bay-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .bay-num {
+        justify-items: start;
+        padding: 10px 16px;
+        font-size: 20px;
+      }
+      .bay-main,
+      .bay-links,
+      .bay-action {
+        padding: 14px 16px;
+      }
+      .after-stage {
+        grid-template-columns: minmax(0, 1fr) 96px;
+      }
+      .after-left-col {
+        display: none;
+      }
+      .rules-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body data-depth="flat">
+  <!-- ═════════ STANDARD MISSION 06 TOP REVIEW SHELL ═════════ -->
+  <header class="m6-shell">
+    <div class="m6-bar" data-r="9">
+      <div class="m6-bar-grid" data-nest>
+        <a class="m6-brand" href="./index.html">
+          <span class="pip hot" aria-hidden="true"></span>
+          <b>06 · Wasteboard</b>
+          <span>Return to Instruments</span>
+        </a>
+
+        <nav class="m6-nav" aria-label="Mission 06 review pages">
+          <a href="./index.html" aria-current="page"><span class="pip sm" aria-hidden="true"></span>Overview</a>
+          <a href="./references/index.html"><span class="pip sm" aria-hidden="true"></span>Audit &amp; References</a>
+          <a href="./directions/index.html"><span class="pip sm" aria-hidden="true"></span>Directions A/B/C</a>
+          <a href="./instruments/index.html"><span class="pip sm" aria-hidden="true"></span>Instruments</a>
+          <a href="./compositions/index.html"><span class="pip sm" aria-hidden="true"></span>Wasteboard</a>
+          <a href="./review/gallery.html"><span class="pip sm" aria-hidden="true"></span>Cycles &amp; Rubric</a>
+        </nav>
+
+        <div class="m6-controls">
+          <div class="m6-ctl">
+            <span class="legend">Depth</span>
+            <div class="slot" data-shell="depth" role="tablist" aria-label="Surface depth mode">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-depth="flat" aria-selected="true">Flat</button>
+              <button type="button" role="tab" data-depth="layered" aria-selected="false">Layer</button>
+              <button type="button" role="tab" data-depth="machined" aria-selected="false">Mach</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Sound</span>
+            <button type="button" class="sw sm" data-shell="sound" role="switch" aria-checked="false" aria-label="Toggle optional tactile sound">
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false" title="Expose substrate seam grid">
+              <span class="pip sm" aria-hidden="true"></span>Seams
+            </button>
+            <button type="button" class="m6-pill-btn" data-shell="motion" aria-pressed="false" title="Toggle reduced motion">
+              <span class="pip sm" aria-hidden="true"></span>Reduced
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-fb-export aria-label="Open Feedback Export JSON dialog">
+              <span>Feedback Export (JSON)</span>
+              <span class="m6-fb-count" data-fb-count data-nonzero="false">0</span>
+            </button>
+            <button type="button" class="m6-pill-btn" data-fb-copy aria-label="Copy feedback JSON to clipboard">
+              Copy JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-wrap">
+    <div class="hub-meta-line">
+      <span class="legend">Design Mission 06 · Quiet Visual Review Hub · PANEL / Teenage Wasteboard</span>
+      <span class="legend">Flat Depth Default (R13) · Zero Dot-Grids (R11) · Isolated Feedback Store (bb-m06-feedback-v1)</span>
+    </div>
+
+    <!-- ═════════ HERO MASTHEAD (35-options Swiss-PANEL Gallery Aesthetic) ═════════ -->
+    <section class="chassis" data-r="12" aria-labelledby="hub-title">
+      <div class="grid hub-hero" data-nest>
+        <div class="plate hub-hero-copy">
+          <div class="hub-kicker-row">
+            <span class="tag">Design Mission 06</span>
+            <span class="tag ochre">Issue #44 · Baseline c0a300b Preserved</span>
+          </div>
+          <h1 id="hub-title">Return to Instruments</h1>
+          <p>
+            Reclaiming the tactile clarity, sculpted anodised silhouettes, and calm mechanical craft of
+            <code>foldkit-teenage-wasteland</code> for Blackboard. Eight unmistakable physical instruments sit
+            on a plain <code>#e5e6e7</code> bench around a steady warm-paper conversation — backed by one
+            deterministic, governed reactive store across two synthetic domains.
+          </p>
+          <div class="hub-hero-cta">
+            <a class="btn orange" href="./compositions/index.html"><span>Open Composed Wasteboard →</span></a>
+            <a class="btn dark" href="./instruments/index.html"><span>Inspect 8 Instruments</span></a>
+            <a class="btn" href="./directions/direction-b.html"><span>Direction B (Priority)</span></a>
+          </div>
+        </div>
+
+        <div class="plate hub-hero-aside">
+          <div>
+            <span class="legend">Mission 06 Scope</span>
+            <div class="hub-stat-grid" style="margin-top:8px">
+              <div class="hub-stat-cell">
+                <b>08</b>
+                <span>Sculpted Devices</span>
+              </div>
+              <div class="hub-stat-cell">
+                <b>05</b>
+                <span>Spatial Modes</span>
+              </div>
+              <div class="hub-stat-cell">
+                <b>03</b>
+                <span>Divergent Directions</span>
+              </div>
+              <div class="hub-stat-cell">
+                <b>02</b>
+                <span>Live Domains</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hub-fb-box">
+            <span class="legend">Review Ledger · Live Count</span>
+            <div class="row" style="gap:6px">
+              <button type="button" class="btn navy sm" data-fb-export><span>Export JSON</span></button>
+              <button type="button" class="btn sm" data-fb-copy><span>Copy JSON</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 5 CLEAR ENTRY BAYS (01–05) ═════════ -->
+    <section class="chassis" data-r="12" aria-label="Mission 06 Review Entry Bays">
+      <div class="bays-grid" data-nest>
+
+        <!-- Bay 01 -->
+        <article class="bay-row">
+          <div class="plate bay-num" aria-hidden="true">01</div>
+          <div class="plate bay-main">
+            <div class="bay-main-top">
+              <span class="legend">Evidence Base</span>
+              <span class="tag">11 Captures · 6 Audited Widgets</span>
+            </div>
+            <h2><a href="./references/index.html">Baseline Audit &amp; Reference Board</a></h2>
+            <p>
+              Side-by-side comparison of our frozen Issue #44 Before baseline (<code>design-system/</code> @ <code>c0a300b</code>)
+              against live operated captures of original Wasteland instruments (<code>08</code>, <code>12</code>, <code>35</code>, <code>11</code>, <code>17</code>)
+              plus the complete 7-question widget audit.
+            </p>
+          </div>
+          <div class="plate bay-links">
+            <span class="legend">Direct Sections</span>
+            <div class="jump-pills">
+              <a class="jump-pill" href="./references/index.html#baseline">Baseline c0a300b</a>
+              <a class="jump-pill" href="./references/index.html#reference-board">Reference Plates P1–P5</a>
+              <a class="jump-pill" href="./references/index.html#widget-audit">7-Question Audit</a>
+            </div>
+          </div>
+          <div class="plate bay-action">
+            <a class="btn sm" href="./references/index.html"><span>Open Bay 01 →</span></a>
+          </div>
+        </article>
+
+        <!-- Bay 02 -->
+        <article class="bay-row">
+          <div class="plate bay-num" aria-hidden="true">02</div>
+          <div class="plate bay-main">
+            <div class="bay-main-top">
+              <span class="legend">Architectural Exploration</span>
+              <span class="tag navy">Direction B Priority</span>
+            </div>
+            <h2><a href="./directions/index.html">Three Divergent Directions</a></h2>
+            <p>
+              Three genuinely distinct hardware architectures running the exact same Blackboard store:
+              monolithic brushed-aluminium Lab Bench, individually sculpted Colourful Desk Devices (Priority),
+              and a dark-substrate Modular Workstation with live Signal Bus.
+            </p>
+          </div>
+          <div class="plate bay-links">
+            <span class="legend">Launch Individual Directions</span>
+            <div class="jump-pills">
+              <a class="jump-pill" href="./directions/direction-a.html">A · Precision Lab</a>
+              <a class="jump-pill priority" href="./directions/direction-b.html">B · Colourful Desk Devices</a>
+              <a class="jump-pill" href="./directions/direction-c.html">C · Modular Workstation</a>
+            </div>
+          </div>
+          <div class="plate bay-action">
+            <a class="btn sm" href="./directions/index.html"><span>Compare A / B / C →</span></a>
+          </div>
+        </article>
+
+        <!-- Bay 03 -->
+        <article class="bay-row">
+          <div class="plate bay-num priority" aria-hidden="true">03</div>
+          <div class="plate bay-main">
+            <div class="bay-main-top">
+              <span class="legend">Reusable ESM Hardware</span>
+              <span class="tag navy">8 Sculpted Working Devices</span>
+            </div>
+            <h2><a href="./instruments/index.html">Flagship Instrument Drawer</a></h2>
+            <p>
+              Eight working physical instruments built with true distinct silhouettes, calibrated faders,
+              21-detent rotary encoders, olive LCDs, 22×40 gravity sand physics, and a windable tape reel —
+              each supporting Full &amp; Compact faces and solo inspection via <code>?focus=&lt;id&gt;</code>.
+            </p>
+          </div>
+          <div class="plate bay-links">
+            <span class="legend">Jump Solo (?focus=&lt;id&gt;)</span>
+            <div class="jump-pills">
+              <a class="jump-pill" href="./instruments/index.html?focus=matrix">01 Decision Mixer</a>
+              <a class="jump-pill" href="./instruments/index.html?focus=evidence">02 Evidence Inspector</a>
+              <a class="jump-pill" href="./instruments/index.html?focus=timeline">03 Timeline Sequencer</a>
+              <a class="jump-pill" href="./instruments/index.html?focus=tasks">04 Task Register</a>
+              <a class="jump-pill" href="./instruments/index.html?focus=routing">05 Routing Board</a>
+              <a class="jump-pill" href="./instruments/index.html?focus=receiver">06 Comm Receiver</a>
+              <a class="jump-pill" href="./instruments/index.html?focus=context">07 Context Meter</a>
+              <a class="jump-pill" href="./instruments/index.html?focus=memory">08 Project Memory</a>
+            </div>
+          </div>
+          <div class="plate bay-action">
+            <a class="btn dark sm" href="./instruments/index.html"><span>Open Drawer →</span></a>
+          </div>
+        </article>
+
+        <!-- Bay 04 -->
+        <article class="bay-row">
+          <div class="plate bay-num priority" aria-hidden="true">04</div>
+          <div class="plate bay-main">
+            <div class="bay-main-top">
+              <span class="legend">Integrated Workspace</span>
+              <span class="tag ochre">5 Spatial Modes · Governed</span>
+            </div>
+            <h2><a href="./compositions/index.html">Composed Teenage Wasteboard</a></h2>
+            <p>
+              All reusable instruments assembled around a rock-steady warm-paper conversation anchor over one
+              shared reactive store — featuring Quiet, Inline (with Lift onto bench), asymmetric Surround,
+              Focused full-size stage, and Compact Pinned tray, plus governed non-authoritative proposals.
+            </p>
+          </div>
+          <div class="plate bay-links">
+            <span class="legend">Jump Directly to Mode</span>
+            <div class="jump-pills">
+              <a class="jump-pill" href="./compositions/index.html?mode=quiet">A · Quiet</a>
+              <a class="jump-pill" href="./compositions/index.html?mode=inline">B · Inline</a>
+              <a class="jump-pill priority" href="./compositions/index.html?mode=surround">C · Surround</a>
+              <a class="jump-pill" href="./compositions/index.html?mode=focus">D · Focus</a>
+              <a class="jump-pill" href="./compositions/index.html?mode=pinned">E · Pinned</a>
+            </div>
+          </div>
+          <div class="plate bay-action">
+            <a class="btn navy sm" href="./compositions/index.html"><span>Launch Bench →</span></a>
+          </div>
+        </article>
+
+        <!-- Bay 05 -->
+        <article class="bay-row">
+          <div class="plate bay-num" aria-hidden="true">05</div>
+          <div class="plate bay-main">
+            <div class="bay-main-top">
+              <span class="legend">Verification &amp; Polish</span>
+              <span class="tag">3 Cycles · 10-Criterion Rubric</span>
+            </div>
+            <h2><a href="./review/gallery.html">Refinement Cycles, Screenshots &amp; Rubric</a></h2>
+            <p>
+              Structured visual inspection across three documented cycles (25% silhouettes, 100%/200% material
+              precision, live behaviour &amp; composition), scored against the 10-criterion Mission 06 rubric with
+              multi-viewport headless captures.
+            </p>
+          </div>
+          <div class="plate bay-links">
+            <span class="legend">Inspection Lenses</span>
+            <div class="jump-pills">
+              <a class="jump-pill" href="./review/gallery.html#cycle-1">Cycle 1 · 25% Silhouettes</a>
+              <a class="jump-pill" href="./review/gallery.html#cycle-2">Cycle 2 · 100/200% Craft</a>
+              <a class="jump-pill" href="./review/gallery.html#cycle-3">Cycle 3 · Live Behaviour</a>
+              <a class="jump-pill" href="./review/gallery.html#rubric">10-Point Scorecard</a>
+            </div>
+          </div>
+          <div class="plate bay-action">
+            <a class="btn sm" href="./review/gallery.html"><span>Open Gallery →</span></a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ═════════ QUICK BEFORE VS. AFTER VISUAL PREVIEW STRIP ═════════ -->
+    <section class="chassis" data-r="12" aria-label="Before versus After preview strip">
+      <div class="grid ba-grid" data-nest>
+        <!-- BEFORE -->
+        <article class="plate ba-plate">
+          <div class="ba-head">
+            <div>
+              <span class="legend">Before · Frozen Issue #44 Baseline (c0a300b)</span>
+              <h3>Generic Dark-Grid Dashboard Cards</h3>
+            </div>
+            <span class="tag">design-system/</span>
+          </div>
+
+          <a class="ba-shot-link" href="./references/index.html#reference-board" title="Inspect Before baseline in Reference Board">
+            <img src="./references/img/before-workbench.png" alt="Before baseline workbench showing dark dot-grid background, uniform rounded white cards, and crowded 5-button headers">
+          </a>
+
+          <ul class="ba-notes">
+            <li><span class="pip sm hot" aria-hidden="true"></span><span>Dark dot-grid canvas creates visual static behind every panel (violates R11).</span></li>
+            <li><span class="pip sm ochre" aria-hidden="true"></span><span>Uniform rounded white cards with 5-pill headers flatten object identity and truncate titles.</span></li>
+            <li><span class="pip sm dark" aria-hidden="true"></span><span>Uppercase monospace everywhere makes editorial prose and metadata fight for attention (R15).</span></li>
+          </ul>
+        </article>
+
+        <!-- AFTER -->
+        <article class="plate ba-plate">
+          <div class="ba-head">
+            <div>
+              <span class="legend">After · Mission 06 Return to Instruments</span>
+              <h3>Sculpted Devices Around Calm Paper</h3>
+            </div>
+            <span class="tag navy">Live Interactive</span>
+          </div>
+
+          <div class="after-stage" aria-label="Schematic preview of Mission 06 Composed Wasteboard">
+            <div class="after-left-col">
+              <div class="after-ochre">
+                <div class="after-ochre-lcd">01/06</div>
+                <div class="after-ochre-row"></div>
+                <div class="after-ochre-row"></div>
+              </div>
+              <div class="after-reel">
+                <div class="after-reel-disc"><i></i></div>
+              </div>
+            </div>
+
+            <div class="after-paper">
+              <div class="after-paper-lines">
+                <span class="legend" style="font-size:8.5px;color:var(--tx3)">Warm Paper Anchor · 560px</span>
+                <div class="after-line"></div>
+                <div class="after-line short"></div>
+                <div class="after-line accent"></div>
+                <div class="after-line"></div>
+              </div>
+              <div class="after-chips">
+                <span class="after-chip">TEACH ×3</span>
+                <span class="after-chip">PILOT +4W</span>
+                <span class="after-chip" style="background:var(--navy);color:#fff">LUMEN 80</span>
+              </div>
+            </div>
+
+            <div class="after-right-col">
+              <div class="after-mixer">
+                <div class="after-mixer-glass"><span>#1</span><span>80</span></div>
+                <div class="after-faders">
+                  <span class="after-fader" style="--c:var(--gray)"><i style="bottom:22%"></i></span>
+                  <span class="after-fader" style="--c:var(--navy)"><i style="bottom:36%"></i></span>
+                  <span class="after-fader" style="--c:var(--ochre)"><i style="bottom:68%"></i></span>
+                  <span class="after-fader" style="--c:var(--ink)"><i style="bottom:48%"></i></span>
+                </div>
+              </div>
+              <div class="after-jar">
+                <div class="after-jar-glass"><span class="after-jar-sand"></span></div>
+                <span class="after-jar-knob" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="ba-notes">
+            <li><span class="pip sm navy" aria-hidden="true"></span><span>Plain <code>#e5e6e7</code> bench with crisp substrate seams and zero dot-grid noise (R11, R13).</span></li>
+            <li><span class="pip sm ochre" aria-hidden="true"></span><span>Heterogeneous anodised housings (Aluminium, Graphite, Ochre, Navy, Orange) with real physical gestures.</span></li>
+            <li><span class="pip sm hot" aria-hidden="true"></span><span>Calm warm-paper conversation paired with live two-way chips, pin protection, and non-authoritative proposals.</span></li>
+          </ul>
+
+          <div class="row" style="gap:8px;margin-top:2px">
+            <a class="btn navy sm" href="./compositions/index.html"><span>Open Composed Wasteboard →</span></a>
+            <a class="btn sm" href="./directions/direction-b.html"><span>Open Direction B →</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ CONCISE OWNER RULES (R1–R15) & PANEL LAWS (L1–L12) STRIP ═════════ -->
+    <section class="chassis" data-r="12" aria-label="Owner rules and material laws compliance">
+      <div class="grid rules-grid" data-nest>
+        <div class="plate rule-cell">
+          <div class="rule-cell-top">
+            <span class="legend">R11 · Calm Surface</span>
+            <span class="pip sm navy" aria-hidden="true"></span>
+          </div>
+          <strong>Zero Dot-Grid Backgrounds</strong>
+          <p>Plain <code>#e5e6e7</code> bench, integer dark substrate seams, and machined line-slot grilles only.</p>
+        </div>
+
+        <div class="plate rule-cell">
+          <div class="rule-cell-top">
+            <span class="legend">R12 · Tactile Geometry</span>
+            <span class="pip sm ochre" aria-hidden="true"></span>
+          </div>
+          <strong>Round Toggles &amp; Caps</strong>
+          <p>Circular wells, pill track switches, and round completion caps across all 8 instruments — zero square checkboxes.</p>
+        </div>
+
+        <div class="plate rule-cell">
+          <div class="rule-cell-top">
+            <span class="legend">R13 · R3 · R14</span>
+            <span class="pip sm dark" aria-hidden="true"></span>
+          </div>
+          <strong>Flat Default &amp; Concentric Radii</strong>
+          <p>Every page defaults to <code>data-depth="flat"</code> with shadow-swap press (no <code>translateY</code>) and live <code>nestRadii()</code>.</p>
+        </div>
+
+        <div class="plate rule-cell">
+          <div class="rule-cell-top">
+            <span class="legend">R15 · L1–L12</span>
+            <span class="pip sm hot" aria-hidden="true"></span>
+          </div>
+          <strong>Scarce Orange &amp; Sound OFF</strong>
+          <p>Helvetica Neue reading prose, sparse mono legends, max one orange commit actuator per device, WebAudio strictly OFF by default.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ OVERALL MISSION 06 LOCAL FEEDBACK BAR (m06-overall) ═════════ -->
+    <section class="chassis" data-r="12" aria-label="Overall Mission 06 review feedback">
+      <div class="grid" data-nest>
+        <div class="plate" id="hub-feedback-host"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initShellControls, nestRadii } from './assets/engines.mjs';
+    import { renderFeedbackBar, wireFeedbackBars } from './assets/feedback.mjs';
+
+    initShellControls(document);
+
+    document.getElementById('hub-feedback-host').innerHTML = renderFeedbackBar(
+      'm06-overall',
+      'Mission 06 · Overall Return to Instruments Review'
+    );
+    wireFeedbackBars(document);
+    nestRadii(document);
+  </script>
+</body>
+</html>
