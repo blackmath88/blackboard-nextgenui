@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="en" data-page="direction-b">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Direction B · Colourful Desk Devices · Blackboard Mission 06</title>
+  <link rel="stylesheet" href="../assets/material.css">
+  <style>
+    /* Two-row seamless top hardware bar: zero overflow at 1440/1024/768/390px */
+    .m6-bar-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .m6-controls {
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+    .m6-ctl {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+    @media (max-width: 760px) {
+      .m6-bar-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Open, generous light #e5e6e7 desk surface — ZERO dot-grid background (R11) */
+    .desk-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 56px;
+      display: grid;
+      gap: 24px;
+    }
+
+    /* Quiet desk strip above the free-standing hardware objects */
+    .desk-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 4px 2px;
+    }
+
+    .desk-strip-copy {
+      display: grid;
+      gap: 2px;
+    }
+
+    .desk-strip-copy h1 {
+      margin: 0;
+      font: 500 19px/1.25 var(--sans);
+      color: var(--ink);
+    }
+
+    .desk-strip-copy p {
+      margin: 0;
+      font: 13px/1.4 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .desk-strip-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .desk-strip-nav a {
+      text-decoration: none;
+    }
+
+    /* Sculptural Desk Surface — 5 Radically Different Silhouettes (NOT a uniform card grid) */
+    .desk-stage {
+      display: grid;
+      grid-template-columns: 288px 334px minmax(310px, 1fr) 238px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .desk-col-center {
+      display: grid;
+      gap: 22px;
+      justify-items: center;
+      align-content: start;
+      min-width: 0;
+    }
+
+    /* ── DEVICE 1: Tall Vertical Silver Decision Mixer (.w[data-r="12"]) ── */
+    .dev-mixer {
+      width: 100%;
+    }
+
+    .mixer-grid {
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .mixer-top {
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .mixer-glass {
+      padding: 12px 12px 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .mixer-glass-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mixer-leader-name {
+      font: 500 14px/1.2 var(--sans);
+      color: #f0f3f6;
+    }
+
+    .mixer-leader-delta {
+      font: 600 10.5px/1 var(--mono);
+      color: var(--glass);
+      letter-spacing: .06em;
+    }
+
+    .mixer-fader-bank {
+      padding: 14px 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+    }
+
+    .mixer-ch {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .mixer-ch .vf {
+      height: 152px;
+    }
+
+    .mixer-leds {
+      display: grid;
+      grid-template-rows: repeat(5, 6px);
+      gap: 3px;
+      width: 18px;
+    }
+
+    .mixer-leds i {
+      display: block;
+      border-radius: 1.5px;
+      background: var(--plate-3);
+      transition: background 90ms;
+    }
+
+    .mixer-leds i.on { background: var(--navy); }
+    .mixer-leds i.hi { background: var(--ochre); }
+    .mixer-leds i.peak { background: var(--orange); }
+
+    .mixer-ch-val {
+      font: 600 10px/1 var(--mono);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mixer-ch-lab {
+      font: 9.5px/1 var(--mono);
+      letter-spacing: .06em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+
+    .mixer-opts {
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .mixer-footer {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mixer-commit-meta {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .mixer-commit-meta span {
+      font: 12px/1.3 var(--sans);
+      color: var(--ink-2);
+    }
+
+    /* ── DEVICE 2: Circular Ochre Rotary Timeline Wheel (.w.round.ochre) ── */
+    .dev-wheel {
+      width: min(334px, 100%);
+      margin: 0 auto;
+    }
+
+    .dev-wheel > .inner {
+      width: 100%;
+    }
+
+    .wheel-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--display);
+      box-shadow: var(--recess-deep);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .wheel-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .wheel-handle {
+      cursor: grab;
+    }
+
+    .wheel-handle:active {
+      cursor: grabbing;
+    }
+
+    .wheel-center {
+      position: absolute;
+      inset: 22% 18% 12%;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 5px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .wheel-kicker {
+      font: 9.5px/1 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ochre-s);
+    }
+
+    .wheel-human {
+      font: 500 13px/1.2 var(--sans);
+      color: #eef1f4;
+    }
+
+    .wheel-margin {
+      font: 600 10px/1 var(--mono);
+      letter-spacing: .06em;
+      padding: 3px 8px;
+      border-radius: 10px;
+      background: #20252a;
+      color: var(--glass);
+    }
+
+    .wheel-margin.late {
+      background: rgb(238 90 50 / .22);
+      color: #ff9c7e;
+    }
+
+    .wheel-toggles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+      pointer-events: auto;
+    }
+
+    .wheel-ov-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 12px;
+      background: #202429;
+      color: #c9cfd5;
+      font: 9.5px/1 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+      transition: background var(--t-state), color var(--t-state);
+    }
+
+    .wheel-ov-btn:hover {
+      background: #2b3036;
+      color: #fff;
+    }
+
+    .wheel-ov-btn[aria-pressed="true"] {
+      background: var(--ochre);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .wheel-ov-btn .pip {
+      width: 6px;
+      height: 6px;
+      box-shadow: none;
+    }
+
+    /* ── DEVICE 3: Compact Navy Mechanical Task Register (.w.navy[data-r="9"]) ── */
+    .dev-tasks,
+    .w.dev-tasks[data-r="9"] {
+      width: 100%;
+      padding-bottom: 12px;
+    }
+
+    .tasks-glass-tally {
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tasks-slash {
+      font: 600 13px/1 var(--mono);
+      color: #7c858e;
+    }
+
+    .navy-task-list {
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .navy-task-row {
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .navy-task-row:last-child {
+      padding-bottom: 16px;
+    }
+
+    .navy-task-row.done .navy-task-text {
+      text-decoration: line-through;
+      color: var(--ink-3);
+    }
+
+    .navy-task-text {
+      font: 13px/1.35 var(--sans);
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .navy-pip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--plate-2);
+      font: 9.5px/1 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .navy-pip-btn:hover {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    /* ── DEVICE 4: Handheld Ochre Communication Talkie (.w.ochre[data-r="9"]) ── */
+    .dev-talkie {
+      width: 100%;
+    }
+
+    .talkie-grid {
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .talkie-grille {
+      height: 46px;
+      padding: 9px 14px;
+    }
+
+    .talkie-scope-plate {
+      padding: 8px;
+    }
+
+    .talkie-scope {
+      min-height: 78px;
+      height: 78px;
+    }
+
+    .talkie-scope-label {
+      position: absolute;
+      left: 10px;
+      top: 7px;
+      font: 9px/1 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ochre-s);
+      pointer-events: none;
+    }
+
+    .talkie-scope-badge {
+      position: absolute;
+      right: 10px;
+      top: 7px;
+      font: 9px/1 var(--mono);
+      letter-spacing: .06em;
+      color: var(--glass);
+      pointer-events: none;
+    }
+
+    .talkie-chips-bar {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .talkie-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--plate-2);
+      color: var(--ink);
+      font: 10px/1 var(--mono);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1);
+    }
+
+    .talkie-chip[aria-pressed="true"] {
+      opacity: .48;
+      text-decoration: line-through;
+    }
+
+    .talkie-reader-plate {
+      padding: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .talkie-transcript {
+      padding: 12px 13px;
+      display: grid;
+      gap: 10px;
+      max-height: 252px;
+      overflow-y: auto;
+    }
+
+    .talkie-turn {
+      display: grid;
+      gap: 3px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--fill2);
+    }
+
+    .talkie-turn:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .talkie-turn-role {
+      font: 600 9.5px/1 var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--tx2);
+    }
+
+    .talkie-turn p {
+      margin: 0;
+      font: 13.5px/1.5 var(--sans);
+      color: var(--tx);
+    }
+
+    .talkie-quick {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .talkie-tx-plate {
+      padding: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .talkie-tx-key {
+      --s: 54px;
+    }
+
+    /* ── DEVICE 5: Orange Token Jar Context Meter (.w.orange[data-r="9"]) ── */
+    .dev-jar {
+      width: 100%;
+    }
+
+    .jar-grid {
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .jar-glass-plate {
+      padding: 8px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .jar-glass {
+      padding: 8px;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+    }
+
+    .jar-canvas {
+      display: block;
+      width: 100%;
+      max-width: 184px;
+      aspect-ratio: 20 / 36;
+      border-radius: 2px;
+      background: #0d0f11;
+    }
+
+    .jar-telemetry {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font: 10.5px/1.2 var(--mono);
+      color: #dfe4e9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .jar-telemetry strong.over {
+      color: var(--orange-s);
+    }
+
+    .jar-legend-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font: 9.5px/1.2 var(--mono);
+      color: var(--ink-2);
+    }
+
+    .jar-legend-dots span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .jar-knob-plate {
+      padding: 12px 12px 14px;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+    }
+
+    .jar-knob-plate .enc {
+      --sz: 90px;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .jar-knob-plate .enc .lab,
+    .jar-knob-plate .enc .val {
+      display: none;
+    }
+
+    .jar-knob-readout {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      font: 10.5px/1.2 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .jar-knob-readout strong {
+      font: 600 12px/1.2 var(--mono);
+      color: var(--ink);
+    }
+
+    .jar-keys-plate {
+      padding: 6px;
+    }
+
+    .jar-keys-plate .ak {
+      padding: 0 7px;
+      gap: 5px;
+      grid-template-columns: auto minmax(0, 1fr);
+      min-height: 32px;
+    }
+
+    .jar-keys-plate .ak .well {
+      width: 18px;
+      height: 18px;
+    }
+
+    .jar-keys-plate .ak .cap {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Feedback footer card */
+    .desk-feedback {
+      max-width: 100%;
+    }
+
+    /* Responsive Desk Re-Arrangement */
+    @media (max-width: 1260px) {
+      .desk-stage {
+        grid-template-columns: 280px 334px minmax(220px, 1fr);
+      }
+      .dev-talkie {
+        grid-column: 1 / 3;
+      }
+      .dev-jar {
+        grid-column: 3 / 4;
+        grid-row: 1 / 2;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .desk-stage {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .desk-col-center {
+        grid-column: 2 / 3;
+      }
+      .dev-talkie {
+        grid-column: 1 / 2;
+      }
+      .dev-jar {
+        grid-column: 2 / 3;
+        grid-row: auto;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .desk-wrap {
+        padding: 10px 10px 40px;
+        gap: 16px;
+      }
+      .desk-stage {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+      }
+      .desk-col-center,
+      .dev-talkie,
+      .dev-jar {
+        grid-column: auto;
+        grid-row: auto;
+      }
+      .dev-wheel {
+        width: min(310px, 100%);
+      }
+      .jar-canvas {
+        max-width: 160px;
+      }
+    }
+  </style>
+</head>
+<body data-depth="flat">
+  <header class="m6-shell">
+    <div class="m6-bar" data-r="9">
+      <div class="m6-bar-grid" data-nest>
+        <a class="m6-brand" href="../index.html">
+          <i class="pip hot" aria-hidden="true"></i>
+          <b>Blackboard · 06</b>
+          <span>Direction B</span>
+        </a>
+
+        <nav class="m6-nav" aria-label="Mission 06 sections">
+          <a href="../index.html"><i class="pip sm" aria-hidden="true"></i>Hub</a>
+          <a href="../references/index.html"><i class="pip sm" aria-hidden="true"></i>References</a>
+          <a href="./index.html" aria-current="page"><i class="pip sm" aria-hidden="true"></i>Directions</a>
+          <a href="../instruments/index.html"><i class="pip sm" aria-hidden="true"></i>Instruments</a>
+          <a href="../compositions/index.html"><i class="pip sm" aria-hidden="true"></i>Compositions</a>
+          <a href="../review/gallery.html"><i class="pip sm" aria-hidden="true"></i>Gallery</a>
+        </nav>
+
+        <div class="m6-controls">
+          <div class="m6-ctl">
+            <span class="legend">Depth</span>
+            <div class="slot" data-shell="depth" role="tablist" aria-label="Surface depth" style="--n:3;--i:0">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-depth="flat" aria-selected="true">Flat</button>
+              <button type="button" role="tab" data-depth="layered" aria-selected="false">Layer</button>
+              <button type="button" role="tab" data-depth="machined" aria-selected="false">Mach</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="sw sm" data-shell="sound" role="switch" aria-checked="false" aria-label="Toggle instrument sound">
+              <span class="legend">Sound</span>
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false">
+              <i class="pip sm" aria-hidden="true"></i>Expose Seams
+            </button>
+            <button type="button" class="m6-pill-btn" data-shell="motion" aria-pressed="false">
+              <i class="pip sm" aria-hidden="true"></i>Reduced Motion
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Domain</span>
+            <div class="slot" id="desk-domain-slot" role="tablist" aria-label="Synthetic domain" style="--n:2;--i:0;width:168px">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-val="learning-platform" aria-selected="true">Platform</button>
+              <button type="button" role="tab" data-val="concert-venue" aria-selected="false">Venue</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-fb-export aria-label="Open feedback JSON export">
+              Feedback <span class="m6-fb-count" data-fb-count>0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="desk-wrap">
+    <!-- Quiet Desk Identity Bar -->
+    <div class="desk-strip">
+      <div class="desk-strip-copy">
+        <h1 id="desk-domain-title">Autumn Learning Platform · Colourful Desk Devices</h1>
+        <p id="desk-domain-sub">Five sculpted anodised instruments sharing one live state store — move any fader, wheel, or register and watch the Talkie and Token Jar react.</p>
+      </div>
+      <nav class="desk-strip-nav" aria-label="Switch direction">
+        <a class="m6-pill-btn" href="./index.html">Hub</a>
+        <a class="m6-pill-btn" href="./direction-a.html">Dir A</a>
+        <a class="m6-pill-btn" href="./direction-b.html" aria-pressed="true">Dir B</a>
+        <a class="m6-pill-btn" href="./direction-c.html">Dir C</a>
+      </nav>
+    </div>
+
+    <!-- FIVE SCULPTED DESK DEVICES ON OPEN #e5e6e7 SURFACE -->
+    <section class="desk-stage" aria-label="Sculpted desk instruments">
+      <!-- 1. TALL VERTICAL SILVER DECISION MIXER -->
+      <article class="w dev-mixer" data-r="12" aria-labelledby="dev-mixer-title">
+        <header class="w-head">
+          <span class="legend" id="dev-mixer-title">MX-01 · Decision Mixer</span>
+          <button type="button" class="m6-pill-btn" id="mixer-reset-btn" style="height:20px;font-size:9px">Reset ×1</button>
+        </header>
+        <div class="mixer-grid" data-nest>
+          <div class="plate mixer-top">
+            <div class="bezel">
+              <div class="glass mixer-glass">
+                <div class="mixer-glass-row">
+                  <span class="legend" style="color:#9ba3ab">Leader Score</span>
+                  <span class="mixer-leader-delta" id="mixer-leader-delta">BASE 75</span>
+                </div>
+                <div class="mixer-glass-row" style="align-items:center">
+                  <span class="mixer-leader-name" id="mixer-leader-name">Harbor</span>
+                  <span id="mixer-leader-seg"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Vertical Faders + Live LED Level Bars -->
+          <div class="plate mixer-fader-bank" id="mixer-fader-bank" role="group" aria-label="Criterion weight vertical faders"></div>
+
+          <!-- Compact Option Focus Keys -->
+          <div class="plate mixer-opts">
+            <span class="legend dim" style="padding:0 2px">Focus Option on Desk</span>
+            <div class="akeys" id="mixer-opt-keys"></div>
+          </div>
+
+          <!-- Single Orange COMMIT Round Key (L6: ONLY orange action on desk!) -->
+          <div class="plate p2 mixer-footer">
+            <div class="mixer-commit-meta">
+              <span class="legend">Commit Snapshot</span>
+              <span id="mixer-rev-note">Rev #4 saved · tap key to log</span>
+            </div>
+            <button type="button" class="key" id="mixer-commit-key" style="--s:62px" aria-label="Commit current decision snapshot">
+              <span class="well"><span class="cap orange">CMT</span></span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- CENTER COLUMN: 2. CIRCULAR OCHRE ROTARY TIMELINE WHEEL + 3. COMPACT NAVY TASK REGISTER -->
+      <div class="desk-col-center">
+        <!-- 2. CIRCULAR OCHRE ROTARY TIMELINE WHEEL -->
+        <article class="w round ochre dev-wheel" aria-labelledby="dev-wheel-title">
+          <span class="vh" id="dev-wheel-title">TW-02 · Circular Ochre Rotary Timeline Wheel</span>
+          <div class="inner">
+            <div class="wheel-face" id="wheel-face">
+              <svg class="wheel-svg" id="wheel-svg" viewBox="0 0 300 300" aria-hidden="false" role="group" aria-label="Circular timeline baseline and scenario arcs"></svg>
+
+              <div class="wheel-center">
+                <span class="wheel-kicker" id="wheel-kicker">LUMEN · +0 WK</span>
+                <div id="wheel-date-seg"></div>
+                <span class="wheel-human" id="wheel-human-date">30 Aug · Base 30 Aug</span>
+                <span class="wheel-margin" id="wheel-margin-badge">15d early</span>
+                <div class="wheel-toggles">
+                  <button type="button" class="wheel-ov-btn" id="wheel-ov-par" aria-pressed="false" title="Toggle parallel training overlap (-3 wk)">
+                    <i class="pip" aria-hidden="true"></i>PAR -3W
+                  </button>
+                  <button type="button" class="wheel-ov-btn" id="wheel-ov-erl" aria-pressed="false" title="Toggle early migration overlap (-2 wk)">
+                    <i class="pip" aria-hidden="true"></i>ERL -2W
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. COMPACT NAVY MECHANICAL TASK REGISTER -->
+        <article class="w navy dev-tasks" data-r="9" aria-labelledby="dev-tasks-title">
+          <header class="w-head">
+            <span class="legend" id="dev-tasks-title">TR-03 · Task Register</span>
+            <div class="glass tasks-glass-tally" aria-label="Task completion count">
+              <span id="navy-done-seg"></span>
+              <span class="tasks-slash" aria-hidden="true">/</span>
+              <span id="navy-total-seg"></span>
+            </div>
+          </header>
+          <div class="navy-task-list" id="navy-task-list" data-nest role="list"></div>
+        </article>
+      </div>
+
+      <!-- 4. HANDHELD OCHRE COMMUNICATION TALKIE -->
+      <article class="w ochre dev-talkie" data-r="9" aria-labelledby="dev-talkie-title">
+        <header class="w-head">
+          <span class="legend" id="dev-talkie-title">TK-04 · Comm Talkie</span>
+          <span class="tag" style="background:rgb(255 255 255 / .42);color:var(--ink)" id="talkie-ch-tag">CH 01 · SYNC</span>
+        </header>
+        <div class="talkie-grid" data-nest>
+          <!-- Horizontal machined speaker slots per R11 (ZERO dot-grid!) -->
+          <div class="plate lgrille talkie-grille" aria-hidden="true"></div>
+
+          <!-- Live HD Sine-Wave Oscilloscope Glass -->
+          <div class="plate talkie-scope-plate">
+            <div class="hdglass talkie-scope">
+              <canvas id="talkie-osc" aria-label="Live communication signal waveform"></canvas>
+              <span class="talkie-scope-label">SIGNAL · LIVE BUS</span>
+              <span class="talkie-scope-badge" id="talkie-scope-badge">IDLE</span>
+            </div>
+          </div>
+
+          <!-- Live Context Chips synced from Silver Mixer, Ochre Wheel & Navy Register -->
+          <div class="plate p2 talkie-chips-bar" id="talkie-chips" aria-label="Active desk edits attached to next transmission"></div>
+
+          <!-- Calm Paper Message Reader + Quick Ask -->
+          <div class="plate talkie-reader-plate">
+            <div class="paper-surface talkie-transcript" id="talkie-transcript" aria-live="polite"></div>
+            <div class="talkie-quick">
+              <button type="button" class="m6-pill-btn" data-talkie-ask="Why did that change?">Why did that change?</button>
+              <button type="button" class="m6-pill-btn" data-talkie-ask="How could we compensate?">Compensate?</button>
+              <button type="button" class="m6-pill-btn" id="talkie-ask-against" data-talkie-ask="What speaks against Lumen?">Risks?</button>
+            </div>
+          </div>
+
+          <!-- Composer + Navy Round Transmit Key (orange stays exclusively on Mixer COMMIT) -->
+          <form class="plate p2 talkie-tx-plate" id="talkie-form">
+            <label class="chan" for="talkie-input">
+              <input id="talkie-input" type="text" placeholder="Transmit question to board…" autocomplete="off">
+            </label>
+            <button type="submit" class="key talkie-tx-key" aria-label="Transmit message">
+              <span class="well"><span class="cap navy">TX</span></span>
+            </button>
+          </form>
+        </div>
+      </article>
+
+      <!-- 5. ORANGE TOKEN JAR CONTEXT METER -->
+      <article class="w orange dev-jar" data-r="9" aria-labelledby="dev-jar-title">
+        <header class="w-head">
+          <span class="legend" id="dev-jar-title">TJ-05 · Token Jar</span>
+          <span class="legend" id="jar-pct-label">44%</span>
+        </header>
+        <div class="jar-grid" data-nest>
+          <div class="plate jar-glass-plate">
+            <div class="glass jar-glass">
+              <canvas class="jar-canvas" id="jar-canvas" aria-label="Falling cellular-automata context token jar"></canvas>
+              <div class="jar-telemetry">
+                <span>USED <strong id="jar-used-k">14.2k</strong></span>
+                <span>BUDGET <strong id="jar-budget-k">32k</strong></span>
+              </div>
+            </div>
+            <div class="jar-legend-dots">
+              <span><i class="pip sm" style="background:#8e9398"></i>Sys</span>
+              <span><i class="pip sm" style="background:#7393ff"></i>Board</span>
+              <span><i class="pip sm" style="background:#f0c27a"></i>Chat</span>
+              <span><i class="pip sm" style="background:#a9d6f2"></i>Pin</span>
+            </div>
+          </div>
+
+          <!-- Navy Rotary Budget Knob (R10: BUDGET 32k placed cleanly below encoder, >=14px clear of knob well) -->
+          <div class="plate jar-knob-plate">
+            <div id="jar-budget-enc-slot"></div>
+            <div class="jar-knob-readout" aria-live="polite">
+              <span>BUDGET</span>
+              <strong id="jar-knob-val">32k</strong>
+            </div>
+            <span class="legend dim">Ceiling 12–64k</span>
+          </div>
+
+          <!-- 3 Flat Channel Keys -->
+          <div class="plate p2 jar-keys-plate">
+            <div class="akeys row3">
+              <button type="button" class="ak" data-jar-add="small" title="Drop small burst of synthetic tokens">
+                <span class="well"><span class="cap navy"></span></span>
+                <span class="legend">+2k</span>
+              </button>
+              <button type="button" class="ak" data-jar-add="big" title="Drop large burst of synthetic tokens">
+                <span class="well"><span class="cap ochre"></span></span>
+                <span class="legend">+8k</span>
+              </button>
+              <button type="button" class="ak" data-jar-add="clear" title="Trim chat and board context">
+                <span class="well"><span class="cap dark"></span></span>
+                <span class="legend">Trim</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Local Review Feedback Bar -->
+    <section class="chassis desk-feedback" data-r="12" aria-label="Review feedback for Direction B">
+      <div class="grid" data-nest>
+        <div id="fb-slot-dir-b"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      initShellControls,
+      nestRadii,
+      seg7,
+      encHtml,
+      wireEnc,
+      wireVF,
+      wireSlot,
+      blip,
+      arp,
+    } from '../assets/engines.mjs';
+    import { createWasteboardStore } from '../assets/data.mjs';
+    import { renderFeedbackBar, wireFeedbackBars } from '../assets/feedback.mjs';
+
+    document.getElementById('fb-slot-dir-b').innerHTML = renderFeedbackBar('dir-b', 'Direction B · Colourful Desk Devices');
+    initShellControls(document);
+    wireFeedbackBars(document);
+
+    const store = createWasteboardStore('learning-platform');
+
+    const faderControllers = new Map();
+    let budgetEncCtrl = null;
+
+    function isReducedMotion() {
+      return (
+        document.body.dataset.motion === 'reduced' ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      );
+    }
+
+    function pad2(n) {
+      return String(Math.max(0, Math.round(n))).padStart(2, '0');
+    }
+
+    function isoToSegDate(iso) {
+      const [, m, d] = String(iso).split('-');
+      return `${d}.${m}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ═════════ DEVICE 1: SILVER DECISION MIXER ═════════ */
+    function mountMixerFaders() {
+      faderControllers.forEach((c) => c.destroy());
+      faderControllers.clear();
+
+      const domain = store.getDomain();
+      const state = store.getState();
+      const bank = document.getElementById('mixer-fader-bank');
+
+      bank.innerHTML = domain.criteria
+        .map((c) => {
+          const w = state.weights[c.id] ?? 1;
+          return (
+            `<div class="mixer-ch">` +
+              `<div class="mixer-leds" id="mixer-leds-${c.id}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>` +
+              `<div class="vf" id="mixer-vf-${c.id}" style="--v:${w / 5}" aria-label="${escapeHtml(c.fullLabel)} weight">` +
+                `<span class="groove"></span>` +
+                `<span class="fcap" style="--c:var(${c.color})"></span>` +
+              `</div>` +
+              `<span class="mixer-ch-val" id="mixer-val-${c.id}">×${w}</span>` +
+              `<span class="mixer-ch-lab">${escapeHtml(c.label)}</span>` +
+            `</div>`
+          );
+        })
+        .join('');
+
+      domain.criteria.forEach((c) => {
+        const el = document.getElementById(`mixer-vf-${c.id}`);
+        const ctrl = wireVF(el, {
+          steps: 5,
+          min: 0,
+          max: 5,
+          fmt: (v) => `×${Math.round(v * 5)}`,
+          onInput: (v) => {
+            store.setWeight(c.id, Math.round(v * 5));
+          },
+        });
+        faderControllers.set(c.id, ctrl);
+      });
+    }
+
+    function renderMixer() {
+      const domain = store.getDomain();
+      const state = store.getState();
+      const rankings = store.getRankings();
+      const leader = rankings[0];
+
+      document.getElementById('mixer-leader-name').textContent = leader.name;
+      const dStr = leader.delta === 0 ? `BASE ${leader.baselineScore}` : `${leader.delta > 0 ? '+' : ''}${leader.delta} VS BASE`;
+      document.getElementById('mixer-leader-delta').textContent = dStr;
+      document.getElementById('mixer-leader-seg').innerHTML = seg7(String(leader.score), 'glow', 44);
+      document.getElementById('mixer-rev-note').textContent = `Rev #${state.revision} · ${state.memory.length} snapshots`;
+
+      domain.criteria.forEach((c) => {
+        const w = state.weights[c.id] ?? 1;
+        const ctrl = faderControllers.get(c.id);
+        if (ctrl) ctrl.set(w / 5, true);
+        const valEl = document.getElementById(`mixer-val-${c.id}`);
+        if (valEl) valEl.textContent = `×${w}`;
+        const ledWrap = document.getElementById(`mixer-leds-${c.id}`);
+        if (ledWrap) {
+          const pips = [...ledWrap.querySelectorAll('i')]; // top=5 down to bottom=1
+          pips.forEach((pip, idx) => {
+            const level = 5 - idx;
+            pip.className = '';
+            if (level <= w) {
+              pip.className = level === 5 ? 'peak' : level >= 4 ? 'hi' : 'on';
+            }
+          });
+        }
+      });
+
+      const optsEl = document.getElementById('mixer-opt-keys');
+      optsEl.innerHTML = rankings
+        .map((r) => {
+          const capCls = r.isSelected ? 'navy' : 'gray';
+          return (
+            `<button type="button" class="ak" data-mixer-opt="${r.id}" aria-pressed="${r.isSelected}">` +
+              `<span class="well"><span class="cap ${capCls}"></span></span>` +
+              `<span class="legend">${escapeHtml(r.name)}</span>` +
+              `<small>#${r.rank} · ${r.score}</small>` +
+            `</button>`
+          );
+        })
+        .join('');
+    }
+
+    /* ═════════ DEVICE 2: CIRCULAR OCHRE ROTARY TIMELINE WHEEL ═════════ */
+    const WHEEL_CX = 150;
+    const WHEEL_CY = 150;
+    const WHEEL_START_DEG = -135;
+    const WHEEL_SWEEP_DEG = 270;
+
+    function polar(cx, cy, r, deg) {
+      const rad = (deg - 90) * (Math.PI / 180);
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function arcPath(cx, cy, r, a0, a1) {
+      const span = Math.max(1, a1 - a0);
+      const p0 = polar(cx, cy, r, a0);
+      const p1 = polar(cx, cy, r, a0 + span);
+      const large = span > 180 ? 1 : 0;
+      return `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+
+    let wheelDragging = false;
+    let wheelLastShift = 0;
+
+    function renderWheel() {
+      const state = store.getState();
+      const sched = store.getSchedule();
+      const totalW = sched.totalWeeks;
+      const weekToDeg = (w) => WHEEL_START_DEG + (Math.max(0, Math.min(totalW, w)) / totalW) * WHEEL_SWEEP_DEG;
+
+      const sign = state.pilotShiftWeeks >= 0 ? '+' : '';
+      document.getElementById('wheel-kicker').textContent = `${sched.optionName.toUpperCase()} · ${sign}${state.pilotShiftWeeks} WK`;
+      document.getElementById('wheel-date-seg').innerHTML = seg7(isoToSegDate(sched.scenario.goLiveIso), 'ochre', 34);
+      document.getElementById('wheel-human-date').textContent = `${sched.scenario.goLiveLabel} · Base ${sched.baseline.goLiveLabel}`;
+
+      const badge = document.getElementById('wheel-margin-badge');
+      badge.textContent = `${sched.scenario.marginText} vs ${sched.deadlineShort}`;
+      badge.classList.toggle('late', !sched.scenario.onTime);
+
+      document.getElementById('wheel-ov-par').setAttribute('aria-pressed', String(Boolean(state.overlaps.parallelTraining)));
+      document.getElementById('wheel-ov-erl').setAttribute('aria-pressed', String(Boolean(state.overlaps.earlyMigration)));
+
+      // Calibrated tick marks around perimeter
+      let tickSvg = '';
+      for (let i = 0; i <= 24; i++) {
+        const deg = WHEEL_START_DEG + (i / 24) * WHEEL_SWEEP_DEG;
+        const inner = i % 6 === 0 ? 131 : 135;
+        const p1 = polar(WHEEL_CX, WHEEL_CY, 141, deg);
+        const p2 = polar(WHEEL_CX, WHEEL_CY, inner, deg);
+        tickSvg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${i % 6 === 0 ? '#747c85' : '#3a3f45'}" stroke-width="${i % 6 === 0 ? 1.6 : 1}"/>`;
+      }
+
+      // Outer immutable baseline arc (r = 124)
+      const baseEndDeg = weekToDeg(sched.baseline.goLiveWeek);
+      const baseTrack = `<path d="${arcPath(WHEEL_CX, WHEEL_CY, 124, WHEEL_START_DEG, WHEEL_START_DEG + WHEEL_SWEEP_DEG)}" fill="none" stroke="#22262b" stroke-width="5" stroke-linecap="round"/>`;
+      const baseArc = `<path d="${arcPath(WHEEL_CX, WHEEL_CY, 124, WHEEL_START_DEG, baseEndDeg)}" fill="none" stroke="#5c636b" stroke-width="5" stroke-linecap="round"/>`;
+
+      // Inner scenario phase arcs (r = 109)
+      const phaseColors = {
+        procurement: '#697078',
+        pilot: '#f0c27a',
+        migration: '#7393ff',
+        training: '#a9d6f2',
+      };
+      const scenTrack = `<path d="${arcPath(WHEEL_CX, WHEEL_CY, 109, WHEEL_START_DEG, WHEEL_START_DEG + WHEEL_SWEEP_DEG)}" fill="none" stroke="#1b1f23" stroke-width="11" stroke-linecap="round"/>`;
+      const scenArcs = sched.scenario.phases
+        .map((p) => {
+          const a0 = weekToDeg(p.startWeek);
+          const a1 = weekToDeg(p.startWeek + p.durationWeeks);
+          return `<path d="${arcPath(WHEEL_CX, WHEEL_CY, 109, a0, a1)}" fill="none" stroke="${phaseColors[p.id] || '#a9d6f2'}" stroke-width="10" stroke-linecap="butt"/>`;
+        })
+        .join('');
+
+      // Deadline radial marker
+      const deadDeg = weekToDeg(sched.deadlineWeek);
+      const d1 = polar(WHEEL_CX, WHEEL_CY, 96, deadDeg);
+      const d2 = polar(WHEEL_CX, WHEEL_CY, 137, deadDeg);
+      const deadLine = `<line x1="${d1.x.toFixed(1)}" y1="${d1.y.toFixed(1)}" x2="${d2.x.toFixed(1)}" y2="${d2.y.toFixed(1)}" stroke="#ff6d40" stroke-width="2.5" stroke-linecap="round"/>`;
+
+      // Draggable orange pilot cap centered on the pilot phase midpoint
+      const pilotPhase = sched.scenario.phases.find((p) => p.id === 'pilot');
+      const pilotMidDeg = weekToDeg(pilotPhase.startWeek + pilotPhase.durationWeeks * 0.5);
+      const capPos = polar(WHEEL_CX, WHEEL_CY, 109, pilotMidDeg);
+
+      const handleSvg =
+        `<g class="wheel-handle" id="wheel-pilot-handle" role="slider" tabindex="0" ` +
+          `aria-label="Drag pilot shift around timeline wheel" aria-valuemin="-2" aria-valuemax="8" aria-valuenow="${state.pilotShiftWeeks}" ` +
+          `aria-valuetext="${sign}${state.pilotShiftWeeks} weeks, go-live ${sched.scenario.goLiveLabel}">` +
+          `<circle cx="${capPos.x.toFixed(1)}" cy="${capPos.y.toFixed(1)}" r="19" fill="transparent"/>` +
+          `<circle cx="${capPos.x.toFixed(1)}" cy="${capPos.y.toFixed(1)}" r="11" fill="#ee5a32" stroke="#111315" stroke-width="2.5"/>` +
+          `<circle cx="${capPos.x.toFixed(1)}" cy="${capPos.y.toFixed(1)}" r="3.2" fill="#fff"/>` +
+        `</g>`;
+
+      const hadHandleFocus = document.activeElement && document.activeElement.id === 'wheel-pilot-handle';
+      document.getElementById('wheel-svg').innerHTML =
+        tickSvg + baseTrack + baseArc + scenTrack + scenArcs + deadLine + handleSvg;
+      if (hadHandleFocus) {
+        document.getElementById('wheel-pilot-handle')?.focus({ preventScroll: true });
+      }
+    }
+
+    function pointerToPilotShift(e) {
+      const svg = document.getElementById('wheel-svg');
+      const rect = svg.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let deg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
+      if (deg > 180) deg -= 360;
+      const clampedDeg = Math.max(WHEEL_START_DEG, Math.min(WHEEL_START_DEG + WHEEL_SWEEP_DEG, deg));
+      const frac = (clampedDeg - WHEEL_START_DEG) / WHEEL_SWEEP_DEG;
+      const sched = store.getSchedule();
+      const domain = store.getDomain();
+      const targetWeek = frac * sched.totalWeeks;
+      const basePilotMid = domain.schedule.procurementWeeks + domain.schedule.pilotWeeks * 0.5;
+      return Math.max(-2, Math.min(8, Math.round(targetWeek - basePilotMid)));
+    }
+
+    const wheelFace = document.getElementById('wheel-face');
+    wheelFace.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.wheel-ov-btn')) return;
+      wheelDragging = true;
+      wheelLastShift = store.getState().pilotShiftWeeks;
+      try { wheelFace.setPointerCapture(e.pointerId); } catch {}
+      const next = pointerToPilotShift(e);
+      if (next !== wheelLastShift) {
+        wheelLastShift = next;
+        blip(520 + (next + 2) * 45, 0.02, 'square', 0.03);
+        store.setPilotShift(next);
+      }
+    });
+
+    wheelFace.addEventListener('pointermove', (e) => {
+      if (!wheelDragging) return;
+      const next = pointerToPilotShift(e);
+      if (next !== wheelLastShift) {
+        wheelLastShift = next;
+        blip(520 + (next + 2) * 45, 0.02, 'square', 0.03);
+        store.setPilotShift(next);
+      }
+    });
+
+    const endWheelDrag = () => { wheelDragging = false; };
+    wheelFace.addEventListener('pointerup', endWheelDrag);
+    wheelFace.addEventListener('pointercancel', endWheelDrag);
+
+    wheelFace.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const cur = store.getState().pilotShiftWeeks;
+      const next = Math.max(-2, Math.min(8, cur + (e.deltaY > 0 ? 1 : -1)));
+      if (next !== cur) {
+        blip(520 + (next + 2) * 45, 0.02, 'square', 0.03);
+        store.setPilotShift(next);
+      }
+    }, { passive: false });
+
+    wheelFace.addEventListener('keydown', (e) => {
+      if (!e.target.closest('#wheel-pilot-handle')) return;
+      const cur = store.getState().pilotShiftWeeks;
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = cur + 1;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = cur - 1;
+      else if (e.key === 'Home') next = -2;
+      else if (e.key === 'End') next = 8;
+      if (next === null) return;
+      e.preventDefault();
+      const clamped = Math.max(-2, Math.min(8, next));
+      if (clamped !== cur) {
+        blip(520 + (clamped + 2) * 45, 0.02, 'square', 0.03);
+        store.setPilotShift(clamped);
+      }
+    });
+
+    document.getElementById('wheel-ov-par').addEventListener('click', () => {
+      blip(800, 0.03, 'square', 0.035);
+      store.toggleOverlap('parallelTraining');
+    });
+
+    document.getElementById('wheel-ov-erl').addEventListener('click', () => {
+      blip(800, 0.03, 'square', 0.035);
+      store.toggleOverlap('earlyMigration');
+    });
+
+    /* ═════════ DEVICE 3: COMPACT NAVY TASK REGISTER ═════════ */
+    function renderNavyTasks() {
+      const state = store.getState();
+      const done = state.tasks.filter((t) => t.col === 'done').length;
+      document.getElementById('navy-done-seg').innerHTML = seg7(pad2(done), 'blue', 19);
+      document.getElementById('navy-total-seg').innerHTML = seg7(pad2(state.tasks.length), 'blue', 19);
+
+      const nextCol = { todo: 'doing', doing: 'done', done: 'todo' };
+      const pipCls = { todo: 'gray', doing: 'ochre', done: 'navy' };
+      const lbl = { todo: 'Todo', doing: 'Live', done: 'Done' };
+
+      document.getElementById('navy-task-list').innerHTML = state.tasks
+        .map((t) => {
+          const isDone = t.col === 'done';
+          return (
+            `<div class="plate navy-task-row ${isDone ? 'done' : ''}" role="listitem">` +
+              `<button type="button" class="chk" role="checkbox" aria-checked="${isDone}" data-navy-chk="${t.id}" aria-label="Complete ${escapeHtml(t.title)}">` +
+                `<span class="box"><i></i></span>` +
+              `</button>` +
+              `<span class="navy-task-text">${escapeHtml(t.title)}</span>` +
+              `<button type="button" class="navy-pip-btn" data-navy-cycle="${t.id}" data-next="${nextCol[t.col]}" title="Cycle priority state">` +
+                `<i class="pip sm ${pipCls[t.col]}"></i>${lbl[t.col]}` +
+              `</button>` +
+            `</div>`
+          );
+        })
+        .join('');
+    }
+
+    document.getElementById('navy-task-list').addEventListener('click', (e) => {
+      const chk = e.target.closest('[data-navy-chk]');
+      if (chk) {
+        blip(780, 0.025, 'square', 0.035);
+        store.toggleTaskDone(chk.dataset.navyChk);
+        return;
+      }
+      const cyc = e.target.closest('[data-navy-cycle]');
+      if (cyc) {
+        blip(660, 0.025, 'square', 0.03);
+        store.moveTask(cyc.dataset.navyCycle, cyc.dataset.next);
+      }
+    });
+
+    /* ═════════ DEVICE 4: HANDHELD OCHRE COMMUNICATION TALKIE + HD OSCILLOSCOPE ═════════ */
+    const oscCanvas = document.getElementById('talkie-osc');
+    const oscCtx = oscCanvas.getContext('2d');
+    let oscEnergy = 0.28;
+    let oscPhase = 0;
+
+    function pulseOsc(amount = 0.85, tag = 'SYNC') {
+      oscEnergy = Math.min(1, Math.max(oscEnergy, amount));
+      const badge = document.getElementById('talkie-scope-badge');
+      if (badge) badge.textContent = tag;
+    }
+
+    function drawOsc() {
+      const rect = oscCanvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (oscCanvas.width !== w || oscCanvas.height !== h) {
+        oscCanvas.width = w;
+        oscCanvas.height = h;
+      }
+      oscCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width;
+      const H = rect.height;
+      oscCtx.clearRect(0, 0, W, H);
+
+      // Subtle calibration centerline
+      oscCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+      oscCtx.lineWidth = 1;
+      oscCtx.beginPath();
+      oscCtx.moveTo(0, H / 2);
+      oscCtx.lineTo(W, H / 2);
+      oscCtx.stroke();
+
+      // Secondary harmonic (glass blue)
+      const amp = 4 + oscEnergy * (H * 0.34);
+      oscCtx.strokeStyle = 'rgba(169,214,242,0.35)';
+      oscCtx.lineWidth = 1.25;
+      oscCtx.beginPath();
+      for (let x = 0; x <= W; x += 2) {
+        const t = x / W;
+        const env = Math.sin(t * Math.PI);
+        const y = H / 2 + Math.sin(t * Math.PI * 10 - oscPhase * 1.4) * amp * 0.55 * env;
+        if (x === 0) oscCtx.moveTo(x, y);
+        else oscCtx.lineTo(x, y);
+      }
+      oscCtx.stroke();
+
+      // Primary warm ochre sine wave
+      oscCtx.strokeStyle = '#f0c27a';
+      oscCtx.lineWidth = 2;
+      oscCtx.beginPath();
+      for (let x = 0; x <= W; x += 2) {
+        const t = x / W;
+        const env = Math.sin(t * Math.PI);
+        const y = H / 2 + Math.sin(t * Math.PI * 6 + oscPhase) * amp * env;
+        if (x === 0) oscCtx.moveTo(x, y);
+        else oscCtx.lineTo(x, y);
+      }
+      oscCtx.stroke();
+    }
+
+    function renderTalkie() {
+      const state = store.getState();
+      const domain = store.getDomain();
+      const sel = domain.options.find((o) => o.id === state.selectedOptionId) || domain.options[0];
+      document.getElementById('talkie-ask-against').textContent = `Risks: ${sel.short}?`;
+      document.getElementById('talkie-ask-against').dataset.talkieAsk = `What speaks against ${sel.name}?`;
+
+      const chipsEl = document.getElementById('talkie-chips');
+      if (!state.pendingEdits.length) {
+        chipsEl.innerHTML = `<span class="legend dim">Move Mixer, Wheel, or Register to stage context chips</span>`;
+      } else {
+        chipsEl.innerHTML =
+          `<span class="legend dim">Live:</span>` +
+          state.pendingEdits
+            .map(
+              (e) =>
+                `<button type="button" class="talkie-chip" data-talkie-withhold="${e.id}" aria-pressed="${e.withheld}" title="Click to withhold/include">` +
+                  `<i class="pip sm" style="background:var(${e.color || '--navy'})"></i>${escapeHtml(e.summary)}` +
+                `</button>`
+            )
+            .join('');
+      }
+
+      const tr = document.getElementById('talkie-transcript');
+      tr.innerHTML = state.transcript
+        .map((turn) => {
+          const chips =
+            turn.contextChips && turn.contextChips.length
+              ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${turn.contextChips.map((c) => `<span class="tag" style="height:17px;font-size:9px">${escapeHtml(c.summary)}</span>`).join('')}</div>`
+              : '';
+          return (
+            `<div class="talkie-turn">` +
+              `<span class="talkie-turn-role">${turn.role === 'user' ? 'You' : 'Board Radio'} · T${turn.turn}</span>` +
+              `<p>${escapeHtml(turn.text)}</p>` +
+              chips +
+            `</div>`
+          );
+        })
+        .join('');
+      tr.scrollTop = tr.scrollHeight;
+    }
+
+    document.getElementById('talkie-chips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-talkie-withhold]');
+      if (!btn) return;
+      blip(580, 0.02, 'square', 0.025);
+      store.withholdEdit(btn.dataset.talkieWithhold);
+    });
+
+    document.querySelectorAll('[data-talkie-ask]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        blip(880, 0.035, 'square', 0.04);
+        store.sendUserMessage(btn.dataset.talkieAsk);
+      });
+    });
+
+    document.getElementById('talkie-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('talkie-input');
+      const txt = input.value.trim();
+      if (!txt) return;
+      blip(880, 0.035, 'square', 0.04);
+      store.sendUserMessage(txt);
+      input.value = '';
+    });
+
+    /* ═════════ DEVICE 5: ORANGE TOKEN JAR (20×36 CELLULAR AUTOMATA SAND GLASS) ═════════ */
+    const JAR_COLS = 20;
+    const JAR_ROWS = 36;
+    const JAR_COLORS = {
+      system: '#8e9398',
+      board: '#7393ff',
+      chat: '#f0c27a',
+      pinned: '#a9d6f2',
+    };
+    const jarCanvas = document.getElementById('jar-canvas');
+    const jarCtx = jarCanvas.getContext('2d');
+    let jarGrid = new Array(JAR_COLS * JAR_ROWS).fill(null);
+    let dropQueue = [];
+    let lastGrainCount = 0;
+
+    function countGrainsInGrid() {
+      let c = 0;
+      for (let i = 0; i < jarGrid.length; i++) if (jarGrid[i]) c++;
+      return c;
+    }
+
+    function buildSettledJar(ctx) {
+      jarGrid.fill(null);
+      dropQueue = [];
+      const grainsList = [];
+      const order = ['system', 'board', 'chat', 'pinned'];
+      order.forEach((cat) => {
+        const entry = ctx.grains.find((g) => g.cat === cat);
+        const target = entry ? Math.round(entry.count * 2.4) : 0;
+        for (let i = 0; i < target; i++) grainsList.push(cat);
+      });
+
+      let row = JAR_ROWS - 1;
+      let col = 0;
+      for (let i = 0; i < grainsList.length && row >= 0; i++) {
+        // Gentle organic fill from bottom
+        const cIdx = (col + (row % 2 === 0 ? 0 : 3)) % JAR_COLS;
+        if (!jarGrid[row * JAR_COLS + cIdx]) {
+          jarGrid[row * JAR_COLS + cIdx] = grainsList[i];
+        } else {
+          for (let k = 0; k < JAR_COLS; k++) {
+            if (!jarGrid[row * JAR_COLS + k]) {
+              jarGrid[row * JAR_COLS + k] = grainsList[i];
+              break;
+            }
+          }
+        }
+        col++;
+        if (col >= JAR_COLS) {
+          col = 0;
+          row--;
+        }
+      }
+      lastGrainCount = countGrainsInGrid();
+    }
+
+    function spawnGrains(cat, count) {
+      if (isReducedMotion()) {
+        buildSettledJar(store.getState().context);
+        drawJar();
+        return;
+      }
+      for (let i = 0; i < count; i++) {
+        dropQueue.push(cat);
+      }
+    }
+
+    function stepJarCA() {
+      let moved = false;
+      // Spawn up to 2 queued grains per step from top spout
+      for (let s = 0; s < 2 && dropQueue.length > 0; s++) {
+        const cat = dropQueue.shift();
+        const c = Math.max(1, Math.min(JAR_COLS - 2, Math.floor(JAR_COLS / 2 + (Math.random() - 0.5) * 10)));
+        if (!jarGrid[c]) {
+          jarGrid[c] = cat;
+          moved = true;
+        }
+      }
+
+      // Falling sand cellular automata bottom-up
+      for (let y = JAR_ROWS - 2; y >= 0; y--) {
+        const dir = y % 2 === 0 ? 1 : -1;
+        for (let i = 0; i < JAR_COLS; i++) {
+          const x = dir === 1 ? i : JAR_COLS - 1 - i;
+          const idx = y * JAR_COLS + x;
+          const cell = jarGrid[idx];
+          if (!cell) continue;
+
+          const below = (y + 1) * JAR_COLS + x;
+          if (!jarGrid[below]) {
+            jarGrid[below] = cell;
+            jarGrid[idx] = null;
+            moved = true;
+            continue;
+          }
+          const leftOk = x > 0 && !jarGrid[(y + 1) * JAR_COLS + (x - 1)];
+          const rightOk = x < JAR_COLS - 1 && !jarGrid[(y + 1) * JAR_COLS + (x + 1)];
+          if (leftOk && rightOk) {
+            const nx = Math.random() < 0.5 ? x - 1 : x + 1;
+            jarGrid[(y + 1) * JAR_COLS + nx] = cell;
+            jarGrid[idx] = null;
+            moved = true;
+          } else if (leftOk) {
+            jarGrid[(y + 1) * JAR_COLS + (x - 1)] = cell;
+            jarGrid[idx] = null;
+            moved = true;
+          } else if (rightOk) {
+            jarGrid[(y + 1) * JAR_COLS + (x + 1)] = cell;
+            jarGrid[idx] = null;
+            moved = true;
+          }
+        }
+      }
+      return moved;
+    }
+
+    function drawJar() {
+      const ctx = store.getState().context;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = 180;
+      const ch = 324;
+      if (jarCanvas.width !== cw * dpr || jarCanvas.height !== ch * dpr) {
+        jarCanvas.width = cw * dpr;
+        jarCanvas.height = ch * dpr;
+      }
+      jarCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      jarCtx.fillStyle = '#0e1013';
+      jarCtx.fillRect(0, 0, cw, ch);
+
+      const cellW = cw / JAR_COLS;
+      const cellH = ch / JAR_ROWS;
+
+      // Subtle empty grid matrix
+      jarCtx.fillStyle = 'rgba(255,255,255,0.035)';
+      for (let y = 0; y < JAR_ROWS; y++) {
+        for (let x = 0; x < JAR_COLS; x++) {
+          jarCtx.fillRect(x * cellW + 1.5, y * cellH + 1.5, cellW - 3, cellH - 3);
+        }
+      }
+
+      // Draw settled & falling grains
+      for (let y = 0; y < JAR_ROWS; y++) {
+        for (let x = 0; x < JAR_COLS; x++) {
+          const cat = jarGrid[y * JAR_COLS + x];
+          if (!cat) continue;
+          jarCtx.fillStyle = JAR_COLORS[cat] || '#a9d6f2';
+          jarCtx.beginPath();
+          jarCtx.arc(x * cellW + cellW / 2, y * cellH + cellH / 2, Math.min(cellW, cellH) * 0.38, 0, Math.PI * 2);
+          jarCtx.fill();
+        }
+      }
+
+      // Dashed horizontal budget ceiling line
+      const budgetFrac = Math.max(0.08, Math.min(0.95, ctx.budgetK / (ctx.maxK || 64)));
+      const lineY = Math.round(ch * (1 - budgetFrac)) + 0.5;
+      const over = ctx.usedK > ctx.budgetK;
+      jarCtx.save();
+      jarCtx.strokeStyle = over ? '#ff6d40' : 'rgba(255,255,255,0.58)';
+      jarCtx.lineWidth = over ? 2 : 1.25;
+      jarCtx.setLineDash([5, 4]);
+      jarCtx.beginPath();
+      jarCtx.moveTo(4, lineY);
+      jarCtx.lineTo(cw - 4, lineY);
+      jarCtx.stroke();
+      jarCtx.restore();
+    }
+
+    function mountBudgetKnob() {
+      if (budgetEncCtrl) budgetEncCtrl.destroy();
+      const ctx = store.getState().context;
+      const norm = (ctx.budgetK - 12) / 52;
+      document.getElementById('jar-budget-enc-slot').innerHTML = encHtml('BUDGET', '--navy', norm, {
+        id: 'jar-budget-enc',
+        sz: 90,
+        fmt: (v) => `${Math.round(12 + v * 52)}k`,
+      });
+      budgetEncCtrl = wireEnc(document.getElementById('jar-budget-enc'), {
+        steps: 13,
+        n: 21,
+        fmt: (v) => `${Math.round(12 + v * 52)}k`,
+        onInput: (v) => {
+          store.setTokenBudget(Math.round(12 + v * 52));
+        },
+      });
+    }
+
+    function renderJarReadout(actionType, meta = {}) {
+      const ctx = store.getState().context;
+      const pct = Math.round((ctx.usedK / Math.max(1, ctx.budgetK)) * 100);
+      document.getElementById('jar-pct-label').textContent = `${pct}%`;
+      const usedEl = document.getElementById('jar-used-k');
+      usedEl.textContent = `${ctx.usedK.toFixed(1)}k`;
+      usedEl.classList.toggle('over', ctx.usedK > ctx.budgetK);
+      document.getElementById('jar-budget-k').textContent = `${ctx.budgetK}k`;
+      const knobValEl = document.getElementById('jar-knob-val');
+      if (knobValEl) knobValEl.textContent = `${ctx.budgetK}k`;
+
+      if (budgetEncCtrl) {
+        budgetEncCtrl.set((ctx.budgetK - 12) / 52, true);
+      }
+
+      if (actionType === 'init' || actionType === 'domain' || (actionType === 'context-tokens' && meta?.kind === 'clear')) {
+        buildSettledJar(ctx);
+      } else if (actionType === 'weight' || actionType === 'shift' || actionType === 'overlap' || actionType === 'select' || actionType === 'task') {
+        spawnGrains('board', 5);
+      } else if (actionType === 'commit-snapshot') {
+        spawnGrains('pinned', 8);
+      } else if (actionType === 'message') {
+        spawnGrains('chat', 10);
+      } else if (actionType === 'context-tokens') {
+        const target = ctx.grains.reduce((s, g) => s + Math.round(g.count * 2.4), 0);
+        const cur = countGrainsInGrid() + dropQueue.length;
+        if (target < cur - 6) {
+          buildSettledJar(ctx);
+        } else {
+          spawnGrains('chat', Math.max(6, Math.min(36, target - cur)));
+        }
+      }
+      drawJar();
+    }
+
+    document.querySelectorAll('[data-jar-add]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.jarAdd;
+        blip(kind === 'clear' ? 480 : kind === 'big' ? 760 : 640, 0.03, 'square', 0.035);
+        store.addSyntheticTokens(kind);
+      });
+    });
+
+    /* ═════════ MASTER STORE SUBSCRIPTION & ANIMATION LOOP ═════════ */
+    function renderAll(actionType = 'init', meta = {}) {
+      const domain = store.getDomain();
+      document.getElementById('desk-domain-title').textContent = `${domain.title} · Colourful Desk Devices`;
+
+      if (actionType === 'domain') {
+        mountMixerFaders();
+        mountBudgetKnob();
+      }
+      renderMixer();
+      renderWheel();
+      renderNavyTasks();
+      renderTalkie();
+      renderJarReadout(actionType, meta);
+
+      if (actionType !== 'init') {
+        const tagMap = {
+          weight: 'MIXER',
+          shift: 'WHEEL',
+          overlap: 'WHEEL',
+          task: 'TASKS',
+          message: 'TX/RX',
+          'commit-snapshot': 'COMMIT',
+          'context-tokens': 'TOKENS',
+          'context-budget': 'BUDGET',
+        };
+        pulseOsc(0.92, tagMap[actionType] || 'SYNC');
+      }
+    }
+
+    store.subscribe((_state, actionType, meta) => renderAll(actionType, meta));
+
+    // Mixer buttons
+    document.getElementById('mixer-reset-btn').addEventListener('click', () => {
+      blip(600, 0.03, 'square', 0.035);
+      store.resetWeights();
+    });
+
+    document.getElementById('mixer-opt-keys').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mixer-opt]');
+      if (!btn) return;
+      blip(720, 0.025, 'square', 0.03);
+      store.selectOption(btn.dataset.mixerOpt);
+    });
+
+    document.getElementById('mixer-commit-key').addEventListener('click', () => {
+      arp([523.3, 659.3, 784.0, 1046.5], 50);
+      store.commitSnapshot();
+    });
+
+    wireSlot(document.getElementById('desk-domain-slot'), (_idx, val) => {
+      if (val) store.setDomain(val);
+    });
+
+    // Animation loop (gentle oscilloscope + CA sand gravity; freezes cleanly under Reduced Motion)
+    let tickCount = 0;
+    function frame() {
+      if (!isReducedMotion()) {
+        oscPhase += 0.085;
+        oscEnergy = Math.max(0.18, oscEnergy * 0.965);
+        if (oscEnergy <= 0.21) {
+          const badge = document.getElementById('talkie-scope-badge');
+          if (badge && badge.textContent !== 'IDLE') badge.textContent = 'IDLE';
+        }
+        drawOsc();
+
+        tickCount++;
+        if (tickCount % 2 === 0 && (dropQueue.length > 0 || tickCount % 4 === 0)) {
+          if (stepJarCA()) drawJar();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    document.addEventListener('m6:shell-change', () => {
+      nestRadii(document);
+      if (isReducedMotion()) {
+        buildSettledJar(store.getState().context);
+      }
+      drawOsc();
+      drawJar();
+    });
+
+    mountMixerFaders();
+    mountBudgetKnob();
+    renderAll('init');
+    drawOsc();
+    drawJar();
+    nestRadii(document);
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
