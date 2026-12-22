@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="en" data-page="direction-a">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Direction A · Precision Laboratory · Blackboard Mission 06</title>
+  <link rel="stylesheet" href="../assets/material.css">
+  <style>
+    /* Two-row seamless top hardware bar: zero overflow at 1440/1024/768/390px */
+    .m6-bar-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .m6-controls {
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+    .m6-ctl {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+    @media (max-width: 760px) {
+      .m6-bar-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .lab-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      display: grid;
+      gap: 14px;
+    }
+
+    /* Monolithic Brushed Aluminium Bench — Neutral Silver Only, Zero Seam Holes */
+    .lab-bench-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    /* Sub-header strip spanning all 12 cols */
+    .lab-header {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) auto auto;
+      gap: var(--seam);
+      background: var(--substrate);
+    }
+
+    .lab-title-plate {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lab-title-copy {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .lab-title-copy h1 {
+      margin: 0;
+      font: 500 18px/1.25 var(--sans);
+      color: var(--ink);
+    }
+
+    .lab-title-copy p {
+      margin: 0;
+      font: 13px/1.4 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .lab-dir-nav {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lab-dir-nav a {
+      text-decoration: none;
+    }
+
+    .lab-rev-plate {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bay 1: Comparison Lab (7 cols) */
+    .bay-compare {
+      grid-column: 1 / 8;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: var(--seam);
+      background: var(--substrate);
+      min-width: 0;
+    }
+
+    /* Bay 2: Task Register (5 cols) */
+    .bay-tasks {
+      grid-column: 8 / 13;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: var(--seam);
+      background: var(--substrate);
+      min-width: 0;
+    }
+
+    /* Bay 3: Timeline Calibrator (12 cols) */
+    .bay-timeline {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: var(--seam);
+      background: var(--substrate);
+      min-width: 0;
+    }
+
+    /* Bay 4: Communication Terminal (12 cols) */
+    .bay-comm {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      min-width: 0;
+    }
+
+    /* Feedback footer inside bench */
+    .bay-feedback {
+      grid-column: 1 / -1;
+    }
+
+    .bay-head {
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bay-head-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bay-head-title h2 {
+      margin: 0;
+      font: 500 14.5px/1.25 var(--sans);
+      color: var(--ink);
+    }
+
+    /* Encoders Row inside Comparison Bay */
+    .lab-enc-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--seam);
+      background: var(--substrate);
+    }
+
+    .lab-enc-cell {
+      padding: 12px 10px;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .lab-enc-cell .enc {
+      --sz: 96px;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .lab-enc-sub {
+      font: 11.5px/1.2 var(--sans);
+      color: var(--ink-2);
+      text-align: center;
+    }
+
+    /* Swiss Tabular Matrix */
+    .lab-matrix-plate {
+      padding: 12px 16px 14px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .lab-matrix-head,
+    .lab-matrix-row {
+      display: grid;
+      grid-template-columns: 36px minmax(110px, 1.2fr) repeat(4, minmax(36px, .55fr)) 92px 64px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lab-matrix-head {
+      padding: 0 8px 6px;
+      border-bottom: 1px solid var(--plate-3);
+      font: 10px/1.2 var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .lab-matrix-row {
+      padding: 8px;
+      border-radius: 3px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      transition: background var(--t-state);
+    }
+
+    .lab-matrix-row:hover {
+      background: var(--plate-2);
+    }
+
+    .lab-matrix-row[aria-current="true"] {
+      background: var(--plate-2);
+      box-shadow: inset 2px 0 0 var(--navy);
+    }
+
+    .lab-rank {
+      font: 600 11px/1 var(--mono);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lab-opt-name {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .lab-opt-name strong {
+      font: 500 14px/1.2 var(--sans);
+      color: var(--ink);
+    }
+
+    .lab-opt-name span {
+      font: 11px/1.2 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .lab-raw {
+      font: 12px/1 var(--mono);
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .lab-lcd-score {
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .lab-delta {
+      font: 600 11.5px/1 var(--mono);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-2);
+    }
+
+    .lab-delta.pos { color: var(--navy); }
+    .lab-delta.neg { color: var(--orange); }
+
+    /* Task Register */
+    .lab-filter-bar {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lab-filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lab-tally-lcd {
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lab-tally-slash {
+      font: 600 16px/1 var(--mono);
+      color: #464a42;
+    }
+
+    .lab-task-list {
+      padding: 10px 14px 14px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    .lab-task-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      background: var(--plate-2);
+      border-radius: 3px;
+    }
+
+    .lab-task-row.done .lab-task-title {
+      text-decoration: line-through;
+      color: var(--ink-3);
+    }
+
+    .lab-task-title {
+      font: 13.5px/1.35 var(--sans);
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .lab-task-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+      font: 11px/1.2 var(--sans);
+      color: var(--ink-2);
+    }
+
+    /* Timeline Calibrator */
+    .lab-tl-left {
+      padding: 14px 16px 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .lab-tl-readouts {
+      display: grid;
+      gap: 8px;
+    }
+
+    .lab-tl-lcd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-tl-enc-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+      padding-bottom: 10px;
+    }
+
+    .lab-tl-enc-wrap .enc {
+      --sz: 92px;
+      background: transparent;
+      box-shadow: none;
+      margin-bottom: 14px;
+      overflow: visible;
+    }
+
+    .lab-tl-enc-wrap .enc .lab,
+    .lab-tl-enc-wrap .enc .val {
+      bottom: -14px;
+    }
+
+    .lab-tl-right {
+      padding: 14px 18px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .lab-tl-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .lab-tl-fader-box {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .lab-tl-fader-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lab-shift-ticks {
+      position: relative;
+      height: 14px;
+      margin: 0 10px;
+      font: 9.5px/1 var(--mono);
+      letter-spacing: .04em;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lab-shift-ticks span {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .lab-shift-ticks span:first-child {
+      transform: translateX(-25%);
+    }
+
+    .lab-shift-ticks span:last-child {
+      transform: translateX(-75%);
+    }
+
+    .lab-shift-ticks span.zero {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .lab-tl-overlaps {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lab-rail-wrap {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      padding: 12px 14px 14px;
+      background: var(--plate-2);
+      border-radius: 3px;
+      box-shadow: var(--recess);
+      overflow: hidden;
+    }
+
+    .lab-rail-scale {
+      display: flex;
+      justify-content: space-between;
+      font: 9.5px/1 var(--mono);
+      color: var(--ink-2);
+    }
+
+    .lab-track-group {
+      display: grid;
+      gap: 4px;
+    }
+
+    .lab-track-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font: 11.5px/1.2 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .lab-track {
+      position: relative;
+      height: 24px;
+      background: var(--plate);
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px var(--plate-3);
+    }
+
+    .lab-seg {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      font: 9.5px/1 var(--mono);
+      letter-spacing: .04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: left var(--t-state) var(--ease), width var(--t-state) var(--ease);
+    }
+
+    .lab-seg.base {
+      background: var(--plate-3);
+      color: var(--ink-2);
+    }
+
+    .lab-seg.proc { background: #7f858b; color: #fff; }
+    .lab-seg.pilot { background: var(--ochre); color: var(--ink); font-weight: 600; }
+    .lab-seg.mig { background: var(--navy); color: #fff; }
+    .lab-seg.train { background: var(--cap-dark); color: #fff; }
+
+    .lab-deadline-rule {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--orange);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .lab-deadline-tag {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: var(--orange);
+      color: #fff;
+      font: 9px/1 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    /* Communication Terminal Bay */
+    .lab-status-bezel {
+      padding: 10px 14px;
+    }
+
+    .lab-status-glass {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lab-glass-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font: 11px/1.3 var(--mono);
+      color: var(--glass);
+    }
+
+    .lab-glass-metrics strong {
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .lab-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 11px;
+      background: #23272c;
+      color: #e3e7ea;
+      font: 10px/1 var(--mono);
+      letter-spacing: .04em;
+    }
+
+    .lab-chip[aria-pressed="true"] {
+      opacity: .5;
+      text-decoration: line-through;
+    }
+
+    .lab-comm-body {
+      padding: 14px 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .lab-transcript {
+      padding: 14px 16px;
+      display: grid;
+      gap: 12px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .lab-turn {
+      display: grid;
+      gap: 4px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--fill2);
+    }
+
+    .lab-turn:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .lab-turn-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab-turn-role {
+      font: 600 10px/1 var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--tx2);
+    }
+
+    .lab-turn p {
+      margin: 0;
+      font: 14px/1.55 var(--sans);
+      color: var(--tx);
+    }
+
+    .lab-turn-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 3px;
+    }
+
+    .lab-turn-chip {
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--fill);
+      font: 10px/1.3 var(--mono);
+      color: var(--tx2);
+    }
+
+    .lab-quick-asks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lab-composer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 1120px) {
+      .lab-header {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .bay-compare,
+      .bay-tasks {
+        grid-column: 1 / -1;
+      }
+      .bay-timeline {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lab-tl-controls {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .lab-enc-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lab-matrix-head {
+        display: none;
+      }
+      .lab-matrix-row {
+        grid-template-columns: 34px minmax(0, 1fr) 86px 52px;
+      }
+      .lab-raw {
+        display: none;
+      }
+      .lab-composer-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .lab-wrap {
+        padding: 10px 10px 36px;
+      }
+      .lab-title-plate,
+      .bay-head,
+      .lab-matrix-plate,
+      .lab-tl-left,
+      .lab-tl-right,
+      .lab-comm-body {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body data-depth="flat">
+  <header class="m6-shell">
+    <div class="m6-bar" data-r="9">
+      <div class="m6-bar-grid" data-nest>
+        <a class="m6-brand" href="../index.html">
+          <i class="pip dark" aria-hidden="true"></i>
+          <b>Blackboard · 06</b>
+          <span>Direction A</span>
+        </a>
+
+        <nav class="m6-nav" aria-label="Mission 06 sections">
+          <a href="../index.html"><i class="pip sm" aria-hidden="true"></i>Hub</a>
+          <a href="../references/index.html"><i class="pip sm" aria-hidden="true"></i>References</a>
+          <a href="./index.html" aria-current="page"><i class="pip sm" aria-hidden="true"></i>Directions</a>
+          <a href="../instruments/index.html"><i class="pip sm" aria-hidden="true"></i>Instruments</a>
+          <a href="../compositions/index.html"><i class="pip sm" aria-hidden="true"></i>Compositions</a>
+          <a href="../review/gallery.html"><i class="pip sm" aria-hidden="true"></i>Gallery</a>
+        </nav>
+
+        <div class="m6-controls">
+          <div class="m6-ctl">
+            <span class="legend">Depth</span>
+            <div class="slot" data-shell="depth" role="tablist" aria-label="Surface depth" style="--n:3;--i:0">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-depth="flat" aria-selected="true">Flat</button>
+              <button type="button" role="tab" data-depth="layered" aria-selected="false">Layer</button>
+              <button type="button" role="tab" data-depth="machined" aria-selected="false">Mach</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="sw sm" data-shell="sound" role="switch" aria-checked="false" aria-label="Toggle instrument sound">
+              <span class="legend">Sound</span>
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false">
+              <i class="pip sm" aria-hidden="true"></i>Expose Seams
+            </button>
+            <button type="button" class="m6-pill-btn" data-shell="motion" aria-pressed="false">
+              <i class="pip sm" aria-hidden="true"></i>Reduced Motion
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Domain</span>
+            <div class="slot" id="lab-domain-slot" role="tablist" aria-label="Synthetic domain" style="--n:2;--i:0;width:168px">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-val="learning-platform" aria-selected="true">Platform</button>
+              <button type="button" role="tab" data-val="concert-venue" aria-selected="false">Venue</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-fb-export aria-label="Open feedback JSON export">
+              Feedback <span class="m6-fb-count" data-fb-count>0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="lab-wrap">
+    <!-- Monolithic Brushed Raw Aluminium Bench -->
+    <section class="chassis" data-r="12" aria-label="Direction A Precision Laboratory Bench">
+      <div class="lab-bench-grid" data-nest>
+        <!-- Bench Header -->
+        <header class="lab-header">
+          <div class="plate lab-title-plate">
+            <div class="lab-title-copy">
+              <span class="legend">Direction A · Precision Laboratory · Raw Aluminium Monolith</span>
+              <h1 id="lab-domain-title">Autumn Learning Platform</h1>
+              <p id="lab-domain-sub">Synthetic university brief · 3 platforms · 14 Sep 2027 semester start</p>
+            </div>
+            <div class="lcd" style="min-width:132px">
+              <span class="legend">Leader Score</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span class="legend" id="lab-hdr-leader">HRB</span>
+                <span id="lab-hdr-seg"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate lab-rev-plate">
+            <div class="lcd" style="min-width:110px">
+              <span class="legend">Go-Live</span>
+              <strong class="num" id="lab-hdr-golive" style="font:600 13px/1.2 var(--mono)">30 Aug</strong>
+            </div>
+            <button type="button" class="btn sm" id="lab-commit-btn"><span>Snapshot</span></button>
+          </div>
+
+          <nav class="plate p2 lab-dir-nav" aria-label="Switch direction">
+            <a class="m6-pill-btn" href="./index.html">Hub</a>
+            <a class="m6-pill-btn" href="./direction-a.html" aria-pressed="true">Dir A</a>
+            <a class="m6-pill-btn" href="./direction-b.html">Dir B</a>
+            <a class="m6-pill-btn" href="./direction-c.html">Dir C</a>
+          </nav>
+        </header>
+
+        <!-- BAY 1: COMPARISON LAB -->
+        <section class="bay-compare" aria-labelledby="bay-compare-title">
+          <div class="plate bay-head">
+            <div class="bay-head-title">
+              <i class="pip navy" aria-hidden="true"></i>
+              <h2 id="bay-compare-title">Comparison Lab</h2>
+              <span class="legend dim">21-detent rotary weights</span>
+            </div>
+            <button type="button" class="btn sm" id="lab-reset-weights"><span>Reset ×1</span></button>
+          </div>
+
+          <div class="lab-enc-row" id="lab-enc-row" role="group" aria-label="Criterion weight encoders"></div>
+
+          <div class="plate lab-matrix-plate">
+            <div class="lab-matrix-head" id="lab-matrix-head"></div>
+            <div id="lab-matrix-rows" role="list" aria-label="Ranked options"></div>
+          </div>
+        </section>
+
+        <!-- BAY 2: TASK REGISTER -->
+        <section class="bay-tasks" aria-labelledby="bay-tasks-title">
+          <div class="plate bay-head">
+            <div class="bay-head-title">
+              <i class="pip dark" aria-hidden="true"></i>
+              <h2 id="bay-tasks-title">Task Register</h2>
+            </div>
+            <div class="lcd lab-tally-lcd" aria-label="Completed tasks tally">
+              <span id="lab-task-done-seg"></span>
+              <span class="lab-tally-slash" aria-hidden="true">/</span>
+              <span id="lab-task-total-seg"></span>
+            </div>
+          </div>
+
+          <div class="plate p2 lab-filter-bar">
+            <div class="lab-filter-pills" id="lab-task-filters" role="group" aria-label="Filter tasks by state">
+              <button type="button" class="m6-pill-btn" data-filter="all" aria-pressed="true"><i class="pip sm dark"></i>All</button>
+              <button type="button" class="m6-pill-btn" data-filter="todo" aria-pressed="false"><i class="pip sm gray"></i>To do</button>
+              <button type="button" class="m6-pill-btn" data-filter="doing" aria-pressed="false"><i class="pip sm ochre"></i>Active</button>
+              <button type="button" class="m6-pill-btn" data-filter="done" aria-pressed="false"><i class="pip sm navy"></i>Done</button>
+            </div>
+            <span class="legend dim" id="lab-task-note">Round register wells</span>
+          </div>
+
+          <div class="plate lab-task-list" id="lab-task-list" role="list"></div>
+        </section>
+
+        <!-- BAY 3: TIMELINE CALIBRATOR -->
+        <section class="bay-timeline" aria-labelledby="bay-timeline-title">
+          <div class="plate lab-tl-left">
+            <div class="bay-head-title">
+              <i class="pip ochre" aria-hidden="true"></i>
+              <h2 id="bay-timeline-title">Timeline Calibrator</h2>
+            </div>
+
+            <div class="lab-tl-readouts">
+              <div class="lcd">
+                <div class="lab-tl-lcd-row">
+                  <span class="legend">Scenario · <span id="lab-tl-opt-name">Lumen</span></span>
+                  <span class="legend" id="lab-tl-margin">15d early</span>
+                </div>
+                <div class="lab-tl-lcd-row" style="margin-top:4px">
+                  <span id="lab-tl-date-seg"></span>
+                  <span class="num" id="lab-tl-date-human" style="font:500 13px/1.2 var(--sans)">30 Aug</span>
+                </div>
+              </div>
+
+              <div class="lcd" style="opacity:.92">
+                <div class="lab-tl-lcd-row">
+                  <span class="legend">Baseline (Locked)</span>
+                  <span class="num" id="lab-tl-base-human" style="font:600 11.5px/1.2 var(--mono)">30 Aug · 15d early</span>
+                </div>
+                <div class="lab-tl-lcd-row">
+                  <span class="legend">Deadline</span>
+                  <span class="num" id="lab-tl-deadline-human" style="font:600 11.5px/1.2 var(--mono)">14 Sep 2027</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-tl-enc-wrap">
+              <div id="lab-shift-enc-slot"></div>
+              <div style="display:grid;gap:4px">
+                <span class="legend">Pilot Shift</span>
+                <strong class="num" id="lab-shift-readout" style="font:600 16px/1.1 var(--mono)">+0 wk</strong>
+                <span style="font:12px/1.35 var(--sans);color:var(--ink-2)">Drag dial or slide hairline fader (-2 to +8 wk)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate lab-tl-right">
+            <div class="lab-tl-controls">
+              <div class="lab-tl-fader-box">
+                <div class="lab-tl-fader-head">
+                  <span class="legend">Calibrated Pilot Shift Rail</span>
+                  <span class="legend dim" id="lab-tl-delta-days">0 days vs baseline</span>
+                </div>
+                <div class="hf" id="lab-shift-hf" style="--v:0.2" aria-label="Pilot shift weeks horizontal fader">
+                  <span class="groove"></span>
+                  <span class="fcap" style="--c:var(--ochre)"></span>
+                </div>
+                <div class="lab-shift-ticks" aria-hidden="true">
+                  <span style="left:0%">-2w</span>
+                  <span class="zero" style="left:20%">0w</span>
+                  <span style="left:60%">+4w</span>
+                  <span style="left:100%">+8w</span>
+                </div>
+              </div>
+
+              <div class="lab-tl-overlaps">
+                <button type="button" class="sw sm" id="lab-ov-parallel" role="switch" aria-checked="false">
+                  <span class="track"><span class="knob"></span></span>
+                  <span style="font:12.5px/1.2 var(--sans)" id="lab-ov-parallel-lbl">Parallel training (-3 wk)</span>
+                </button>
+                <button type="button" class="sw sm" id="lab-ov-early" role="switch" aria-checked="false">
+                  <span class="track"><span class="knob"></span></span>
+                  <span style="font:12.5px/1.2 var(--sans)" id="lab-ov-early-lbl">Early migration (-2 wk)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lab-rail-wrap" id="lab-rail-wrap">
+              <div class="lab-rail-scale" id="lab-rail-scale"></div>
+              <div class="lab-track-group">
+                <div class="lab-track-label">
+                  <span>Baseline track (immutable)</span>
+                  <span class="num" id="lab-track-base-end">30 Aug</span>
+                </div>
+                <div class="lab-track" id="lab-track-base"></div>
+              </div>
+              <div class="lab-track-group">
+                <div class="lab-track-label">
+                  <span>Scenario track (live)</span>
+                  <span class="num" id="lab-track-scen-end">30 Aug</span>
+                </div>
+                <div class="lab-track" id="lab-track-scen"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAY 4: COMMUNICATION TERMINAL -->
+        <section class="bay-comm" aria-labelledby="bay-comm-title">
+          <div class="plate bay-head">
+            <div class="bay-head-title">
+              <i class="pip dark" aria-hidden="true"></i>
+              <h2 id="bay-comm-title">Communication Terminal</h2>
+              <span class="legend dim">Live math-backed bench assistant</span>
+            </div>
+            <button type="button" class="sw sm" id="lab-board-ctx-sw" role="switch" aria-checked="true">
+              <span class="legend">Attach Board Edits</span>
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="plate p2 lab-status-bezel">
+            <div class="glass lab-status-glass">
+              <div class="lab-glass-metrics" id="lab-glass-status"></div>
+              <div class="lab-chips" id="lab-pending-chips" aria-label="Pending board edits (click to withhold)"></div>
+            </div>
+          </div>
+
+          <div class="plate lab-comm-body">
+            <div class="paper-surface lab-transcript" id="lab-transcript" aria-live="polite"></div>
+
+            <div class="lab-quick-asks">
+              <span class="legend dim">Quick ask</span>
+              <button type="button" class="m6-pill-btn" data-quick-ask="Why did that change?">Why did that change?</button>
+              <button type="button" class="m6-pill-btn" data-quick-ask="How could we compensate?">How could we compensate?</button>
+              <button type="button" class="m6-pill-btn" id="lab-quick-against" data-quick-ask="What speaks against Lumen?">What speaks against Lumen?</button>
+            </div>
+
+            <form class="lab-composer-row" id="lab-composer-form">
+              <label class="chan" for="lab-msg-input">
+                <span class="legend dim">Query</span>
+                <input id="lab-msg-input" type="text" placeholder="Ask why rankings moved, how to recover time, or inspect risks…" autocomplete="off">
+              </label>
+              <span class="legend dim" id="lab-ctx-summary">0 edits queued</span>
+              <button type="submit" class="btn orange"><span>Send</span></button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Local Review Feedback Bar -->
+        <div class="bay-feedback" id="fb-slot-dir-a"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      initShellControls,
+      nestRadii,
+      seg7,
+      encHtml,
+      wireEnc,
+      wireHF,
+      wireSlot,
+      blip,
+      arp,
+    } from '../assets/engines.mjs';
+    import { createWasteboardStore } from '../assets/data.mjs';
+    import { renderFeedbackBar, wireFeedbackBars } from '../assets/feedback.mjs';
+
+    document.getElementById('fb-slot-dir-a').innerHTML = renderFeedbackBar('dir-a', 'Direction A · Precision Laboratory');
+    initShellControls(document);
+    wireFeedbackBars(document);
+
+    const store = createWasteboardStore('learning-platform');
+    let taskFilter = 'all';
+    let weightEncControllers = new Map();
+    let shiftEncCtrl = null;
+    let shiftHfCtrl = null;
+
+    function pad2(n) {
+      return String(Math.max(0, Math.round(n))).padStart(2, '0');
+    }
+
+    function isoToSegDate(iso) {
+      const [, m, d] = String(iso).split('-');
+      return `${d}.${m}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function mountEncoders() {
+      const domain = store.getDomain();
+      const state = store.getState();
+      weightEncControllers.forEach((c) => c.destroy());
+      weightEncControllers.clear();
+
+      const encRow = document.getElementById('lab-enc-row');
+      encRow.innerHTML = domain.criteria
+        .map((crit) => {
+          const w = state.weights[crit.id] ?? 1;
+          return (
+            `<div class="plate lab-enc-cell">` +
+              encHtml(crit.label, crit.color, w / 5, {
+                id: `lab-enc-${crit.id}`,
+                sz: 96,
+                fmt: (v) => `×${Math.round(v * 5)}`,
+              }) +
+              `<span class="lab-enc-sub">${escapeHtml(crit.fullLabel)}</span>` +
+            `</div>`
+          );
+        })
+        .join('');
+
+      domain.criteria.forEach((crit) => {
+        const el = document.getElementById(`lab-enc-${crit.id}`);
+        const ctrl = wireEnc(el, {
+          steps: 5,
+          n: 21,
+          fmt: (v) => `×${Math.round(v * 5)}`,
+          onInput: (v) => {
+            store.setWeight(crit.id, Math.round(v * 5));
+          },
+        });
+        weightEncControllers.set(crit.id, ctrl);
+      });
+    }
+
+    function mountTimelineShiftControls() {
+      if (shiftEncCtrl) shiftEncCtrl.destroy();
+      if (shiftHfCtrl) shiftHfCtrl.destroy();
+
+      const shiftNorm = (store.getState().pilotShiftWeeks + 2) / 10;
+      const encSlot = document.getElementById('lab-shift-enc-slot');
+      encSlot.innerHTML = encHtml('SHIFT', '--ochre', shiftNorm, {
+        id: 'lab-shift-enc',
+        sz: 92,
+        fmt: (v) => {
+          const w = Math.round(v * 10) - 2;
+          return `${w >= 0 ? '+' : ''}${w}w`;
+        },
+      });
+
+      shiftEncCtrl = wireEnc(document.getElementById('lab-shift-enc'), {
+        steps: 10,
+        n: 21,
+        fmt: (v) => {
+          const w = Math.round(v * 10) - 2;
+          return `${w >= 0 ? '+' : ''}${w}w`;
+        },
+        onInput: (v) => {
+          store.setPilotShift(Math.round(v * 10) - 2);
+        },
+      });
+
+      shiftHfCtrl = wireHF(document.getElementById('lab-shift-hf'), {
+        steps: 10,
+        min: -2,
+        max: 8,
+        fmt: (v) => {
+          const w = Math.round(v * 10) - 2;
+          return `${w >= 0 ? '+' : ''}${w} wk`;
+        },
+        onInput: (v) => {
+          store.setPilotShift(Math.round(v * 10) - 2);
+        },
+      });
+    }
+
+    function renderComparison() {
+      const domain = store.getDomain();
+      const state = store.getState();
+      const rankings = store.getRankings();
+
+      // Sync encoder positions silently
+      domain.criteria.forEach((crit) => {
+        const ctrl = weightEncControllers.get(crit.id);
+        if (ctrl) ctrl.set((state.weights[crit.id] ?? 1) / 5, true);
+      });
+
+      document.getElementById('lab-hdr-leader').textContent = rankings[0].short;
+      document.getElementById('lab-hdr-seg').innerHTML = seg7(String(rankings[0].score), '', 24);
+
+      const head = document.getElementById('lab-matrix-head');
+      head.innerHTML =
+        `<span>Rank</span><span>Option</span>` +
+        domain.criteria.map((c) => `<span style="text-align:center">${escapeHtml(c.label)}</span>`).join('') +
+        `<span style="text-align:right">Score</span><span style="text-align:right">Delta</span>`;
+
+      const rowsEl = document.getElementById('lab-matrix-rows');
+      rowsEl.innerHTML = rankings
+        .map((r) => {
+          const deltaCls = r.delta > 0 ? 'pos' : r.delta < 0 ? 'neg' : '';
+          const deltaStr = r.delta > 0 ? `+${r.delta}` : String(r.delta);
+          return (
+            `<button type="button" class="lab-matrix-row" data-select-opt="${r.id}" aria-current="${r.isSelected ? 'true' : 'false'}">` +
+              `<span class="lab-rank"><i class="pip sm ${r.isSelected ? 'navy' : 'gray'}"></i>#${r.rank}</span>` +
+              `<span class="lab-opt-name"><strong>${escapeHtml(r.name)}</strong><span>${r.migWeeks} wk migration · Base ${r.baselineScore}</span></span>` +
+              domain.criteria.map((c) => `<span class="lab-raw">${r.rawScores[c.id]}/5</span>`).join('') +
+              `<span class="lcd lab-lcd-score">${seg7(String(r.score), '', 20)}</span>` +
+              `<span class="lab-delta ${deltaCls}">${deltaStr}</span>` +
+            `</button>`
+          );
+        })
+        .join('');
+    }
+
+    function renderTasks() {
+      const state = store.getState();
+      const done = state.tasks.filter((t) => t.col === 'done').length;
+      document.getElementById('lab-task-done-seg').innerHTML = seg7(pad2(done), '', 22);
+      document.getElementById('lab-task-total-seg').innerHTML = seg7(pad2(state.tasks.length), '', 22);
+
+      document.querySelectorAll('#lab-task-filters button').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.filter === taskFilter));
+      });
+
+      const visible = taskFilter === 'all' ? state.tasks : state.tasks.filter((t) => t.col === taskFilter);
+      const list = document.getElementById('lab-task-list');
+      if (!visible.length) {
+        list.innerHTML = `<div class="lab-task-row"><span class="legend dim">No tasks in this register filter.</span></div>`;
+        return;
+      }
+
+      const nextColMap = { todo: 'doing', doing: 'done', done: 'todo' };
+      const colLabel = { todo: 'To do', doing: 'Active', done: 'Done' };
+      const pipCls = { todo: 'gray', doing: 'ochre', done: 'navy' };
+
+      list.innerHTML = visible
+        .map((t) => {
+          const isDone = t.col === 'done';
+          return (
+            `<div class="lab-task-row ${isDone ? 'done' : ''}" role="listitem">` +
+              `<button type="button" class="chk" role="checkbox" aria-checked="${isDone}" data-task-toggle="${t.id}" aria-label="Toggle ${escapeHtml(t.title)}">` +
+                `<span class="box"><i></i></span>` +
+              `</button>` +
+              `<div style="min-width:0">` +
+                `<div class="lab-task-title">${escapeHtml(t.title)}</div>` +
+                `<div class="lab-task-meta"><span class="tag">${escapeHtml(t.optionId)}</span><span>Turn ${t.turn}</span></div>` +
+              `</div>` +
+              `<button type="button" class="m6-pill-btn" data-task-cycle="${t.id}" data-next-col="${nextColMap[t.col]}" title="Cycle status">` +
+                `<i class="pip sm ${pipCls[t.col]}"></i>${colLabel[t.col]}` +
+              `</button>` +
+            `</div>`
+          );
+        })
+        .join('');
+    }
+
+    function renderTimeline() {
+      const state = store.getState();
+      const domain = store.getDomain();
+      const sched = store.getSchedule();
+
+      const shiftNorm = (state.pilotShiftWeeks + 2) / 10;
+      if (shiftEncCtrl) shiftEncCtrl.set(shiftNorm, true);
+      if (shiftHfCtrl) shiftHfCtrl.set(shiftNorm, true);
+
+      const sign = state.pilotShiftWeeks >= 0 ? '+' : '';
+      document.getElementById('lab-shift-readout').textContent = `${sign}${state.pilotShiftWeeks} wk`;
+      document.getElementById('lab-hdr-golive').textContent = sched.scenario.goLiveLabel;
+      document.getElementById('lab-tl-opt-name').textContent = sched.optionName;
+      document.getElementById('lab-tl-margin').textContent = sched.scenario.marginText;
+      document.getElementById('lab-tl-date-seg').innerHTML = seg7(isoToSegDate(sched.scenario.goLiveIso), '', 28);
+      document.getElementById('lab-tl-date-human').textContent = sched.scenario.goLiveLabel;
+      document.getElementById('lab-tl-base-human').textContent = `${sched.baseline.goLiveLabel} · ${sched.baseline.marginText}`;
+      document.getElementById('lab-tl-deadline-human').textContent = sched.deadlineLabel;
+
+      const dDays = sched.deltaDays;
+      document.getElementById('lab-tl-delta-days').textContent =
+        dDays === 0 ? 'Matches baseline' : `${dDays > 0 ? '+' : ''}${dDays} days vs baseline`;
+
+      const ovP = document.getElementById('lab-ov-parallel');
+      const ovE = document.getElementById('lab-ov-early');
+      ovP.setAttribute('aria-checked', String(Boolean(state.overlaps.parallelTraining)));
+      ovE.setAttribute('aria-checked', String(Boolean(state.overlaps.earlyMigration)));
+      document.getElementById('lab-ov-parallel-lbl').textContent =
+        `${domain.schedule.overlaps.parallelTraining.label} (-${domain.schedule.overlaps.parallelTraining.saveWeeks} wk)`;
+      document.getElementById('lab-ov-early-lbl').textContent =
+        `${domain.schedule.overlaps.earlyMigration.label} (-${domain.schedule.overlaps.earlyMigration.saveWeeks} wk)`;
+
+      // Scale & tracks
+      const totalW = sched.totalWeeks;
+      const scaleEl = document.getElementById('lab-rail-scale');
+      const marks = [0, 8, 16, 24, totalW];
+      scaleEl.innerHTML = marks.map((w) => `<span>W${w}</span>`).join('');
+
+      document.getElementById('lab-track-base-end').textContent = `${sched.baseline.goLiveLabel} (${sched.baseline.marginText})`;
+      document.getElementById('lab-track-scen-end').textContent = `${sched.scenario.goLiveLabel} (${sched.scenario.marginText})`;
+
+      const deadlinePct = Math.min(97, Math.max(3, (sched.deadlineWeek / totalW) * 100));
+
+      const paintTrack = (containerId, phases, isBase) => {
+        const clsMap = { procurement: 'proc', pilot: 'pilot', migration: 'mig', training: 'train' };
+        const el = document.getElementById(containerId);
+        el.innerHTML =
+          phases
+            .map((p) => {
+              const left = Math.max(0, (p.startWeek / totalW) * 100);
+              const width = Math.max(3, (p.durationWeeks / totalW) * 100);
+              return `<span class="lab-seg ${isBase ? 'base' : clsMap[p.id]}" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%" title="${escapeHtml(p.label)} (${p.durationWeeks} wk)">${escapeHtml(p.label.split(' ')[0])}</span>`;
+            })
+            .join('') +
+          `<span class="lab-deadline-rule" style="left:${deadlinePct.toFixed(2)}%" title="Deadline: ${escapeHtml(sched.deadlineShort)}"></span>`;
+      };
+
+      paintTrack('lab-track-base', sched.baseline.phases, true);
+      paintTrack('lab-track-scen', sched.scenario.phases, false);
+    }
+
+    function renderComm() {
+      const state = store.getState();
+      const rankings = store.getRankings();
+      const sched = store.getSchedule();
+      const selectedOpt = store.getDomain().options.find((o) => o.id === state.selectedOptionId) || rankings[0];
+
+      document.getElementById('lab-board-ctx-sw').setAttribute('aria-checked', String(state.boardContextEnabled));
+      document.getElementById('lab-quick-against').textContent = `What speaks against ${selectedOpt.name}?`;
+      document.getElementById('lab-quick-against').dataset.quickAsk = `What speaks against ${selectedOpt.name}?`;
+
+      const activeEdits = state.pendingEdits.filter((e) => !e.withheld);
+      document.getElementById('lab-ctx-summary').textContent = state.boardContextEnabled
+        ? `${activeEdits.length} board edit${activeEdits.length === 1 ? '' : 's'} queued`
+        : 'Board context paused';
+
+      document.getElementById('lab-glass-status').innerHTML =
+        `<span>LEADER <strong>${escapeHtml(rankings[0].name)} ${rankings[0].score}</strong></span>` +
+        `<span>FOCUS <strong>${escapeHtml(sched.optionName)}</strong></span>` +
+        `<span>GO-LIVE <strong>${escapeHtml(sched.scenario.goLiveLabel)} (${escapeHtml(sched.scenario.marginText)})</strong></span>` +
+        `<span>REV <strong>#${state.revision}</strong></span>`;
+
+      const chipsEl = document.getElementById('lab-pending-chips');
+      if (!state.pendingEdits.length) {
+        chipsEl.innerHTML = `<span class="legend" style="color:#8f969e">No pending bench edits</span>`;
+      } else {
+        chipsEl.innerHTML = state.pendingEdits
+          .map(
+            (e) =>
+              `<button type="button" class="lab-chip" data-withhold-edit="${e.id}" aria-pressed="${e.withheld}" title="${e.withheld ? 'Click to include in next query' : 'Click to withhold from next query'}">` +
+                `<i class="pip sm" style="background:var(${e.color || '--glass'})"></i>${escapeHtml(e.summary)}` +
+              `</button>`
+          )
+          .join('');
+      }
+
+      const trEl = document.getElementById('lab-transcript');
+      trEl.innerHTML = state.transcript
+        .map((turn) => {
+          const chipsHtml =
+            turn.contextChips && turn.contextChips.length
+              ? `<div class="lab-turn-chips">${turn.contextChips.map((c) => `<span class="lab-turn-chip">${escapeHtml(c.summary)}</span>`).join('')}</div>`
+              : '';
+          return (
+            `<article class="lab-turn">` +
+              `<div class="lab-turn-head">` +
+                `<span class="lab-turn-role">${turn.role === 'user' ? 'Operator' : 'Bench Assistant'}</span>` +
+                `<span class="legend dim">Turn ${turn.turn}</span>` +
+              `</div>` +
+              `<p>${escapeHtml(turn.text)}</p>` +
+              chipsHtml +
+            `</article>`
+          );
+        })
+        .join('');
+      trEl.scrollTop = trEl.scrollHeight;
+    }
+
+    function renderAll(actionType = 'init') {
+      const domain = store.getDomain();
+      document.getElementById('lab-domain-title').textContent = domain.title;
+      document.getElementById('lab-domain-sub').textContent = domain.subtitle;
+
+      if (actionType === 'domain') {
+        mountEncoders();
+        mountTimelineShiftControls();
+      }
+      renderComparison();
+      renderTasks();
+      renderTimeline();
+      renderComm();
+    }
+
+    store.subscribe((_state, actionType) => renderAll(actionType));
+
+    // Wire interactive events
+    document.getElementById('lab-reset-weights').addEventListener('click', () => {
+      blip(660, 0.03, 'square', 0.035);
+      store.resetWeights();
+    });
+
+    document.getElementById('lab-commit-btn').addEventListener('click', () => {
+      arp([523.3, 659.3, 784.0], 55);
+      store.commitSnapshot();
+    });
+
+    document.getElementById('lab-matrix-rows').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-select-opt]');
+      if (!btn) return;
+      blip(740, 0.025, 'square', 0.03);
+      store.selectOption(btn.dataset.selectOpt);
+    });
+
+    document.getElementById('lab-task-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      blip(620, 0.02, 'square', 0.025);
+      taskFilter = btn.dataset.filter;
+      renderTasks();
+    });
+
+    document.getElementById('lab-task-list').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-task-toggle]');
+      if (toggleBtn) {
+        blip(780, 0.03, 'square', 0.035);
+        store.toggleTaskDone(toggleBtn.dataset.taskToggle);
+        return;
+      }
+      const cycleBtn = e.target.closest('[data-task-cycle]');
+      if (cycleBtn) {
+        blip(680, 0.025, 'square', 0.03);
+        store.moveTask(cycleBtn.dataset.taskCycle, cycleBtn.dataset.nextCol);
+      }
+    });
+
+    document.getElementById('lab-ov-parallel').addEventListener('click', () => {
+      blip(820, 0.03, 'square', 0.035);
+      store.toggleOverlap('parallelTraining');
+    });
+
+    document.getElementById('lab-ov-early').addEventListener('click', () => {
+      blip(820, 0.03, 'square', 0.035);
+      store.toggleOverlap('earlyMigration');
+    });
+
+    document.getElementById('lab-board-ctx-sw').addEventListener('click', () => {
+      blip(640, 0.025, 'square', 0.03);
+      store.toggleBoardContext();
+    });
+
+    document.getElementById('lab-pending-chips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-withhold-edit]');
+      if (!btn) return;
+      blip(560, 0.02, 'square', 0.025);
+      store.withholdEdit(btn.dataset.withholdEdit);
+    });
+
+    document.querySelectorAll('[data-quick-ask]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        blip(880, 0.03, 'square', 0.035);
+        store.sendUserMessage(btn.dataset.quickAsk);
+      });
+    });
+
+    document.getElementById('lab-composer-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('lab-msg-input');
+      const val = input.value.trim();
+      if (!val) return;
+      blip(880, 0.035, 'square', 0.04);
+      store.sendUserMessage(val);
+      input.value = '';
+    });
+
+    wireSlot(document.getElementById('lab-domain-slot'), (_idx, val) => {
+      if (val) store.setDomain(val);
+    });
+
+    document.addEventListener('m6:shell-change', () => nestRadii(document));
+
+    mountEncoders();
+    mountTimelineShiftControls();
+    renderAll('init');
+    nestRadii(document);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1967 @@
+<!doctype html>
+<html lang="en" data-page="references">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission 06 · Baseline Visual Audit &amp; Reference Board — Teenage Wasteboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232d2f32'/><circle cx='8' cy='8' r='4.5' fill='%23ee5a32'/></svg>">
+  <link rel="stylesheet" href="../assets/material.css">
+  <style>
+    /* ── Page-Specific Layout & Editorial Audit Styles (R11–R15) ───────────── */
+    .ref-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 16px 56px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .bench-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+    }
+
+    /* Hero Masthead inside main chassis */
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+    }
+
+    .hero-copy {
+      padding: 26px 28px 24px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      font: 500 clamp(30px, 3.6vw, 44px)/1.04 var(--sans);
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 66ch;
+      font: 400 15px/1.52 var(--sans);
+      color: var(--tx2);
+    }
+
+    .hero-index {
+      padding: 18px 20px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      background: var(--plate-2);
+    }
+
+    .jump-list {
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .jump-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--plate);
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background var(--t-state);
+    }
+
+    .jump-link:hover {
+      background: #ffffff;
+    }
+
+    .jump-link b {
+      font: 500 13px/1.2 var(--sans);
+      color: var(--ink);
+    }
+
+    .jump-link span {
+      font: 10px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    /* Section Header Band (35-options letter-index grammar) */
+    .sec-band {
+      grid-template-columns: 76px minmax(0, 1fr) auto;
+      align-items: stretch;
+    }
+
+    .sec-mark {
+      display: grid;
+      place-items: center;
+      padding: 16px 10px;
+      font: 400 32px/1 var(--sans);
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      background: var(--plate);
+    }
+
+    .sec-head {
+      padding: 16px 22px;
+      display: grid;
+      gap: 4px;
+      align-content: center;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font: 500 22px/1.16 var(--sans);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .sec-head p {
+      margin: 0;
+      max-width: 72ch;
+      font: 400 13.5px/1.48 var(--sans);
+      color: var(--tx2);
+    }
+
+    .sec-aside {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--plate);
+    }
+
+    /* Baseline Declaration (2-column substrate ledger) */
+    .decl-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    .decl-cell {
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .decl-cell h3 {
+      margin: 0;
+      font: 500 16px/1.25 var(--sans);
+      color: var(--ink);
+    }
+
+    .lineage-list {
+      margin: 0;
+      display: grid;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .lineage-row {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--paper);
+      align-items: baseline;
+    }
+
+    .lineage-row dt {
+      font: 10px/1.35 var(--mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .lineage-row dd {
+      margin: 0;
+      font: 400 13.5px/1.45 var(--sans);
+      color: var(--tx);
+    }
+
+    .code-inline {
+      font: 500 12px/1.2 var(--mono);
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--fill);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .diag-item {
+      padding: 12px 14px;
+      background: var(--paper);
+      display: grid;
+      gap: 5px;
+      align-content: start;
+    }
+
+    .diag-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .diag-item h4 {
+      margin: 0;
+      font: 500 13.5px/1.3 var(--sans);
+      color: var(--ink);
+    }
+
+    .diag-item p {
+      margin: 0;
+      font: 400 12.5px/1.45 var(--sans);
+      color: var(--tx2);
+    }
+
+    .rule-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 2px;
+      font: 600 9.5px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--plate-2);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .rule-badge.warn {
+      background: #fbe4dc;
+      color: #9e2d0e;
+    }
+
+    .rule-badge.navy {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .rule-badge.ochre {
+      background: #efe2cb;
+      color: #5c4319;
+    }
+
+    .rule-badge.dark {
+      background: var(--cap-dark);
+      color: #ffffff;
+    }
+
+    /* Owner Rules Strip (R10–R15 & L1–L12) */
+    .rules-strip {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .rule-cell {
+      padding: 12px 14px;
+      display: grid;
+      gap: 5px;
+      align-content: start;
+      background: var(--plate);
+    }
+
+    .rule-cell strong {
+      font: 600 11px/1 var(--mono);
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .rule-cell p {
+      margin: 0;
+      font: 400 12px/1.4 var(--sans);
+      color: var(--tx2);
+    }
+
+    /* Visual Reference Plates (35-options numbered plate rhythm) */
+    .plate-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      background: var(--plate);
+    }
+
+    .plate-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .plate-badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 30px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 2px;
+      background: var(--cap-dark);
+      color: #ffffff;
+      font: 600 10.5px/1 var(--mono);
+      letter-spacing: 0.08em;
+      flex: none;
+    }
+
+    .plate-title {
+      margin: 0;
+      font: 500 16px/1.25 var(--sans);
+      color: var(--ink);
+    }
+
+    .plate-rules {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .compare-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .compare-col {
+      padding: 16px 18px 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      background: var(--plate);
+    }
+
+    .compare-col.before-col {
+      background: var(--plate-2);
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .col-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font: 600 10px/1 var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .shot-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .shot-figure {
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .shot-frame {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: var(--display);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgb(26 28 30 / .22);
+      text-align: left;
+      cursor: zoom-in;
+    }
+
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--plate-3);
+      transition: opacity var(--t-state);
+    }
+
+    .shot-frame:hover img {
+      opacity: 0.96;
+    }
+
+    .shot-zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 4px 8px;
+      border-radius: 2px;
+      background: rgb(26 28 30 / .84);
+      color: #f3f4f5;
+      font: 9.5px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .shot-caption {
+      display: grid;
+      gap: 4px;
+      padding: 8px 10px;
+      background: var(--paper);
+      border-radius: 2px;
+      box-shadow: inset 0 0 0 1px var(--fill2);
+    }
+
+    .shot-caption-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font: 10px/1.3 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .shot-caption p {
+      margin: 0;
+      font: 400 13px/1.46 var(--sans);
+      color: var(--tx);
+    }
+
+    /* 7-Question Widget Audit Matrix (Section 04) */
+    .audit-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      background: var(--plate);
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .audit-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 28px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--plate-2);
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14);
+      font: 500 12px/1 var(--sans);
+      color: var(--ink-2);
+      transition: background var(--t-state), color var(--t-state);
+    }
+
+    .audit-filter:hover {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .audit-filter[aria-pressed="true"] {
+      background: var(--cap-dark);
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--paper);
+    }
+
+    .audit-table {
+      width: 100%;
+      min-width: 1220px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: var(--paper);
+    }
+
+    .audit-table th,
+    .audit-table td {
+      padding: 14px 14px;
+      vertical-align: top;
+      text-align: left;
+      border-right: 1px solid var(--plate-3);
+      border-bottom: 1px solid var(--plate-3);
+    }
+
+    .audit-table th:last-child,
+    .audit-table td:last-child {
+      border-right: 0;
+    }
+
+    .audit-table thead th {
+      background: var(--plate);
+      border-bottom: 1.5px solid var(--substrate);
+      font: 600 10px/1.35 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .audit-table thead th strong {
+      display: block;
+      margin-top: 3px;
+      font: 600 12.5px/1.25 var(--sans);
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--ink);
+    }
+
+    .audit-table col.col-widget { width: 13%; }
+    .audit-table col.col-q { width: 12%; }
+    .audit-table col.col-sig { width: 15%; }
+
+    .audit-table tbody tr:hover td {
+      background: #f9f9f8;
+    }
+
+    .audit-table tbody tr[hidden] {
+      display: none;
+    }
+
+    .widget-id-cell {
+      background: var(--plate);
+      border-right: 1.5px solid var(--substrate) !important;
+    }
+
+    .widget-before {
+      display: block;
+      font: 10px/1.3 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .widget-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 4px 0 6px;
+      font: 600 14.5px/1.22 var(--sans);
+      color: var(--ink);
+    }
+
+    .widget-body-tag {
+      display: inline-block;
+      font: 9.5px/1.2 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 6px;
+      border-radius: 2px;
+      background: var(--plate-2);
+      color: var(--ink-2);
+    }
+
+    .audit-table td {
+      font: 400 13px/1.48 var(--sans);
+      color: var(--tx);
+    }
+
+    .audit-table td.sig-cell {
+      background: #fdfaf5;
+    }
+
+    .audit-table tbody tr:hover td.sig-cell {
+      background: #fbf4e8;
+    }
+
+    .sig-name {
+      display: block;
+      margin-bottom: 4px;
+      font: 600 13px/1.3 var(--sans);
+      color: var(--ink);
+    }
+
+    /* Card View for Audit (toggleable + default on narrow screens) */
+    .audit-cards {
+      display: none;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+    }
+
+    .audit-wrap[data-view="cards"] .table-scroll {
+      display: none;
+    }
+
+    .audit-wrap[data-view="cards"] .audit-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .audit-card {
+      background: var(--paper);
+      padding: 18px 20px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .audit-card[hidden] {
+      display: none;
+    }
+
+    .audit-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--plate-3);
+    }
+
+    .audit-dl {
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .audit-dl div {
+      display: grid;
+      gap: 3px;
+    }
+
+    .audit-dl dt {
+      font: 600 10px/1.2 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .audit-dl dd {
+      margin: 0;
+      font: 400 13.5px/1.48 var(--sans);
+      color: var(--tx);
+    }
+
+    .audit-dl .sig-block {
+      padding: 10px 12px;
+      border-radius: 3px;
+      background: #fdfaf5;
+      box-shadow: inset 0 0 0 1px #e7dbc7;
+    }
+
+    /* Lightbox Dialog (L12 temporary floating chassis) */
+    .lb-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgb(26 28 30 / .68);
+    }
+
+    .lb-scrim.open {
+      display: grid;
+    }
+
+    .lb-chassis {
+      width: min(1240px, 100%);
+      max-height: 92vh;
+      display: grid;
+      background: var(--alu);
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 var(--alu-hi), var(--float);
+    }
+
+    .lb-grid {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 3px;
+      max-height: calc(92vh - 16px);
+      overflow: hidden;
+    }
+
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--plate);
+    }
+
+    .lb-stage {
+      background: var(--display);
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 12px;
+      min-height: 240px;
+    }
+
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 2px;
+    }
+
+    .lb-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--plate);
+    }
+
+    .lb-foot p {
+      margin: 0;
+      font: 400 13px/1.45 var(--sans);
+      color: var(--tx);
+      max-width: 78ch;
+    }
+
+    /* Footer Strip */
+    .ref-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      background: var(--plate);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .hero-grid,
+      .decl-grid,
+      .compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .rules-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sec-band {
+        grid-template-columns: 56px minmax(0, 1fr);
+      }
+      .sec-aside {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+      }
+      .diag-grid,
+      .rules-strip,
+      .audit-wrap[data-view="cards"] .audit-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lineage-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ref-wrap {
+        padding: 10px 10px 44px;
+      }
+      .hero-copy {
+        padding: 18px 16px;
+      }
+      .sec-head,
+      .decl-cell,
+      .compare-col {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body data-depth="flat">
+  <!-- ═════════ TOP REVIEW SHELL (35-options Navigation & Bench Controls) ═════════ -->
+  <header class="m6-shell">
+    <div class="m6-bar" data-r="9">
+      <div class="m6-bar-grid" data-nest>
+        <a class="m6-brand" href="../index.html">
+          <span class="pip hot" aria-hidden="true"></span>
+          <b>06 · Wasteboard</b>
+          <span>Return to Instruments</span>
+        </a>
+
+        <nav class="m6-nav" aria-label="Mission 06 review pages">
+          <a href="../index.html"><span class="pip sm" aria-hidden="true"></span>Overview</a>
+          <a href="./index.html" aria-current="page"><span class="pip sm" aria-hidden="true"></span>Audit &amp; References</a>
+          <a href="../directions/index.html"><span class="pip sm" aria-hidden="true"></span>Directions A/B/C</a>
+          <a href="../instruments/index.html"><span class="pip sm" aria-hidden="true"></span>Instruments</a>
+          <a href="../compositions/index.html"><span class="pip sm" aria-hidden="true"></span>Wasteboard</a>
+          <a href="../review/gallery.html"><span class="pip sm" aria-hidden="true"></span>Cycles &amp; Rubric</a>
+        </nav>
+
+        <div class="m6-controls">
+          <div class="m6-ctl">
+            <span class="legend">Depth</span>
+            <div class="slot" data-shell="depth" role="tablist" aria-label="Surface depth mode">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-depth="flat" aria-selected="true">Flat</button>
+              <button type="button" role="tab" data-depth="layered" aria-selected="false">Layer</button>
+              <button type="button" role="tab" data-depth="machined" aria-selected="false">Mach</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Sound</span>
+            <button type="button" class="sw sm" data-shell="sound" role="switch" aria-checked="false" aria-label="Toggle optional tactile sound">
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false" title="Expose substrate seam grid">
+              <span class="pip sm" aria-hidden="true"></span>Seams
+            </button>
+            <button type="button" class="m6-pill-btn" data-shell="motion" aria-pressed="false" title="Toggle reduced motion">
+              <span class="pip sm" aria-hidden="true"></span>Reduced
+            </button>
+            <button type="button" class="m6-pill-btn" id="m6-fb-export" data-fb-export aria-label="Export feedback JSON">
+              <span>JSON</span>
+              <span class="m6-fb-count" data-fb-count data-nonzero="false">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="ref-wrap">
+    <div class="bench-meta">
+      <span class="legend">Panel 06 / Baseline Visual Audit &amp; Reference Board · Sections 01–04</span>
+      <span class="legend">Baseline c0a300b Preserved Intact · 11 Live Captures · 6 Audited Instruments</span>
+    </div>
+
+    <!-- ═════════ MASTHEAD ═════════ -->
+    <section class="chassis" data-r="12" aria-labelledby="page-title">
+      <div class="grid hero-grid" data-nest>
+        <div class="plate hero-copy">
+          <span class="legend">Mission 06 · Return to Instruments · Evidence Base</span>
+          <h1 id="page-title">Baseline Visual Audit &amp; Reference Board.</h1>
+          <p>
+            Before redesigning Teenage Wasteboard, we froze our Issue #44 baseline
+            (<span class="code-inline">feat/design-system-catalogue-44</span> @ <span class="code-inline">c0a300b</span>),
+            operated the original <span class="code-inline">foldkit-teenage-wasteland</span> instruments live in a browser,
+            and audited all six Blackboard widgets against Owner Rules R10–R15 and PANEL Laws L1–L12.
+          </p>
+        </div>
+
+        <div class="plate hero-index">
+          <span class="legend">On This Sheet</span>
+          <div class="jump-list">
+            <a class="jump-link" href="#baseline">
+              <b>01 · Baseline Declaration &amp; Diagnosis</b>
+              <span>c0a300b · R10–R15</span>
+            </a>
+            <a class="jump-link" href="#reference-board">
+              <b>02 · Side-by-Side Reference Board</b>
+              <span>5 Plates · 11 PNGs</span>
+            </a>
+            <a class="jump-link" href="#widget-audit">
+              <b>03 · 7-Question Widget Audit</b>
+              <span>6 Core Instruments</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ SECTION 01: BASELINE DECLARATION ═════════ -->
+    <section id="baseline" class="chassis" data-r="12" aria-labelledby="sec-baseline-title">
+      <div class="grid" data-nest>
+        <div class="sub sec-band">
+          <div class="plate sec-mark" aria-hidden="true">01</div>
+          <div class="plate sec-head">
+            <h2 id="sec-baseline-title">Baseline Declaration &amp; Before Diagnosis</h2>
+            <p>
+              Clean lineage provenance before any redesign work began, paired with the six structural reasons the Issue #44 showcase still read as a generic dark dashboard instead of physical instruments.
+            </p>
+          </div>
+          <div class="plate sec-aside">
+            <span class="rule-badge dark">Before Frozen: c0a300b</span>
+            <span class="rule-badge navy">Isolated Mission Branch</span>
+          </div>
+        </div>
+
+        <div class="sub decl-grid">
+          <div class="plate decl-cell">
+            <h3>Selected Baseline &amp; Lineage Hygiene</h3>
+            <dl class="lineage-list">
+              <div class="lineage-row">
+                <dt>Selected Baseline</dt>
+                <dd>
+                  <span class="code-inline">feat/design-system-catalogue-44</span> at commit
+                  <span class="code-inline">c0a300b</span>, preserved intact as our <strong>Before</strong> reference
+                  (screenshots captured unmodified in <span class="code-inline">img/before-workbench.png</span> and
+                  <span class="code-inline">img/before-primitives.png</span>).
+                </dd>
+              </div>
+              <div class="lineage-row">
+                <dt>Active Mission Branch</dt>
+                <dd>
+                  Branched directly from <span class="code-inline">c0a300b</span> onto isolated
+                  <span class="code-inline">feat/design-mission-06-instruments</span>. Zero destructive edits to
+                  <span class="code-inline">research/surround-16/16-blackboard-surround.html</span> or baseline design-system files.
+                </dd>
+              </div>
+              <div class="lineage-row">
+                <dt>Comparative PR #42</dt>
+                <dd>
+                  Inspected <span class="code-inline">codex/instrument-studio-01</span> @ <span class="code-inline">9c653d7</span>
+                  read-only for telemetry and layout checks. <strong>Not merged</strong> — no competing Studio lineages combined.
+                </dd>
+              </div>
+              <div class="lineage-row">
+                <dt>Wasteland Corpus</dt>
+                <dd>
+                  Inspected <span class="code-inline">foldkit-teenage-wasteland</span> read-only and operated live in browser (100% of Section 01 checklist):
+                  <span class="code-inline">04-assembly.html</span>, <span class="code-inline">05-assembly-craft.html</span>,
+                  <span class="code-inline">07-playground.html</span>, <span class="code-inline">08-craft.html</span>,
+                  <span class="code-inline">10-widgets.html</span>, <span class="code-inline">11-blackboard.html</span>,
+                  <span class="code-inline">12-widgets-bold.html</span>, <span class="code-inline">16-blackboard-surround.html</span>,
+                  <span class="code-inline">17-hermes-surround.html</span>, <span class="code-inline">34-library-instrument.html</span>,
+                  and <span class="code-inline">35-options/</span> (<span class="code-inline">primitives</span>, <span class="code-inline">components</span> &amp; <span class="code-inline">widgets</span>).
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="plate decl-cell">
+            <h3>Why the Before Baseline (c0a300b) Felt Generic</h3>
+            <div class="diag-grid">
+              <article class="diag-item">
+                <div class="diag-top">
+                  <h4>1. Decorative dark dot-grid background</h4>
+                  <span class="rule-badge warn">Violates R11</span>
+                </div>
+                <p>The entire perimeter sat on a dark graphite dot-matrix canvas that added visual static instead of letting instruments sit cleanly on a calm <span class="code-inline">#e5e6e7</span> bench.</p>
+              </article>
+
+              <article class="diag-item">
+                <div class="diag-top">
+                  <h4>2. Uniform cards with heavy 5-button headers</h4>
+                  <span class="rule-badge warn">Chrome Bloat</span>
+                </div>
+                <p>Every panel repeated the same rounded white card topped by five boxed controls (<span class="code-inline">LIVE · PIN · COMPACT · #01 · ?</span>), truncating titles (<span class="code-inline">BREAKDOWN · K...</span>) and flattening hierarchy.</p>
+              </article>
+
+              <article class="diag-item">
+                <div class="diag-top">
+                  <h4>3. Uppercase monospace everywhere</h4>
+                  <span class="rule-badge warn">Violates R15</span>
+                </div>
+                <p>Nav tabs, domain pills, card headers, status rails, and micro-labels all shouted in uppercase mono instead of calm Helvetica Neue reading type with sparse mono legends.</p>
+              </article>
+
+              <article class="diag-item">
+                <div class="diag-top">
+                  <h4>4. No coloured anodised silhouettes</h4>
+                  <span class="rule-badge warn">Violates L6</span>
+                </div>
+                <p>Every module wore the identical thin grey border and pale plate. Without distinct anodised bodies (navy, ochre, orange, graphite, aluminium), no widget could be recognised across the room.</p>
+              </article>
+
+              <article class="diag-item">
+                <div class="diag-top">
+                  <h4>5. No round physical instruments</h4>
+                  <span class="rule-badge warn">All Rectangles</span>
+                </div>
+                <p>Boxes inside boxes everywhere — no circular Orbit Clock, no brass Rotary Date dial, no full-round capsule pill (<span class="code-inline">W1</span>), no circular push-to-talk actuator or rotary encoder.</p>
+              </article>
+
+              <article class="diag-item">
+                <div class="diag-top">
+                  <h4>6. No mechanical detents or playful physics</h4>
+                  <span class="rule-badge warn">Passive Controls</span>
+                </div>
+                <p>Kanban cards popped an obscuring black <span class="code-inline">MOVE ▾</span> menu; sliders lacked tactile snap; ratings were tiny 12 px boxes; zero Token Jar gravity physics or oscilloscope pulse.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Owner Rules Legend Strip -->
+        <div class="sub rules-strip" aria-label="Owner Rules R10 through R15 and PANEL Laws L1 through L12">
+          <div class="plate rule-cell">
+            <strong>R10 · No Touching Legends</strong>
+            <p>Legends sit clear of knob wells and caps with dedicated vertical gap (e.g. 14.4 px vs 0.9 px overlap).</p>
+          </div>
+          <div class="plate rule-cell">
+            <strong>R11 · Zero Dot Grids</strong>
+            <p>Plain calm <span class="code-inline">#e5e6e7</span> bench and machined horizontal line-slot grilles — never dot-grid backgrounds.</p>
+          </div>
+          <div class="plate rule-cell">
+            <strong>R12 · Round Toggles</strong>
+            <p>True circular toggle knobs in pill tracks and round radio/checkbox wells — zero square checkboxes.</p>
+          </div>
+          <div class="plate rule-cell">
+            <strong>R13 · Flat by Default</strong>
+            <p>Crisp flat depth first (<span class="code-inline">FLAT</span>), with <span class="code-inline">LAYER</span> and <span class="code-inline">MACH</span> selectable. Press = ring/shadow swap, no jump.</p>
+          </div>
+          <div class="plate rule-cell">
+            <strong>R14 · One Corner Formula</strong>
+            <p>Outer body radius scales from its short side; every nested frame computes concentric <span class="code-inline">max(2, R − inset)</span>.</p>
+          </div>
+          <div class="plate rule-cell">
+            <strong>R15 · Clean Reading Type</strong>
+            <p>Helvetica Neue for headings, prose, and generous 40 px values; sparse mono for legends, hashes, and units only.</p>
+          </div>
+          <div class="plate rule-cell">
+            <strong>L1–L12 · PANEL Craft Laws</strong>
+            <p>Honest substrate seams, 5 anodised housing roles, scarce signal orange, deterministic feedback, sound off by default.</p>
+          </div>
+        </div>
+
+        <div class="plate" data-fb="ref-audit-baseline" data-fb-label="01 · Baseline Declaration & Before Diagnosis"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ SECTION 02: SIDE-BY-SIDE VISUAL REFERENCE BOARD ═════════ -->
+    <section id="reference-board" class="col" aria-labelledby="sec-refboard-title">
+      <div class="chassis" data-r="12">
+        <div class="grid sec-band" data-nest>
+          <div class="plate sec-mark" aria-hidden="true">02</div>
+          <div class="plate sec-head">
+            <h2 id="sec-refboard-title">Side-by-Side Visual Reference Board</h2>
+            <p>
+              Seventeen live-captured screenshots placing our Issue #44 <strong>Before</strong> baseline directly beside every operated
+              <span class="code-inline">foldkit-teenage-wasteland</span> prototype from Brief Section 01. Click any screenshot to inspect full-resolution.
+            </p>
+          </div>
+          <div class="plate sec-aside">
+            <span class="rule-badge dark">2 Before Captures</span>
+            <span class="rule-badge ochre">15 Wasteland References</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLATE P1 -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p1-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P1</span>
+              <h3 class="plate-title" id="plate-p1-title">Workbench Uniformity vs. Recognisable Physical Objects</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge warn">R11 Dot-Grid Violation</span>
+              <span class="rule-badge navy">R14 Concentric Bodies</span>
+              <span class="rule-badge ochre">L1–L4, L6–L7 Silhouettes</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col before-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm dark" aria-hidden="true"></span>Before · Issue #44 Baseline (c0a300b)</span>
+                <span class="legend">before-workbench.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/before-workbench.png" data-lightbox-title="Before Baseline · Surround Workbench (c0a300b)" data-lightbox-caption="Dark dot-grid perimeter (violates R11), four nearly identical rectangular cards, bloated 5-button headers truncating 'BREAKDOWN · K...', black MOVE dropdown obscuring task rows, and uppercase monospace everywhere (violates R15).">
+                  <img src="img/before-workbench.png" alt="Before baseline workbench showing dark dot-grid background, uniform white cards with 5-button headers, and overlapping black Move dropdown menu">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>design-system/index.html?view=workbench</span>
+                    <span>Violates R11 · R15 · L6</span>
+                  </div>
+                  <p>
+                    Every side widget shares the identical white rectangle and five-pill header (<span class="code-inline">FIXED · UNPIN · EXPAND · #02 · ?</span>).
+                    The dark dotted field visually competes with content, <span class="code-inline">BREAKDOWN · K...</span> truncates, and moving a task drops an obscuring black menu over neighbouring rows.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · 12-widgets-bold.html (Operated Live)</span>
+                <span class="legend">ref-12-widgets-top / bot.png</span>
+              </div>
+              <div class="shot-stack">
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-12-widgets-top.png" data-lightbox-title="Reference · 12-widgets-bold.html (Top Row)" data-lightbox-caption="Orbit Clock (circular aluminium), Thinking v2 (oscilloscope + rotary temp knob + THINK cap), Talkie (signal-orange housing), and Operator (navy housing + pixel face). Immediate silhouette recognition across the bench (L1–L4, L6).">
+                    <img src="img/ref-12-widgets-top.png" alt="12-widgets-bold top row showing circular Orbit Clock, Thinking v2 screen, orange Talkie handheld, and navy Operator companion">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>12-widgets-bold.html · Orbit, Thinking v2, Talkie, Operator</span>
+                      <span>L1–L4 · L6 · R15</span>
+                    </div>
+                    <p>
+                      Four unmistakable object silhouettes on a bright bench: round aluminium Orbit Clock, dark-glass Thinking monitor with orange rotary Temp knob, signal-orange Talkie transceiver, and navy Operator — framed by clean Helvetica display type (<span class="code-inline">Louder bodies, deeper toys.</span>).
+                    </p>
+                  </figcaption>
+                </figure>
+
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-12-widgets-bot.png" data-lightbox-title="Reference · 12-widgets-bold.html (Bottom Row)" data-lightbox-caption="Year Painter (365-dot paintable strip), Rotary Date Dial (brass rim + spring return), Token Jar (gravity-settled beads + budget knob), Mood Mixer (4 vertical faders + live field), Agent Garage, and Wind Reel.">
+                    <img src="img/ref-12-widgets-bot.png" alt="12-widgets-bold bottom row showing Year Painter, brass Rotary Date dial, Token Jar with falling beads, Mood Mixer vertical faders, Agent Garage, and Wind Reel" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>12-widgets-bold.html · Year Painter, Rotary Date, Token Jar, Mood Mixer, Agent Garage, Wind Reel</span>
+                      <span>L2 · L6 · L7</span>
+                    </div>
+                    <p>
+                      Direct source grammar for our six Blackboard instruments: vertical 4-fader Mood Mixer (Decision Mixer), gravity-bead Token Jar (Context Meter), compact Agent Garage (Task Register), and brass-rimmed circular Rotary Date proving round instruments earn instant delight.
+                    </p>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-01" data-fb-label="P1 · Workbench Uniformity vs. 12-widgets-bold Silhouettes"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P2 -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p2-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P2</span>
+              <h3 class="plate-title" id="plate-p2-title">Primitive Sheet vs. Flat 16-Pad Grids &amp; Precision Lab Craft</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge navy">R12 Round Toggles</span>
+              <span class="rule-badge navy">R13 Flat Default</span>
+              <span class="rule-badge navy">R14 Concentric</span>
+              <span class="rule-badge ochre">R15 · L1–L6</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col before-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm dark" aria-hidden="true"></span>Before · Primitive Sheet (c0a300b)</span>
+                <span class="legend">before-primitives.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/before-primitives.png" data-lightbox-title="Before Baseline · Primitive Sheet (c0a300b)" data-lightbox-caption="Detached horizontal slider, tiny 12 px rating checkboxes, boxy cards floating on dark dot-grid void (R11), and uppercase mono captions throughout (R15).">
+                  <img src="img/before-primitives.png" alt="Before baseline primitive sheet on dark dot-grid background with horizontal slider, small rating squares, and token swatches" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>design-system/index.html?view=primitives</span>
+                    <span>Violates R11 · R13 · R15</span>
+                  </div>
+                  <p>
+                    Strong underlying OKLCH contrast and CVD hatches (which we preserve in Q6), but visually wrapped in isolated white specimen boxes over a dark dotted field. The recessed horizontal fader and 5-segment boxes lack physical proportion, seam alignment, and tactile unity.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · 35-options Pads &amp; 08-craft Precision Lab</span>
+                <span class="legend">ref-35-pads / ref-08-craft.png</span>
+              </div>
+              <div class="shot-stack">
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-35-pads.png" data-lightbox-title="Reference · 35-options/components.html (B1 & B2 Flat 16-Pad Grids)" data-lightbox-caption="Calm #e5e6e7 bench (R11), round Sound toggle (R12), FLAT depth selected by default (R13), integer hairline seams, and centred flat circular discs (B2) without fake 3D shadows.">
+                    <img src="img/ref-35-pads.png" alt="35-options components page showing calm light bench, top navigation bar, round sound toggle, flat depth mode, and B1/B2 16-pad circular grids" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>35-options/components.html · B1 &amp; B2 Pads</span>
+                      <span>R11 · R12 · R13 · R14</span>
+                    </div>
+                    <p>
+                      Gold-standard review bench architecture: plain <span class="code-inline">#e5e6e7</span> surroundings, crisp substrate seam grid, round <span class="code-inline">0/1</span> Sound switch (<strong>R12</strong>), <strong>FLAT</strong> default depth (<strong>R13</strong>), and B1/B2 16-pad grids proving coloured circular discs look sharpest completely flat and centred.
+                    </p>
+                  </figcaption>
+                </figure>
+
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-08-craft.png" data-lightbox-title="Reference · 08-craft.html (Precision Lab Craft Reference)" data-lightbox-caption="27-part directory table on crisp substrate seams, bold Helvetica Neue '21 Slider' specimen head, dot-matrix Operator lamp, round Sound toggle, and FLAT / LAYER / MACH depth switch.">
+                    <img src="img/ref-08-craft.png" alt="08-craft Precision Lab interface showing 27-part indexed directory grid, orange dot-matrix header, and NO. 21 Slider showcase" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>08-craft.html · Precision Lab Material Grammar</span>
+                      <span>L1 · L3 · L5 · R15</span>
+                    </div>
+                    <p>
+                      Demonstrates hairline substrate-grid discipline across 27 numbered parts, bold sans display numerals (<span class="code-inline">NO. 21 Slider</span>), recessed dark dot-matrix readout, and physical depth modes without a single drop of decorative glassmorphism.
+                    </p>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-02" data-fb-label="P2 · Primitive Sheet vs. 35-options Flat Pads & 08-craft"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P3 -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p3-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P3</span>
+              <h3 class="plate-title" id="plate-p3-title">Token Physics, Legend Clearance (R10) &amp; Concentric Geometry (R14)</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge navy">R10 14.4 px Gap</span>
+              <span class="rule-badge navy">R12 Round Toggle</span>
+              <span class="rule-badge navy">R14 Concentric Formula</span>
+              <span class="rule-badge ochre">L5 · L8</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · Token Jar J1 / J2 / J3</span>
+                <span class="legend">ref-35-token-jar.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-35-token-jar.png" data-lightbox-title="Reference · 35-options/widgets.html (Token Jar J1, J2, J3)" data-lightbox-caption="J2 fixes the 0.9 px legend collision from 12-widgets-bold with a clean 14.4 px gap below the rotary encoder well (R10), applies concentric 9→2→2 corners (R14), wears a bold signal-orange anodised body, and adopts 08-craft channel keys.">
+                  <img src="img/ref-35-token-jar.png" alt="35-options Token Jar variants J1, J2 orange anodised jar with gravity beads and channel keys, and J3 wide glass meter" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>35-options/widgets.html · Token Jar J1 / J2 / J3</span>
+                    <span>R10 · R14 · L6</span>
+                  </div>
+                  <p>
+                    <strong>J2</strong> is the direct blueprint for Blackboard's <em>Context Meter &amp; Project Memory</em>: anodised orange body, gravity-settled token beads beneath a dashed budget line, clean <span class="code-inline">14.4 px</span> clearance below the encoder well fixing J1's <span class="code-inline">0.9 px</span> overlap (<strong>R10</strong>), concentric <span class="code-inline">9 → 2 → 2</span> corners (<strong>R14</strong>), and flat channel keys with circular cap-in-well indicators.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm navy" aria-hidden="true"></span>Reference · World Clocks W1 Capsule &amp; W2 3-Bay</span>
+                <span class="legend">ref-35-world-clocks.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-35-world-clocks.png" data-lightbox-title="Reference · 35-options/widgets.html (World Clocks W1 Capsule & W2 3-Bay)" data-lightbox-caption="W1 nests a 48 px full-round capsule pill concentrically around full-round end plates (R14), while W2 demonstrates a crisp dark-framed 3-bay bar. Both sit on a plain #e5e6e7 bench (R11) with R12 round toggles and clean Helvetica headers (R15).">
+                  <img src="img/ref-35-world-clocks.png" alt="35-options World Clocks showing W1 full-round capsule pill clock bar and W2 dark-framed 3-bay rectangular clock bar" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>35-options/widgets.html · World Clocks W1 &amp; W2</span>
+                    <span>R10 · R11 · R12 · R14</span>
+                  </div>
+                  <p>
+                    Proves how much calm authority comes from strict geometry: <strong>W1</strong> wraps a full-round <span class="code-inline">48 px</span> capsule concentrically around end dials (<strong>R14</strong>), while <strong>W2</strong> shows a taut 3-bay graphite-framed instrument strip — ideal inspiration for compact pinned status &amp; project memory strips.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-03" data-fb-label="P3 · Token Jar R10/R14 Fixes & World Clocks W1/W2"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P4 -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p4-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P4</span>
+              <h3 class="plate-title" id="plate-p4-title">Line-Slot Transceiver (R11), Clean Metrics (R15), Dark-Glass Gantt &amp; Light Modular Chassis</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge navy">R11 Line Grille</span>
+              <span class="rule-badge navy">R15 40 px Sans Metrics</span>
+              <span class="rule-badge ochre">L3 · L5 · L9</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · Q4 Metrics, Q5 Talkie &amp; Q6 Gantt</span>
+                <span class="legend">ref-35-talkie-gantt.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-35-talkie-gantt.png" data-lightbox-title="Reference · 35-options/widgets.html (Q4 Metrics, Q5 Talkie, Q6 Gantt)" data-lightbox-caption="Q4 removes decorative mono index prefixes and restores 40 px Helvetica figures (R15). Q5 replaces Talkie's dotted speaker grille with machined horizontal line slots (R11) above an HD oscilloscope wave. Q6 puts the project schedule inside recessed dark glass with an explicit orange deadline rule.">
+                  <img src="img/ref-35-talkie-gantt.png" alt="35-options quality pass showing Q4 clean 40px metrics strip, Q5 ochre Talkie with line-slot grille and HD waveform, and Q6 dark-glass Timeline Gantt" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>35-options/widgets.html · Q4 Metrics · Q5 Talkie · Q6 Gantt</span>
+                    <span>R11 · R14 · R15</span>
+                  </div>
+                  <p>
+                    Three surgical upgrades adopted verbatim into Mission 06: <strong>Q4</strong> drops mono index prefixes and restores 40 px Helvetica metrics (<strong>R15</strong>); <strong>Q5</strong> replaces dotted speaker holes with machined horizontal line slots (<strong>R11</strong>) plus an HD wave; <strong>Q6</strong> renders the Timeline Sequencer inside dark glass with a laser deadline line and clear slack readout.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm navy" aria-hidden="true"></span>Reference · 11-blackboard.html Modular Chassis</span>
+                <span class="legend">ref-11-blackboard.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-11-blackboard.png" data-lightbox-title="Reference · 11-blackboard.html (Modular Workstation Chassis)" data-lightbox-caption="Full Blackboard workspace inside a brushed aluminium outer chassis on a light bench: crisp hairline substrate seams, Operator face lamp, 7-segment MODULES/VERSION readouts, OLED ticker, and FLAT / LAYER / MACH depth switcher.">
+                  <img src="img/ref-11-blackboard.png" alt="11-blackboard Modular Workstation chassis on light background with hairline grid seams, OLED ticker, Operator face display, and 7-segment module counters" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>11-blackboard.html · Modular Workstation Chassis</span>
+                    <span>L1 · L3 · L5 · R13</span>
+                  </div>
+                  <p>
+                    Proves a complete multi-pane Blackboard workspace does not need a dark dotted backdrop to feel technical. Brushed aluminium framing, crisp <span class="code-inline">1 px</span> substrate seams, 7-segment counters, and recessed OLED tickers carry full hardware craft on a light bench (replacing the legacy bottom-right dot grille with R11 line slots).
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-04" data-fb-label="P4 · Q4–Q6 Quality Pass & 11-blackboard Light Chassis"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P5 -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p5-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P5</span>
+              <h3 class="plate-title" id="plate-p5-title">Surround Composition Discipline: Before (c0a300b) vs. HERMES Surround 17</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge warn">Before: 5-Button Headers</span>
+              <span class="rule-badge navy">HERMES: Quiet Perimeter</span>
+              <span class="rule-badge ochre">R15 · L2 · L10–L12</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col before-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm dark" aria-hidden="true"></span>Before · Chrome Density Comparison (c0a300b)</span>
+                <span class="legend">before-workbench.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/before-workbench.png" data-lightbox-title="Before Baseline · Chrome Density vs. HERMES Surround 17" data-lightbox-caption="Compare header density directly against HERMES 17 on the right: every side card here spends 20–25% of its height on 5 boxed buttons, while the centre composer crowds 5 suggestion pills plus an uppercase mono context pill.">
+                  <img src="img/before-workbench.png" alt="Before baseline Surround workbench shown side by side with HERMES 17 to contrast header bloat and visual noise" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>Before c0a300b · Perimeter &amp; Composer Chrome</span>
+                    <span>High Chrome-to-Data Ratio</span>
+                  </div>
+                  <p>
+                    Placed directly next to HERMES 17, the chrome excess is unmistakable: five boxed management pills on every card header, dense dark dot-grid borders, and an opaque <span class="code-inline">BOARD CONTEXT: SHARED</span> pill hiding what actually goes to the model.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · 17-hermes-surround.html Composition</span>
+                <span class="legend">ref-17-hermes.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-17-hermes.png" data-lightbox-title="Reference · 17-hermes-surround.html (HERMES Surround Composition)" data-lightbox-caption="Bright paper reading column with crisp Helvetica hierarchy and compact source chips (D03–E06), flanked by six single-line-header perimeter instruments: isometric project card, deliverable ledger, decisions, mini Gantt, 4x4 risk matrix, and open actions.">
+                  <img src="img/ref-17-hermes.png" alt="17-hermes-surround composition showing calm bright paper centre conversation flanked by six restrained perimeter modules including mini Gantt and 4x4 risk matrix" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>17-hermes-surround.html · Quiet 3-Zone Surround</span>
+                    <span>R15 · L2 · L8 · L12</span>
+                  </div>
+                  <p>
+                    Masterclass in editorial calm: bright paper centre with generous Helvetica prose and compact source tokens (<span class="code-inline">D03 · E04 · E05</span>); every perimeter instrument carries ONE sparse header line + ONE count/expand glyph — zero button bars — while packing real micro-instruments (4×4 risk matrix, mini Gantt with deadline line, deliverable rail).
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-05" data-fb-label="P5 · Surround Composition: Before c0a300b vs. HERMES 17"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P6: Component Construction (04-assembly & 05-assembly-craft) -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p6-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P6</span>
+              <h3 class="plate-title" id="plate-p6-title">Component Construction &amp; 5-Level Z-Stack: 04 Assembly &amp; 05 Craft</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge navy">L1 Substrate Outward</span>
+              <span class="rule-badge navy">Z-2 to Z+2 Stack</span>
+              <span class="rule-badge ochre">R10 Corner Legends</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · 04-assembly.html (Operated Live)</span>
+                <span class="legend">ref-04-assembly.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-04-assembly.png" data-lightbox-title="Reference · 04-assembly.html (Substrate-Outward Assembly)" data-lightbox-caption="Four color-coded rotary encoders (navy DEPTH, ochre PACE, grey SCOPE, orange MIX) filling square carrier tiles with corner legends and matching bars inside recessed dark TERMINAL / 01 glass.">
+                  <img src="img/ref-04-assembly.png" alt="04-assembly showing brushed aluminium chassis, 4 color-coded rotary encoders with radial ticks, and recessed dark terminal with live bars" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>04-assembly.html · DEPTH 86 · $ test ok</span>
+                    <span>L1 · L3 · L5 · R10</span>
+                  </div>
+                  <p>
+                    Source blueprint for our rotary encoder tiles and Scenario Controller: corner-aligned printed legends (<span class="code-inline">DEPTH · 86</span>) clear of the radial tick ring, paired with thin colour-matched bars inside recessed dark glass.
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm navy" aria-hidden="true"></span>Reference · 05-assembly-craft.html &amp; Parts Anatomy</span>
+                <span class="legend">ref-05-assembly-craft / craft-200.png</span>
+              </div>
+              <div class="shot-stack">
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-05-craft-200.png" data-lightbox-title="Reference · 05-assembly-craft.html (Parts Sheet & Z-Stack Cross-Section)" data-lightbox-caption="Parts Sheet with EXPOSE ANATOMY enabled showing static cap + rotating face encoders, 24-segment circular gauge, capsule keys, and the five-level cross-section (Z-2 substrate, Z-1 display, Z0 plate, Z+1 cap, Z+2 encoder).">
+                    <img src="img/ref-05-craft-200.png" alt="05-assembly-craft Parts Sheet and five-level Z-stack cross-section diagram with Expose Anatomy enabled" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>05-assembly-craft.html · Parts Sheet &amp; Cross-Section</span>
+                      <span>L2 · L7 · 5-Level Z-Stack</span>
+                    </div>
+                    <p>
+                      Codifies the single-top-light vertical stack (<span class="code-inline">Z-2 seam</span> → <span class="code-inline">Z-1 glass</span> → <span class="code-inline">Z0 plate</span> → <span class="code-inline">Z+1 cap</span> → <span class="code-inline">Z+2 encoder</span>) and static-cap / rotating-face encoder physics (<strong>L7</strong>).
+                    </p>
+                  </figcaption>
+                </figure>
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-05-assembly-craft.png" data-lightbox-title="Reference · 05-assembly-craft.html (Machined Depth & Calibration Sliders)" data-lightbox-caption="Live SEAM (3px), LIFT (2.4), and PLATE (236) calibration sliders with MACHINED depth and TECHNICAL typography active.">
+                    <img src="img/ref-05-assembly-craft.png" alt="05-assembly-craft main view with Machined depth and Seam, Lift, Plate calibration sliders" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>05-assembly-craft.html · Machined Depth Calibration</span>
+                      <span>R13 Depth Dials</span>
+                    </div>
+                    <p>
+                      Demonstrates how live depth dials transform the exact same substrate geometry from Flat to Machined via 1px top highlights and contact shadows.
+                    </p>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-06" data-fb-label="P6 · 04-assembly & 05-assembly-craft Parts Anatomy"></div>
+        </div>
+      </article>
+
+      <!-- PLATE P7: Playground, Library Dual-Skin & Original Surround 16 -->
+      <article class="chassis" data-r="12" aria-labelledby="plate-p7-title">
+        <div class="grid" data-nest>
+          <div class="plate plate-card-head">
+            <div class="plate-id-wrap">
+              <span class="plate-badge">P7</span>
+              <h3 class="plate-title" id="plate-p7-title">Tactile Playground (07), Dual-Skin Library (34) &amp; Surround 16 Lineage</h3>
+            </div>
+            <div class="plate-rules">
+              <span class="rule-badge navy">L10 Play + Sound</span>
+              <span class="rule-badge ochre">R8 Clean Where Clean</span>
+              <span class="rule-badge dark">16-Surround Immutable</span>
+            </div>
+          </div>
+
+          <div class="sub compare-grid">
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm hot" aria-hidden="true"></span>Reference · 07-playground &amp; 34-library-instrument</span>
+                <span class="legend">ref-07-playground / ref-34-library.png</span>
+              </div>
+              <div class="shot-stack">
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-07-playground.png" data-lightbox-title="Reference · 07-playground.html (16-Pad Grid & Operator Lamp)" data-lightbox-caption="Operated 07-playground with SOUND enabled, MACH depth active, orange dot-matrix Operator lamp (:D 11 1047H), and 4x4 round-in-square pad grid.">
+                    <img src="img/ref-07-playground.png" alt="07-playground showing giant NO. 02 Button header, dot-matrix Operator lamp, round Sound toggle, and 4x4 pad grid" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>07-playground.html · Operator LED &amp; 16-Pad Matrix</span>
+                      <span>L10 · R12 · R15</span>
+                    </div>
+                    <p>
+                      Confirms disciplined scale contrast (giant <span class="code-inline">02</span> numeral over crisp 4×4 round pads) and optional tactile sound feedback. (Note: we strip its legacy micro-dot field per Round-2 <strong>R11</strong>.)
+                    </p>
+                  </figcaption>
+                </figure>
+
+                <figure class="shot-figure">
+                  <button type="button" class="shot-frame" data-lightbox-src="img/ref-34-library.png" data-lightbox-title="Reference · 34-library-instrument.html (Intentional vs Clean Paper)" data-lightbox-caption="Side-by-side Intentional instrument table (segmented ALL/FAILING rocker + 7-segment ROWS 2 LCD) directly above Clean Paper reading mode.">
+                    <img src="img/ref-34-library.png" alt="34-library-instrument showing Intentional table with 7-segment ROWS counter stacked above Clean Paper table" loading="lazy">
+                    <span class="shot-zoom-hint">Inspect</span>
+                  </button>
+                  <figcaption class="shot-caption">
+                    <div class="shot-caption-meta">
+                      <span>34-library-instrument.html · Dual-Skin Table Audit</span>
+                      <span>R8 · R15 · Seg7 Counters</span>
+                    </div>
+                    <p>
+                      Establishes <strong>R8 (Clean where clean)</strong>: dense tabular reading stays crisp paper-clean while live counts wear a compact 7-segment LCD badge.
+                    </p>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="plate compare-col">
+              <div class="col-header">
+                <span class="col-role"><span class="pip sm navy" aria-hidden="true"></span>Reference · 16-blackboard-surround.html (Original Anchor)</span>
+                <span class="legend">ref-16-surround.png</span>
+              </div>
+              <figure class="shot-figure">
+                <button type="button" class="shot-frame" data-lightbox-src="img/ref-16-surround.png" data-lightbox-title="Reference · 16-blackboard-surround.html (Original Conversation Anchor)" data-lightbox-caption="Calm wide-margined white conversation card with READY dot-matrix badge, 2 ON BOARD readout, inline COMPARISON pointer pill, and single compact top stage bar — zero double-deck chrome above the fold.">
+                  <img src="img/ref-16-surround.png" alt="16-blackboard-surround showing calm central paper conversation card with READY badge, bulleted platform shortlist, and inline COMPARISON pill" loading="lazy">
+                  <span class="shot-zoom-hint">Inspect</span>
+                </button>
+                <figcaption class="shot-caption">
+                  <div class="shot-caption-meta">
+                    <span>16-blackboard-surround.html · Central Paper Anchor</span>
+                    <span>Immutable Ref · Quiet Top Bar</span>
+                  </div>
+                  <p>
+                    Directly shaped our Iteration 2 Mode C slimming: notice how <span class="code-inline">16-blackboard-surround</span> spends minimal vertical chrome above the fold so the calm white paper conversation and flanking instruments own the screen immediately. We keep its warm-paper reading anchor and swap its dark dot-grid backdrop for Round-2's plain <span class="code-inline">#e5e6e7</span> bench (<strong>R11</strong>).
+                  </p>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="plate" data-fb="ref-audit-plate-07" data-fb-label="P7 · 07-playground, 34-library & 16-blackboard-surround Lineage"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ═════════ SECTION 03: 7-QUESTION WIDGET AUDIT TABLE (Brief Section 04) ═════════ -->
+    <section id="widget-audit" class="chassis" data-r="12" aria-labelledby="sec-audit-title">
+      <div class="grid" data-nest>
+        <div class="sub sec-band">
+          <div class="plate sec-mark" aria-hidden="true">03</div>
+          <div class="plate sec-head">
+            <h2 id="sec-audit-title">7-Question Widget Audit (Brief Section 04)</h2>
+            <p>
+              Every core Blackboard widget re-examined from first principles before sketching Directions A/B/C: human purpose, physical recognisability, tactile interaction, Wasteland lineage, generic-before failures, preserved contracts, and one signature gesture.
+            </p>
+          </div>
+          <div class="plate sec-aside">
+            <span class="rule-badge navy">6 Core Instruments</span>
+            <span class="rule-badge ochre">7 Audit Questions</span>
+          </div>
+        </div>
+
+        <div class="plate audit-toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter audited instruments">
+            <button type="button" class="audit-filter" data-filter="all" aria-pressed="true">All 6 Instruments</button>
+            <button type="button" class="audit-filter" data-filter="mixer" aria-pressed="false"><span class="swatch" style="background:var(--navy)"></span>Decision Mixer</button>
+            <button type="button" class="audit-filter" data-filter="evidence" aria-pressed="false"><span class="swatch" style="background:var(--ochre)"></span>Evidence Inspector</button>
+            <button type="button" class="audit-filter" data-filter="timeline" aria-pressed="false"><span class="swatch" style="background:var(--body-data)"></span>Timeline Sequencer</button>
+            <button type="button" class="audit-filter" data-filter="tasks" aria-pressed="false"><span class="swatch" style="background:var(--alu-lo)"></span>Task Register</button>
+            <button type="button" class="audit-filter" data-filter="comms" aria-pressed="false"><span class="swatch" style="background:var(--body-media)"></span>Comm Receiver</button>
+            <button type="button" class="audit-filter" data-filter="context" aria-pressed="false"><span class="swatch" style="background:var(--orange)"></span>Context Meter</button>
+          </div>
+
+          <div class="row" style="gap:8px;">
+            <span class="legend">Layout</span>
+            <div class="slot" id="audit-view-slot" style="width:146px;height:28px;" role="tablist" aria-label="Audit layout mode">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-val="table" aria-selected="true">Matrix</button>
+              <button type="button" role="tab" data-val="cards" aria-selected="false">Cards</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate audit-wrap" id="audit-wrap" data-view="table">
+          <!-- MATRIX VIEW -->
+          <div class="table-scroll" tabindex="0" aria-label="7-Question Widget Audit Matrix">
+            <table class="audit-table">
+              <colgroup>
+                <col class="col-widget">
+                <col class="col-q">
+                <col class="col-q">
+                <col class="col-q">
+                <col class="col-q">
+                <col class="col-q">
+                <col class="col-q">
+                <col class="col-sig">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Instrument<strong>Before → Target</strong></th>
+                  <th scope="col">Q1<strong>Human purpose</strong></th>
+                  <th scope="col">Q2<strong>What makes it recognisable</strong></th>
+                  <th scope="col">Q3<strong>Physical interaction expressing purpose</strong></th>
+                  <th scope="col">Q4<strong>Closest original Wasteland reference</strong></th>
+                  <th scope="col">Q5<strong>What made the previous version feel generic</strong></th>
+                  <th scope="col">Q6<strong>What to preserve (contracts, math, governance)</strong></th>
+                  <th scope="col">Q7<strong>New signature gesture</strong></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-widget="mixer">
+                  <th scope="row" class="widget-id-cell">
+                    <span class="widget-before">Comparison →</span>
+                    <span class="widget-name"><span class="swatch" style="background:var(--navy)"></span>Decision Mixer</span>
+                    <span class="widget-body-tag">Anodised Navy · Console</span>
+                  </th>
+                  <td>Weigh competing options across shared criteria, test “what if Teaching mattered 3×?”, and verify instantly whether a preference shift flips the winner.</td>
+                  <td>Vertical 4-channel mixing console silhouette in anodised navy paired with a recessed dark-glass leaderboard and skewed 7-segment score readouts.</td>
+                  <td>Pulling vertical calibrated fader caps (<span class="code-inline">×0.5–×3.0</span>) through notched detents while watching ranked option rows glide into their new order.</td>
+                  <td><span class="code-inline">12-widgets-bold</span> <strong>Mood Mixer</strong> (vertical 4-fader rack + live visual field) &amp; <span class="code-inline">08-craft</span> <strong>No. 21 Slider</strong>.</td>
+                  <td>Four flat horizontal range sliders stacked inside a plain white card topped by 5 boxed pills (<span class="code-inline">LIVE · PIN · COMPACT · #01 · ?</span>) and tiny 12 px rating boxes.</td>
+                  <td>Deterministic host-side weighted scoring, commit-on-release ARIA <span class="code-inline">slider</span> &amp; <span class="code-inline">radiogroup</span> keyboard contracts, stable <span class="code-inline">option_id</span> identity across views, and zero-baseline bar lint.</td>
+                  <td class="sig-cell"><span class="sig-name">Detented Fader Throw + Flip-Click</span>Sliding a vertical fader past a tipping point snaps through <span class="code-inline">×1 / ×2 / ×3</span> detents, physically re-slots the leader badge with an optional soft tick, and stages a removable weight-change chip.</td>
+                </tr>
+
+                <tr data-widget="evidence">
+                  <th scope="row" class="widget-id-cell">
+                    <span class="widget-before">Evidence →</span>
+                    <span class="widget-name"><span class="swatch" style="background:var(--ochre)"></span>Evidence Inspector</span>
+                    <span class="widget-body-tag">Anodised Ochre · Loupe</span>
+                  </th>
+                  <td>Interrogate what supports or contradicts a claim, isolate disputed figures (e.g. 6 vs. 14 weeks migration), and inspect provenance &amp; omissions before trusting a verdict.</td>
+                  <td>Two-bay inspection loupe in warm ochre housing with a recessed conflict scope, bold 40 px Helvetica delta numerals (R15), and paired colour + glyph source pills (<span class="code-inline">D03 · E05</span>).</td>
+                  <td>Rocking between competing claims on a mechanical lens selector to bring each source's date, citation, and explicit omission into crisp side-by-side focus.</td>
+                  <td><span class="code-inline">17-hermes-surround</span> <strong>Risiken 4×4 Matrix &amp; Source Chips</strong> + <span class="code-inline">35-options</span> <strong>Q4 Metrics</strong> (40 px Helvetica sans index noise) + <span class="code-inline">08-craft</span> channel keys.</td>
+                  <td>Indistinguishable grey-bordered list card with weak separation between verified evidence, disputed numbers, and unverified model prose; noisy header buttons.</td>
+                  <td>Strict boundary between verified facts, disputed claims, and illustrative assumptions; mandatory frame explanations (<span class="code-inline">why</span>, <span class="code-inline">sourceTurn</span>, <span class="code-inline">omitted</span>); CVD-safe colour + text/shape pairing; local-only selection until shared.</td>
+                  <td class="sig-cell"><span class="sig-name">Loupe Split-Shutter Inspect</span>Tapping or pressing <span class="code-inline">Space</span> on a disputed pair opens a physical split-shutter view displaying both citations side by side, isolating the exact delta (<span class="code-inline">+8 wks</span>) and pinning the conflict to the next turn in one tap.</td>
+                </tr>
+
+                <tr data-widget="timeline">
+                  <th scope="row" class="widget-id-cell">
+                    <span class="widget-before">Timeline →</span>
+                    <span class="widget-name"><span class="swatch" style="background:var(--body-data)"></span>Timeline Sequencer</span>
+                    <span class="widget-body-tag">Graphite · Dark Glass</span>
+                  </th>
+                  <td>Map milestones against one hard calendar deadline (e.g. <span class="code-inline">14 Sep 2027</span>), feel the real margin consequence of a slip, and test parallel recovery overlaps.</td>
+                  <td>Dark-glass step-sequencer chamber in graphite framing with crisp vertical week rails, a signal-orange deadline laser line, anodised duration bars, and an unmistakable slack/overrun readout.</td>
+                  <td>Grabbing a milestone bar by its tactile knurled handle and sliding along weekly grid detents while watching downstream blocks shift and the deadline lamp flip from navy to signal orange on overrun.</td>
+                  <td><span class="code-inline">35-options/widgets</span> <strong>Q6 Dark-Glass Gantt</strong> + <span class="code-inline">12-widgets-bold</span> <strong>Year Painter &amp; Orbit Clock</strong> + <span class="code-inline">17-hermes</span> <strong>Terminplan</strong>.</td>
+                  <td>Static chart appearance inside a generic white card; tiny unreadable labels and faint connectors in earlier Turn 4 maps; zero physical drag handle or weekly mechanical snap.</td>
+                  <td>One canonical calendar deadline with host-computed launch dates and exact day margins (<span class="code-inline">15d early</span> / <span class="code-inline">13d late</span>), independent accept/undo for provisional overlaps, keyboard <span class="code-inline">Alt+Arrow</span> nudging, and non-destructive scenario branching.</td>
+                  <td class="sig-cell"><span class="sig-name">Snapping Block Slide + Parallel Patch</span>Dragging the pilot snaps week-by-week with subtle tick feedback; flicking a round <strong>R12</strong> toggle for <em>Parallel Training (−3 wks)</em> visibly slides the overlapping track into alignment and clears the orange overrun lamp.</td>
+                </tr>
+
+                <tr data-widget="tasks">
+                  <th scope="row" class="widget-id-cell">
+                    <span class="widget-before">Tasks →</span>
+                    <span class="widget-name"><span class="swatch" style="background:var(--alu-lo)"></span>Task Register &amp; Routing Board</span>
+                    <span class="widget-body-tag">Brushed Alu · 16-Pad Rail</span>
+                  </th>
+                  <td>Convert an accepted decision into concrete owned actions, advance status (<span class="code-inline">To Do → Doing → Done</span>), and protect completed commitments if the team reconsiders another option.</td>
+                  <td>Compact hardware register chassis combining Agent Garage's live 7-segment active counter with B2's flat circular status discs on crisp integer hairline rows — zero floating dropdowns.</td>
+                  <td>Tapping a flush flat circular routing pad right on the task row (or sliding across machined column rails) to commit a status transition directly with immediate visual &amp; counter update.</td>
+                  <td><span class="code-inline">12-widgets-bold</span> <strong>Agent Garage</strong> (compact bay + live counter) &amp; <span class="code-inline">35-options/components</span> <strong>B1/B2 Flat 16-Pad Grid</strong> (R13) + <span class="code-inline">17-hermes</span> <strong>Pendenzen</strong>.</td>
+                  <td>Cramped Kanban card where clicking <span class="code-inline">MOVE ▾</span> popped a heavy black dropdown menu overlapping the task underneath (<span class="code-inline">before-workbench.png</span>), plus a 5-button header taller than a task row.</td>
+                  <td>Immutable task identity, status, origin turn, and completion timestamp across scenario switches (“reconsider Harbor” never mutates completed “Request Lumen sandbox”); keyboard <span class="code-inline">Alt+Arrow</span> routing; reload persistence; <span class="code-inline">fixed</span> pin veto.</td>
+                  <td class="sig-cell"><span class="sig-name">One-Tap Flat State Pad</span>Every task row carries a flush 3-disc flat state pad (<span class="code-inline">○ · ◐ · ●</span>, R13): one tap advances or re-routes the task cleanly with a mechanical click and flips the 7-segment active counter — zero obscuring menus.</td>
+                </tr>
+
+                <tr data-widget="comms">
+                  <th scope="row" class="widget-id-cell">
+                    <span class="widget-before">Conversation →</span>
+                    <span class="widget-name"><span class="swatch" style="background:var(--body-media)"></span>Communication Receiver</span>
+                    <span class="widget-body-tag">Paper + Ochre Transceiver</span>
+                  </th>
+                  <td>Think aloud in calm editorial prose while staying effortlessly coupled to surrounding instruments — asking “Why did that move?” without losing reading anchor.</td>
+                  <td>Bright <span class="code-inline">60–68ch</span> Helvetica Neue paper column docked to a physical <strong>Talkie / Receiver</strong> transceiver deck with an <strong>R11</strong> machined line-slot grille, HD oscilloscope wave, and circular orange push-to-ask actuator.</td>
+                  <td>Typing normally for open prose, or attaching board-edit chips and pressing/holding the circular transceiver key to direct a scoped question at an edited instrument.</td>
+                  <td><span class="code-inline">35-options/widgets</span> <strong>Q5 Talkie</strong> (R11 line-slot grille, HD wave, ochre shell) + <span class="code-inline">11-blackboard</span> OLED ticker + <span class="code-inline">17-hermes</span> calm white reading column.</td>
+                  <td>Standard rounded chat wrapper floating on a dark dotted void, crowded with 5 generic suggestion chips, uppercase mono <span class="code-inline">BOARD CONTEXT: SHARED</span> badge, and flat orange rectangle button.</td>
+                  <td>Steady centre measure that never shifts or drops scroll/focus when side panels join; plain-prose support for non-task turns; unforgeable host chrome (<span class="code-inline">LIVE PROVIDER</span> vs. <span class="code-inline">OFFLINE · REPLAY</span>); Stop cancellation; inline-to-board lift tokens.</td>
+                  <td class="sig-cell"><span class="sig-name">Push-to-Ask Transceiver + Lift Trail</span>Submitting with a staged board chip (or holding the circular receiver cap) pulses the live HD waveform beneath the R11 slot grille, then lifts newly proposed instruments onto the bench while leaving a compact provenance token in prose.</td>
+                </tr>
+
+                <tr data-widget="context">
+                  <th scope="row" class="widget-id-cell">
+                    <span class="widget-before">Context &amp; Memory →</span>
+                    <span class="widget-name"><span class="swatch" style="background:var(--orange)"></span>Context Meter &amp; Project Memory</span>
+                    <span class="widget-body-tag">Signal Orange · Token Jar</span>
+                  </th>
+                  <td>Inspect exactly what facts and edits will enter the next turn's prompt, feel context budget pressure, withhold sensitive items before sending, and recall accepted project decisions.</td>
+                  <td>Signal-orange anodised <strong>Token Jar</strong> housing gravity-settled token beads beneath a dashed budget line, paired with a rotary limit encoder (clear <strong>R10</strong> legend gap) and a compact accepted-records ledger.</td>
+                  <td>Watching weighted beads drop as items join next-turn context, turning the rotary budget encoder to cap scope, and flicking round <strong>R12</strong> switches to physically eject withheld items before Send.</td>
+                  <td><span class="code-inline">35-options/widgets</span> <strong>J2 Orange Token Jar</strong> (R10 clear gap, R14 <span class="code-inline">9→2→2</span> corners, channel keys) + <span class="code-inline">12-widgets-bold</span> Token Jar physics + <span class="code-inline">17-hermes</span> <strong>Entscheide</strong>.</td>
+                  <td>Collapsed into one opaque mono pill (<span class="code-inline">● BOARD CONTEXT: SHARED</span>) tucked in the composer corner — gave zero visibility into token volume, queued edits, or what was withheld vs. committed.</td>
+                  <td>Strict host-boundary redaction (withheld items never enter prompt summaries or suggested prompts), explicit split between <em>local selection</em>, <em>candidate context</em>, <em>proposed</em>, and <em>accepted immutable records</em>, plus <span class="code-inline">basisRevision</span> consent checks.</td>
+                  <td class="sig-cell"><span class="sig-name">Gravity Bead Drop &amp; Redaction Drain</span>Attaching a board edit drops weighted navy/ochre beads into the glass chamber; flicking an item's round <strong>R12</strong> toggle to <em>Withheld</em> visibly drains those beads out before Send — physical proof of host redaction.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- CARD VIEW (built from same 6 instruments for focused/mobile reading) -->
+          <div class="audit-cards" id="audit-cards" aria-label="7-Question Widget Audit Cards"></div>
+        </div>
+
+        <div class="plate" data-fb="ref-audit-widget-table" data-fb-label="03 · 7-Question Widget Audit Matrix (6 Instruments)"></div>
+      </div>
+    </section>
+
+    <!-- ═════════ FOOTER SEAM ═════════ -->
+    <footer class="chassis" data-r="12">
+      <div class="grid" data-nest>
+        <div class="plate ref-foot">
+          <span class="legend">Mission 06 · Baseline Audit &amp; Reference Board · feat/design-system-catalogue-44 (c0a300b) Preserved Intact</span>
+          <a class="btn navy sm" href="../directions/index.html"><span>Next · Directions A/B/C →</span></a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ═════════ FLAT LIGHTBOX (L12 Temporary Floating Chassis) ═════════ -->
+  <div class="lb-scrim" id="lb-scrim" role="dialog" aria-modal="true" aria-labelledby="lb-title" aria-hidden="true">
+    <div class="lb-chassis" data-r="12">
+      <div class="lb-grid" data-nest>
+        <div class="lb-head">
+          <div>
+            <span class="legend" id="lb-index">Image 1 / 11</span>
+            <h3 class="plate-title" id="lb-title" style="margin-top:2px;">Reference Capture</h3>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button type="button" class="btn sm" id="lb-prev" aria-label="Previous screenshot"><span>← Prev</span></button>
+            <button type="button" class="btn sm" id="lb-next" aria-label="Next screenshot"><span>Next →</span></button>
+            <button type="button" class="btn dark sm" id="lb-close" aria-label="Close inspection dialog"><span>Close · Esc</span></button>
+          </div>
+        </div>
+        <div class="lb-stage">
+          <img id="lb-img" src="" alt="">
+        </div>
+        <div class="lb-foot">
+          <p id="lb-caption"></p>
+          <span class="legend">Arrow keys to step · Esc to close</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShellControls, nestRadii, wireSlot, blip } from '../assets/engines.mjs';
+    import { renderFeedbackBar, wireFeedbackBars } from '../assets/feedback.mjs';
+
+    // 1. Initialize shared Mission 06 shell controls (Depth flat default, Sound off, Expose, Motion)
+    initShellControls(document);
+
+    // 2. Render & wire all local feedback bars ([data-fb="ref-audit-..."]) via ../assets/feedback.mjs
+    document.querySelectorAll('[data-fb]').forEach((host) => {
+      host.innerHTML = renderFeedbackBar(host.dataset.fb, host.dataset.fbLabel || host.dataset.fb);
+    });
+    wireFeedbackBars(document);
+    nestRadii(document);
+
+    // 3. Populate synchronized Card View from the canonical Matrix Table so there is zero drift
+    const tableRows = [...document.querySelectorAll('.audit-table tbody tr')];
+    const qLabels = [
+      'Q1 · Human purpose',
+      'Q2 · What makes it recognisable',
+      'Q3 · Physical interaction expressing purpose',
+      'Q4 · Closest original Wasteland reference',
+      'Q5 · What made the previous version feel generic',
+      'Q6 · What to preserve (contracts, math, governance)',
+      'Q7 · New signature gesture',
+    ];
+    const cardsHost = document.getElementById('audit-cards');
+    if (cardsHost) {
+      cardsHost.innerHTML = tableRows.map((tr) => {
+        const key = tr.dataset.widget;
+        const headCell = tr.querySelector('th');
+        const cells = [...tr.querySelectorAll('td')];
+        const items = cells.map((td, idx) => `
+          <div class="${idx === 6 ? 'sig-block' : ''}">
+            <dt>${qLabels[idx]}</dt>
+            <dd>${td.innerHTML}</dd>
+          </div>
+        `).join('');
+        return `
+          <article class="audit-card" data-widget="${key}">
+            <div class="audit-card-head">
+              <div>${headCell.innerHTML}</div>
+            </div>
+            <dl class="audit-dl">${items}</dl>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 4. Filter & Layout View Toggle for 7-Question Widget Audit
+    const auditWrap = document.getElementById('audit-wrap');
+    const filterButtons = [...document.querySelectorAll('.audit-filter')];
+    const cardEls = [...document.querySelectorAll('.audit-card')];
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        blip(660, 0.02, 'square', 0.025);
+        filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        tableRows.forEach((tr) => {
+          tr.hidden = filter !== 'all' && tr.dataset.widget !== filter;
+        });
+        cardEls.forEach((card) => {
+          card.hidden = filter !== 'all' && card.dataset.widget !== filter;
+        });
+      });
+    });
+
+    const viewSlot = document.getElementById('audit-view-slot');
+    if (viewSlot && auditWrap) {
+      const slotApi = wireSlot(viewSlot, (_i, val) => {
+        auditWrap.dataset.view = val === 'cards' ? 'cards' : 'table';
+      });
+      if (window.matchMedia('(max-width: 860px)').matches && slotApi) {
+        slotApi.setIndex(1, false);
+        auditWrap.dataset.view = 'cards';
+      }
+    }
+
+    // 5. Accessible Click-to-Inspect Lightbox for all 11 screenshots
+    const triggers = [...document.querySelectorAll('[data-lightbox-src]')];
+    const scrim = document.getElementById('lb-scrim');
+    const lbImg = document.getElementById('lb-img');
+    const lbTitle = document.getElementById('lb-title');
+    const lbCaption = document.getElementById('lb-caption');
+    const lbIndex = document.getElementById('lb-index');
+    const lbPrev = document.getElementById('lb-prev');
+    const lbNext = document.getElementById('lb-next');
+    const lbClose = document.getElementById('lb-close');
+
+    let currentIdx = -1;
+    let lastTrigger = null;
+
+    function showLightbox(idx) {
+      if (!triggers.length) return;
+      currentIdx = (idx + triggers.length) % triggers.length;
+      const btn = triggers[currentIdx];
+      const imgEl = btn.querySelector('img');
+      lbImg.src = btn.dataset.lightboxSrc;
+      lbImg.alt = imgEl ? imgEl.alt : btn.dataset.lightboxTitle || '';
+      lbTitle.textContent = btn.dataset.lightboxTitle || 'Reference Capture';
+      lbCaption.textContent = btn.dataset.lightboxCaption || '';
+      lbIndex.textContent = `Capture ${currentIdx + 1} / ${triggers.length}`;
+      scrim.classList.add('open');
+      scrim.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => nestRadii(scrim));
+    }
+
+    function closeLightbox() {
+      scrim.classList.remove('open');
+      scrim.setAttribute('aria-hidden', 'true');
+      if (lastTrigger) {
+        lastTrigger.focus();
+        lastTrigger = null;
+      }
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        lastTrigger = btn;
+        blip(780, 0.025, 'square', 0.025);
+        showLightbox(idx);
+        lbClose.focus();
+      });
+    });
+
+    lbPrev.addEventListener('click', () => {
+      blip(600, 0.02, 'square', 0.025);
+      showLightbox(currentIdx - 1);
+    });
+    lbNext.addEventListener('click', () => {
+      blip(720, 0.02, 'square', 0.025);
+      showLightbox(currentIdx + 1);
+    });
+    lbClose.addEventListener('click', closeLightbox);
+    scrim.addEventListener('click', (e) => {
+      if (e.target === scrim) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!scrim.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') showLightbox(currentIdx - 1);
+      else if (e.key === 'ArrowRight') showLightbox(currentIdx + 1);
+    });
+  </script>
+</body>
+</html>
