@@ -6,6 +6,16 @@ Blackboard explores how people and AI can work on the same thing over time. Chat
 
 Teenage Wasteboard is the working product experiment. Effect UI is our frontend direction. The module catalogue, journal and validator support this experience. A beautiful collection of panels alone would miss the point.
 
+## Software takes the shape of the activity
+
+A conversation has an order. Work also needs places. If a colour comparison scrolls away while we discuss typography, I should still be able to adjust the colours beside the type specimen. That was [the original problem](GENESIS.md). It applies equally to weighing evidence, planning a delivery or revising a draft.
+
+Imagine researching venues, comparing costs, choosing a hall, planning the concert and writing the invitation in one continuous activity. A changed date should be visible wherever it matters. A draft invitation can flag the old date for review. Choosing a hall is a human decision. Sending an invitation is a separate authorised action. The work can span conversations and survive a change of tools.
+
+This is the ambition behind [software as an activity](docs/software-as-an-activity/README.md). Compose independently useful instruments around what the person is doing. Give each one a stable identity, a question it answers at a glance and a way to inspect or change the underlying work. Let the person correct the arrangement. Preserve their bearings as instruments assemble and recede. A project is one useful example. Exploration and ongoing work may have no deadline, progress number or predetermined set of tools.
+
+See [What exists and what remains open](BLACKBOARD.md) before choosing an implementation. The examples here describe the experience we want.
+
 ## The moment to build for
 
 Imagine a visitor who has never seen the demo. They type “We have three places for a neighbourhood concert. Can we talk it through?” The assistant asks what matters. The visitor says the last train matters more than price. A small comparison becomes useful. No one has navigated to an app or chosen a template.
