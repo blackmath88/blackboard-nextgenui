@@ -1,0 +1,21 @@
+{
+  "name": "engine-01",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.mjs",
+    "preview": "vite preview --port 44805 --strictPort",
+    "build": "vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/inter": "6.0.1",
+    "@resvg/resvg-wasm": "2.6.2",
+    "playwright": "1.66.1",
+    "vite": "8.4.6"
+  },
+  "private": true
+}
