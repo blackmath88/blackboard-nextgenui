@@ -140,7 +140,7 @@ async function ask(names) {
   reset();
   const request = epoch;
   $("report").textContent = "Searching…\n";
-  let result;
+  let result, signature;
   for (const name of names) {
     const out = await execute(name, structuredClone(s));
     if (epoch !== request) return;
@@ -153,7 +153,12 @@ async function ask(names) {
       " ms · " +
       (out.error || r.status + " · " + r.checked + " checked") +
       "\n";
-    if (r?.status === "ok") result = r;
+    if (!r || (signature && JSON.stringify(r) !== signature)) {
+      $("report").textContent += "No verified consensus · preview withheld";
+      return;
+    }
+    signature = JSON.stringify(r);
+    if (r.status === "ok") result = r;
   }
   if (!result) return;
   $("choices").textContent =
@@ -167,12 +172,19 @@ async function ask(names) {
       $("preview").firstChild.textContent = scores(v) + "\nSelection unchanged";
       $("preview").lastChild.onclick = () => $("preview").replaceChildren();
       $("preview").querySelector("button").onclick = () => {
-        journal = adopt(
-          s,
-          { ...result, choice: v },
-          "owner",
-          JSON.parse(localStorage.getItem(key) || "[]"),
-        );
+        try {
+          journal = adopt(
+            s,
+            { ...result, choice: v },
+            "owner",
+            JSON.parse(localStorage.getItem(key) || "[]"),
+          );
+        } catch {
+          reset();
+          $("report").textContent =
+            "Stale or invalid preview · reload to check adopted weights";
+          return;
+        }
         localStorage.setItem(key, JSON.stringify(journal));
         s.criteria.forEach((x, i) => (x.w = v[i]));
         s.revision++;

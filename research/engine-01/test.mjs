@@ -74,3 +74,7 @@ assert.throws(() => adopt(snap(), preview, "owner", j));
 assert.throws(() => adopt(snap(), preview, "peer", []));
 assert.throws(() => adopt({ ...snap(), revision: 8 }, preview, "owner", []));
 assert.deepEqual(JSON.parse(JSON.stringify(j))[0].weights, [0, 1]);
+
+assert.throws(() =>
+  adopt(snap(), { ...preview, choice: [1, 1], vectors: [[1, 1]] }, "owner", []),
+);

@@ -70,6 +70,15 @@ const rows = await p.evaluate(async () => {
       }
     }
   for (const engine of ["Worker", "Rust", "ROOC"]) {
+    for (const limit of [0, 14, 2 ** 35]) {
+      const input = { ...lab.sample(2), limit };
+      const expected = (await lab.run("TS", input)).r;
+      if (
+        JSON.stringify((await lab.run(engine, input)).r) !==
+        JSON.stringify(expected)
+      )
+        throw Error("budget mismatch " + engine);
+    }
     const job = lab.run(engine, lab.sample(10));
     lab.stop();
     if ((await job).error !== "cancelled") throw Error("stop");

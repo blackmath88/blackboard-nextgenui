@@ -1,13 +1,14 @@
+import { nearestReversal } from "./engine.ts";
 export function adopt(snapshot, preview, actor, journal) {
   if (
     actor !== "owner" ||
     preview.revision !== snapshot.revision ||
     preview.status !== "ok" ||
-    journal.some((e) => e.revision === preview.revision)
+    journal.some((e) => e.revision >= preview.revision)
   )
     throw Error("Unauthorized, stale or repeated");
   if (
-    !preview.vectors.some(
+    !nearestReversal(snapshot).vectors.some(
       (v) => JSON.stringify(v) === JSON.stringify(preview.choice),
     )
   )

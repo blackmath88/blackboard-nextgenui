@@ -31,3 +31,7 @@ Target declared before measurement was warm p95 under 100 ms with worker timer d
 ROOC @specy/rooc 4.0.2 (MPL-2.0, https://github.com/Specy/rooc) ran in a Vite worker after correcting the fluent constraint calls. It minimizes bounded absolute differences, requires positive weight and at least one unit of reverse advantage. Verify its optimum against exact enumeration of all vectors including every distance tie. An infeasibility diagnostic also requires exact confirmation. This conservative trial does not accelerate tie enumeration. It adds 1.83 MB Wasm (692 kB gzip), ~108 kB JS and a Wasm build plugin. No editor code redistributed. Review MPL obligations before shipping.
 
 **ADOPT CANDIDATE** for the TS worker only. It clears both thresholds without an extra compiler. Park ROOC and keep Rust experimental until larger real workloads warrant the distribution and maintenance costs. Owner decides. Remaining gaps include production host integration, real device traces and a separately bounded solver enumeration.
+
+## Verification follow-up
+
+The second run (verification.json) adds worker limits 0, 14 and 2^35, including incomplete searches that must withhold the minimum. The host now recomputes the nearest set before accepting a choice, rejects a fabricated witness and withholds preview on disagreement. The original timings remain the first measurement series. Both used nine warm repetitions. No solver result is trusted as an adoption command.

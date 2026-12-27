@@ -7,6 +7,11 @@ onmessage = async ({ data: { s, engine } }) => {
       minimum = null;
     let t = performance.now();
     if (engine === "ping") return postMessage({});
+    if (
+      s.limit !== undefined &&
+      (!Number.isSafeInteger(s.limit) || s.limit < 0)
+    )
+      throw Error("Invalid limit");
     if (engine === "Rust") {
       const c = [...s.criteria].sort((a, b) =>
         a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
@@ -19,7 +24,10 @@ onmessage = async ({ data: { s, engine } }) => {
       ).instance.exports;
       load = performance.now() - t;
       c.forEach(({ w, a, b }, i) => wasm.set(i, w, a, b));
-      const d = wasm.run(c.length, s.limit ?? 4 ** c.length);
+      const d = wasm.run(
+        c.length,
+        Math.min(s.limit ?? Infinity, 4 ** c.length),
+      );
       const vectors = Array.from({ length: wasm.count() }, (_, j) =>
         c.map((_, i) => (wasm.at(j) >> (2 * (c.length - i - 1))) & 3),
       );
@@ -36,6 +44,7 @@ onmessage = async ({ data: { s, engine } }) => {
       });
     }
     if (engine === "ROOC") {
+      nearestReversal(s, { limit: 0 });
       const { ModelBuilder, sum } = await import("@specy/rooc");
       load = performance.now() - t;
       t = performance.now();
@@ -65,7 +74,11 @@ onmessage = async ({ data: { s, engine } }) => {
       solve = performance.now() - t;
     }
     const r = nearestReversal(s, { limit: s.limit });
-    if (minimum !== null && minimum !== (r.distance ?? -1))
+    if (
+      r.status !== "incomplete" &&
+      minimum !== null &&
+      minimum !== (r.distance ?? -1)
+    )
       throw Error("unverified minimum");
     postMessage({ r, load, solve });
   } catch (e) {
