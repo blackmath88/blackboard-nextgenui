@@ -1,0 +1,5 @@
+Preview, revision 19.
+Old Mill: 80/100.
+Harbour Hall: 60/100.
+Weights: price 2, quiet 1.
+Old Mill leads by 20 points.
