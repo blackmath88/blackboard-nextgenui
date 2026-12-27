@@ -1,0 +1,22 @@
+{
+  "name": "engine-01",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "sh build.sh",
+    "preview": "vite preview --port 44801 --strictPort"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@specy/rooc": "4.0.2",
+    "effect": "4.2.1",
+    "playwright": "1.66.1",
+    "vite": "8.4.6",
+    "vite-plugin-wasm": "3.6.0"
+  },
+  "private": true
+}
