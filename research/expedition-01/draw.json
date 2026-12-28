@@ -1,0 +1,27 @@
+{
+  "browser": "161.0.8219.4",
+  "arch": "arm64",
+  "differences": 0,
+  "result": {
+    "drawSVG": {
+      "cold": 0.5,
+      "median50": 2,
+      "p95_50": 4.699999988079071,
+      "functionBytes": 463
+    },
+    "drawCanvas": {
+      "cold": 1.4000000357627869,
+      "median50": 0.10000002384185791,
+      "p95_50": 0.20000004768371582,
+      "functionBytes": 168
+    }
+  },
+  "files": [
+    "model.js",
+    "app.js",
+    "style.css",
+    "index.html"
+  ],
+  "bytes": 27341,
+  "gzip": 8925
+}

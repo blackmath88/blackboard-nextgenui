@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="robots" content="noindex,nofollow" /><title>
+    A board after disconnect · Blackboard
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+      color: #18181b;
+      max-width: 840px;
+      margin: 4vh auto;
+      padding: 0 20px;
+      accent-color: #493fd5;
+    }
+    a {
+      color: #493fd5;
+      text-decoration: none;
+    }
+    header,
+    section,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    small {
+      font-size: 14px;
+      color: #555560;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.07;
+      letter-spacing: -0.05em;
+      margin: 48px 0 12px;
+    }
+    p {
+      max-width: 60ch;
+    }
+    section {
+      border-block: 1px solid #dedee7;
+      padding: 28px 0;
+      align-items: stretch;
+    }
+    article {
+      flex: 1 1 180px;
+      padding: 12px;
+    }
+    article:nth-child(2) {
+      background: #f6f6fc;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+    strong {
+      display: block;
+      font-size: 30px;
+      font-weight: 550;
+      letter-spacing: -0.03em;
+      margin: 16px 0;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+    }
+    button {
+      background: white;
+      border: 1px solid #cacbd7;
+      font: inherit;
+      min-height: 42px;
+      padding: 6px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:last-child {
+      background: #493fd5;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    input {
+      width: 100%;
+      height: 40px;
+      margin: 12px 0;
+    }
+    #story {
+      min-height: 100px;
+      font-size: 19px;
+    }
+    details {
+      border-top: 1px solid #dedee7;
+      margin: 32px 0;
+      padding-top: 18px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    :focus-visible {
+      outline: 3px solid #493fd5;
+      outline-offset: 3px;
+    }
+    @media (max-width: 600px) {
+      article {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        flex-basis: 100%;
+        padding: 6px 10px;
+      }
+      strong {
+        font-size: 20px;
+        text-align: right;
+        margin: 0;
+      }
+      small {
+        grid-column: 1/-1;
+      }
+      section {
+        padding: 6px 0;
+        gap: 2px;
+        margin-bottom: 14px;
+      }
+      h1 {
+        margin-top: 22px;
+      }
+      header {
+        gap: 4px;
+      }
+      #story {
+        font-size: 16px;
+      }
+      button {
+        padding: 4px 9px;
+      }
+    }
+  </style>
+  <header>
+    <a href="../#architecture">← Blackboard</a>Static walkthrough · synthetic
+    clients
+  </header>
+  <h1>Who has the latest copy?</h1>
+  <p>
+    Two editors share a venue comparison. Follow a stale write from an offline
+    tab and see what survives a restart.
+  </p>
+  <section>
+    <article>
+      <h2>Owner</h2>
+      <strong></strong><small></small>
+    </article>
+    <article>
+      <h2>Project object</h2>
+      <strong></strong><small></small>
+    </article>
+    <article>
+      <h2>Guest</h2>
+      <strong></strong><small></small>
+    </article>
+  </section>
+  <label for="step">Event <output></output></label
+  ><input id="step" type="range" min="0" max="8" value="0" />
+  <div id="story" aria-live="polite"></div>
+  <footer>
+    <button>Reset</button><button>Back</button><button>Next event →</button>
+  </footer>
+  <details>
+    <summary>What ran locally?</summary>
+    <p>
+      A local Worker routed requests by synthetic project name. Two simulated
+      clients sent reads and writes to a real local Durable Object in workerd. A
+      fresh runtime restored the accepted choice from the stored events. One of
+      two competing writes won. This walkthrough shows one possible ordering and
+      does not contact a server.
+    </p>
+    <p>
+      Client identities came from a test harness. Revocation stops subsequent
+      reads and writes. It cannot erase a copy already on a disconnected device.
+    </p>
+    <a href="../motion/">Watch a request move →</a>
+  </details>
+  <script>
+    const steps = [
+      [
+        "r0",
+        "r0",
+        "r0",
+        "Price 2 · Quiet 1",
+        "Connected",
+        "Both editors read the starting priorities. Neither has adopted a decision.",
+      ],
+      [
+        "r1",
+        "r1",
+        "r1",
+        "Price 1 · Quiet 2",
+        "Read r1",
+        "The owner changes the draft. The guest reads the new revision.",
+      ],
+      [
+        "r2",
+        "r2",
+        "r1",
+        "Price 0 · Quiet 1",
+        "Offline · draft 1 / 1",
+        "The guest disconnects. The owner changes the priorities while the guest edits a local copy.",
+      ],
+      [
+        "r2",
+        "r2",
+        "409",
+        "Price 0 · Quiet 1",
+        "Conflict · based on r1",
+        "Reconnect fails safely. The guest must compare the newer revision before trying again.",
+      ],
+      [
+        "r3",
+        "r3",
+        "403",
+        "Harbour Hall adopted",
+        "Cannot adopt",
+        "Only the owner may adopt the choice. A draft flag cannot grant that permission.",
+      ],
+      [
+        "r3",
+        "r3",
+        "r3",
+        "Harbour Hall retained",
+        "Reading again",
+        "A fresh local runtime replays the journal. Both clients can still read the accepted choice.",
+      ],
+      [
+        "r4",
+        "r4",
+        "409",
+        "Draft 1 / 3",
+        "Lost the race",
+        "Both clients edit r3. Only one write succeeds. The accepted priorities stay at 0 / 1.",
+      ],
+      [
+        "r5",
+        "r5",
+        "403",
+        "Access revoked",
+        "Read denied",
+        "The owner revokes the guest. A new read reveals no project state.",
+      ],
+      [
+        "r5",
+        "r5",
+        "403",
+        "Access revoked",
+        "Write denied",
+        "Even an edit naming the correct revision is rejected. Access is checked before revision.",
+      ],
+    ];
+    const input = document.querySelector("input"),
+      buttons = document.querySelectorAll("button");
+    function render(i) {
+      input.value = i;
+      const s = steps[i];
+      document
+        .querySelectorAll("strong")
+        .forEach(
+          (e, j) =>
+            (e.textContent = s[j].startsWith("r") ? s[j] : "HTTP " + s[j]),
+        );
+      document
+        .querySelectorAll("small")
+        .forEach((e, j) => (e.textContent = j === 2 ? s[4] : s[3]));
+      document.querySelector("output").textContent = i + 1 + " of 9";
+      document.querySelector("#story").textContent = s[5];
+      buttons[1].disabled = !i;
+      buttons[2].disabled = i === 8;
+    }
+    input.oninput = () => render(+input.value);
+    buttons.forEach(
+      (b, i) =>
+        (b.onclick = () =>
+          render(i === 0 ? 0 : +input.value + (i === 1 ? -1 : 1))),
+    );
+    render(0);
+  </script>
+</html>
