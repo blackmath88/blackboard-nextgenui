@@ -2,7 +2,9 @@
 
 Read [the vision](VISION.md) for the experience we want. Use this guide to choose where to work and what evidence to trust. [AGENTS.md](AGENTS.md) covers repository practice.
 
-**Start with the activity.** What does someone need to keep in view while the conversation moves on? What can they change by hand? How will the next answer reflect that change? What should still be there tomorrow?
+**Start with [Prototype 16 · Surround](research/surround-16/16-blackboard-surround.html).** It sets the feel of the product. The AI conversation stays in the middle, established knowledge gathers on the left and interactive exploration grows on the right. Compare new studies against the [spatial contract](VISION.md#spatial-contract) even when their visual style differs.
+
+**Review the interaction.** What does someone need to keep in view while the conversation moves on? What can they change by hand? How will the next answer reflect that change? What should still be there tomorrow?
 
 ## Try the current application
 

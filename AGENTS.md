@@ -10,7 +10,7 @@ Before planning, coding or reviewing, read [VISION.md](VISION.md) for the intend
 
 The conversation stays central. Instruments appear, change and recede with the task. A manual edit must inform the next answer. Accepted work outlives its panel.
 
-The [Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current application. Keep Surround 16 and NIGHT-02 as visual references. Report guided replay, synthetic provider tests and actual model evidence separately.
+The [Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current application. Use [Prototype 16 · Surround](research/surround-16/16-blackboard-surround.html) as the experience north star. Before proposing a new layout, review the [spatial contract](VISION.md#spatial-contract). For interface changes, show how the chat keeps its place as a visual moves from a turn into the workspace and back. NIGHT-02 informs the Instruments style. Report guided replay, synthetic provider tests and actual model evidence separately.
 
 ## Leave the next agent an accurate starting point
 
