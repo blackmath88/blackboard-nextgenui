@@ -4,13 +4,13 @@
   "differences": 0,
   "result": {
     "drawSVG": {
-      "cold": 0.5,
-      "median50": 2,
-      "p95_50": 4.699999988079071,
+      "cold": 0.30000001192092896,
+      "median50": 1.800000011920929,
+      "p95_50": 2.899999976158142,
       "functionBytes": 463
     },
     "drawCanvas": {
-      "cold": 1.4000000357627869,
+      "cold": 1.0999999642372131,
       "median50": 0.10000002384185791,
       "p95_50": 0.20000004768371582,
       "functionBytes": 168
@@ -18,10 +18,11 @@
   },
   "files": [
     "model.js",
+    "views.js",
     "app.js",
     "style.css",
     "index.html"
   ],
-  "bytes": 27341,
-  "gzip": 8925
+  "bytes": 46779,
+  "gzip": 15190
 }

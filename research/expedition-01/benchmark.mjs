@@ -87,7 +87,7 @@ try {
     [a, b].map((v) => v.toString("base64")),
   );
   assert.equal(differences, 0);
-  const files = ["model.js", "app.js", "style.css", "index.html"];
+  const files = ["model.js", "views.js", "app.js", "style.css", "index.html"];
   const raw = Buffer.concat(
     files.map((f) => readFileSync("site/visualization/" + f)),
   );

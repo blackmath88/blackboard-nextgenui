@@ -1,11 +1,11 @@
+import { render as projectRenderer } from "./views.js";
 import { initial, venue, chapters, change } from "./model.js";
 const $ = (s) => document.querySelector(s);
 let s = initial,
   history = [],
   page,
   view = 0,
-  selection = {},
-  projectRenderer;
+  selection = {};
 const ink = "#18181b",
   muted = "#555560",
   accent = "#493fd5",
@@ -472,18 +472,6 @@ function draw() {
             color(i),
           );
           text(w, y + 5, t.label, muted, "end");
-        } else {
-          text(0, y, t.label, color(i));
-          text(w, y, t.status, muted, "end");
-          rect(0, y + 9, w, 10);
-          rect(
-            (w * t.start) / 10,
-            y + 9,
-            (w * (t.end - t.start)) / 10,
-            10,
-            color(i),
-          );
-          line((s.day * w) / 10, y + 5, (s.day * w) / 10, y + 24, ink, 2);
         }
       }),
     );
@@ -569,6 +557,8 @@ function draw() {
     family + " · " + (view === 0 ? "Reference" : "Experiment");
   const compact = page === "report" && [0, 2, 4].includes(view);
   $("#figure").style.minHeight = compact ? "0" : "240px";
+  const focused =
+    document.activeElement.closest("#figure [data-id]")?.dataset.id;
   $("#figure").innerHTML =
     '<svg width="' +
     w +
@@ -577,7 +567,7 @@ function draw() {
     '"  aria-hidden="true">' +
     svg +
     "</svg>";
-  if (page === "project" && view < 4 && projectRenderer)
+  if (page === "project" && view < 4)
     $("#figure").replaceChildren(
       projectRenderer(
         ["timeline", "network", "lanes", "matrix"][view],
@@ -586,6 +576,10 @@ function draw() {
         w,
       ),
     );
+  if (focused)
+    document
+      .querySelector('#figure [data-id="' + focused + '"]')
+      ?.focus({ preventScroll: true });
   if (page === "report" && view === 3)
     caption += " Pick a cell or adjust both priorities below the map.";
   if (page === "report" && view === 4)
@@ -629,6 +623,13 @@ function draw() {
       : "Withdraw survey";
   $("#undo").disabled = !history.length;
 }
+$("#figure").onkeydown = (e) => {
+  const t = e.target.closest("[data-id]");
+  if (t && ["Enter", " "].includes(e.key)) {
+    e.preventDefault();
+    select(Number(t.dataset.id));
+  }
+};
 $("#figure").onclick = (e) => {
   const cell = e.target.closest("[data-price]");
   if (cell) {
@@ -679,4 +680,11 @@ $("#export").onclick = () => {
 };
 onhashchange = setup;
 setup();
-new ResizeObserver(draw).observe($("article"));
+let lastWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width !== lastWidth) {
+    lastWidth = width;
+    requestAnimationFrame(draw);
+  }
+}).observe($("article"));
