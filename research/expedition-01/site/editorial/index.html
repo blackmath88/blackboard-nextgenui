@@ -214,7 +214,9 @@ legend{padding:0;font-size:15px;line-height:1.4;font-weight:700}
   .acts .main{grid-column:1/-1}
   .record{border-top:1px solid var(--rule)}
   .verdict{font-size:21px;line-height:1.62}
-  .claim sup{font-size:13px}
+  .claim sup{font-size:13px;margin-inline:4px 2px}
+  .verdict .sentence{display:block;margin:0 0 14px}
+  .claim{text-underline-offset:4px}
   .qs label{font-size:18px}
   .answer .say{font-size:18px}
   #sheet{padding:20px 20px 40px}
@@ -313,7 +315,7 @@ legend{padding:0;font-size:15px;line-height:1.4;font-weight:700}
     <section class="row block" aria-labelledby="hC">
       <h2 id="hC">Conclusion</h2>
       <div class="main-col">
-        <p class="verdict" id="verdict"><span id="vIn"></span> <a class="claim" href="#working" data-claim="a"><span id="cA"></span><span class="nb"><span id="cAz"></span><sup>a</sup>&#8288;</span></a>&#8288;. <a class="claim" href="#working" data-claim="b"><span id="cB"></span><span class="nb"><span id="cBz"></span><sup>b</sup>&#8288;</span></a>&#8288;<span id="vWhy"></span>. <a class="claim" href="#working" data-claim="c"><span id="cC"></span><span class="nb"><span id="cCz"></span><sup>c</sup>&#8288;</span></a>&#8288;.</p>
+        <p class="verdict" id="verdict"><span class="sentence"><span id="vIn"></span> <a class="claim" href="#working" data-claim="a"><span id="cA"></span><span class="nb"><span id="cAz"></span><sup>a</sup>&#8288;</span></a>&#8288;.</span> <span class="sentence"><a class="claim" href="#working" data-claim="b"><span id="cB"></span><span class="nb"><span id="cBz"></span><sup>b</sup>&#8288;</span></a>&#8288;<span id="vWhy"></span>.</span> <span class="sentence"><a class="claim" href="#working" data-claim="c"><span id="cC"></span><span class="nb"><span id="cCz"></span><sup>c</sup>&#8288;</span></a>&#8288;.</span></p>
         <p class="verdict" id="noVerdict" hidden>There is no conclusion yet. Both priorities are 0, so the total weight is zero and no score can be calculated.</p>
         <p class="hint" id="vHint">Select an underlined claim to inspect its working. The letters match the marks in Figure 1.</p>
       </div>

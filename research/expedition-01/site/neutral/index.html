@@ -193,6 +193,7 @@ details ul{margin:0;padding-left:18px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (forced-colors:active){.seg,.key,.ref,.legend i,.rate input:checked+span{forced-color-adjust:none}}
+#return{display:block;color:var(--blue);font-size:13px;padding:4px 0 6px}#return[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -259,6 +260,7 @@ details ul{margin:0;padding-left:18px}
           <p class="small" id="status"></p>
         </div>
         <span class="acts">
+          <button id="adjust" type="button">Edit priorities</button>
           <button type="button" class="primary" id="approve">Approve draft</button>
           <button type="button" id="restore" hidden>Return to approved</button>
         </span>
@@ -438,6 +440,7 @@ $("reset").onclick=()=>{
   render();
   $("live").textContent="Study reset to starting values."+(history.length?" Undo restores what you had.":"");
 };
+$("adjust").onclick=()=>{$("w0").scrollIntoView({block:"center"});$("w0").focus({preventScroll:true})};
 $("approve").onclick=()=>{
   if($("approve").getAttribute("aria-disabled")==="true") return;
   commit("Approved draft",s=>{s.approved={w:s.w.slice(),r:clone(s.r)}});

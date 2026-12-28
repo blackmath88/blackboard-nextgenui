@@ -14,20 +14,22 @@ References #44 and #49. Based on main 0e88297. Disposable HTML research for owne
 Node 25.8 was used. The static site needs no dependencies. Run these commands from this directory. The browser harness uses a disposable Playwright installation. Set PLAYWRIGHT_PATH to its absolute package path if it isn't already resolvable. Set AXE_PATH to the corresponding axe-core package for automated checks.
 
 ```sh
-node --test test.mjs
+node --test test.mjs assembly.test.mjs
 node browser.mjs
-node accessibility.mjs
+node accessibility.mjs neutral editorial instruments
 node languages.mjs neutral editorial instruments
 printf '%s\n' '{"question":"What would change the winner?","revision":8,"comparison":[2,1,5,2,2,5]}' | node local.mjs
 python3 -m http.server 41792 --bind 127.0.0.1 --directory site
 ```
 
-Open [the review](http://127.0.0.1:41792/#start). The six shared layouts, scenarios and preference study run from this checkout. The independent visualization, motion and durable labs are companion artifacts. Assemble them for a complete review using a fresh destination.
+Open [the review](http://127.0.0.1:41792/#start). The six shared layouts, scenarios and preference study run from this checkout. The independent visualization, motion and durable links require the companion branch `research/blackboard-expedition-01-figures`. Assemble the two sets of static assets using a fresh destination. The laboratory links will not resolve on a standalone server until the companion artifacts are present. Stop the first server before reusing its port.
 
 ```sh
-node assemble.mjs /path/to/companion/site /path/to/new-review
+node assemble.mjs /path/to/figures/research/expedition-01/site /path/to/new-review
 python3 -m http.server 41792 --bind 127.0.0.1 --directory /path/to/new-review
 ```
+
+Assembly copies only the seven study files and seven companion files listed in assemble.mjs. Missing or linked assets abort staging. Run the automated test with disposable fixtures before trying the complete build. The activity of copying files does not validate their contents. Inspect companion sources before publishing.
 
 The CLI positional array is Price weight, Quiet weight, Old Mill price and quiet ratings, then Harbour Hall price and quiet ratings. Omit the array to withhold context. Replies are synthetic and stateless. The site stores draft, accepted decisions, notes, threads and review feedback in browser local storage. Use invented content. Anyone with access to the browser can inspect or modify it. There is no login, hosted project or live assistant.
 

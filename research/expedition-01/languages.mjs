@@ -90,6 +90,60 @@ try {
         }
         console.log(id, w, results.length, 'integer comparisons')
       }
+      if (id === 'instruments') {
+        const check = async (p, q) => {
+          const a = p + q ? (100 * p + 40 * q) / (p + q) : '–'
+          const b = p + q ? (40 * p + 100 * q) / (p + q) : '–'
+          assert.equal(await f.locator('#a').textContent(), String(a))
+          assert.equal(await f.locator('#b').textContent(), String(b))
+          if (p === q) assert.match(await f.locator('#result').textContent(), p ? /tie/ : /off/)
+        }
+        if (await f.locator('.jump').isVisible()) {
+          await f.locator('.jump').click()
+          assert.equal(await root.evaluate(() => document.activeElement.id), 'f0')
+          if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '-' + w + '-deck.png' })
+        }
+        await check(2, 1)
+        await f.locator('#approve').click()
+        await f.locator('#f0').press('ArrowDown')
+        await check(1, 1)
+        await f.locator('#f1').press('ArrowUp')
+        await check(1, 2)
+        await f.locator('#ask').click()
+        assert.match(await f.locator('#answer').textContent(), /Old Mill would lead by 20/)
+        await f.locator('#undo').click()
+        await check(1, 1)
+        await f.locator('#reset').click()
+        await check(2, 1)
+        if (w === 1440 || w === 360) {
+          for (let p = 0; p < 4; p++)
+            for (let q = 0; q < 4; q++) {
+              await root.evaluate(
+                ([p, q]) =>
+                  [p, q].forEach((n, i) => {
+                    const el = document.getElementById('f' + i)
+                    el.value = n
+                    el.dispatchEvent(new Event('input', { bubbles: true }))
+                  }),
+                [p, q],
+              )
+              await check(p, q)
+              if (!(p + q)) assert.ok(await f.locator('#approve').isDisabled())
+            }
+          await f.locator('#reset').click()
+          const slider = f.locator('#f0')
+          await slider.scrollIntoViewIfNeeded()
+          const box = await slider.boundingBox()
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+          await page.mouse.down()
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height - 2)
+          await check(0, 1)
+          await page.keyboard.press('Escape')
+          await page.mouse.up()
+          await check(2, 1)
+        }
+        assert.match(await f.locator('#saved').textContent(), /Old Mill 80/)
+      }
       if (id === 'editorial') {
         const text = (selector) => f.locator(selector).textContent()
         assert.match(await text('#lede'), /Old Mill, 80 to 60/)
@@ -123,6 +177,8 @@ try {
         assert.equal(await f.locator('#scoreB').textContent(), '60')
         await f.locator('[data-q="flip"]').evaluate((el) => el.click())
         assert.match(await f.locator('#answer').textContent(), /Harbour Hall ahead/)
+        await f.locator('#adjust').click()
+        assert.equal(await root.evaluate(() => document.activeElement.id), 'w0')
         await f.locator('#approve').click()
         await f.locator('#plot').press('Home')
         assert.match(await f.locator('#reading').textContent(), /Harbour Hall fits/)
@@ -164,6 +220,11 @@ try {
         await page.selectOption('[data-k=ap]', '4')
         await page.selectOption('[data-k=bq]', '3')
         assert.match(await page.locator('#verdict').textContent(), /more than 2\/3/)
+      }
+      if (process.env.SHOTS && w === 360) {
+        if (id === 'editorial')
+          await page.locator('#verdict').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+        await page.screenshot({ path: process.env.SHOTS + '-' + w + '-standalone-' + id + '.png' })
       }
       await page.locator('a[href="../#languages"]').click()
       await page.waitForSelector('body.languages')

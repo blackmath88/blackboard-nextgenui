@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<title>Venue mixer | Local concert study</title>
+<style>
+:root{--ink:#202324;--dim:#535859;--orange:#ff8143;--ivory:#f9f9f2;--mint:#9ddcd7;--soft:#c0c5c5;--xs:.75rem;--sm:.875rem;--body:1rem;--title:clamp(1.8rem,2.6vw,2.34rem);--sub:clamp(1.28rem,1.7vw,1.55rem);--digits:clamp(2.3rem,3.6vw,3.25rem)}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{background-color:#25282a;background-image:radial-gradient(circle,#45494b 1px,transparent 1.2px);background-size:15px 15px;font:var(--body)/1.45 "Helvetica Neue",Arial,sans-serif;color:var(--ivory);font-variant-numeric:tabular-nums;min-height:100vh;display:grid;align-content:center;padding:42px 0 58px}
+button,summary,input{font:inherit;cursor:pointer;color:inherit}
+button{background:none;border:0;padding:0}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #ffab69;outline-offset:5px}
+.paper :focus-visible{outline-color:#975015}
+svg{display:block}
+.wrap{width:min(1100px,94%);margin:auto}
+header,.line,.pair,.eyebrow,.action,.question,.topic{display:flex;align-items:center}
+header,.line,.pair,.question{justify-content:space-between}
+header{padding:0 5px 22px}
+.topic{gap:11px;letter-spacing:-.04em;font-size:1.3rem;font-weight:600}
+.sim{color:#d4d6d6;font-size:var(--sm);display:flex;align-items:center;gap:8px}
+main{display:grid;grid-template-columns:45% 55%;align-items:center}
+.paper{position:relative;color:var(--ink);background:#faf9f4;padding:38px 49px 32px 40px;margin-right:-9px;border-radius:3px 0 0 3px;box-shadow:0 2px 2px #0005,2px 5px #d4d3cc,2px 7px 2px #1116,0 19px 35px #0005}
+.paper:after{content:"";position:absolute;inset:0 0 0 auto;width:17px;box-shadow:inset -12px 0 13px -8px #0006;pointer-events:none}
+.eyebrow,.tag{font-size:var(--xs);font-weight:700;letter-spacing:.12em;text-transform:uppercase;gap:9px}
+.paper .eyebrow{color:var(--dim);margin-bottom:9px}
+h1{font-size:var(--title);line-height:1.09;letter-spacing:-.049em;text-wrap:balance}
+.reply{border-top:1px solid #c9cac5;margin-top:26px;padding-top:23px}
+h2{font-size:var(--sub);line-height:1.2;letter-spacing:-.035em}
+#reason,.answer,.math{margin-top:8px;color:#3f4646;line-height:1.48}
+table{border-collapse:collapse;width:100%;margin:22px 0 0;font-size:var(--sm);text-align:left}
+th,td{padding:9px 0;border-bottom:1px solid #d7d8d2}
+thead th{color:var(--dim);font-weight:500;font-size:var(--sm);padding:0 0 7px}
+thead th:not(:first-child),td{text-align:right}
+td{font-weight:600;width:30%}
+.meter{display:inline-flex;gap:3px;align-items:center;margin-right:9px;vertical-align:1px}
+.meter i{display:block;width:8px;height:10px;background:#d9dad4}
+.meter .on{background:#363d3d}
+.note,summary,.math{font-size:var(--sm);color:var(--dim)}
+.note{margin:10px 0 19px}
+.question{width:100%;font-size:var(--body);font-weight:600;text-align:left;gap:12px;letter-spacing:-.015em;padding:12px 0;border-top:1px solid #c9cac5}
+.question svg{flex:none}
+.question[aria-expanded=true] svg{transform:rotate(180deg)}
+.question:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+.answer{margin:0 0 13px;font-size:var(--body)}
+summary{width:fit-content;padding-block:4px}
+.math{padding:0 0 5px}
+.machine{position:relative;isolation:isolate;background:linear-gradient(105deg,#505355 0%,#434648 38%,#3b3e40 100%);padding:29px 33px 34px;border:1px solid #151719;border-radius:18px;box-shadow:inset 0 2px 1px #ffffff59,inset 2px 0 2px #ffffff20,inset -2px -3px 3px #0005,0 6px 0 -1px #252729,0 8px 0 -1px #0e1011,0 22px 30px #0007,0 4px 10px #0006}
+.screw{width:10px;height:10px;position:absolute;border-radius:50%;background:#303234;box-shadow:inset 0 1px 2px #101112,0 1px 1px #ffffff50}
+.screw:before{content:"";position:absolute;inset:4px 1px;background:#141617;transform:rotate(-32deg);box-shadow:0 1px #565a5b}
+.screw:nth-child(1),.screw:nth-child(2){top:14px}
+.screw:nth-child(3),.screw:nth-child(4){bottom:14px}
+.screw:nth-child(odd){left:14px}
+.screw:nth-child(even){right:14px;transform:rotate(80deg)}
+.face{background:#11191a;color:var(--ivory);border:5px solid #26292a;border-radius:10px;box-shadow:0 1px 1px #fff5,0 -1px 2px #181a1c,inset 0 0 0 1px #080b0c,inset 1px 4px 9px #060909;padding:18px 20px 15px}
+.face .line{padding-bottom:11px;border-bottom:1px solid #354042;color:#c1cccb}
+#status{color:#ff9b62}
+#status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 7px #ff935b66}
+.screen{display:grid;grid-template-columns:38% 62%;align-items:center;padding-top:13px}
+.readings{display:grid;gap:11px}
+.reading:last-child{color:var(--mint)}
+.name{display:flex;align-items:center;gap:7px;font-size:var(--sm);font-weight:600}
+.name:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.reading:last-child .name:before{border-radius:0;background:none;border:2px solid;width:7px;height:7px}
+.num{display:flex;align-items:center;gap:13px}
+.num strong{font-size:var(--digits);font-weight:500;line-height:1.02;letter-spacing:-.052em}
+.delta{font-size:var(--sm);color:#c4cecd}
+figure{min-width:0}
+figure svg{width:100%;overflow:visible}
+figure text{font-family:inherit;fill:#cbd3d2;font-size:12px}
+.legend{font-size:var(--xs);color:#c3cbcb;display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:6px}
+.legend span:last-child{display:flex;align-items:center;gap:7px}
+.legend span:last-child:before{content:"";background:var(--orange);height:11px;width:3px}
+.deck{display:grid;grid-template-columns:53% 47%;margin-top:26px;border-top:1px solid #222527;box-shadow:inset 0 1px #ffffff29;padding-top:22px}
+.channels{display:flex;padding-right:20px;gap:10px;border-right:1px solid #242729;box-shadow:1px 0 #ffffff24}
+.channel{flex:1;min-width:0;text-align:center}
+.channel label{display:flex;align-items:center;justify-content:center;gap:9px;font-size:var(--body);font-weight:bold}
+.weight{display:inline-grid;place-items:center;color:#ff9c65;background:#202425;box-shadow:inset 0 1px 3px #0009,0 1px #fff3;width:27px;height:25px;border-radius:4px}
+.rail{position:relative;height:206px;width:100%;margin-top:11px;touch-action:none;cursor:ns-resize;user-select:none}
+.slot{position:absolute;inset:13px auto 13px 50%;width:11px;transform:translateX(-50%);background:#131516;border:1px solid #26282a;box-shadow:inset 2px 3px 4px #000,0 1px 1px #ffffff70;border-radius:6px}
+.ruler{position:absolute;inset:20px 0}
+.tick{position:absolute;left:50%;transform:translate(-50%,-50%);height:1px;width:47px;background:linear-gradient(to right,#a6aaab 23%,transparent 23% 77%,#a6aaab 77%)}
+.major{width:72px;height:2px;background:linear-gradient(to right,#e4e6e4 31%,transparent 31% 69%,#e4e6e4 69%)}
+.major b{position:absolute;left:-16px;top:1px;transform:translateY(-50%);font-size:var(--sm);font-weight:500}
+.cap{position:absolute;left:50%;transform:translate(-50%,-50%);width:62px;height:39px;border:1px solid #101213;border-radius:5px;background:linear-gradient(#eff0ed,#9ea09e 14%,#d3d5d1 32%,#b8bab6 45%,#3a3b3b 46% 54%,#a5a7a4 55%,#d3d4cf 74%,#858884 91%,#666967);box-shadow:0 2px #313434,0 4px #181b1c,0 8px 9px #0008,0 2px 3px #0008,inset 1px 0 1px #fffa,inset -2px 0 1px #0004}
+.cap:before{content:"";position:absolute;inset:5px 6px;background:repeating-linear-gradient(#3335 0 1px,#fff6 1px 2px,transparent 2px 4px)}
+.cap:after{content:"";position:absolute;top:calc(50% - 2px);height:4px;left:0;right:0;background:#ff712a;box-shadow:0 1px 1px #3d1a05,inset 0 1px #ffb680}
+.rail input{margin:0;position:absolute;inset:0;width:100%;height:100%;writing-mode:vertical-lr;direction:rtl;opacity:0;cursor:inherit;touch-action:none}
+.rail:has(:focus-visible){outline:3px solid #ffb47e;outline-offset:1px;border-radius:4px}
+.ops{padding-left:25px;display:flex;flex-direction:column;gap:13px}
+.pair{gap:10px}
+.action{justify-content:center;gap:7px;font-size:var(--sm);font-weight:600;min-height:42px;flex:1;border:1px solid #202223;border-radius:6px;background:linear-gradient(#5c6062,#4a4e50);box-shadow:inset 0 1px #ffffff4d,0 2px #292b2d,0 3px 1px #161819,0 4px 5px #0004}
+.action:enabled:hover{filter:brightness(1.12)}
+.action:enabled:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #0006}
+.action:disabled{color:#babebe;background:#3d4042;box-shadow:inset 0 1px 2px #191b1d,0 1px #ffffff21}
+#approve{flex:none;min-height:47px;font-size:var(--body)}
+#approve:enabled{color:#261a14;background:linear-gradient(#ff985e,#fa7633);box-shadow:inset 0 1px #ffc39e,0 2px #b34817,0 3px 1px #181818,0 5px 5px #0004}
+.memory{flex:1;background:#2d3132;padding:13px 15px;border-radius:5px;box-shadow:inset 0 1px 3px #121515,0 1px #ffffff3b;font-size:var(--sm);color:#e0e4e3;line-height:1.45}
+.memory .tag{color:#bfc7c7;margin-bottom:7px}
+.memory strong{color:white}
+.memory p+p{margin-top:3px}
+.fine{font-size:var(--xs);color:#d2d7d7;margin-top:14px;text-align:center}
+#work{white-space:pre-line}
+#basis{display:flex;align-items:center;gap:7px}
+#basis.reference:before{content:"";height:12px;border-left:2px dashed #c0c9c8}
+.memory strong{display:block;margin-bottom:5px}
+@media(max-width:1070px){
+.wrap{width:96%}.machine{padding:26px 22px 30px}.paper{padding:29px 33px 27px 27px}.face{padding:16px}.ops{padding-left:16px}.channels{padding-right:10px}.major{width:60px}.cap{width:54px}.meter{gap:2px}.meter i{width:6px}.deck{grid-template-columns:52% 48%}
+}
+@media(max-width:900px){
+body{padding:24px 0 38px}.wrap{width:min(650px,94%)}main{display:block}.paper{margin:0 10px -9px;padding:26px 32px 35px;border-radius:4px}.paper:after{display:none}header{padding-bottom:15px}.reply{padding-top:16px;margin-top:17px}table{margin-top:15px}.note{margin-bottom:12px}.meter i{width:9px}.machine{padding:28px 30px 31px}.major{width:76px}.cap{width:62px}.screen{grid-template-columns:39% 61%}.num strong{font-size:3rem}.deck{margin-top:20px}.ops{padding-left:24px}.channels{padding-right:18px}
+}
+@media(max-width:540px){
+body{padding-top:18px}.wrap{width:96%}.paper{padding:22px 19px 29px;margin-inline:5px}.topic{font-size:1.07rem;gap:7px}.sim{font-size:var(--xs);gap:5px}h1{font-size:1.68rem}.meter{margin-right:5px}.meter i{width:5px;height:9px}.question{font-size:.94rem}.machine{padding:21px 12px 24px;border-radius:13px}.screw:nth-child(odd){left:9px}.screw:nth-child(even){right:9px}.screw:nth-child(-n+2){top:7px}.screw:nth-child(n+3){bottom:7px}.face{padding:12px;border-width:4px}.screen{display:block}.readings{grid-template-columns:1fr 1fr;margin-bottom:13px}.num strong{font-size:2.25rem}.num{gap:7px}.name{font-size:var(--sm)}figure{max-width:320px;margin:auto}.legend{flex-wrap:wrap}.deck{display:block;padding-top:16px;margin-top:16px}.channels{border:none;box-shadow:none;padding:0 5%}.rail{height:164px}.ops{padding:0;margin:16px 3px 0;gap:11px}.memory{min-height:86px}.fine{margin-top:12px}.note{font-size:.81rem}.tag,.eyebrow{letter-spacing:.08em}
+}
+@media(min-width:680px) and (max-width:900px){
+ body{padding:16px 0 30px}
+ .wrap{width:min(730px,96%)}
+ .paper{padding:20px 25px 26px}
+ .reply{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-top:15px;padding-top:14px}
+ .reply>.eyebrow,.reply>div[aria-live]{grid-column:1}
+ .reply>div[aria-live]{grid-row:2/4}
+ table{grid-column:2;grid-row:1/3;margin:0}
+ .note{grid-column:2;grid-row:3;font-size:.8rem}
+ .question,.answer,details{grid-column:1/-1}
+ .question{padding:10px 0 6px}
+ .meter i{width:6px}
+ .machine{padding:23px 28px 26px}
+ .screen{grid-template-columns:44% 56%;padding-top:8px}
+ .face{padding:12px 20px}
+ figure{max-width:280px;justify-self:end;width:100%}
+ .face .line{padding-bottom:8px}
+ .legend{margin-top:5px}
+ .deck{padding-top:15px;margin-top:16px}
+ .rail{height:196px}
+ .fine{margin-top:11px}
+ .ops{gap:10px}
+ .memory{padding:11px 15px}
+}
+@media(max-width:540px){
+ .paper{padding:17px 18px 23px}
+ .paper .eyebrow{margin-bottom:6px}
+ .reply{margin-top:14px;padding-top:12px}
+ #reason{margin-top:6px;font-size:.96rem}
+ table{margin-top:12px}
+ th,td{padding:7px 0}
+ .note{margin:8px 0 12px}
+ .question{padding:10px 0 6px}
+ .face .line{padding-bottom:8px}
+ .screen{padding-top:9px}
+ .readings{margin-bottom:6px}
+ .legend{margin-top:5px}
+ .deck{padding-top:13px;margin-top:12px}
+ .rail{height:166px;margin-top:8px}
+ .ops{display:grid;grid-template-columns:1fr 1.12fr;align-items:stretch;gap:10px 8px;margin-top:12px}
+ .pair{gap:7px}
+ .pair .action{font-size:.82rem;gap:4px}
+ .pair svg{display:none}
+ #approve{font-size:.88rem;min-height:44px;gap:4px}
+ .memory{grid-column:1/-1;min-height:0;padding:9px 13px}
+ .memory .tag{margin-bottom:5px}
+ .memory strong{margin-bottom:0}
+ .memory br{display:none}
+ .memory br+span:before{content:" · "}
+ .fine{margin-top:9px}
+ body{padding-bottom:27px}
+}
+@media(max-width:349px){
+ .ops{display:flex}.pair svg{display:block}
+ .topic{font-size:1rem}.sim{font-size:.75rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.rail input{opacity:1}.cap,.slot,.meter{display:none}.action,.face,.memory{border:1px solid}.rail:has(:focus-visible){outline-color:Highlight}figure path,figure line{stroke:CanvasText}figure text{fill:CanvasText}}
+#return{color:var(--ivory);font-size:14px;display:inline-block;margin:0 5px 16px}#return[hidden]{display:none}
+.jump{display:none}
+@media(max-width:900px){.jump{display:inline-block;margin-top:12px;color:#324e55;font-weight:600;text-underline-offset:4px}}
+#channels{scroll-margin-block:48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a id="return" href="../#languages">← Studies</a>
+<header>
+ <div class="topic"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true" stroke="currentColor" stroke-width="3"><path d="M3 8v10M9 3v20M21 6v14M27 10v6"/><path stroke="#ff8143" d="M15 0v26"/></svg>Venue mixer</div>
+ <div class="sim"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2" width="13" height="9" rx="1.5"/><path d="M8 11v3M4 14h8"/></svg>Local simulation</div>
+</header>
+<main>
+ <article class="paper">
+  <div class="eyebrow">You</div>
+  <h1>Old Mill or Harbour Hall for our local concert?</h1>
+  <a href="#channels" class="jump">Adjust priorities ↓</a>
+  <div class="reply">
+   <div class="eyebrow">Assistant</div>
+   <div aria-live="polite" aria-atomic="true"><h2 id="result"></h2><p id="reason"></p></div>
+   <table aria-label="Synthetic venue ratings" aria-describedby="scale">
+    <thead><tr><th scope="col">Venue</th><th scope="col">Price</th><th scope="col">Quiet</th></tr></thead>
+    <tbody id="ratings"></tbody>
+   </table>
+   <p class="note" id="scale">Simulated ratings from 1 to 5. Higher is better.</p>
+   <button id="ask" class="question" aria-expanded="false" aria-controls="answer">What if I swap my priorities?<svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg></button>
+   <p id="answer" class="answer" aria-live="polite" hidden></p>
+   <details><summary>How scores work</summary><p class="math">Multiply each rating by its priority, add the two products, then divide by the sum of the priorities and multiply by 20. Zero leaves a criterion out. Both priorities cannot be zero.</p><p id="work" class="math"></p><p class="math">The graph runs from Quiet only to Price only. The orange line marks the current balance. When it moves, a dashed vertical line marks the approved balance, or the starting balance before approval. Both venues score 70 at equal, nonzero weights.</p><p class="math">Reset returns the faders to Price 2 and Quiet 1 without changing your approval. Reloading clears everything.</p></details>
+  </div>
+ </article>
+ <section class="machine" aria-label="Priority mixer">
+  <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+  <div class="face">
+   <div class="line"><span class="tag">Score / 100</span><span class="eyebrow" id="status"></span></div>
+   <div class="screen">
+    <div class="readings">
+     <div class="reading"><div class="name">Old Mill</div><div class="num"><strong id="a"></strong><span class="delta" id="da"></span></div></div>
+     <div class="reading"><div class="name">Harbour Hall</div><div class="num"><strong id="b"></strong><span class="delta" id="db"></span></div></div>
+    </div>
+    <figure>
+     <svg viewBox="0 0 270 150" role="img" aria-labelledby="plotTitle plotDesc">
+      <title id="plotTitle">Venue scores as the balance shifts from Quiet to Price</title><desc id="plotDesc"></desc>
+      <g fill="none" stroke="#425051" stroke-width="1">
+       <path d="M32 12H258M32 65H258M32 118H258M32 12V118M258 12V118"/>
+       <path stroke-dasharray="2 4" d="M88.5 12V118M145 12V118M201.5 12V118M32 38.5H258M32 91.5H258"/>
+      </g>
+      <g text-anchor="end"><text x="24" y="16">100</text><text x="24" y="69">70</text><text x="24" y="122">40</text></g>
+      <text x="32" y="141">Quiet only</text><text x="145" y="141" text-anchor="middle">Equal</text><text x="258" y="141" text-anchor="end">Price only</text>
+      <path d="M32 118L258 12" stroke="#f9f9f2" stroke-width="2.4"/>
+      <path d="M32 12L258 118" stroke="#9ddcd7" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <path id="reference" d="M0 6V124" stroke="#c0c9c8" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <g id="pointer"><path d="M0 5V124" stroke="#ff8143" stroke-width="2"/><path d="M-4 2H4L0 8Z" fill="#ff8143"/>
+       <rect id="square" x="-5.5" width="11" height="11" fill="#11191a" stroke="#9ddcd7" stroke-width="2.5"/>
+       <circle id="dot" r="5" fill="#f9f9f2" stroke="#11191a" stroke-width="1.6"/>
+      </g>
+     </svg>
+    </figure>
+   </div>
+   <div class="legend"><span id="basis"></span><span id="balance"></span></div>
+  </div>
+  <div class="deck">
+   <div class="channels" id="channels"></div>
+   <div class="ops">
+    <div class="pair">
+     <button class="action" id="undo"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h9a5 5 0 0 1 0 10H8M8 3 3 8l5 5"/></svg>Undo</button>
+     <button class="action" id="reset" title="Reset priorities to Price 2 and Quiet 1. Keep any approval."><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8a7.3 7.3 0 1 1 1 6M3 2v6h6"/></svg>Reset</button>
+    </div>
+    <button class="action" id="approve"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 10 5 5 9-10"/></svg><span id="applyText">Approve draft</span></button>
+    <div class="memory"><div class="tag">Approved settings</div><div id="saved" aria-live="polite"></div></div>
+   </div>
+  </div>
+  <p class="fine" id="hint">Drag or use arrow keys. 0 = off, 3 = highest.</p>
+ </section>
+</main>
+</div>
+<script>
+'use strict';
+if(window.self!==window.top) document.getElementById('return').hidden=true;
+const el = id => document.getElementById(id);
+document.querySelector('.jump').onclick=e=>{
+  e.preventDefault()
+  document.querySelector('.machine').scrollIntoView({block:'start'})
+  el('f0').focus({preventScroll:true})
+}
+const venues = [['Old Mill',5,2],['Harbour Hall',2,5]];
+// Weight pairs are always [Price, Quiet]. Undo operates only on drafts.
+const start = [2,1], historyStack = [];
+let draft = start.slice(), approved = null, drag = null;
+const equal = (x,y) => !!y && x[0]===y[0] && x[1]===y[1];
+function score([p,q]){
+  if (!p && !q) return null;
+  return venues.map(([,price,quiet]) => 20*(price*p+quiet*q)/(p+q));
+}
+for (const [name,...values] of venues) {
+  const row=el('ratings').insertRow();
+  const th=document.createElement('th');
+  th.scope='row';th.textContent=name;row.append(th);
+  for(const n of values){
+    const cell=row.insertCell(), meter=document.createElement('span');
+    meter.className='meter';meter.setAttribute('aria-hidden','true');
+    for(let k=0;k<5;k++) meter.appendChild(document.createElement('i')).className=k<n?'on':'';
+    cell.append(meter,String(n));
+  }
+}
+const inputs=['Price','Quiet'].map((name,i)=>{
+  const channel=document.createElement('div');channel.className='channel';
+  channel.innerHTML='<label for="f'+i+'">'+name+' <span aria-hidden="true" class="weight"></span></label>'+
+   '<div class="rail"><div class="slot"></div><div class="ruler" aria-hidden="true"></div>'+
+   '<input type="range" min="0" max="3" step="1" aria-orientation="vertical" aria-describedby="hint" id="f'+i+'"></div>';
+  el('channels').append(channel);
+  const ruler=channel.querySelector('.ruler'), control=channel.querySelector('input');
+  for(let j=0;j<=12;j++){
+    const tick=document.createElement('span');
+    tick.className='tick'+(j%4?'':' major');tick.style.top=j/12*100+'%';
+    if(j%4===0) tick.appendChild(document.createElement('b')).textContent=3-j/4;
+    ruler.append(tick);
+  }
+  const cap=document.createElement('span');cap.className='cap';ruler.append(cap);
+  // Keep the original calibration for the entire gesture, even if prose reflows.
+  function move(event){
+    const box=drag.box;
+    const next=Math.max(0,Math.min(3,Math.round(3*(box.bottom-event.clientY)/box.height)));
+    if(next===draft[i])return;
+    draft[i]=next;render();
+  }
+  control.onpointerdown=e=>{
+    if(drag || e.button!==0)return;
+    e.preventDefault();control.focus({preventScroll:true});
+    control.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,old:draft.slice(),control,box:ruler.getBoundingClientRect()};move(e);render();
+  };
+  control.onpointermove=e=>{if(drag && drag.id===e.pointerId)move(e)};
+  control.onpointerup=e=>{if(drag && drag.id===e.pointerId){move(e);finish(false)}};
+  control.onpointercancel=control.onlostpointercapture=e=>{if(drag && drag.id===e.pointerId)finish(true)};
+  control.oninput=()=>{if(!drag){const next=draft.slice();next[i]=Number(control.value);edit(next)}};
+  control.onkeydown=e=>{
+    const key=e.key;
+    if(key==='Escape' && drag){finish(true);return}
+    const target={ArrowRight:draft[i]+1,ArrowUp:draft[i]+1,ArrowLeft:draft[i]-1,ArrowDown:draft[i]-1,Home:0,End:3};
+    if(Object.hasOwn(target,key)){
+      e.preventDefault();if(drag)return;
+      const next=draft.slice();next[i]=Math.min(3,Math.max(0,target[key]));edit(next);
+    }
+  };
+  return {control,cap,label:channel.querySelector('.weight')};
+});
+function finish(cancel){
+  if(!drag)return;
+  const {old,control,id}=drag;drag=null;
+  if(control.hasPointerCapture(id))control.releasePointerCapture(id);
+  if(cancel)draft=old;
+  else if(!equal(draft,old))historyStack.push(old);
+  render();
+}
+function edit(next){
+  if(equal(next,draft))return;
+  historyStack.push(draft.slice());draft=next;render();
+}
+el('undo').onclick=()=>{if(historyStack.length){draft=historyStack.pop();render()}};
+el('reset').onclick=()=>edit(start.slice());
+el('approve').onclick=()=>{
+  if(!score(draft))return;
+  approved=draft.slice();
+  const [a,b]=score(approved);
+  el('saved').innerHTML='<p><strong>Price '+approved[0]+' · Quiet '+approved[1]+'</strong></p><p>Old Mill '+a+'<br><span>Harbour Hall '+b+'</span></p>';
+  render();
+};
+el('saved').innerHTML='<p>Nothing approved yet.</p><p>Edits stay in draft until you approve them.</p>';
+el('ask').onclick=()=>{
+  const show=el('answer').hidden;
+  el('ask').setAttribute('aria-expanded',String(show));el('answer').hidden=!show;
+};
+function render(){
+  const [p,q]=draft, scores=score(draft), saved=approved && score(approved);
+  const current=equal(draft,approved), base=saved||score(start);
+  inputs.forEach(({control,cap,label},i)=>{
+    control.value=draft[i];label.textContent=draft[i];
+    cap.style.top=(3-draft[i])/3*100+'%';
+  });
+  el('undo').disabled=!!drag || !historyStack.length;
+  el('reset').disabled=!!drag || equal(draft,start);
+  el('approve').disabled=!!drag || !scores || current;
+  el('applyText').textContent=current?'Approved':approved?'Update approval':'Approve draft';
+  el('status').textContent=!scores?'Invalid draft':current?'Approved':'Draft';
+  for (const [i,id] of ['a','b'].entries()){
+    el(id).textContent=scores?scores[i]:'–';
+    const diff=scores?scores[i]-base[i]:0;
+    el('d'+id).textContent=diff?(diff>0?'+':'−')+Math.abs(diff):'';
+  }
+  const changed=!!scores && scores[0]!==base[0];
+  el('basis').textContent=scores?(saved?'Approved: ':'Start: ')+base[0]+' / '+base[1]:'No score';
+  el('basis').classList.toggle('reference',changed);
+  el('reference').style.display=changed?'':'none';
+  el('reference').setAttribute('transform','translate('+(32+226*(base[0]-40)/60)+' 0)');
+  el('pointer').style.display=scores?'':'none';
+  if(!scores){
+    el('result').textContent='Both priorities are off.';
+    el('reason').textContent='Raise Price or Quiet above zero to compare the venues. With no weight, there is no score.';
+    el('answer').textContent='Swapping two zeros still leaves both priorities off. Raise either fader first.';
+    el('work').textContent='The sum is zero, so division is undefined.';
+    el('balance').textContent='Raise a fader';
+    el('plotDesc').textContent='Both weights are zero. There is no current score.';return;
+  }
+  // Scores vary linearly between 40 and 100 as Price's share runs from 0 to 1.
+  const share=p/(p+q), gap=Math.abs(scores[0]-scores[1]), winner=p>q?'Old Mill':'Harbour Hall';
+  el('pointer').setAttribute('transform','translate('+(32+226*share)+' 0)');
+  el('dot').setAttribute('cy',118-106*share);
+  el('square').setAttribute('y',12+106*share-5.5);
+  el('balance').textContent='Price share '+Math.round(share*100)+'%';
+  el('plotDesc').textContent='Old Mill rises from 40 to 100 as Price gains weight. Harbour Hall falls from 100 to 40. They meet at 70. Current scores: '+scores.join(' and ')+'.';
+  el('result').textContent=gap?winner+' leads by '+gap+' points.':'It’s a tie at 70 points.';
+  const focus=p>q?'Price':'Quiet',other=p>q?'Quiet':'Price';
+  // Each venue has a three-rating-point advantage on one criterion.
+  const edge=60*Math.max(p,q)/(p+q), offset=60-edge;
+  el('reason').textContent=gap===0?'Old Mill gains 30 points on Price. Harbour Hall gains the same 30 on Quiet, so neither pulls ahead.':
+    offset===0?'Only '+focus+' counts. '+winner+' scores 5 out of 5 on '+focus+', compared with 2 for '+(p>q?'Harbour Hall':'Old Mill')+'.':
+    'At these weights, '+winner+' gains '+edge+' points on '+focus+' and gives back '+offset+' on '+other+'.';
+  const swapped=score([q,p]);
+  el('answer').textContent='With Price at '+q+' and Quiet at '+p+', '+(!gap?'the weights stay equal. Both venues still score 70.':(p>q?'Harbour Hall':'Old Mill')+' would lead by '+gap+' points. Old Mill would score '+swapped[0]+' and Harbour Hall '+swapped[1]+'.');
+  el('work').textContent=venues.map(([name,x,y],i)=>name+': 20 × ('+x+' × '+p+' + '+y+' × '+q+') ÷ '+(p+q)+' = '+scores[i]+'.').join('\n');
+}
+render();
+</script>
+</body>
+</html>
