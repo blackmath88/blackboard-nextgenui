@@ -47,3 +47,7 @@ The report treats a section as a view of the same object. A changed weight alter
 | Weavr3 | Proposed project operations and captured excerpts in its conversation architecture. | Agree on one authoritative project record, scope and revision. Do not mirror the full transcript or infer approval from merged text. |
 
 A portable human profile describes the person. An agent personality file describes the assistant. A project instruction governs work, a conversation preference narrows a thread and a temporary override changes only this presentation. The synthetic profiles demonstrate the last two concerns with a browser-wide default and explicit overrides. No real profile was loaded. Only three typed keys can affect the display. No preference can grant a tool or source.
+
+## Provenance
+
+External implementation assignments used only a synthetic venue brief. The Neutral and Editorial standalone studies came back as offline HTML from Perplexity. The local implementation supplies the shared layouts, closed reply interface, feedback, preferences, map and independent tests. Local changes to the external studies add return links, noindex, strict comparisons and exact threshold wording. Their approvals are intentionally separate from the project review. The owner should choose which interaction merits an Effect UI port.

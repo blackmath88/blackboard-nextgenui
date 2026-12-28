@@ -61,6 +61,19 @@ try {
     await go('start')
     await page.evaluate(() => localStorage.clear())
     await page.reload()
+    assert.ok(
+      await page
+        .locator('.list b:first-of-type')
+        .evaluateAll((all) => all.length === 6 && all.every((el) => el.offsetHeight < 60)),
+      'mobile study names must fit in two lines',
+    )
+    await click('guide')
+    await page.waitForSelector('body.document')
+    for (const goal of ['beside', 'room', 'languages', 'evaluation']) {
+      await page.locator('.guide a').click()
+      await page.waitForSelector('body.' + goal)
+    }
+    await click('stopGuide')
     await go('conversation')
     await page.fill('#question', 'x'.repeat(240))
     await page.press('#question', 'Enter')
@@ -96,6 +109,29 @@ try {
       await click('why')
       assert.match(await page.locator('.turns').innerText(), /Harbour Hall leads/)
     }
+    await go('canvas')
+    await click('reverse')
+    await click('discard')
+    await page.locator('[data-drag="0"]').press('ArrowRight')
+    const pos = await page
+      .locator('.plane section')
+      .first()
+      .evaluate((el) => el.style.left)
+    await page.reload()
+    assert.equal(
+      await page
+        .locator('.plane section')
+        .first()
+        .evaluate((el) => el.style.left),
+      pos,
+    )
+    await go('surround')
+    await click('pin')
+    await click('topic')
+    assert.equal(await page.locator('.instrument').count(), 1)
+    await click('pin')
+    assert.equal(await page.locator('.instrument').count(), 0)
+    await click('topic')
     await go('room')
     await page.fill('#note', '<svg onload="throw 1">')
     await click('thread:1')
@@ -126,6 +162,10 @@ try {
     assert.match(await page.locator('[data-reason]').innerText(), /Harbour Hall/)
     await click('weight:21')
     assert.match(await page.locator('[data-reason]').innerText(), /Old Mill/)
+    await click('undo')
+    assert.match(await page.locator('[data-reason]').innerText(), /Harbour Hall/)
+    await click('undo')
+    assert.equal(await page.locator('[data-value="0"]').inputValue(), '0')
     if (w === 1440) {
       await page.evaluate(() => (document.body.style.zoom = '2'))
       for (const id of ['start', 'document', 'room', 'beside', 'surround', 'canvas', 'journey']) {

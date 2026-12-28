@@ -49,3 +49,31 @@ test('CLI packet enforces minimal scope and preserves withheld context', () => {
   ])
     assert.throws(() => respond({ ...q, ...patch }))
 })
+test('the nearest set matches a breadth-first walk across 10,000 complete comparisons', () => {
+  const lattice = Array.from({ length: 16 }, (_, i) => [Math.floor(i / 4), i % 4])
+  let count = 0
+  for (let code = 0; code < 625; code++) {
+    const ratings = [0, 1, 2, 3].map((i) => 1 + (Math.floor(code / 5 ** i) % 5))
+    const sign = ([p, q]) => Math.sign(p * (ratings[0] - ratings[2]) + q * (ratings[1] - ratings[3]))
+    for (const start of lattice) {
+      const baseline = sign(start),
+        seen = new Set()
+      let frontier = [start],
+        distance = 0,
+        expected = []
+      while (baseline && frontier.length && !expected.length) {
+        for (const pair of frontier) seen.add(pair.join(','))
+        const next = lattice.filter(
+          ([x, y]) =>
+            !seen.has([x, y].join(',')) && frontier.some(([a, b]) => Math.abs(x - a) + Math.abs(y - b) === 1),
+        )
+        distance++
+        expected = next.filter((pair) => sign(pair) === -baseline).map(([p, q]) => ({ p, q, distance }))
+        frontier = next
+      }
+      assert.deepEqual(reverse([...start, ...ratings]), expected)
+      count++
+    }
+  }
+  assert.equal(count, 10000)
+})

@@ -10,7 +10,7 @@ These are implementation checks and design judgements, with no user testing or o
 
 ## What ran
 
-- Node 25.8, four local contract tests including invalid data, all nearest vectors, withheld context, stale requests and a restricted CLI packet.
+- Node 25.8, five local contract tests including invalid data, all nearest vectors, withheld context, stale requests and a restricted CLI packet.
 - Chromium 161.0.8219.4, Firefox 155.0 and WebKit 26.6 on the same Mac. Two viewport journeys per engine with keyboard edits, long input, a 2× CSS zoom probe, reaction download, context withholding, malformed storage recovery and reload. CSS zoom is only a layout stress test.
 - axe-core 4.13.0 WCAG 2 A/AA and 2.1 A/AA rules on 13 core routes. No reported violations in that run. No claim of conformance or physical phone or screen reader testing.
 - Six-width capture harness via `SHOTS=/tmp/study node browser.mjs`. Use `BROWSER=firefox` or `BROWSER=webkit` with matching Playwright binaries. Independent iframe runs use `languages.mjs`.
@@ -33,3 +33,22 @@ Start with the living document for a decision brief. Test Inline against Beside 
 ## Known limits
 
 Preferences and local decisions are browser examples. Switching studies shares a draft in the six compositions. Independent language studies and companion laboratories use separate examples. History is single-browser, with no conflict handling across simultaneous tabs. The canvas can overlap sheets deliberately, has a fixed extent and uses Arrange for recovery. In the living brief a reader must scroll back to see both figures on a phone. Speech input, authentic provider interpretation, advanced selection, arbitrary document generation and simultaneous users remain unverified.
+
+## Second design pass
+
+Keeping ratings and priorities identical served as the comparison control. This table records reviewer observations, with no inferred user preferences.
+
+| Task | Neutral | Editorial | Shared study |
+| --- | --- | --- | --- |
+| Identify the current leader | Large paired scores and a smaller adjacent explanation. At phone width the conversation and sheet are on separate tabs. | The first sentence gives the winner before the graphic. Dragging a marker updates both. | Inline puts a live chart directly below a fixed opening turn. The original answer and current scores must be read separately. |
+| Explain a reversal | The plot makes the threshold visible. A preset follow-up originally suggested a tie as the smallest change. It now requires a strict winner. | Clicking the claim exposes the arithmetic. A rounded threshold could be false at an exact tie. It now uses integer fractions. | The living brief enumerates the 15 nonzero pairs. The upper chart shows the total, while the second figure exposes all alternatives. |
+| Keep and recover a decision | Approve, change and restore within the page. Reset clears the approval and Undo can recover it. | Approve, change, withdraw and restore within the article. Reset changes the draft only. | Beside and Project room share saved decisions after reload. Production can inspect a decision while newer changes remain provisional. |
+| Preserve continuity | The conversation stays alongside the comparison at desktop width. | Print view strips the controls. At phone width the current reading and the follow-up are far apart. | Surround keeps a bottom-aligned composer and can pin an instrument while discussing timing. Canvas labels survey columns and mirrors the winner by the phone controls. |
+
+Added a short guided route through the brief, comparison, production thread, languages and review export. A manual narrow-width render revealed that miniature composition icons shifted the text onto a single-character column. A selector now addresses the description by element type. Regression checks bound the title height and verify all six links. Another pass fixed a second Undo oscillating between two states, made canvas relationships move during a drag, and added per-criterion reasons to the local replies.
+
+## Independent checks
+
+- Five contract tests include every one of the 625 possible four-rating fixtures at all 16 priority pairs. A breadth-first reference walk found the same complete nearest set in all 10,000 cases. A disposable winner-inversion mutation caused three tests to fail.
+- The independently generated Neutral and Editorial HTML studies ran in restricted frames and as full pages. In each engine, at 1440 and 360 px, 64 DOM-driven combinations per study covered baseline, fractional threshold, dominance and identical ratings, including zero total weight. Six-width journeys exercised approval, edits, confirmation of the earlier result, undo and keyboard controls. Both have direct links back to the study index. The browser harness checks that saving a review leaves the frame intact.
+- Three Chromium print jobs from the standalone editorial study each produced one A4 page. This checks pagination only. No physical printing, screen reader or accessible-PDF validation was performed.

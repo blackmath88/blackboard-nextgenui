@@ -40,8 +40,9 @@ try {
     'languages',
     ...process.argv.slice(2),
   ]) {
-    await page.goto('https://fixture.invalid/#' + id)
-    await page.waitForSelector('body.' + id)
+    const standalone = ['neutral', 'editorial', 'instruments'].includes(id)
+    await page.goto('https://fixture.invalid/' + (standalone ? id + '/' : '#' + id))
+    await page.waitForSelector(standalone ? 'body' : 'body.' + id)
     if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(axe.source)
     const result = await page.evaluate(async () =>
       (

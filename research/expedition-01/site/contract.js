@@ -19,7 +19,7 @@ export function compare(values) {
     total = p + q
   const left = p * a + q * b,
     right = p * c + q * d
-  const scores = total ? [left, right].map((v) => Math.round((20 * v) / total)) : [null, null]
+  const scores = total ? [left, right].map((v) => Number(((20 * v) / total).toFixed(1))) : [null, null]
   const winner = !total ? 'No score' : left === right ? 'Tie' : names[Number(right > left)]
   const reason = !total
     ? 'Give at least one priority a weight.'
@@ -65,6 +65,17 @@ export function reply(text, packet) {
   if (!v)
     return { revision, action: 'say', text: 'Context is off. Enable it to discuss your current scores.' }
   const { reason } = compare(v)
+  const [p, q, a, b, c, d] = v
+  const effect = (label, term) =>
+    term === 0
+      ? label + ' makes no difference'
+      : label +
+        ' favours ' +
+        names[Number(term < 0)] +
+        ' by ' +
+        Number(((20 * Math.abs(term)) / (p + q)).toFixed(1)) +
+        ' points'
+  const evidence = p + q ? effect('Price', p * (a - c)) + '. ' + effect('Quiet', q * (b - d)) + '.' : ''
   if (/revers|smallest|would change|flip/i.test(text))
     return {
       revision,
@@ -77,7 +88,7 @@ export function reply(text, packet) {
     return {
       revision,
       action: 'show',
-      text: [latest, reason, 'Price ×' + v[0] + ', quiet ×' + v[1] + '.'].filter(Boolean).join(' '),
+      text: [latest, reason, evidence, 'Price ×' + v[0] + ', quiet ×' + v[1] + '.'].filter(Boolean).join(' '),
     }
   return {
     revision,

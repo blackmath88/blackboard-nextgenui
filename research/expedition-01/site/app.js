@@ -148,9 +148,9 @@ const save = () => {
     $('#crumb').textContent = 'Storage unavailable • this tab only'
   }
 }
-function change(values, text) {
+function change(values, text, undoOf = null) {
   if (!valid(values)) return
-  st.events.push({ rev: ++st.rev, before: st.values, after: values, text })
+  st.events.push({ rev: ++st.rev, before: st.values, after: values, text, undoOf })
   st.values = values
   preview = false
   $('#notice').textContent = text + ' ' + compare(values).reason
@@ -194,7 +194,10 @@ function options() {
   const choices = reverse(st.values)
   return `<div class="alternatives"><strong>${choices.length ? 'Closest reversal · ' + choices[0].distance + ' steps' : 'No strict reversal from these scores'}</strong><p>Preview only. Apply a pair of weights to your draft.</p>${choices.map(({ p, q }) => button('apply:' + p + q, `Price ×${p} · Quiet ×${q} →`)).join('')}${button('discard', 'Discard')}</div>`
 }
-const lastEdit = () => st.events.findLast((e) => String(e.before) !== String(e.after))
+function lastEdit() {
+  const undone = new Set(st.events.map((e) => e.undoOf))
+  return st.events.findLast((e) => !e.undoOf && !undone.has(e.rev) && String(e.before) !== String(e.after))
+}
 const latest = () => st.decisions.at(-1)
 const record = () =>
   `<section class="record"><div class="eyebrow">Accepted decision</div>${latest() ? `<h3>${compare(latest().values).winner}</h3><p>Revision ${latest().rev} · Price ×${latest().values[0]} · Quiet ×${latest().values[1]}<br>${compare(latest().values).reason}</p>${button('restore', 'Restore as draft')}` : '<p>No decision yet. Choose Accept winner to keep a result while you try other priorities.</p>'}</section>`
@@ -227,22 +230,22 @@ function intro() {
   return `<p class="bubble">Where should we hold the concert?</p><p>Old Mill started ahead, 80 to 60. How much does a quiet room matter?</p>`
 }
 function chat() {
-  return `<section class="chat">${intro()}${turns()}${composer()}${st.hidden ? button('show', 'Reopen comparison') : ''}</section>`
+  return `<section class="chat">${intro()}${turns()}${composer()}${st.hidden && route !== 'canvas' ? button('show', 'Reopen comparison') : ''}</section>`
 }
 function documentStudy() {
   return `<article class="paper"><div class="line">Concert series &nbsp; / &nbsp; Venue brief <div class="row">${button('read', mode === 'read' ? 'Edit' : 'Read')}${button('present', mode === 'present' ? 'Edit' : 'Present')}${button('print', 'Print / PDF')}</div></div>
- ${heading('01 &nbsp; / &nbsp; Site selection', 'How much is a quiet room worth?', '“Where should we hold the concert?” Two rooms have made the shortlist. One costs less. The other keeps the street outside.')}
+ ${heading('01 &nbsp; / &nbsp; Site selection', 'How much is a quiet room worth?', '“Where should we hold the concert?” Two rooms have made the shortlist. The survey rates each on affordability and quiet.')}
  <div class="articleGrid"><div>
  <figure><figcaption>Fig. 1 &nbsp; / &nbsp; The cost of quiet</figcaption><div data-chart>${chart()}</div><div class="edit">${controls()}</div></figure>
  <h2 data-reason>${outcome().reason}</h2>
- <p>At equal priority, the two venues score ${(st.values[2] + st.values[3]) * 10} and ${(st.values[4] + st.values[5]) * 10}. Today, price accounts for ${st.values[0] + st.values[1] ? Math.round((100 * st.values[0]) / (st.values[0] + st.values[1])) + '%' : 'none'} of the comparison.</p>
+ <p>At equal priority, Old Mill and Harbour Hall score ${(st.values[2] + st.values[3]) * 10} and ${(st.values[4] + st.values[5]) * 10}. ${st.values[0] + st.values[1] ? 'Price carries ' + Math.round((100 * st.values[0]) / (st.values[0] + st.values[1])) + '% of your current comparison.' : 'No priority is active.'}</p>
  <div class="row edit">${button('reverse', 'Find reversal')}${button('equal', 'Give both equal weight')}${button('undo', 'Undo', '', lastEdit() ? '' : 'disabled')}${button('accept', String(latest()?.values) === String(st.values) ? 'Accepted' : 'Accept winner', 'primary', names.includes(outcome().winner) && String(latest()?.values) !== String(st.values) ? '' : 'disabled')}${options()}</div>
  </div><aside>${record()}<div class="edit">${history()}${turns()}${composer()}</div></aside></div>${boundary(st.values)}</article>`
 }
 function canvas() {
   return `<div class="work"><div><div class="row">${button('out', '−')}${Math.round(zoom * 100)}% ${button('in', '+')}${button('arrange', 'Arrange')}</div><div class="compactCanvas">${[0, 1].map((i) => range(i).replace('data-value', 'data-mirror')).join('')}<p>${outcome().reason}</p><small>Swipe across the board to explore all three sheets.</small></div><div class="map"><div class="plane" style="--scale:${zoom}">
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[0, 2].map((i) => `<line x1="${st.positions[i][0] + 16}" y1="${st.positions[i][1] + 9}" x2="${st.positions[1][0] + 16}" y2="${st.positions[1][1] + 9}" stroke="currentColor" stroke-width=".35"/>`).join('')}</svg>
- ${['Survey', 'Priorities', 'Draft scores'].map((label, i) => `<section style="left:${st.positions[i][0]}%;top:${st.positions[i][1]}%"><button data-drag="${i}" aria-label="Move ${label} with arrow keys">⠿ &nbsp; ${label}</button>${[`<p>Old Mill · ${st.values.slice(2, 4).join(' / ')}<br>Harbour Hall · ${st.values.slice(4).join(' / ')}</p>`, range(0) + range(1), `<p>${outcome().scores.join(' / ')}<br>${outcome().reason}</p>`][i]}</section>`).join('')}</div></div><small>Drag headings or use arrow keys to move the sheets.</small></div>${chat()}</div>`
+ ${['Survey', 'Priorities', 'Draft scores'].map((label, i) => `<section style="left:${st.positions[i][0]}%;top:${st.positions[i][1]}%"><button data-drag="${i}" aria-label="Move ${label} with arrow keys">⠿ &nbsp; ${label}</button>${[`<div class="survey"><b>Venue</b><b>Price</b><b>Quiet</b><span>Old Mill</span><span>${st.values[2]}</span><span>${st.values[3]}</span><span>Harbour Hall</span><span>${st.values[4]}</span><span>${st.values[5]}</span></div><small>1–5 · Higher is better</small>`, range(0) + range(1), `<p>Old Mill · ${outcome().scores[0] ?? '–'}<br>Harbour Hall · ${outcome().scores[1] ?? '–'}</p><strong>${outcome().reason}</strong>`][i]}</section>`).join('')}</div></div><small>Drag headings or use arrow keys to move the sheets.</small></div><div class="canvasTalk">${chat()}<div class="row canvasActions">${button('reverse', 'Find reversal')}${button('undo', 'Undo', '', lastEdit() ? '' : 'disabled')}${button('accept', 'Accept winner', 'primary', names.includes(outcome().winner) && String(st.values) !== String(latest()?.values) ? '' : 'disabled')}</div>${options()}${record()}</div></div>`
 }
 function experience() {
   const visible = !st.hidden ? instrument() : ''
@@ -286,6 +289,21 @@ const maps = {
     'visualization/#project',
   ],
 }
+const path = [
+  ['document', 'Read the brief. Choose a square below the first figure, then ask why.'],
+  ['beside', 'Find the nearest reversal. Apply one pair of weights and accept the winner.'],
+  ['room', 'Switch to Production. Can you tell which decision the crew should use?'],
+  ['languages', 'Try the same change on fresh values. Compare a sheet with an article.'],
+  ['evaluation', 'Review your reactions and save a local copy.'],
+]
+let guided = false
+function guide() {
+  if (!guided) return ''
+  const i = path.findIndex(([id]) => id === route)
+  if (i < 0) return ''
+  const next = path[i + 1]
+  return `<aside class="guide"><div><b>Walkthrough · ${i + 1} of ${path.length}</b> ${path[i][1]}</div><div class="row">${next ? link(next[0], 'Next →') : ''}${button('stopGuide', next ? 'Exit' : 'Finish', 'text')}</div></aside>`
+}
 function page() {
   if (route in studies)
     return `<div class="toolbar">${field(
@@ -302,13 +320,13 @@ function page() {
     case 'journey':
       return journey()
     case 'start':
-      return `<div class="cover"><section>${heading('Expedition 01 &nbsp; / &nbsp; Field studies', 'A conversation you can change.', '“Where should we hold the concert?”')}<p>The cheaper room led at the start. Give quiet more weight, then ask why the result changed.</p>${link('document', 'Open the living brief →', 'primary')}<p><small>Synthetic examples · Local replies · No sign-in</small></p></section><div class="sample"><div class="eyebrow">Try it &nbsp; / &nbsp; Change a priority</div><div data-chart>${chart()}</div>${range(0)}${range(1)}<p data-reason>${outcome().reason}</p></div></div><div class="line"><h2>Six ways to work</h2>${link('evaluation', 'Compare all →')}</div>${rows(studies)}`
+      return `<div class="cover"><section>${heading('Expedition 01 &nbsp; / &nbsp; Field studies', 'A conversation you can change.', '“Where should we hold the concert?”')}<p>The cheaper room led at the start. Give quiet more weight, then ask why the result changed.</p>${link('document', 'Open the living brief →', 'primary')} ${button('guide', 'Guide me', 'text')}<p><small>Synthetic examples · Local replies · No sign-in</small></p></section><div class="sample"><div class="eyebrow">Try it &nbsp; / &nbsp; Change a priority</div><div data-chart>${chart()}</div>${range(0)}${range(1)}<p data-reason>${outcome().reason}</p></div></div><div class="line"><h2>Six ways to work</h2>${link('evaluation', 'Compare all →')}</div>${rows(studies)}`
     case 'languages':
       return (
         heading(
           'Visual languages',
           'Same question, different tools.',
-          'Switch the treatment of your current comparison or open an independent study with its own fresh draft.',
+          'Change the shared draft here, or open a standalone study below. Each begins at 80–60 and resets when you leave.',
         ) +
         field(
           'Language',
@@ -316,7 +334,7 @@ function page() {
           st.style === 'Auto' ? 'Neutral' : st.style,
           'style',
         ) +
-        `<div class="work">${instrument(true)}<aside>${rows({ neutral: ['Neutral', 'Quiet controls for daily work.'], editorial: ['Editorial', 'A figure in a readable brief.'], instruments: ['Instruments', 'Physical controls with distinct states.'] })}</aside></div>`
+        `<div class="work">${instrument(true)}<aside>${rows({ neutral: ['Neutral', 'Drag along the priority plot. Can you still find the approved scores?'], editorial: ['Editorial', 'Adjust a rating in the figure. Inspect the claim, then print the result.'], instruments: ['Instruments', 'Try the physical controls. Does the gesture help you see the trade-off?'] })}</aside></div>`
       )
     case 'preferences':
       return (
@@ -352,7 +370,9 @@ function page() {
             ([id, [title]], i) =>
               `<tr><td>${link(id, title)}</td><td>${['Neutral', 'Instruments', 'Neutral', 'Neutral', 'Editorial', 'Neutral'][i]}</td><td>${['Split width', 'Side panel density', 'Scrolling', 'Spatial navigation', 'Reading rhythm', 'Thread context'][i]}</td></tr>`,
           )
-          .join('')}</tbody></table><h2>Your reactions</h2>${
+          .join(
+            '',
+          )}</tbody></table><details id="method"><summary>How to compare the studies</summary><p>Hold the venue and ratings fixed. Set equal priorities for a tie at 70, then move quiet to 2 for a reversal. Record where you first noticed the change, whether you could explain it and how you recovered the previous result.</p><p>Beside keeps both views present. Inline trades visibility for reading space. Surround keeps controls within reach at larger widths. Canvas tests whether relationships justify panning. The brief makes the conclusion portable. Project room tests what another thread can recover.</p><p>These are local prototypes. Independent browser checks covered revision recovery, permission boundaries and all 15 nonzero weight pairs. No real users or physical devices were tested.</p></details><h2>Your reactions</h2>${
           Object.entries(feedback)
             .filter(([id]) => Object.hasOwn(titles, id))
             .map(
@@ -401,7 +421,7 @@ function render() {
   $('#nav .current')?.setAttribute('aria-current', 'page')
   $('#reset').hidden = ['neutral', 'editorial', 'instruments'].includes(route)
   $('#crumb').textContent = titles[route] || 'Independent study'
-  $('#main').innerHTML = page()
+  $('#main').innerHTML = guide() + page()
   $('.map')?.scrollTo(...mapPosition)
   if (focus) $(focus)?.focus({ preventScroll: true })
   if ($('.turns')) $('.turns').scrollTop = $('.turns').scrollHeight
@@ -436,6 +456,8 @@ $('#reset').onclick = () => {
     drafts.clear()
     st = fresh()
     zoom = 1
+    guided = false
+    width = 42
     navigate()
   }
 }
@@ -451,6 +473,7 @@ function ask(text, submitted = false) {
   thread().push([text, answer.text])
   preview = answer.action === 'preview'
   if (route === 'conversation' && (answer.action === 'show' || preview)) st.opened = true
+  if (route === 'surround' && answer.action === 'show') st.topic = false
   if (preview) {
     st.hidden = false
     st.topic = false
@@ -512,10 +535,18 @@ document.addEventListener('change', (e) => {
   render()
 })
 document.addEventListener('click', (e) => {
+  if (e.target.closest('#nav a')) $('#menu').setAttribute('aria-expanded', 'false')
   const el = e.target.closest('[data-act]')
   if (!el) return
   const [act, n] = el.dataset.act.split(':')
   switch (act) {
+    case 'guide':
+      guided = true
+      location.hash = 'document'
+      return
+    case 'stopGuide':
+      guided = false
+      break
     case 'close':
       $('#dialog').close()
       return
@@ -560,7 +591,7 @@ document.addEventListener('click', (e) => {
       change([1, 1, ...st.values.slice(2)], 'Gave both equal weight.')
       break
     case 'undo':
-      if (lastEdit()) change(lastEdit().before, 'Restored the last draft.')
+      if (lastEdit()) change(lastEdit().before, 'Reversed edit r' + lastEdit().rev + '.', lastEdit().rev)
       break
     case 'recover':
       change(st.events.find((e) => e.rev === +n).after, `Revisited r${n}.`)
@@ -632,6 +663,16 @@ document.addEventListener('pointermove', (e) => {
   const panel = $('[data-drag="' + i + '"]').parentElement
   panel.style.left = st.positions[i][0] + '%'
   panel.style.top = st.positions[i][1] + '%'
+  document.querySelectorAll('.plane line').forEach((line, index) => {
+    const source = st.positions[index * 2]
+    for (const [key, value] of Object.entries({
+      x1: source[0] + 16,
+      y1: source[1] + 9,
+      x2: st.positions[1][0] + 16,
+      y2: st.positions[1][1] + 9,
+    }))
+      line.setAttribute(key, String(value))
+  })
 })
 document.addEventListener('lostpointercapture', () => {
   if (drag) {
