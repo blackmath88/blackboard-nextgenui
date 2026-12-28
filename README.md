@@ -1,5 +1,7 @@
 # Blackboard
 
+**Start here** · [Product vision](VISION.md) · [What exists, what we learned and what remains open](BLACKBOARD.md) · [Coding agent instructions](AGENTS.md)
+
 Start with a conversation. When a comparison would help, bring it into view. Move a weight, ask what changed and keep the decision after closing the comparison. [The product vision](VISION.md) describes the full loop. [Genesis](GENESIS.md) explains why a comparison that scrolled out of sight mattered.
 
 **Build here** · [Teenage Wasteboard on Effect UI](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current frontend. The historical directory name is `spike-effect-ui`. Its journal records conversation, proposals, human actions and layout changes per experience in browser storage. Comparison, timeline, evidence, decisions, tasks, summary and activity read that record. A standalone comparison can reopen it.
