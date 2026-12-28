@@ -198,6 +198,9 @@ export const openRespond = (req: OpenRequest): OpenReply => {
       [{ op: 'plan', tasks, ...(dl ? { deadlineWeeks: Number(dl[1]) } : {}) }, ...(mounted || req.workspace.declined.includes('timeline') ? [] : [{ op: 'mount' as const, module: 'timeline' as const, mode: 'full' as const, region: 'right' as const }])])
   }
 
+  if (b && has(lq, /what would change|revers(e|al)|flip the (result|ranking)/))
+    return say('To see the smallest change in priorities, rate both alternatives on every criterion. Then choose Find reversal under Established. You can preview a set of weights before applying it.')
+
   // 1 · "Why did that move?" — from the events the person's own changes produced (the engine's numbers).
   const asksWhy = has(lq, /\bwhy\b|what (?:changed|happened|did that do)|how come|explain (?:the|that|this)/)
   if (req.omitted.withheldEvents && asksWhy)

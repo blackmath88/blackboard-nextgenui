@@ -18,6 +18,8 @@ import { Tasks } from '../modules/tasks/Tasks.ts'
 import { Timeline } from '../modules/timeline/Timeline.ts'
 import * as B from '../bridge/engine.ts'
 import * as A from './actions.ts'
+import { Search, Result } from '../reversal/Search.ts'
+import { apply, read } from '../reversal/host.ts'
 import { Ask, AskResult } from './Ask.ts'
 import { CATALOGUE } from './catalogue.ts'
 import { derive } from './derive.ts'
@@ -51,6 +53,10 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   ClickedAdd: {},
   ClickedReset: {},
   ConfirmedReset: { confirm: Schema.Boolean },
+  FindReversal: {},
+  StopReversal: {},
+  FoundReversal: { result: Result, ticket: Schema.Number },
+  AdoptReversal: { index: Schema.Number },
   FailedModule: { instance: Schema.String },
 })
 type Msg = typeof WorkspaceMessage.Type
@@ -64,11 +70,14 @@ export const Workspace = Html.component({
     subjects: Schema.Record(Schema.String, Schema.String),
     adding: Schema.String,
     confirmReset: Schema.Boolean,
+    finding: Schema.Boolean,
+    ticket: Schema.Number,
+    preview: Schema.NullOr(Result),
     failed: Schema.Array(Schema.String),
   }),
   message: WorkspaceMessage,
 }).make({
-  init: ({ props }) => ({ journal: props.initial, subjects: {}, adding: '', confirmReset: false, failed: [] }),
+  init: ({ props }) => ({ journal: props.initial, subjects: {}, adding: '', confirmReset: false, failed: [], finding: false, ticket: 0, preview: null }),
   update: ($, msg) => {
     const x = experienceById($.props.experience)
     const j = $.model.journal
@@ -76,6 +85,26 @@ export const Workspace = Html.component({
     const commit = (next: ReadonlyArray<Entry>) => (next === j ? $.model : $.evolve({ journal: () => next }).run(save(next)))
     const pending = () => derive(x, j).pending
     switch (msg._tag) {
+      case 'FindReversal': {
+        if (x.kind !== 'open' || !x.mandates.comparison.weigh || $.model.finding) return $.model
+        const input = read(derive(x,j),j.length)
+        if (!input) return $.model
+        const ticket = $.model.ticket + 1
+        const criteria = input.criteria.map(({id,a,b,w}) => ({id,a,b,w}))
+        return $.evolve({ finding: () => true, ticket: () => ticket, preview: () => null })
+          .run(Search.make({revision: j.length, criteria}).pipe(Command.map(result => WorkspaceMessage.FoundReversal({result,ticket}))))
+      }
+      case 'StopReversal':
+        return $.evolve({ finding: () => false, preview: () => null }).run(Command.interrupt(Search))
+      case 'FoundReversal':
+        return $.model.finding && msg.ticket === $.model.ticket
+          ? $.evolve({ finding: () => false, preview: () => msg.result }) : $.model
+      case 'AdoptReversal': {
+        const r = $.model.preview, vector = r?.vectors[msg.index]
+        if (x.kind !== 'open' || !x.mandates.comparison.weigh || !r || !vector || r.status !== 'ok') return $.model
+        const next = apply(j,derive(x,j),r.revision,vector)
+        return next === j ? $.model : $.evolve({ preview: () => null, journal: () => next }).run(save(next))
+      }
       case 'RequestedSend': {
         const a = A.ask(x, j, msg.question, msg.excluded)
         if (!a) return $.model
@@ -152,7 +181,7 @@ export const Workspace = Html.component({
         return $.evolve({ confirmReset: () => true })
       case 'ConfirmedReset':
         return msg.confirm
-          ? $.evolve({ confirmReset: () => false, journal: () => [], subjects: () => ({}), failed: () => [] }).run(save([])).run(Command.interrupt(Ask))
+          ? $.evolve({ confirmReset: () => false, journal: () => [], subjects: () => ({}), failed: () => [], finding: () => false, preview: () => null }).run(Command.interrupt(Search)).run(save([])).run(Command.interrupt(Ask))
           : $.evolve({ confirmReset: () => false })
       case 'FailedModule':
         return $.evolve({ failed: (f) => (f.includes(msg.instance) ? f : [...f, msg.instance]) })
@@ -264,6 +293,9 @@ export const Workspace = Html.component({
       const f = d.frame
       const data = B.comparisonData(d.state)
       const chosen = B.selected(d.state)
+      const input = x.mandates.comparison.weigh ? read(d,model.journal.length) : null
+      const r = model.preview
+      const stale = r && r.revision !== model.journal.length
       const weighted = data.weights.filter((w) => w.value !== 1)
       const putAway = d.away.filter((m) => !d.instances.some((i) => i.module === m))
       // The last few board changes that can be undone (newest first). Undo is a new change; history is never rewritten.
@@ -277,6 +309,21 @@ export const Workspace = Html.component({
           h.dt.children('RATINGS'), h.dd.children(`${d.ratings.length} of ${f.options.length * f.criteria.length}, all from you`),
           h.dt.children('CHOICE'), h.dd.class(chosen ? 'est-chosen' : '').children(chosen ? `${B.labelOf(d.state, chosen)} · chosen by you` : 'not decided'),
         ),
+        input || r || model.finding ? h.div.class('reversal').children(
+          h.span.class('est-away-label').children('PRIORITY EXPERIMENT'),
+          model.finding ? h.span.children('Searching…') : input
+            ? h.button.attrs({ type:'button' }).on('click', WorkspaceMessage.FindReversal()).children('Find reversal') : null,
+          r ? h.div.attr('role','status').children(
+            stale ? 'The board changed. This preview is stale.' : r.status === 'ok' && input
+              ? h.div.children(
+                h.p.children(`Preview · ${r.distance} weight steps · ${r.vectors.length} closest changes · ${r.checked} checked`),
+                ...r.vectors.map((v,index) => h.button.key(String(index)).attrs({type:'button'}).on('click',WorkspaceMessage.AdoptReversal({index})).children(
+                  'Apply ' + input.criteria.map((c,i) => c.label+' ×'+v[i]).join(' · '))),
+              )
+              : r.status === 'tie' ? 'Already tied.' : r.status === 'zero' ? 'Set at least one priority.' : r.status === 'none' ? 'No strict reversal.' : 'Search incomplete. No proposal.',
+          ) : null,
+          model.finding || r ? h.button.attrs({type:'button'}).on('click',WorkspaceMessage.StopReversal()).children(model.finding ? 'Cancel search' : 'Discard preview') : null,
+        ) : null,
         recentChanges.length
           ? h.div.class('est-changes').children(
               h.span.class('est-away-label').children('YOUR RECENT CHANGES'),
