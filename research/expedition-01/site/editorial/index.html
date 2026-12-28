@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><title>Old Mill or Harbour Hall? A venue study</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#14141b; --soft:#55555f; --rule:#d8d8df; --quiet:#f5f5f7; --paper:#fff;
+  --indigo:#493fd5; --indigo-deep:#372eb0; --wash:#edecfb; --error:#a3121f;
+  --gap:40px; --axis:56px; --side:380px; --label:160px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure,fieldset,dl,dd,ul{margin:0;padding:0}
+fieldset{border:0;min-width:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page{max-width:1240px;margin:0 auto}
+.gutter{padding:0 40px}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:2px}
+.return{display:block;color:#493fd5;font-size:14px}.skip{position:absolute;left:16px;top:-80px;background:var(--ink);color:#fff;padding:12px 16px;z-index:5}
+.skip:focus{top:12px}
+
+/* Masthead */
+.mast{display:flex;align-items:center;gap:var(--gap);min-height:60px;border-bottom:1px solid var(--rule);font-size:14px;line-height:1.4}
+.mast strong{flex:0 0 var(--label);font-size:15px}
+.mast p{flex:1;color:var(--soft)}
+
+/* Buttons */
+button{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);font-size:15px;font-weight:500;line-height:1.2;cursor:pointer}
+.btn:hover{background:var(--quiet)}
+.btn.main{background:var(--indigo);border-color:var(--indigo);color:#fff;font-weight:700}
+.btn.main:hover{background:var(--indigo-deep);border-color:var(--indigo-deep)}
+.btn[aria-disabled=true]{background:var(--paper);border-color:var(--rule);color:var(--soft);cursor:default;font-weight:500}
+.text{min-height:44px;padding:0;border:0;background:none;color:var(--indigo);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-size:15px;cursor:pointer}
+.text:hover{color:var(--indigo-deep);text-decoration-thickness:2px}
+
+/* Shared column system: margin label, reading column, side column */
+.row{display:grid;grid-template-columns:var(--label) minmax(0,1fr) var(--side);column-gap:var(--gap)}
+.row>.main-col{margin-right:16px}
+.who{font-size:15px;line-height:1.4;font-weight:700}
+.who span{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.wide{grid-column:2/4}
+
+.ask{padding-top:44px}
+.ask .who{padding-top:14px}
+h1{font-size:60px;line-height:1.06;letter-spacing:-.028em;font-weight:700;text-wrap:balance}
+.reply{padding-top:26px}
+.reply .who{padding-top:5px}
+.reply p.wide{font-size:25px;line-height:1.42;letter-spacing:-.008em;color:var(--soft);max-width:35em;min-height:2.84em;text-wrap:pretty}
+.reply strong{color:var(--ink)}
+
+/* Figure */
+.study{display:grid;grid-template-columns:minmax(0,1fr) var(--side);column-gap:var(--axis);margin-top:28px;border-top:2px solid var(--ink)}
+figure{padding-top:16px;min-width:0}
+.fig-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap}
+.fig-head h2{font-size:17px;line-height:1.4}
+.fig-head h2 b{color:var(--indigo);margin-right:8px}
+.key{display:flex;gap:20px;font-size:14px;list-style:none}
+.key li{display:flex;align-items:center;gap:8px}
+.key svg{width:14px;height:14px;display:block}
+#plot{display:block;width:100%;height:auto;margin-top:12px;overflow:visible;font-family:inherit;user-select:none;-webkit-user-select:none}
+figcaption{font-size:14.5px;line-height:1.55;color:var(--soft);max-width:46em;margin-top:12px}
+.face{pointer-events:none}
+.hd,.hd *{cursor:ns-resize;touch-action:none}
+.hb,.hb *{cursor:ew-resize;touch-action:pan-y}
+.track{cursor:pointer;touch-action:pan-y}
+.hd:focus,.hb:focus{outline:none}
+.ring{fill:none;stroke:none}
+.hd:hover .ring,.hb:hover .ring{stroke:var(--indigo);stroke-width:1.5}
+.hd:focus-visible .ring,.hb:focus-visible .ring{stroke:var(--indigo);stroke-width:3}
+
+/* Instruments */
+.tools{padding-top:16px;min-width:0}
+.tools h3{font-size:15px;line-height:1.4;font-weight:700}
+.tools h3 span,legend span{font-weight:400;color:var(--soft);margin-left:6px}
+legend{padding:0;font-size:15px;line-height:1.4;font-weight:700}
+.line{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);height:53px}
+.line label{font-size:16px}
+.step{display:flex;align-items:center}
+.step button{width:44px;height:44px;border:0;background:none;color:var(--indigo);font-size:24px;line-height:1;cursor:pointer;border-radius:2px}
+.step button:hover{background:var(--wash)}
+.step button[aria-disabled=true]{color:#8b8b96;cursor:default;background:none}
+.step input{width:44px;height:44px;border:0;border-radius:2px;background:none;text-align:center;font:700 22px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink)}
+.step input:hover{background:var(--quiet)}
+.step input[aria-invalid=true]{color:var(--error);box-shadow:inset 0 -2px var(--error)}
+.err{color:var(--error);font-size:14px;line-height:1.4;padding-top:8px}
+.rate{width:100%;border-collapse:collapse;font-size:16px}
+.rate caption{text-align:left;font-size:15px;line-height:1.4;font-weight:700;padding-top:22px}
+.rate caption span{font-weight:400;color:var(--soft);margin-left:6px}
+.rate th{font-weight:400;text-align:left;padding:0}
+.rate thead th{font-size:14px;color:var(--soft);padding-top:8px}
+.rate td,.rate thead th+th{width:36%;text-align:right}
+.rate tbody tr{border-bottom:1px solid var(--rule);height:52px}
+.rate select{appearance:none;-webkit-appearance:none;width:72px;height:44px;border:0;border-radius:2px;padding:0 26px 0 12px;text-align:right;text-align-last:right;font:700 18px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);cursor:pointer;background:transparent}
+.sel{position:relative;display:inline-block}
+.sel svg{position:absolute;right:8px;top:18px;width:10px;height:8px;pointer-events:none}
+.sel select:hover{background:var(--quiet)}
+.acts{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:22px}
+.ledger{font-size:14.5px;line-height:1.5;padding:14px 0;min-height:73px}
+.ledger b{display:block}
+.ledger span{color:var(--soft)}
+.record{border-top:1px solid var(--rule);font-size:14.5px;line-height:1.5;padding-top:12px}
+.record div{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.record p{color:var(--soft)}
+.record .text{min-height:32px;font-size:14.5px}
+
+/* Conclusion */
+.block{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule)}
+.block h2{font-size:15px;line-height:1.4}
+.verdict{font-size:26px;line-height:1.58;letter-spacing:-.01em;text-wrap:pretty}
+.claim{color:var(--ink);text-decoration:underline;text-decoration-color:var(--indigo);text-decoration-thickness:1.5px;text-underline-offset:6px;border-radius:2px}
+.claim sup{color:var(--indigo);font-size:15px;font-weight:700;line-height:0;margin-left:3px;letter-spacing:0;display:inline-block}
+.nb{white-space:nowrap}
+.claim:hover,.claim[aria-current=true]{background:var(--wash)}
+.claim[aria-current=true]{text-decoration-thickness:2.5px}
+.hint{color:var(--soft);font-size:14.5px;line-height:1.5;margin-top:18px}
+.work h3{font-size:17px;line-height:1.4;text-wrap:balance}
+.work h3 b{color:var(--indigo);margin-right:8px}
+.work svg{display:block;width:100%;max-width:380px;height:auto;margin:14px 0 10px;font-family:inherit;overflow:visible}
+.work p{font-size:14.5px;line-height:1.55;color:var(--soft)}
+.sums{font-size:14.5px;line-height:1.5;margin-top:12px;border-top:1px solid var(--rule)}
+.sums div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 16px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.sums dt{font-weight:700}
+
+/* Follow-up */
+.qs label{display:grid;grid-template-columns:22px 1fr;gap:14px;align-items:start;padding:15px 0;border-bottom:1px solid var(--rule);font-size:20px;line-height:1.4;cursor:pointer;color:var(--soft)}
+.qs label:first-of-type{padding-top:4px;margin-top:-4px}
+.qs label:hover,.qs label:has(:checked){color:var(--ink)}
+.qs label:has(:checked){font-weight:700}
+.qs input{appearance:none;-webkit-appearance:none;margin:4px 0 0;width:20px;height:20px;border:1.5px solid var(--soft);border-radius:50%;background:var(--paper)}
+.qs input:checked{border:6px solid var(--indigo)}
+.qs input:focus-visible{border-radius:50%}
+.answer .who{margin-bottom:8px}
+.answer .say{font-size:19px;line-height:1.55}
+.answer .basis{font-size:14.5px;line-height:1.5;color:var(--soft);margin-top:12px}
+.answer .btn{margin-top:18px}
+
+.method{font-size:16px}
+.method p+p{margin-top:12px}
+.method .formula{font-weight:700;font-size:18px;line-height:1.5}
+.method .side-col{color:var(--soft);font-size:15px}
+.method .side-col b{color:var(--ink)}
+.end{height:72px}
+
+/* Print view */
+#sheet{display:none}
+.sheet-bar{display:flex;gap:12px;align-items:center;padding-bottom:24px;margin-bottom:28px;border-bottom:1px solid var(--rule)}
+.printing #article{display:none}
+.printing #sheet{display:block}
+#sheet{max-width:760px;margin:0 auto;padding:28px 24px 56px;font-size:14px;line-height:1.5}
+.sheet-top{display:flex;justify-content:space-between;gap:16px;font-size:12.5px;color:var(--soft);border-bottom:2px solid var(--ink);padding-bottom:8px}
+.sheet-top b{color:var(--ink)}
+#sheet h1{font-size:30px;line-height:1.12;letter-spacing:-.02em;margin-top:18px}
+#sheet .s-answer{font-size:17px;line-height:1.45;margin-top:8px;color:var(--soft)}
+#sheet .s-answer strong{color:var(--ink)}
+#sheet h2{font-size:13px;margin-top:20px}
+#sheet .s-fig svg{display:block;width:100%;height:auto;margin-top:6px;font-family:inherit;overflow:visible}
+#sheet table{width:100%;border-collapse:collapse;margin-top:4px}
+#sheet th,#sheet td{text-align:right;padding:5px 0;border-bottom:1px solid var(--rule);font-weight:400}
+#sheet th:first-child{text-align:left}
+#sheet thead th{color:var(--soft)}
+#sheet tr.total>*{font-weight:700;border-bottom-color:var(--ink)}
+#sheet .s-foot{font-size:12.5px;color:var(--soft);margin-top:18px}
+
+@media (max-width:1180px){
+  :root{--side:340px;--label:112px;--gap:28px;--axis:40px}
+  h1{font-size:52px}
+}
+@media (max-width:980px){
+  .gutter{padding:0 32px}
+  .row{display:block}
+  .row>.main-col{margin-right:0}
+  .who,.block h2{margin-bottom:8px}
+  .ask .who,.reply .who{padding-top:0}
+  .who span{display:inline;margin-left:6px}
+  .ask{padding-top:32px}
+  h1{font-size:50px}
+  .reply{padding-top:22px}
+  .reply p.wide{font-size:23px}
+  .study{display:block}
+  .tools{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;border-top:1px solid var(--rule);margin-top:20px}
+  .rate caption{padding-top:0}
+  .tools legend{padding-bottom:30px}
+  .tools .full{grid-column:1/-1}
+  .tools .half{border-top:0}
+  .acts{grid-template-columns:auto auto auto;justify-content:start}
+  .record{padding-top:14px;border-top:0}
+  .ledger{min-height:0}
+  .block{margin-top:48px}
+  .work,.answer{margin-top:28px;max-width:520px}
+  .method .side-col{margin-top:24px}
+}
+@media (max-width:620px){
+  .gutter{padding:0 20px}
+  .mast{flex-wrap:wrap;gap:0 16px;padding-top:6px;padding-bottom:12px}
+  .mast strong{flex:1}
+  .mast p{flex:0 0 100%;order:3}
+  .ask{padding-top:26px}
+  h1{font-size:35px;line-height:1.1}
+  .reply{padding-top:18px}
+  .reply p.wide{font-size:19px;line-height:1.5;min-height:4.5em}
+  .study{margin-top:22px}
+  .tools{display:block}
+  .tools legend{padding-bottom:0}
+  .rate caption{padding-top:22px}
+  .acts{grid-template-columns:1fr 1fr}
+  .acts .main{grid-column:1/-1}
+  .record{border-top:1px solid var(--rule)}
+  .verdict{font-size:21px;line-height:1.62}
+  .claim sup{font-size:13px;margin-inline:4px 2px}
+  .verdict .sentence{display:block;margin:0 0 14px}
+  .claim{text-underline-offset:4px}
+  .qs label{font-size:18px}
+  .answer .say{font-size:18px}
+  #sheet{padding:20px 20px 40px}
+  #sheet h1{font-size:26px}
+}
+@media print{
+  @page{size:A4;margin:14mm 15mm}
+  body{font-size:10.5pt}
+  #article,.skip,.sheet-bar,#live{display:none!important}
+  #sheet{display:block!important;max-width:none;padding:0;font-size:10pt}
+  #sheet h1{font-size:21pt}
+  #sheet .s-answer{font-size:12.5pt}
+  #sheet .s-fig,#sheet table{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (forced-colors:active){
+  .btn,.step button,.rate select,.step input{border:1px solid}
+  .claim[aria-current=true]{outline:1px solid}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#figure">Skip to the figure</a>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">This study needs JavaScript for its figure. At the starting values (price 2, quiet 1), Old Mill scores 80 and Harbour Hall 60.</p></noscript>
+
+<div id="article">
+  <header class="gutter"><div class="page mast">
+    <strong><a class="return" href="../#languages">← Studies</a> Venue study</strong>
+    <p>Local simulation with synthetic data. Nothing leaves this page.</p>
+    <button class="text" id="openPrint" type="button">Print view</button>
+  </div></header>
+
+  <main class="gutter"><article class="page">
+    <div class="row ask">
+      <p class="who">Question <span>Concert organiser</span></p>
+      <h1 class="wide">Old&nbsp;Mill or Harbour&nbsp;Hall for our local concert?</h1>
+    </div>
+    <div class="row reply">
+      <p class="who">Answer <span>Local simulation</span></p>
+      <p class="wide" id="lede"></p>
+    </div>
+
+    <section class="study" id="figure" tabindex="-1" aria-labelledby="figTitle" style="outline:none">
+      <figure>
+        <div class="fig-head">
+          <h2 id="figTitle"><b>Figure 1</b>Where your priorities fall decides the venue</h2>
+          <ul class="key" aria-label="Key">
+            <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="#14141b"/></svg>Old Mill</li>
+            <li><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" fill="#fff" stroke="#14141b" stroke-width="2"/></svg>Harbour Hall</li>
+          </ul>
+        </div>
+        <svg id="plot" role="group" aria-labelledby="figTitle" aria-describedby="figText">
+          <g id="ink" aria-hidden="true"></g>
+          <rect id="track" class="track" fill="transparent"/>
+          <g id="hBal" class="hb" role="slider" tabindex="0" aria-label="Balance of priorities, price to quiet" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="8"><rect x="-34" y="-24" width="68" height="48" fill="transparent"/><g class="face"></g></g>
+          <g id="h_aq" class="hd" role="slider" tabindex="0" aria-label="Old Mill, quiet rating" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5"><rect x="-22" y="-22" width="44" height="44" fill="transparent"/><g class="face"></g></g>
+          <g id="h_bq" class="hd" role="slider" tabindex="0" aria-label="Harbour Hall, quiet rating" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5"><rect x="-22" y="-22" width="44" height="44" fill="transparent"/><g class="face"></g></g>
+          <g id="h_ap" class="hd" role="slider" tabindex="0" aria-label="Old Mill, price rating" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5"><rect x="-22" y="-22" width="44" height="44" fill="transparent"/><g class="face"></g></g>
+          <g id="h_bp" class="hd" role="slider" tabindex="0" aria-label="Harbour Hall, price rating" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="5"><rect x="-22" y="-22" width="44" height="44" fill="transparent"/><g class="face"></g></g>
+        </svg>
+        <figcaption id="figText">Each line is a venue’s score as the balance moves from quiet alone (left) to price alone (right). Drag the indigo handle along the axis to change priorities, or drag a rating up or down at either end. <span id="ghostNote"></span></figcaption>
+      </figure>
+
+      <div class="tools">
+        <fieldset>
+          <legend>Priorities <span>0 to 3</span></legend>
+          <div class="line"><label for="wp">Price</label><div class="step">
+            <button type="button" data-step="wp" data-d="-1" aria-label="Lower price priority">−</button>
+            <input id="wp" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="wErr">
+            <button type="button" data-step="wp" data-d="1" aria-label="Raise price priority">+</button></div></div>
+          <div class="line"><label for="wq">Quiet</label><div class="step">
+            <button type="button" data-step="wq" data-d="-1" aria-label="Lower quiet priority">−</button>
+            <input id="wq" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="wErr">
+            <button type="button" data-step="wq" data-d="1" aria-label="Raise quiet priority">+</button></div></div>
+          <p class="err" id="wErr" hidden></p>
+        </fieldset>
+        <table class="rate">
+          <caption>Ratings <span>1 to 5, higher is better</span></caption>
+          <thead><tr><th scope="col"><span class="sr">Criterion</span></th><th scope="col">Old Mill</th><th scope="col">Harbour Hall</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Price</th><td data-r="ap" data-n="Old Mill, price rating"></td><td data-r="bp" data-n="Harbour Hall, price rating"></td></tr>
+            <tr><th scope="row">Quiet</th><td data-r="aq" data-n="Old Mill, quiet rating"></td><td data-r="bq" data-n="Harbour Hall, quiet rating"></td></tr>
+          </tbody>
+        </table>
+        <div class="acts full">
+          <button type="button" class="btn main" id="approve" aria-describedby="ledger"></button>
+          <button type="button" class="btn" id="undo">Undo</button>
+          <button type="button" class="btn" id="reset">Reset</button>
+        </div>
+        <p class="ledger" id="ledger"></p>
+        <div class="record half" id="record"><div><b id="recTitle"></b><button type="button" class="text" id="withdraw"></button></div><p id="recText"></p></div>
+      </div>
+    </section>
+
+    <section class="row block" aria-labelledby="hC">
+      <h2 id="hC">Conclusion</h2>
+      <div class="main-col">
+        <p class="verdict" id="verdict"><span class="sentence"><span id="vIn"></span> <a class="claim" href="#working" data-claim="a"><span id="cA"></span><span class="nb"><span id="cAz"></span><sup>a</sup>&#8288;</span></a>&#8288;.</span> <span class="sentence"><a class="claim" href="#working" data-claim="b"><span id="cB"></span><span class="nb"><span id="cBz"></span><sup>b</sup>&#8288;</span></a>&#8288;<span id="vWhy"></span>.</span> <span class="sentence"><a class="claim" href="#working" data-claim="c"><span id="cC"></span><span class="nb"><span id="cCz"></span><sup>c</sup>&#8288;</span></a>&#8288;.</span></p>
+        <p class="verdict" id="noVerdict" hidden>There is no conclusion yet. Both priorities are 0, so the total weight is zero and no score can be calculated.</p>
+        <p class="hint" id="vHint">Select an underlined claim to inspect its working. The letters match the marks in Figure 1.</p>
+      </div>
+      <div class="work" id="working" role="region" aria-label="Working for the selected claim"></div>
+    </section>
+
+    <section class="row block" aria-labelledby="hF">
+      <h2 id="hF">Follow-up</h2>
+      <fieldset class="main-col qs"><legend class="sr">Choose a follow-up question</legend>
+        <label><input type="radio" name="q" value="flip" checked><span id="q1"></span></label>
+        <label><input type="radio" name="q" value="change"><span id="q2"></span></label>
+        <label><input type="radio" name="q" value="equal"><span>What if price and quiet counted equally?</span></label>
+      </fieldset>
+      <div class="answer">
+        <p class="who">Answer <span>Local simulation</span></p>
+        <p class="say" id="say"></p>
+        <p class="basis" id="basis"></p>
+        <button type="button" class="btn" id="tryIt"></button>
+      </div>
+    </section>
+
+    <section class="row block method" aria-labelledby="hM">
+      <h2 id="hM">Method</h2>
+      <div class="main-col">
+        <p class="formula">Score = 20 × sum of (rating × priority) ÷ sum of priorities</p>
+        <p>Ratings run from 1 to 5, so multiplying by 20 puts the result on a scale that ends at 100. Scores are shown to one decimal place. Leads and ties are worked out before rounding.</p>
+        <p>When a follow-up suggests a change, it tries priorities first, then ratings, and counts each one-point move as one step.</p>
+        <p>Edits stay a draft until you approve them. Approved values stay as they were while you keep editing. Undo and Reset change only the draft.</p>
+      </div>
+      <div class="side-col">
+        <p><b>Limits.</b> The venues, ratings and priorities are invented for this study. Answers come from fixed rules in this file, not from a language model or a live service.</p>
+        <p>Capacity, dates, access and licensing are not considered. Closing or reloading the page discards every change and approval.</p>
+      </div>
+    </section>
+    <div class="end"></div>
+  </article></main>
+</div>
+
+<main id="sheet" aria-label="Print view"></main>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var INK='#14141b',SOFT='#55555f',RULE='#d8d8df',IND='#493fd5',WASH='#edecfb',PALE='#f5f5f7';
+var A='Old Mill',B='Harbour Hall';
+var START={wp:2,wq:1,ap:5,aq:2,bp:2,bq:5};
+var FIELD={wp:'price priority',wq:'quiet priority',ap:A+'’s price rating',aq:A+'’s quiet rating',bp:B+'’s price rating',bq:B+'’s quiet rating'};
+var KEYS=Object.keys(START);
+/* The nine distinct balances available from integer priorities 0 to 3. */
+var STOPS=[[0,1],[1,3],[1,2],[2,3],[1,1],[3,2],[2,1],[3,1],[1,0]];
+var draft=copy(START),approved=null,approvals=0,withdrawn=null,past=[],claim='b';
+
+if(window.self!==window.top)document.querySelector('.return').hidden=true;
+/* ---------- Model ---------- */
+function copy(s){return Object.assign({},s)}
+function same(x,y){return KEYS.every(function(k){return x[k]===y[k]})}
+function calc(s){
+  var W=s.wp+s.wq;if(!W)return{ok:false};
+  var na=s.ap*s.wp+s.aq*s.wq,nb=s.bp*s.wp+s.bq*s.wq,d=na-nb;
+  return{ok:true,W:W,a:20*na/W,b:20*nb/W,d:d,lead:20*Math.abs(d)/W,win:d>0?'a':d<0?'b':'',
+    cp:20*(s.ap-s.bp)*s.wp/W,cq:20*(s.aq-s.bq)*s.wq/W,share:s.wp/W};
+}
+function nm(k){return k==='a'?A:B}
+function oth(k){return k==='a'?'b':'a'}
+function f(n){return String(Math.round(n*10)/10).replace('-','−')}
+function pts(n){return f(n)+(f(n)==='1'?' point':' points')}
+function list(x){return x.length<2?x.join(''):x.slice(0,-1).join(', ')+' and '+x[x.length-1]}
+function cap(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+function crossing(s){
+  var dp=s.ap-s.bp,dq=s.aq-s.bq;
+  return dp*dq<0?-dq/(dp-dq):null;
+}
+function stopOf(p){for(var i=0;i<9;i++)if(Math.abs(STOPS[i][0]/(STOPS[i][0]+STOPS[i][1])-p)<1e-6)return i;return -1}
+function diffs(from,to){return KEYS.filter(function(k){return from[k]!==to[k]})}
+function outcome(r){return !r.ok?'no valid score':r.win?nm(r.win)+' leading '+f(r[r.win])+' to '+f(r[oth(r.win)]):'a tie at '+f(r.a)}
+
+/* Plain reason for the current result, valid for every combination of inputs. */
+function reason(s,r){
+  var L=r.win,sg=L==='b'?-1:1,p=r.cp*sg,q=r.cq*sg;
+  if(!L){
+    if(!r.cp&&!r.cq)return !s.wp?'Only quiet counts, and they rate the same on quiet.':!s.wq?'Only price counts, and they rate the same on price.':'They rate the same on price and on quiet.';
+    return (r.cp>0?A:B)+'’s advantage on price exactly cancels '+(r.cq>0?A:B)+'’s on quiet.';
+  }
+  if(!s.wq)return 'Only price counts, and it rates higher on price.';
+  if(!s.wp)return 'Only quiet counts, and it rates higher on quiet.';
+  if(p>0&&q>0)return 'It rates higher on both price and quiet.';
+  if(p>0&&q===0)return 'It rates higher on price, and the two are level on quiet.';
+  if(q>0&&p===0)return 'It rates higher on quiet, and the two are level on price.';
+  return p>0?'Its advantage on price outweighs '+nm(oth(L))+'’s on quiet.':'Its advantage on quiet outweighs '+nm(oth(L))+'’s on price.';
+}
+function contribution(r){
+  var L=r.win,sg=L==='b'?-1:1,p=r.cp*sg,q=r.cq*sg;
+  if(!L)return r.cp?', because '+pts(Math.abs(r.cp))+' on price cancel '+pts(Math.abs(r.cq))+' on quiet':', because nothing that counts separates them';
+  if(p>0&&q<0)return ': price adds '+f(p)+' in its favour and quiet takes back '+f(-q);
+  if(q>0&&p<0)return ': quiet adds '+f(q)+' in its favour and price takes back '+f(-p);
+  if(p>0&&q>0)return ': price adds '+f(p)+' and quiet adds '+f(q);
+  return p>0?', all of it from price':', all of it from quiet';
+}
+function flipText(s,r){
+  var dp=s.ap-s.bp,dq=s.aq-s.bq,x=crossing(s),L=r.win;
+  if(!dp&&!dq)return 'With identical ratings, no change of priorities can separate them';
+  if(!L){
+    if(x!==null)return 'Any shift towards price favours '+(dp>0?A:B)+', and any shift towards quiet favours '+(dq>0?A:B);
+    return dp?'Giving price any weight would put '+(dp>0?A:B)+' ahead':'Giving quiet any weight would put '+(dq>0?A:B)+' ahead';
+  }
+  var R=oth(L);
+  if(x===null)return 'No change of priorities would put '+nm(R)+' ahead';
+  var likes=(R==='a'?dp>0:dp<0)?'price':'quiet',need=likes==='price'?x:1-x;
+  return nm(R)+' takes over once '+likes+' carries more than '+(Math.abs(need-.5)<1e-9?'half':Math.abs(likes==='price'?dq:dp)+'/'+(Math.abs(dp)+Math.abs(dq)))+' of the weight';
+}
+/* Smallest edit that puts `goal` ahead: fewest steps, then fewest inputs, then smallest shift in balance. */
+function nearest(s,goal){
+  var best=null,cur=calc(s);
+  function consider(t){
+    var r=calc(t);if(!r.ok||!r.win||(goal&&r.win!==goal))return;
+    var ch=diffs(s,t),n=ch.reduce(function(z,k){return z+Math.abs(s[k]-t[k])},0),k=[n,ch.length,cur.ok?Math.abs(r.share-cur.share):0,r.lead];
+    if(!best){best={k:k,s:t};return}
+    for(var i=0;i<k.length;i++){if(k[i]<best.k[i]-1e-9){best={k:k,s:t};return}if(k[i]>best.k[i]+1e-9)return}
+  }
+  var t,p,q,i,j,m,n;
+  for(p=0;p<4;p++)for(q=0;q<4;q++){t=copy(s);t.wp=p;t.wq=q;consider(t)}
+  if(best)return{s:best.s,by:'priorities'};
+  for(i=1;i<6;i++)for(j=1;j<6;j++)for(m=1;m<6;m++)for(n=1;n<6;n++){t=copy(s);t.ap=i;t.aq=j;t.bp=m;t.bq=n;consider(t)}
+  return best&&{s:best.s,by:'ratings'};
+}
+function changeWords(from,to,verb){
+  return list(diffs(from,to).map(function(k){
+    var v=verb?(to[k]>from[k]?'raise ':'lower ')+(k[0]==='w'?'the ':''):(k[0]==='w'?'the ':'');
+    return v+FIELD[k]+' from '+from[k]+' to '+to[k];
+  }));
+}
+
+/* ---------- SVG helpers ---------- */
+var ctx=document.createElement('canvas').getContext('2d');
+function tw(t,size,bold){ctx.font=(bold?'700 ':'400 ')+size+'px "Helvetica Neue",Helvetica,Arial,sans-serif';return ctx.measureText(t).width}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function T(x,y,t,o){o=o||{};return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+(o.s||13)+'" fill="'+(o.c||SOFT)+'"'+(o.a?' text-anchor="'+o.a+'"':'')+(o.b?' font-weight="700"':'')+(o.h?' stroke="'+(o.h===1?'#fff':o.h)+'" stroke-width="5" stroke-linejoin="round" paint-order="stroke"':'')+'>'+(o.raw?t:esc(t))+'</text>'}
+function L(x1,y1,x2,y2,c,w,x){return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+c+'" stroke-width="'+(w||1)+'"'+(x||'')+'/>'}
+function R(x,y,w,h,c,x2){return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(0,w).toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+'" fill="'+c+'"'+(x2||'')+'/>'}
+function P(pts,c){return '<polygon points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="'+c+'"/>'}
+function dot(k,x,y,c,r){r=r||5.5;return k==='a'?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>':R(x-r+.5,y-r+.5,2*r-1,2*r-1,'#fff',' stroke="'+c+'" stroke-width="2.25"')}
+
+/* ---------- Figure 1 ---------- */
+function geometry(s){var W=s.wp+s.wq;return{ap:s.ap,aq:s.aq,bp:s.bp,bq:s.bq,p:W?s.wp/W:.5}}
+function frame(W,h){
+  var n=W<600,g={W:W,n:n,x0:n?50:92,x1:W-(n?48:62),y0:68,h:h||(n?250:W<760?320:340)};
+  g.y1=g.y0+g.h;g.ax=g.y1+66;g.H=g.ax+72;g.m=n?13:15;
+  g.X=function(p){return g.x0+p*(g.x1-g.x0)};
+  g.Y=function(r){return g.y1-(r-1)/4*g.h};
+  return g;
+}
+function markerPos(g,G,k){
+  var left=k[1]==='q',other=(k[0]==='a'?'b':'a')+k[1],x=left?g.x0:g.x1;
+  if(k[0]==='b'&&Math.abs(G[k]-G[other])*g.h/4<2*g.m+2)x+=(left?-1:1)*(2*g.m+5);
+  return[x,g.Y(G[k])];
+}
+function marker(g,k,v){
+  var m=g.m,num=T(0,g.n?4.8:5.4,v,{s:g.n?14:15,c:k[0]==='a'?'#fff':INK,a:'middle',b:1});
+  return (k[0]==='a'?'<circle class="ring" r="'+(m+5)+'"/><circle r="'+m+'" fill="'+INK+'"/>':
+     '<rect class="ring" x="'+(-m-4)+'" y="'+(-m-4)+'" width="'+(2*m+8)+'" height="'+(2*m+8)+'"/><rect x="'+(-m+1)+'" y="'+(-m+1)+'" width="'+(2*m-2)+'" height="'+(2*m-2)+'" fill="#fff" stroke="'+INK+'" stroke-width="2"/>')+num;
+}
+function pill(s,ok){
+  var c=ok?'#fff':INK;
+  return '<rect class="ring" x="-36" y="-20" width="72" height="40" rx="3"/>'+
+    '<rect x="-31" y="-15" width="62" height="30" rx="2" fill="'+(ok?IND:'#fff')+'" stroke="'+(ok?IND:INK)+'" stroke-width="1.5"/>'+
+    '<path d="M-20 -4l-4 4 4 4M20 -4l4 4-4 4" fill="none" stroke="'+c+'" stroke-width="1.75"/>'+
+    T(0,5.2,s.wp+':'+s.wq,{s:15,c:c,a:'middle',b:1});
+}
+function plotInk(g,G,s,ref){
+  var r=calc(s),o='',X=g.X,Y=g.Y,x=crossing(G),dp=G.ap-G.bp,dq=G.aq-G.bq,fs=g.n?12:13,i;
+  var at=function(q,k,p){return Y(q[k+'q']+(q[k+'p']-q[k+'q'])*p)};
+  /* Regions: the one your priorities fall in is lit. */
+  function fill(on){return r.ok&&on?WASH:PALE}
+  if(x!==null){
+    var cx=X(x),cy=at(G,'a',x);
+    o+=P([[X(0),Y(G.aq)],[X(0),Y(G.bq)],[cx,cy]],fill(G.p<x-1e-9))+P([[X(1),Y(G.ap)],[X(1),Y(G.bp)],[cx,cy]],fill(G.p>x+1e-9));
+  }else if(dp||dq)o+=P([[X(0),Y(G.aq)],[X(0),Y(G.bq)],[X(1),Y(G.bp)],[X(1),Y(G.ap)]],fill(r.win));
+  /* Score grid */
+  for(i=1;i<6;i++){
+    o+=L(X(0),Y(i),X(1),Y(i),'#e4e4ea',1);
+    var crowded=Math.abs(G.bq-G.aq)<.4&&Math.abs(G.bq-i)<.35;
+    if(!(g.n&&crowded))o+=T(0,Y(i)+4.5,i*20,{s:fs});
+  }
+  o+=T(0,14,'Score',{s:fs});
+  o+=T(X(0)-(g.n?10:14),14,g.n?'Quiet':'Quiet rating',{s:fs,c:INK,b:1})+T(X(1)+(g.n?14:16),14,g.n?'Price':'Price rating',{s:fs,c:INK,b:1,a:'end'});
+  /* Reference (approved or starting) lines, only where they differ */
+  var rr=calc(ref),changed=!same(ref,s);
+  if(changed)['a','b'].forEach(function(k){
+    if(ref[k+'p']!==s[k+'p']||ref[k+'q']!==s[k+'q'])o+=L(X(0),Y(ref[k+'q']),X(1),Y(ref[k+'p']),'#7d7d89',1.5,' stroke-dasharray="3 5"');
+  });
+  /* Venue lines */
+  o+=L(X(0),Y(G.bq),X(1),Y(G.bp),INK,2)+L(X(0),Y(G.aq),X(1),Y(G.ap),INK,3.5);
+  ['aq','ap','bq','bp'].forEach(function(k){var m=markerPos(g,G,k),e=k[1]==='q'?g.x0:g.x1;if(m[0]!==e)o+=L(e,m[1],m[0],m[1],INK,2)});
+  /* Axis doubles as a map of who leads where */
+  var ax=g.ax,segs=x!==null?[[0,x,dq>0?'a':'b'],[x,1,dp>0?'a':'b']]:[[0,1,(dp||dq)?((dp||dq)>0?'a':'b'):'']];
+  segs.forEach(function(z){
+    var lit=r.ok&&(z[2]===r.win)&&(x===null||(G.p>z[0]-1e-9&&G.p<z[1]+1e-9)),w=X(z[1])-X(z[0]);
+    o+=R(X(z[0])+(z[0]?1.5:0),ax-2,w-(x!==null?1.5:0),4,lit?IND:'#a9a9b4');
+    var t=z[2]?nm(z[2])+' leads':'Tie at every balance';if(tw(t,fs,lit)>w-8)t=z[2]?nm(z[2]):'Tie';
+    var lx=X(z[0]),rx=X(z[1]),px0=X(G.p),half=tw(t,fs,lit)/2+7,mid=(lx+rx)/2;
+    if(r.ok&&px0>lx-1&&px0<rx+1&&Math.abs(px0-mid)<half){if(px0-lx>rx-px0)rx=px0;else lx=px0;mid=(lx+rx)/2;if(rx-lx<2*half&&z[2]){t=nm(z[2]);half=tw(t,fs,lit)/2+5}}
+    if(2*half<=rx-lx+4)o+=T(mid,ax-11,t,{s:fs,a:'middle',c:lit?IND:SOFT,b:lit});
+  });
+  STOPS.forEach(function(st,j){
+    var p=st[0]/(st[0]+st[1]),tx=X(p);o+=L(tx,ax+2,tx,ax+8,'#8b8b96',1);
+    if((!g.n||j===0||j===4||j===8)&&Math.abs(tx-X(G.p))>31+14)o+=T(tx,ax+29,st.join(':'),{s:fs,a:'middle'});
+  });
+  o+=T(0,ax+64,g.n?'Only quiet':'Only quiet counts',{s:fs})+T(g.W,ax+64,g.n?'Only price':'Only price counts',{s:fs,a:'end'})+
+     T((X(0)+X(1))/2,ax+64,g.n?'price : quiet':'Priority, price : quiet',{s:fs,a:'middle',c:INK,b:1});
+  /* Crossover */
+  if(x!==null&&!(r.ok&&!r.win)){
+    o+=L(X(x),at(G,'a',x)+6,X(x),ax-(26),'#8b8b96',1,' stroke-dasharray="1 4"');
+    o+='<circle class="mC" cx="'+X(x).toFixed(1)+'" cy="'+at(G,'a',x).toFixed(1)+'" r="5" fill="#fff" stroke="'+INK+'" stroke-width="1.75"/>';
+    var cyy=at(G,'a',x),near=r.ok&&Math.abs(X(x)-X(G.p))<170&&cyy-Math.min(at(G,'a',G.p),at(G,'b',G.p))<30;
+    o+=T(X(x),cyy+(near?22:-14),'<tspan fill="'+IND+'" font-weight="700">c</tspan>'+(g.n?'':' Tie'),{s:fs,a:'middle',raw:1,h:1});
+  }
+  if(!r.ok)return o+T((X(0)+X(1))/2,g.y1+24,g.n?'No reading: priorities are 0':'No reading: both priorities are 0',{s:g.n?13:15,c:INK,b:1,a:'middle',h:1});
+  /* Reading line */
+  var px=X(G.p),ya=at(G,'a',G.p),yb=at(G,'b',G.p),up=Math.min(ya,yb),lo=Math.max(ya,yb),edge=G.p<.04||G.p>.96;
+  o+=L(px,up,px,ax+12,IND,1.5);
+  if(r.win)o+=L(px,up,px,lo,IND,g.n?4:5);
+  /* Path travelled from the reference reading */
+  if(changed&&rr.ok)['a','b'].forEach(function(k){
+    var ox=X(rr.share),oy=at(ref,k,rr.share),nx=px,ny=k==='a'?ya:yb,len=Math.hypot(nx-ox,ny-oy);
+    if(len<14)return;
+    var ux=(nx-ox)/len,uy=(ny-oy)/len,e=edge?g.m+4:9,bx=nx-ux*e,by=ny-uy*e;
+    o+=L(ox,oy,bx-ux*6,by-uy*6,IND,2);
+    o+=P([[bx,by],[bx-ux*9-uy*4.5,by-uy*9+ux*4.5],[bx-ux*9+uy*4.5,by-uy*9-ux*4.5]],IND);
+    o+=dot(k,ox,oy,'#7d7d89',4.5);
+    var high=k==='a'?rr.a>=rr.b:rr.b>rr.a,wy=oy+(high?-13:23);
+    var clash=Math.abs(ox-px)<150&&(Math.abs(wy-(up-18))<34||Math.abs(wy-(lo+24))<34);
+    if(!g.n&&len>46&&!clash){
+      o+=T(ox,wy,'was '+f(rr[k]),{s:12.5,a:'middle',h:1});
+    }
+  });
+  if(!edge)o+=dot('b',px,yb,INK)+dot('a',px,ya,INK);
+  /* Score tags sit on the clear side of each line */
+  var off=13,big=g.n?22:26,num=function(v,dx){return '<tspan dx="'+dx+'" font-size="'+big+'" font-weight="700" fill="'+INK+'">'+f(v)+'</tspan>'},let_=function(t){return '<tspan fill="'+IND+'" font-weight="700">'+t+'</tspan>'};
+  function tag(k,upper){
+    var slope=G[k+'p']-G[k+'q'],sd=(upper?slope>0:slope<0)?-1:1,y0=k==='a'?ya:yb;
+    if(edge)return T(px,y0+(upper?-g.m-9:g.m+big*.72+9),let_('a')+num(r[k],4),{s:fs,a:'middle',raw:1,h:1});
+    return T(px+sd*off,y0+(upper?-13:big+7),let_('a')+(g.n?'':' '+nm(k))+num(r[k],5),{s:fs,a:sd<0?'end':'start',raw:1,h:1});
+  }
+  if(!r.win){
+    var words=g.n?' ':' Tie at',hw=(tw('a b'+words,fs)+tw(f(r.a),big,1))/2,steep=Math.max(Math.abs(G.ap-G.aq),Math.abs(G.bp-G.bq))*g.h/4/(g.x1-g.x0);
+    o+=T(px,up-(edge?g.m+9:12+Math.min(34,hw*steep)),let_(g.n?'b':'a b')+words+num(r.a,4),{s:fs,a:'middle',raw:1,h:1});
+  }else{
+    o+=tag('a',ya<yb)+tag('b',yb<ya);
+    var gt=g.n?f(r.lead):pts(r.lead),gw=tw('b '+gt,fs,1)+16,grow=(Math.abs(dp)>=Math.abs(dq)?1:-1);
+    if(x!==null)grow=G.p>x?1:-1;
+    var room=grow>0?X(1)-px-g.m:px-X(0)-g.m;if(room<gw)grow=-grow;
+    if(lo-up>=22)o+=T(px+grow*(edge?g.m+10:11),(up+lo)/2+4.5,'<tspan font-weight="700" fill="'+IND+'">b</tspan> '+gt,{s:fs,c:INK,a:grow<0?'end':'start',raw:1,h:WASH,b:1});
+  }
+  return o;
+}
+var plot=$('plot'),HK=['aq','bq','ap','bp'],shown=geometry(draft),anim=0,g;
+function face(h,m){if(h.dataset.face!==m){h.dataset.face=m;h.lastElementChild.innerHTML=m}}
+function drawFigure(G){
+  shown=G;
+  g=frame(Math.max(280,Math.round(plot.parentNode.clientWidth)));
+  plot.setAttribute('viewBox','0 0 '+g.W+' '+g.H);
+  $('ink').innerHTML=plotInk(g,G,draft,approved||START);
+  HK.forEach(function(k){var h=$('h_'+k),m=markerPos(g,G,k);h.setAttribute('transform','translate('+m[0].toFixed(1)+' '+m[1].toFixed(1)+')');face(h,marker(g,k,draft[k]))});
+  var hb=$('hBal');hb.setAttribute('transform','translate('+g.X(G.p).toFixed(1)+' '+(g.ax+25)+')');face(hb,pill(draft,draft.wp+draft.wq>0));
+  var tr=$('track');tr.setAttribute('x',g.x0-14);tr.setAttribute('y',g.ax-4);tr.setAttribute('width',g.x1-g.x0+28);tr.setAttribute('height',48);
+}
+var calm=matchMedia('(prefers-reduced-motion: reduce)');
+function moveFigure(to,instant){
+  cancelAnimationFrame(anim);
+  var from=shown,t0=null;
+  if(instant||calm.matches||document.hidden){drawFigure(to);return}
+  (function step(t){
+    if(t0===null)t0=t||performance.now();
+    var u=Math.min(1,Math.max(0,((t||t0)-t0)/220)),e=1-Math.pow(1-u,3),G={};
+    for(var k in to)G[k]=from[k]+(to[k]-from[k])*e;
+    drawFigure(u<1?G:to);if(u<1)anim=requestAnimationFrame(step);
+  })();
+}
+function staticFigure(s,ref,W){
+  var q=frame(W,240),G=geometry(s),o=plotInk(q,G,s,ref);
+  HK.forEach(function(k){var m=markerPos(q,G,k);o+='<g transform="translate('+m[0].toFixed(1)+' '+m[1].toFixed(1)+')">'+marker(q,k,s[k]).replace(/class="ring"/g,'fill="none"')+'</g>'});
+  o+='<g transform="translate('+q.X(G.p).toFixed(1)+' '+(q.ax+25)+')">'+pill(s,s.wp+s.wq>0).replace(/class="ring"/g,'fill="none"')+'</g>';
+  return '<svg viewBox="0 0 '+W+' '+q.H+'" role="img" aria-label="Figure 1. Score of each venue across the balance of priorities.">'+o+'</svg>';
+}
+
+/* ---------- Claim working ---------- */
+function workA(s,r){
+  var S=164,gp=52,o='',y=26;
+  [['a',0],['b',S+gp]].forEach(function(z){
+    var k=z[0],x=z[1],qw=S*(1-r.share),i;
+    o+=T(x,14,nm(k),{s:14,c:INK,b:1})+T(x+S,14,f(r[k]),{s:14,c:INK,b:1,a:'end'});
+    o+=R(x,y,S,S,'#fff');
+    o+=R(x,y+S*(1-s[k+'q']/5),qw,S*s[k+'q']/5,'#a5a0ea')+R(x+qw,y+S*(1-s[k+'p']/5),S-qw,S*s[k+'p']/5,IND);
+    for(i=1;i<5;i++)o+=L(x,y+S*i/5,x+S,y+S*i/5,'#14141b',.5,' opacity=".22"');
+    if(qw>0&&qw<S)o+=L(x+qw,y,x+qw,y+S,'#fff',2);
+    o+=R(x,y,S,S,'none',' stroke="'+INK+'"');
+    if(s.wq)o+=T(x+qw/2,y+S+18,qw<44?'Q':'Quiet '+s[k+'q'],{s:13,a:'middle'});
+    if(s.wp)o+=T(x+qw+(S-qw)/2,y+S+18,S-qw<44?'P':'Price '+s[k+'p'],{s:13,a:'middle'});
+  });
+  function row(k){return '<div><dt>'+nm(k)+'</dt><dd>20 × ('+s[k+'p']+'×'+s.wp+' + '+s[k+'q']+'×'+s.wq+') ÷ '+r.W+' = '+f(r[k])+'</dd></div>'}
+  return '<h3><b>a</b>'+said.a+'</h3><svg viewBox="0 0 380 214" role="img" aria-label="Two squares whose filled area equals each venue’s score">'+o+'</svg><p>Each square holds 100 points. A column’s width is its share of the priorities and its height is the rating. The filled area is the score.</p><dl class="sums">'+row('a')+row('b')+'</dl>';
+}
+function workB(s,r){
+  var z=218,u=1.62,o='',rows=[['Price',0,r.cp],['Quiet',r.cp,r.cp+r.cq],['Net',0,r.cp+r.cq]];
+  o+=T(z-10,14,'← '+B,{s:13,a:'end'})+T(z+10,14,A+' →',{s:13});
+  rows.forEach(function(w,i){
+    var y=30+i*44,a=z+w[1]*u,b=z+w[2]*u,net=i===2,v=net?w[2]:w[2]-w[1],h=24;
+    if(net)o+=L(0,y-9,380,y-9,INK,1);
+    o+=T(0,y+17,w[0],{s:14,c:INK,b:net});
+    o+=R(Math.min(a,b),y,Math.abs(b-a),h,net?IND:v>0?'#77777f':'#b9b9c3');
+    if(!net&&i===0)o+=L(b,y,b,y+44+h,'#8b8b96',1,' stroke-dasharray="2 3"');
+    if(i===1)o+=L(b,y,b,y+44+h,'#8b8b96',1,' stroke-dasharray="2 3"');
+    var right=Math.abs(v)<1e-9?true:v>0,tip=right?Math.max(a,b)+7:Math.min(a,b)-7;
+    o+=T(tip,y+17,f(Math.abs(v)),{s:14,c:INK,b:1,a:right?'start':'end',h:1});
+  });
+  o+=L(z,22,z,150,INK,1);
+  function row(n,p,w,c){var x=s['a'+p]-s['b'+p];return '<div><dt>'+n+'</dt><dd>20 × '+Math.abs(x)+' × '+w+'/'+r.W+' = '+f(Math.abs(c))+(Math.abs(c)>0?' for '+(c>0?A:B):'')+'</dd></div>'}
+  return '<h3><b>b</b>'+said.b+'</h3><svg viewBox="0 0 380 152" role="img" aria-label="Bars showing how price and quiet push the result towards each venue, and the net lead">'+o+'</svg><p>Each bar is the rating difference on one criterion, scaled by its share of the priorities. The second bar starts where the first ends, which leaves the net lead.</p><dl class="sums">'+row('Price','p',s.wp,r.cp)+row('Quiet','q',s.wq,r.cq)+'</dl>';
+}
+function workC(s,r){
+  var o='',z=88,u=.8,x0=14,sp=44,n={a:0,b:0,t:0};
+  o+=T(0,14,A+' ahead ↑',{s:13})+T(0,174,B+' ahead ↓',{s:13});
+  o+=L(0,z,380,z,INK,1);
+  STOPS.forEach(function(st,i){
+    var t=copy(s);t.wp=st[0];t.wq=st[1];var q=calc(t),m=q.a-q.b,x=x0+i*sp,y=z-m*u,on=Math.abs(q.share-r.share)<1e-9,c=on?IND:'#77777f';
+    n[q.win||'t']++;
+    o+=L(x,z,x,y,c,on?5:2);
+    o+=q.win?dot(q.win,x,y,on?IND:INK,on?6:5):'<circle cx="'+x+'" cy="'+z+'" r="5" fill="#fff" stroke="'+c+'" stroke-width="2"/>';
+    o+=T(x,196,st.join(':'),{s:13,a:'middle',c:on?IND:SOFT,b:on});
+  });
+  return '<h3><b>c</b>'+said.c+'</h3><svg viewBox="0 0 380 204" role="img" aria-label="Lead at each of the nine possible balances of price to quiet">'+o+'</svg><p>The lead at every price to quiet balance these priorities allow. Yours is in indigo. '+A+' leads at '+n.a+' of 9, '+B+' at '+n.b+', with '+(n.t===1?'1 tie':n.t+' ties')+'.</p>';
+}
+
+/* ---------- Text ---------- */
+var suggestion=null;
+function answer(){
+  var q=document.querySelector('input[name=q]:checked').value,s=draft,r=calc(s),ref=approved||START,refName=approved?'your approval':'the starting values',t='';
+  suggestion=null;var label='Try this in the draft';
+  if(q==='change'){
+    var rr=calc(ref);
+    if(same(ref,s))t='Nothing has changed. The draft still matches '+refName+': '+outcome(r)+'.';
+    else{
+      t='You changed '+changeWords(ref,s)+'. ';
+      if(!r.ok)t+='With both priorities at 0, there is no longer a valid score.';
+      else{
+        var parts=['a','b'].map(function(k){return Math.abs(rr[k]-r[k])<1e-9?nm(k)+' stayed at '+f(r[k]):nm(k)+' moved from '+f(rr[k])+' to '+f(r[k])});
+        t+=list(parts)+'. ';
+        t+=(rr.win===r.win?(r.win?nm(r.win)+' still leads. ':'It is still a tie. '):r.win?nm(r.win)+' now leads. ':'The result is now a tie. ')+reason(s,r);
+      }
+    }
+  }else if(q==='equal'){
+    var e=copy(s);if(e.wp!==e.wq||!e.wp){e.wp=1;e.wq=1}
+    var er=calc(e);
+    t='At equal priorities, '+(er.win?nm(er.win)+' leads '+f(er[er.win])+' to '+f(er[oth(er.win)]):'they tie at '+f(er.a))+'. ';
+    if(!r.ok)t+='The draft itself has no valid score yet.';
+    else if(r.share===.5)t+='That is the draft you have now.';
+    else t+=(er.win===r.win?'The result is the same as in your draft, which has ':'That differs from your draft, which has ')+outcome(r)+'.';
+    if(!same(e,s))suggestion=e;
+  }else{
+    var goal=r.ok&&r.win?oth(r.win):null,n;
+    if(!r.ok){n=copy(s);n.wp=1;n.wq=1;suggestion=n;t='A score needs a total priority above zero. Raise price, quiet or both to at least 1.';label='Set both to 1'}
+    else{
+      n=nearest(s,goal);suggestion=n.s;var nr=calc(n.s);
+      t=(n.by==='ratings'?'Priorities alone cannot do it, so a rating would have to change. ':'')+
+        cap(changeWords(s,n.s,true))+'. '+nm(nr.win)+' would then lead '+f(nr[nr.win])+' to '+f(nr[oth(nr.win)])+'. No smaller change of '+n.by+' would '+(goal?'put it ahead.':'break the tie.');
+    }
+  }
+  $('q1').textContent=!r.ok?'What does a valid score need?':r.win?'What would put '+nm(oth(r.win))+' ahead?':'What would break the tie?';
+  $('q2').textContent='What changed since '+(approved?'my approval':'the start')+'?';
+  $('say').textContent=t;
+  $('basis').textContent='Worked out from the current draft: price '+s.wp+', quiet '+s.wq+'; '+A+' rated '+s.ap+' and '+s.aq+', '+B+' '+s.bp+' and '+s.bq+'.';
+  $('tryIt').hidden=!suggestion;$('tryIt').textContent=label;
+}
+var said={};
+function say(k,t){said[k]=t;var i=t.lastIndexOf(' ')+1,id='c'+k.toUpperCase();$(id).textContent=t.slice(0,i);$(id+'z').textContent=t.slice(i)}
+function ledeHTML(s,r){
+  if(!r.ok)return '<strong>No answer yet.</strong> Both priorities are 0, so there is nothing to weigh. Raise at least one of them.';
+  return r.win?'<strong>'+nm(r.win)+', '+f(r[r.win])+' to '+f(r[oth(r.win)])+'.</strong> '+reason(s,r):'<strong>It is a tie, '+f(r.a)+' to '+f(r.b)+'.</strong> '+reason(s,r);
+}
+function inputsText(s){return 'price '+s.wp+', quiet '+s.wq+'; '+A+' rated '+s.ap+' and '+s.aq+', '+B+' '+s.bp+' and '+s.bq}
+function off(el,v){if(v)el.setAttribute('aria-disabled','true');else el.removeAttribute('aria-disabled')}
+function render(instant){
+  var s=draft,r=calc(s),ref=approved||START,ch=diffs(ref,s),refName=approved?'approval '+approvals:'the starting values';
+  $('lede').innerHTML=ledeHTML(s,r);
+  ['wp','wq'].forEach(function(k){
+    var el=$(k);if(el.value!==String(s[k])||el.hasAttribute('aria-invalid')){el.value=s[k];el.removeAttribute('aria-invalid')}
+  });
+  $('wErr').hidden=r.ok;$('wErr').textContent=r.ok?'':'At least one priority must be above 0.';
+  document.querySelectorAll('[data-step]').forEach(function(b){off(b,+b.dataset.d<0?s[b.dataset.step]===0:s[b.dataset.step]===3)});
+  document.querySelectorAll('.rate select').forEach(function(e){e.value=s[e.dataset.k]});
+  HK.forEach(function(k){$('h_'+k).setAttribute('aria-valuenow',s[k])});
+  $('hBal').setAttribute('aria-valuenow',r.ok?stopOf(r.share):4);
+  $('hBal').setAttribute('aria-valuetext','Price '+s.wp+', quiet '+s.wq+'. '+cap(outcome(r)));
+  /* Draft state */
+  var led=!ch.length?(approved?'<b>Draft matches approval '+approvals+'</b><span>Any edit starts a new draft.</span>':'<b>Draft at the starting values</b><span>Not approved. Edits stay a draft until you approve them.</span>'):
+    '<b>Draft, '+ch.length+(ch.length===1?' change':' changes')+' from '+refName+'</b><span>'+cap(ch.map(function(k){return FIELD[k]+' '+ref[k]+' → '+s[k]}).join('; '))+'.'+(r.ok?'':' It cannot be approved without a valid score.')+'</span>';
+  $('ledger').innerHTML=led;
+  var isApproved=approved&&same(approved,s);
+  $('approve').textContent=isApproved?'Approved':'Approve draft';off($('approve'),isApproved||!r.ok);
+  off($('undo'),!past.length);off($('reset'),same(s,START));
+  $('recTitle').textContent=approved?'Approval '+approvals:'No approval yet';
+  $('recText').textContent=approved?cap(outcome(calc(approved)))+', with '+inputsText(approved)+'.':withdrawn?'The last approval was withdrawn.':'Approving records these values and keeps them while you edit.';
+  $('withdraw').hidden=!approved&&!withdrawn;$('withdraw').textContent=approved?'Withdraw':'Restore';
+  $('ghostNote').textContent=ch.length?'Grey marks show '+(approved?'your approval':'the starting values')+'; arrows show how each score moved.':'';
+  /* Conclusion */
+  $('verdict').hidden=$('vHint').hidden=!r.ok;$('noVerdict').hidden=r.ok;
+  if(r.ok){
+    $('vIn').textContent='With price at '+s.wp+' and quiet at '+s.wq+',';
+    say('a',A+' scores '+f(r.a)+' and '+B+' '+f(r.b));
+    say('b',r.win?nm(r.win)+' leads by '+pts(r.lead):'The two venues tie');
+    $('vWhy').textContent=contribution(r);
+    say('c',flipText(s,r));
+    $('working').innerHTML=claim==='a'?workA(s,r):claim==='c'?workC(s,r):workB(s,r);
+  }else $('working').innerHTML='<h3>No working to show</h3><p>Dividing by a total priority of 0 has no answer. Raise price or quiet above 0 to restore the claims.</p>';
+  document.querySelectorAll('.claim').forEach(function(c){if(c.dataset.claim===claim)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
+  answer();sheet();moveFigure(geometry(s),instant);
+}
+function sheet(){
+  var s=draft,r=calc(s),ref=approved||START,ap=approved?calc(approved):null;
+  function row(n,k,c){return '<tr'+(c?' class="total"':'')+'><th scope="row">'+n+'</th>'+k.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}
+  var keep=$('sheetBody');if(!keep)return;
+  keep.innerHTML='<div class="sheet-top"><b>Venue study</b><span>Local simulation, synthetic data</span></div>'+
+  '<h1>Old Mill or Harbour Hall for our local concert?</h1><p class="s-answer">'+ledeHTML(s,r)+'</p>'+
+  '<div class="s-fig"><h2>Figure 1. Where the priorities fall decides the venue</h2>'+staticFigure(s,ref,680)+'</div>'+
+  '<h2>Values in this draft</h2><table><thead><tr><th scope="col">Criterion</th><th scope="col">Priority</th><th scope="col">'+A+'</th><th scope="col">'+B+'</th></tr></thead><tbody>'+
+  row('Price',[s.wp,s.ap,s.bp])+row('Quiet',[s.wq,s.aq,s.bq])+row('Score out of 100',['',r.ok?f(r.a):'Invalid',r.ok?f(r.b):'Invalid'],1)+'</tbody></table>'+
+  '<h2>Conclusion</h2><p>'+(r.ok?said.a+'. '+said.b+$('vWhy').textContent+'. '+said.c+'.':'No conclusion. Both priorities are 0, so no score can be calculated.')+'</p>'+
+  '<h2>Approval</h2><p>'+(approved?'Approval '+approvals+': '+outcome(ap)+', with '+inputsText(approved)+'. '+(same(approved,s)?'This draft matches it.':'This draft has changed since: '+changeWords(approved,s)+'.'):'Not approved. This is a draft.')+'</p>'+
+  '<p class="s-foot">Score = 20 × sum of (rating × priority) ÷ sum of priorities. Venues and ratings are invented. Answers come from fixed rules, not a language model.</p>';
+}
+
+/* ---------- Actions ---------- */
+var liveT;
+function tell(m){clearTimeout(liveT);liveT=setTimeout(function(){$('live').textContent='';$('live').textContent=m},250)}
+function summary(){return 'Draft: '+outcome(calc(draft))+'.'}
+function edit(next,instant){if(same(next,draft))return false;past.push(copy(draft));draft=next;render(instant);tell(summary());return true}
+function set(k,v){var n=copy(draft);n[k]=v;return edit(n)}
+
+document.querySelectorAll('[data-r]').forEach(function(td){
+  var k=td.dataset.r;td.innerHTML='<span class="sel"><select data-k="'+k+'" aria-label="'+td.dataset.n+'">'+[1,2,3,4,5].map(function(n){return '<option>'+n+'</option>'}).join('')+'</select><svg viewBox="0 0 10 8" aria-hidden="true"><path d="M1 2l4 4 4-4" fill="none" stroke="#493fd5" stroke-width="1.75"/></svg></span>';
+  td.querySelector('select').addEventListener('change',function(){set(k,+this.value)});
+});
+document.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){
+  var k=b.dataset.step,v=draft[k]+ +b.dataset.d;
+  if(v<0||v>3){tell(cap(FIELD[k])+' is already at '+draft[k]+'.');return}
+  set(k,v);
+})});
+['wp','wq'].forEach(function(k){
+  var el=$(k);
+  el.addEventListener('focus',function(){el.select()});
+  el.addEventListener('input',function(){
+    var v=el.value.trim();
+    if(/^[0-3]$/.test(v)){if(!set(k,+v))render()}
+    else{el.setAttribute('aria-invalid','true');$('wErr').hidden=false;$('wErr').textContent='Enter a whole number from 0 to 3. The draft still uses '+draft[k]+'.'}
+  });
+  el.addEventListener('blur',function(){if(el.hasAttribute('aria-invalid'))render()});
+  el.addEventListener('keydown',function(e){
+    var d=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;
+    if(d){e.preventDefault();var v=draft[k]+d;if(v>=0&&v<=3)set(k,v)}
+    if(e.key==='Escape'&&el.hasAttribute('aria-invalid'))render();
+  });
+});
+function undo(){if(!past.length){tell('Nothing to undo.');return}draft=past.pop();render();tell('Undone. '+summary())}
+$('undo').addEventListener('click',undo);
+$('reset').addEventListener('click',function(){if(edit(copy(START)))tell('Draft reset to the starting values. '+summary());else tell('The draft is already at the starting values.')});
+$('approve').addEventListener('click',function(){
+  if(!calc(draft).ok){tell('A draft without a valid score cannot be approved.');return}
+  if(approved&&same(approved,draft)){tell('This draft is already approved.');return}
+  approved=copy(draft);approvals++;withdrawn=null;render();tell('Approval '+approvals+' recorded: '+outcome(calc(approved))+'.');
+});
+$('withdraw').addEventListener('click',function(){
+  if(approved){withdrawn=approved;approved=null;tell('Approval withdrawn.')}else{approved=withdrawn;withdrawn=null;tell('Approval restored.')}
+  render();
+});
+document.addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&!document.body.classList.contains('printing')){e.preventDefault();undo()}
+});
+document.querySelectorAll('input[name=q]').forEach(function(q){q.addEventListener('change',function(){answer();tell($('say').textContent)})});
+$('tryIt').addEventListener('click',function(){if(suggestion){edit(copy(suggestion));if($('tryIt').hidden)document.querySelector('input[name=q]:checked').focus()}});
+document.querySelectorAll('.claim').forEach(function(c){
+  c.addEventListener('click',function(e){
+    e.preventDefault();claim=c.dataset.claim;render(true);tell('Working shown. '+$('working').querySelector('p').textContent);
+    var b=$('working').getBoundingClientRect();
+    if(b.top>innerHeight-160)$('working').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'});
+  });
+});
+
+/* Direct manipulation. A whole drag is one undo step; Escape cancels it. */
+var drag=null;
+function balanceTo(clientX,base){
+  var b=plot.getBoundingClientRect(),p=((clientX-b.left)*g.W/b.width-g.x0)/(g.x1-g.x0),best=0,bd=9;
+  STOPS.forEach(function(st,i){var d=Math.abs(st[0]/(st[0]+st[1])-p);if(d<bd){bd=d;best=i}});
+  return stopState(best,base);
+}
+function stopState(i,base){
+  var n=copy(draft),w=base.wp+base.wq;
+  if(w&&stopOf(base.wp/w)===i){n.wp=base.wp;n.wq=base.wq}else{n.wp=STOPS[i][0];n.wq=STOPS[i][1]}
+  return n;
+}
+function startDrag(e,k,el){
+  if(e.button)return;
+  drag={k:k,from:copy(draft),id:e.pointerId,el:el};el.setPointerCapture(e.pointerId);
+  if(k==='track')slide(e);
+}
+function slide(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var n;
+  if(drag.k==='bal'||drag.k==='track')n=balanceTo(e.clientX,drag.from);
+  else{var b=plot.getBoundingClientRect(),y=(e.clientY-b.top)*g.W/b.width;n=copy(draft);n[drag.k]=Math.max(1,Math.min(5,Math.round(1+4*(g.y1-y)/g.h)))}
+  if(!same(n,draft)){draft=n;render()}
+}
+function endDrag(cancel){
+  if(!drag)return;var d=drag;drag=null;
+  if(cancel){draft=d.from;render();tell('Drag cancelled.')}
+  else if(!same(d.from,draft)){past.push(d.from);render();tell(summary())}
+}
+[['bal',$('hBal')],['track',$('track')]].concat(HK.map(function(k){return[k,$('h_'+k)]})).forEach(function(z){
+  var k=z[0],el=z[1];
+  el.addEventListener('pointerdown',function(e){startDrag(e,k,el)});
+  /* Touch-action is not honoured on inner SVG elements everywhere, so handles claim the gesture themselves. */
+  if(k!=='track')el.addEventListener('touchstart',function(e){if(e.cancelable)e.preventDefault()},{passive:false});
+  el.addEventListener('pointermove',slide);
+  el.addEventListener('pointerup',function(){endDrag(false)});
+  el.addEventListener('pointercancel',function(){endDrag(true)});
+  if(k!=='track')el.addEventListener('keydown',function(e){
+    var d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key]||0,home=e.key==='Home',end=e.key==='End';
+    if(!d&&!home&&!end)return;e.preventDefault();
+    if(k==='bal'){
+      var w=draft.wp+draft.wq,i=w?stopOf(draft.wp/w)+d:4;i=home?0:end?8:Math.max(0,Math.min(8,i));edit(stopState(i,draft));
+    }else set(k,home?1:end?5:Math.max(1,Math.min(5,draft[k]+d)));
+  });
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(drag)endDrag(true);else if(document.body.classList.contains('printing'))printView(false)}});
+
+/* Print view */
+$('sheet').innerHTML='<div class="sheet-bar"><button type="button" class="btn main" id="doPrint">Print this page</button><button type="button" class="btn" id="closePrint">Back to the article</button></div><div id="sheetBody"></div>';
+var backY=0;
+function printView(on){
+  if(on)backY=scrollY;
+  document.body.classList.toggle('printing',on);
+  if(on){scrollTo(0,0);$('doPrint').focus()}else{render(true);scrollTo(0,backY);$('openPrint').focus({preventScroll:true})}
+}
+$('openPrint').addEventListener('click',function(){printView(true)});
+$('closePrint').addEventListener('click',function(){printView(false)});
+$('doPrint').addEventListener('click',function(){window.print()});
+
+var lastW=0;
+new ResizeObserver(function(){var w=plot.parentNode.clientWidth;if(w&&w!==lastW){lastW=w;cancelAnimationFrame(anim);drawFigure(geometry(draft))}}).observe(plot.parentNode);
+render(true);
+})();
+</script>
+</body>
+</html>

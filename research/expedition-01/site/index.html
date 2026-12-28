@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'"
+  />
+  <title>Blackboard · Field studies</title>
+  <link rel="stylesheet" href="./style.css" />
+  <header>
+    <a class="brand" href="#start"
+      ><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M0 0h9v9H0zM13 0h9v9h-9zM0 13h9v9H0z" />
+        <circle fill="#493fd5" cx="17.5" cy="17.5" r="4.5" /></svg
+      >Blackboard</a
+    >
+    <button id="menu" aria-expanded="false" aria-controls="nav">Studies ☰</button>
+    <span id="crumb"></span>
+    <div class="row"><button id="reset">Reset</button><button id="feedback">Review</button></div>
+  </header>
+  <nav id="nav" aria-label="Studies"></nav>
+  <main id="main" tabindex="-1"></main>
+  <dialog id="dialog" aria-labelledby="reviewTitle"></dialog>
+  <div class="sr" id="notice" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</html>
