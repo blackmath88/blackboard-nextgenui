@@ -12,6 +12,7 @@ import { ComparisonApp } from './apps/ComparisonApp.ts'
 import { choose } from './assistant/select.ts'
 import { Matrix } from './research/Matrix.ts'
 import { Scales } from './research/Scales.ts'
+import { Search } from './reversal/Search.ts'
 import { Ask } from './workspace/Ask.ts'
 import { experienceById } from './workspace/experiences.ts'
 import { scaleJournal } from './workspace/scales.ts'
@@ -41,7 +42,7 @@ else if (q.get('app') === 'comparison')
   launch(BrowserHost.mount(ComparisonApp.pipe(Component.provide(save)), { experience: x.id, initial: loaded.journal, persist: !scale }, el))
 else {
   const assistant = choose(location.search)
-  const services = Layer.mergeAll(Ask.layer.pipe(Layer.provide(assistant.layer)), save)
+  const services = Layer.mergeAll(Search.layer, Ask.layer.pipe(Layer.provide(assistant.layer)), save)
   launch(BrowserHost.mount(Workspace.pipe(Component.provide(services)), {
     experience: x.id, initial: recover(x, loaded.journal), notice: loaded.notice,
     // The offline provider of an open session is a set of rules, and the label says so. It is never called AI.

@@ -157,3 +157,8 @@ body { background: transparent; color: var(--ink); }
 @media (hover: none) { .cmp-remove button { opacity: .8; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cv-scroll:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 6px; }
+
+.reversal { display:grid; gap:8px; padding:12px; border-top:1px solid #ccd1d4; font-size:14px; }
+.reversal button { display:block; background:#fff; color:#263648; border:1px solid #bdc6d1; border-radius:5px; padding:8px; margin:4px 0; cursor:pointer; }
+.reversal button:hover { border-color:#495665; }
+.reversal [role=status] { max-height:230px; overflow:auto; }
