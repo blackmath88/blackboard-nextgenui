@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><title>Venue study: Old Mill and Harbour Hall (local simulation)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#17191c; --soft:#4c525a; --mute:#626973; --line:#dcdfe3; --line-strong:#80868f;
+  --paper:#fff; --side:#f6f7f8; --blue:#2f5d8a; --blue-wash:#eaf1f7; --hall:#3f6f9c; --warn:#8a3b12;
+  --conv:380px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Liberation Sans",sans-serif;
+  color:var(--ink); background:var(--paper); color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+h1{font-size:15px;font-weight:650}
+h2{font-size:15px;font-weight:650}
+h3{font-size:13px;font-weight:650}
+.small{font-size:13px;color:var(--mute)}
+button,input{font:inherit;color:inherit}
+button{min-height:36px;padding:0 14px;background:var(--paper);border:1px solid var(--line-strong);border-radius:4px;cursor:pointer}
+button:hover{background:var(--side)}
+button[aria-disabled="true"]{color:var(--mute);border-color:var(--line);cursor:default;background:var(--paper)}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button.primary:hover{background:#2d3138}
+button.primary[aria-disabled="true"]{background:var(--paper);border-color:var(--line);color:var(--mute)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:var(--paper);padding:8px 12px;border:1px solid var(--blue);color:var(--ink)}
+.skip:focus{top:8px}
+
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:16px;padding:8px 16px;border-bottom:1px solid var(--line);min-height:53px}
+.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0;margin-right:auto}
+.sim{font-size:13px;color:var(--soft)}
+.actions{display:flex;gap:8px}
+.tabs{display:none}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:var(--conv) 9px minmax(0,1fr)}
+.pane{overflow-y:auto;min-width:0}
+#conversation{background:var(--side);padding:24px 20px 32px}
+#splitter{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+#splitter::after{content:"";position:absolute;left:2px;top:calc(50% - 16px);width:5px;height:32px;background:var(--paper);border:1px solid var(--line-strong);border-radius:3px}
+#splitter:hover,#splitter:focus-visible{background-color:var(--blue-wash)}
+#sheet{padding:24px 40px 40px;scroll-padding:24px}
+.inner{max-width:880px;margin:0 auto}
+
+.turn{margin-bottom:24px}
+.who{font-size:13px;font-weight:650;margin-bottom:4px}
+.who span{font-weight:400;color:var(--mute)}
+.user{border-left:2px solid var(--blue);padding-left:12px}
+.turn p+p{margin-top:8px}
+.reading{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.ask{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:8px}
+.ask button{text-align:left;padding:7px 12px}
+.ask button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-wash)}
+#answer ul{margin:8px 0 0;padding-left:18px}
+#record{border-bottom:1px solid var(--line);padding-bottom:12px}
+
+/* score line */
+.score{display:grid;grid-template-columns:minmax(0,150px) auto minmax(0,150px);justify-content:start;align-items:center;column-gap:24px}
+.venue{min-width:0}
+.venue h3{font-size:15px;display:flex;align-items:center;gap:8px}
+.key{width:10px;height:10px;flex:none;background:var(--ink);border-radius:50%}
+.key.b{background:var(--hall);border-radius:0}
+.num{font-size:56px;line-height:1.05;font-weight:300;letter-spacing:-.02em}
+.colon{font-size:40px;font-weight:300;color:var(--mute);line-height:1;padding-top:4px}
+.of{font-size:13px;color:var(--mute)}
+.verdictrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.verdictrow>div{flex:1 1 220px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+#verdict{font-weight:650}
+#verdict.invalid{color:var(--warn)}
+section.block{margin-top:28px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:8px}
+
+/* contribution ruler */
+.bars{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 12px;align-items:center;font-size:13px}
+.track{position:relative;height:26px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid var(--line)}
+.seg{position:absolute;top:3px;bottom:3px;transition:left .16s,width .16s}
+.seg.price{background:var(--c)}
+.seg.quiet{background:repeating-linear-gradient(135deg,var(--c) 0 2px,#fff 2px 5px);box-shadow:inset 0 0 0 1px var(--c)}
+.track.a{--c:var(--ink)} .track.b{--c:var(--hall)}
+.ref{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2.5px;background:linear-gradient(90deg,#fff 1px,var(--ink) 1px,var(--ink) 3px,#fff 3px) }
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:16px;height:10px;margin-right:6px}
+.legend .p{background:var(--ink)}
+.legend .q{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,#fff 2px 5px);box-shadow:inset 0 0 0 1px var(--ink)}
+.legend .r{width:2px;height:14px;vertical-align:-2px;background:var(--ink)}
+#change{margin-top:8px;font-size:13px;color:var(--soft)}
+
+/* inputs */
+.grid{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(110px,1fr) 136px 200px 200px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row.headrow{padding:6px 0;font-size:13px;color:var(--mute)}
+.crit small{display:block;font-size:13px;color:var(--mute)}
+.crit b{font-weight:650}
+.lab{display:none;font-size:13px;color:var(--soft)}
+.step{display:flex}
+.step button{width:40px;min-height:40px;padding:0;font-size:18px}
+.step input{width:48px;height:40px;text-align:center;border:1px solid var(--line-strong);border-width:1px 0;border-radius:0;padding:0}
+.step button:first-child{border-radius:4px 0 0 4px}
+.step button:last-child{border-radius:0 4px 4px 0}
+.step input[aria-invalid="true"]{color:var(--warn);background:#fdf1ea}
+.rate{display:grid;grid-template-columns:repeat(5,40px);border:0;margin:0;padding:0;min-width:0}
+.rate label{position:relative;height:40px;display:block}
+.rate input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.rate span{display:flex;align-items:center;justify-content:center;height:40px;border:1px solid var(--line-strong);border-left-width:0;pointer-events:none}
+.rate label:first-of-type span{border-left-width:1px;border-radius:4px 0 0 4px}
+.rate label:last-of-type span{border-radius:0 4px 4px 0}
+.rate input:hover+span{background:var(--side)}
+.rate input:checked+span{background:var(--ink);color:#fff;font-weight:650}
+.rate.b input:checked+span{background:var(--hall)}
+.rate input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px;position:relative;z-index:1}
+#inputError{color:var(--warn);font-size:13px;margin-top:6px}
+
+/* crossover */
+#plot{touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;height:230px}
+#plot svg{display:block;font-size:12px;overflow:visible}
+#plotNote{font-size:13px;color:var(--soft);margin-top:4px}
+
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{padding:12px 0;cursor:pointer;font-weight:650;font-size:13px}
+details>div{padding:0 0 16px;font-size:13px;max-width:68ch}
+details ul{margin:0;padding-left:18px}
+.calc{font-size:14px;margin-bottom:8px;overflow-wrap:anywhere}
+.foot{margin-top:16px;font-size:13px;color:var(--mute)}
+
+@media (max-width:1180px) and (min-width:900px){
+  #sheet{padding-left:24px;padding-right:24px}
+}
+/* the input grid reflows on the sheet's own width, so the splitter cannot squash it */
+#sheet{container-type:inline-size}
+@container (max-width:700px){
+  .row.headrow{display:none}
+  .row{grid-template-columns:200px 200px;justify-content:start;column-gap:24px;row-gap:8px}
+  .crit{align-self:end}
+  .step{justify-self:start}
+  .lab{display:block;margin-bottom:2px}
+}
+@container (max-width:439px){
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .ratecell{grid-column:1/-1}
+  .rate{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+@media (max-width:899px){
+  header{flex-wrap:wrap;padding:8px 16px 0;gap:4px 12px}
+  .title{display:block}
+  .sim{display:block;font-size:12px}
+  .actions button{min-height:44px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;width:calc(100% + 32px);margin:4px -16px 0;border-top:1px solid var(--line)}
+  .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;min-height:46px;color:var(--soft)}
+  .tabs button[aria-selected="true"]{border-bottom-color:var(--blue);color:var(--ink);font-weight:650}
+  .tabs button:focus-visible{outline-offset:-3px}
+  main{display:block;overflow:hidden}
+  #splitter{display:none}
+  .pane{height:100%}
+  main[data-view="talk"] #sheet,main[data-view="sheet"] #conversation{display:none}
+  .pane.enter{animation:enter .2s ease-out}
+  @keyframes enter{from{opacity:0;transform:translateX(var(--from,12px))}to{opacity:1;transform:none}}
+  #conversation{background:var(--paper)}
+  #conversation,#sheet{padding:20px 24px 32px}
+  .step button{width:44px;min-height:44px}
+  .step input,.rate label,.rate span{height:44px}
+  .ask button,.verdictrow button{min-height:44px}
+}
+@media (max-width:480px){
+  #conversation,#sheet{padding:16px 16px 32px}
+  header{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding-top:6px}
+  .title{display:contents}
+  h1{grid-column:1;grid-row:1;align-self:center}
+  .actions{grid-column:2;grid-row:1}
+  .actions button{padding:0 10px}
+  .sim{grid-column:1/-1;grid-row:2}
+  .tabs{grid-column:1/-1}
+  .score{column-gap:8px}
+  .num{font-size:46px}
+  .colon{font-size:32px}
+  .bars{grid-template-columns:minmax(0,1fr);gap:4px}
+  .bars .spacer{display:none}
+  .acts{width:100%}
+  .verdictrow button{width:100%;min-height:44px}
+  .verdictrow>div{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (forced-colors:active){.seg,.key,.ref,.legend i,.rate input:checked+span{forced-color-adjust:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#sheet" id="skip">Skip to comparison</a>
+<div class="app">
+<header>
+  <div class="title">
+    <h1>Venue study</h1>
+    <span class="sim">Local simulation · invented ratings · nothing saved</span>
+  </div>
+  <div class="actions">
+    <button type="button" id="undo" aria-disabled="true">Undo</button>
+    <button type="button" id="reset">Reset study</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="View">
+    <button type="button" role="tab" id="tabTalk" aria-controls="conversation" aria-selected="true">Conversation</button>
+    <button type="button" role="tab" id="tabSheet" aria-controls="sheet" aria-selected="false" tabindex="-1">Comparison <span id="tabScore"></span></button>
+  </div>
+</header>
+
+<main data-view="talk" id="main">
+  <section class="pane" id="conversation" aria-label="Conversation">
+    <div class="turn user">
+      <p class="who">You</p>
+      <p>Old Mill or Harbour Hall for our local concert?</p>
+    </div>
+    <div class="turn">
+      <p class="who">Study <span>· scripted reply, computed on this device</span></p>
+      <p>I set up Price and Quiet, each rated 1 to 5. Higher is better, so Price 5 means most affordable.</p>
+      <p>To start: Old Mill is rated 5 and 2, Harbour Hall 2 and 5. Price counts 2, Quiet counts 1. These ratings are invented for this study. Change anything in the comparison to match your own judgement.</p>
+    </div>
+    <div class="turn reading">
+      <h2 class="who">Current reading</h2>
+      <p id="reading"></p>
+    </div>
+    <div class="turn" id="record" hidden></div>
+    <div class="turn">
+      <h2 class="who" id="askLabel">Ask a follow-up</h2>
+      <div class="ask" role="group" aria-labelledby="askLabel">
+        <button type="button" data-q="why" aria-pressed="false">Why is it ahead?</button>
+        <button type="button" data-q="flip" aria-pressed="false">What would change the result?</button>
+        <button type="button" data-q="diff" aria-pressed="false">What have I changed?</button>
+      </div>
+    </div>
+    <div id="answerWrap" hidden>
+      <div class="turn user"><p class="who">You</p><p id="question"></p></div>
+      <div class="turn"><p class="who">Study <span>· follows your latest values</span></p><div id="answer" aria-live="polite"></div></div>
+    </div>
+  </section>
+
+  <div id="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize conversation" aria-controls="conversation" aria-valuemin="300" aria-valuemax="560" aria-valuenow="380"></div>
+
+  <section class="pane" id="sheet" aria-label="Comparison sheet" tabindex="-1">
+    <div class="inner">
+      <h2 class="sr">Scores</h2>
+      <div class="score">
+        <div class="venue a"><h3><span class="key" aria-hidden="true"></span>Old Mill</h3><div class="num" id="scoreA"></div><div class="of">out of 100</div></div>
+        <div class="colon" aria-hidden="true">:</div>
+        <div class="venue b"><h3><span class="key b" aria-hidden="true"></span>Harbour Hall</h3><div class="num" id="scoreB"></div><div class="of">out of 100</div></div>
+      </div>
+      <div class="verdictrow">
+        <div>
+          <p id="verdict"></p>
+          <p class="small" id="status"></p>
+        </div>
+        <span class="acts">
+          <button type="button" class="primary" id="approve">Approve draft</button>
+          <button type="button" id="restore" hidden>Return to approved</button>
+        </span>
+      </div>
+
+      <section class="block" aria-labelledby="whyH">
+        <div class="head"><h2 id="whyH">Where the points come from</h2><span class="small">Same 0 to 100 scale</span></div>
+        <div class="bars">
+          <span>Old Mill</span><div class="track a" id="trackA" role="img"></div>
+          <span>Harbour Hall</span><div class="track b" id="trackB" role="img"></div>
+          <span class="spacer"></span><div class="axis" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        </div>
+        <div class="legend"><span><i class="p"></i>Price</span><span><i class="q"></i>Quiet</span><span><i class="r"></i><span id="refName">Starting total</span></span></div>
+        <p id="change"></p>
+      </section>
+
+      <section class="block" aria-labelledby="inH">
+        <div class="head"><h2 id="inH">Draft values</h2><span class="small">Priority 0 to 3 · rating 1 to 5, higher is better</span></div>
+        <div class="grid">
+          <div class="row headrow" aria-hidden="true"><span>Criterion</span><span>Priority</span><span>Old Mill rating</span><span>Harbour Hall rating</span></div>
+          <div id="rows"></div>
+        </div>
+        <p id="inputError" role="alert" hidden></p>
+      </section>
+
+      <section class="block" aria-labelledby="xH">
+        <div class="head"><h2 id="xH">When would the leader change?</h2><span class="small">Drag across, or focus and use arrow keys</span></div>
+        <div id="plot" role="slider" tabindex="0" aria-label="Share of total priority given to Price" aria-valuemin="0" aria-valuemax="100"></div>
+        <p id="plotNote"></p>
+      </section>
+
+      <section class="block" aria-label="Evidence">
+        <details id="calcBox">
+          <summary>Show the calculation</summary>
+          <div>
+            <p class="small">Score = 20 × (Price priority × Price rating + Quiet priority × Quiet rating) ÷ (sum of priorities)</p>
+            <p class="calc" id="calcA"></p>
+            <p class="calc" id="calcB"></p>
+            <p class="small">Shown to one decimal where needed. Ties are decided on the unrounded values.</p>
+          </div>
+        </details>
+        <details>
+          <summary>What this rests on, and what is missing</summary>
+          <div>
+            <ul>
+              <li><b>Ratings:</b> invented example values, or your edits. No source backs them.</li>
+              <li><b>Priorities:</b> your choice. They express preference and are not measurements.</li>
+              <li><b>Not collected:</b> rental quotes, noise readings, capacity, availability, access, permits, sound equipment.</li>
+              <li><b>Limit:</b> “Quiet” is a single rating. It says nothing about how a concert would sound in either room.</li>
+              <li><b>Before booking:</b> ask both venues for a dated quote and visit at the hour of the concert.</li>
+            </ul>
+          </div>
+        </details>
+        <p class="foot">Approval is a note held in this page only. It books nothing. Closing or reloading the page clears it.</p>
+      </section>
+    </div>
+  </section>
+</main>
+</div>
+<p class="sr" id="live" role="status"></p>
+<noscript><p style="padding:16px">This study needs JavaScript. It runs entirely on your device.</p></noscript>
+
+<script>
+"use strict";
+(function(){
+const $=id=>document.getElementById(id);
+const VENUES=["Old Mill","Harbour Hall"], CRIT=["Price","Quiet"], HINT=["5 = most affordable","5 = quietest"];
+const START={w:[2,1], r:[[5,2],[2,5]], approved:null};   // r[venue][criterion]
+const clone=o=>JSON.parse(JSON.stringify(o));
+let state=clone(START), history=[], last=null, asked=null, drag=null;
+
+/* ---------- arithmetic ---------- */
+const total=w=>w[0]+w[1];
+const points=(s,v,c)=>total(s.w)?20*s.w[c]*s.r[v][c]/total(s.w):0;
+const score=(s,v)=>total(s.w)?20*(s.w[0]*s.r[v][0]+s.w[1]*s.r[v][1])/total(s.w):null;
+/* 0 Old Mill, 1 Harbour Hall, -1 tie, null invalid. Integer sums, so ties are exact. */
+function leader(s){
+  if(!total(s.w)) return null;
+  const a=s.w[0]*s.r[0][0]+s.w[1]*s.r[0][1], b=s.w[0]*s.r[1][0]+s.w[1]*s.r[1][1];
+  return a===b?-1:(a>b?0:1);
+}
+const fmt=n=>n===null?"–":(Math.abs(n-Math.round(n))<1e-9?String(Math.round(n)):n.toFixed(1));
+const pair=s=>fmt(score(s,0))+" : "+fmt(score(s,1));
+const same=(a,b)=>JSON.stringify([a.w,a.r])===JSON.stringify([b.w,b.r]);
+const outcome=s=>{const l=leader(s);return l===null?"no valid score":l<0?"a tie at "+fmt(score(s,0)):VENUES[l]+" ahead, "+pair(s)};
+function diff(from,to){
+  const out=[];
+  for(let c=0;c<2;c++) if(from.w[c]!==to.w[c]) out.push(CRIT[c]+" priority "+from.w[c]+" → "+to.w[c]);
+  for(let v=0;v<2;v++) for(let c=0;c<2;c++) if(from.r[v][c]!==to.r[v][c]) out.push(VENUES[v]+" "+CRIT[c]+" rating "+from.r[v][c]+" → "+to.r[v][c]);
+  return out;
+}
+
+/* ---------- history ---------- */
+function record(before,label){
+  history.push({state:before,label});
+  last={before,label};
+}
+function commit(label,mutate){
+  const before=clone(state); mutate(state);
+  if(JSON.stringify(before)===JSON.stringify(state)) return render();
+  record(before,label); render(); announce();
+}
+function undo(){
+  if(!history.length) return;
+  const h=history.pop(), before=clone(state);
+  state=h.state; last={before,label:"Undid: "+h.label};
+  clearError(); render(); announce();
+}
+function announce(){
+  $("live").textContent=(last?last.label+". ":"")+"Now "+outcome(state)+".";
+}
+
+/* ---------- controls ---------- */
+$("rows").innerHTML=CRIT.map((name,c)=>`
+  <div class="row">
+    <div class="crit"><b>${name}</b><small>${HINT[c]}</small></div>
+    <div><span class="lab">Priority</span>
+      <div class="step">
+        <button type="button" data-step="-1" data-c="${c}" aria-label="Lower ${name} priority">−</button>
+        <input id="w${c}" data-c="${c}" inputmode="numeric" autocomplete="off" role="spinbutton" aria-valuemin="0" aria-valuemax="3" aria-label="${name} priority, 0 to 3">
+        <button type="button" data-step="1" data-c="${c}" aria-label="Raise ${name} priority">+</button>
+      </div>
+    </div>
+    ${VENUES.map((venue,v)=>`
+    <div class="ratecell"><span class="lab">${venue} rating</span>
+      <fieldset class="rate ${v?"b":"a"}"><legend class="sr">${venue} ${name} rating</legend>
+        ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="r${v}${c}" value="${n}" data-v="${v}" data-c="${c}" aria-label="${n}"><span aria-hidden="true">${n}</span></label>`).join("")}
+      </fieldset>
+    </div>`).join("")}
+  </div>`).join("");
+
+const setPriority=(c,n)=>{
+  clearError();
+  commit(CRIT[c]+" priority "+state.w[c]+" → "+n,s=>{s.w[c]=n});
+};
+function clearError(){
+  $("inputError").hidden=true;
+  [0,1].forEach(c=>$("w"+c).removeAttribute("aria-invalid"));
+}
+$("rows").addEventListener("click",e=>{
+  const b=e.target.closest("[data-step]"); if(!b||b.getAttribute("aria-disabled")==="true") return;
+  const c=+b.dataset.c, n=state.w[c]+ +b.dataset.step;
+  if(n>=0&&n<=3) setPriority(c,n);
+});
+$("rows").addEventListener("input",e=>{
+  const t=e.target;
+  if(t.type==="radio"){
+    const v=+t.dataset.v,c=+t.dataset.c,n=+t.value;
+    clearError(); commit(VENUES[v]+" "+CRIT[c]+" rating "+state.r[v][c]+" → "+n,s=>{s.r[v][c]=n});
+    return;
+  }
+  const c=+t.dataset.c, raw=t.value.trim();
+  if(/^[0-3]$/.test(raw)) return setPriority(c,+raw);
+  t.setAttribute("aria-invalid","true");
+  $("inputError").textContent=CRIT[c]+" priority must be a whole number from 0 to 3. Scores still use "+state.w[c]+".";
+  $("inputError").hidden=false;
+});
+$("rows").addEventListener("focusout",e=>{
+  if(e.target.id&&e.target.getAttribute("aria-invalid")){e.target.value=state.w[+e.target.dataset.c];clearError();}
+});
+$("rows").addEventListener("focusin",e=>{if(e.target.id) e.target.select();});
+$("rows").addEventListener("keydown",e=>{
+  if(!e.target.id||(e.key!=="ArrowUp"&&e.key!=="ArrowDown")) return;
+  e.preventDefault();
+  const c=+e.target.dataset.c, n=state.w[c]+(e.key==="ArrowUp"?1:-1);
+  if(n>=0&&n<=3){setPriority(c,n);e.target.select();}
+});
+
+$("undo").onclick=undo;
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"){e.preventDefault();undo();}
+});
+$("reset").onclick=()=>{
+  const before=clone(state); clearError(); asked=null;
+  if(JSON.stringify(before)!==JSON.stringify(START)){state=clone(START);record(before,"Reset study");}
+  render();
+  $("live").textContent="Study reset to starting values."+(history.length?" Undo restores what you had.":"");
+};
+$("approve").onclick=()=>{
+  if($("approve").getAttribute("aria-disabled")==="true") return;
+  commit("Approved draft",s=>{s.approved={w:s.w.slice(),r:clone(s.r)}});
+};
+$("restore").onclick=()=>{
+  commit("Returned draft to approved values",s=>{s.w=s.approved.w.slice();s.r=clone(s.approved.r)});
+  $("approve").focus();
+};
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
+  asked=b.dataset.q; render();
+  $("answerWrap").scrollIntoView({block:"nearest"});
+});
+
+/* ---------- follow-up answers ---------- */
+/* Nearest alternative that gives a different outcome. Exhaustive over all allowed values. */
+function nearestPriorities(){
+  const now=leader(state); let best=null;
+  for(let p=0;p<4;p++) for(let q=0;q<4;q++){
+    const s={w:[p,q],r:state.r}; if(!p&&!q) continue;
+    if(leader(s)===now) continue;
+    const d=Math.abs(p-state.w[0])+Math.abs(q-state.w[1]);
+    if(!best||d<best.d) best={d,s};
+  }
+  return best;
+}
+function nearestRating(){
+  const now=leader(state); let best=null;
+  for(let v=0;v<2;v++) for(let c=0;c<2;c++) for(let n=1;n<=5;n++){
+    const s={w:state.w,r:clone(state.r)}; s.r[v][c]=n;
+    if(leader(s)===now) continue;
+    const d=Math.abs(n-state.r[v][c]);
+    if(!best||d<best.d) best={d,s};
+  }
+  return best;
+}
+const list=items=>"<ul>"+items.map(i=>"<li>"+i+"</li>").join("")+"</ul>";
+const Q={why:"Why is it ahead?",flip:"What would change the result?",diff:"What have I changed?"};
+function answer(q){
+  const l=leader(state);
+  if(q==="diff"){
+    const ref=state.approved||START, d=diff(ref,state), name=state.approved?"the approved version":"the starting values";
+    return d.length
+      ? `<p>Compared with ${name}:</p>${list(d)}<p>Then: ${outcome(ref)}. Now: ${outcome(state)}.</p>`
+      : `<p>Nothing differs from ${name}. It stands at ${outcome(state)}.</p>`;
+  }
+  if(l===null) return "<p>Both priorities are 0, so there is nothing to weigh and no score. Raise either one above 0.</p>";
+  if(q==="why"){
+    const lines=[0,1].map(c=>{
+      const g=points(state,0,c)-points(state,1,c);
+      if(!state.w[c]) return `${CRIT[c]}: priority 0, so it adds nothing.`;
+      if(Math.abs(g)<1e-9) return `${CRIT[c]}: both get ${fmt(points(state,0,c))} points.`;
+      return `${CRIT[c]}: ${VENUES[g>0?0:1]} gains ${fmt(Math.abs(g))} points (rated ${state.r[0][c]} against ${state.r[1][c]}, priority ${state.w[c]}).`;
+    });
+    const head=l<0?`Neither is ahead. Both score ${fmt(score(state,0))}.`
+      :`${VENUES[l]} leads ${fmt(score(state,l))} to ${fmt(score(state,1-l))}.`;
+    return `<p>${head}</p>${list(lines)}`;
+  }
+  const p=nearestPriorities(), r=nearestRating(), items=[];
+  items.push(p?`Priorities: ${diff(state,p.s).join(" and ")} gives ${outcome(p.s)}.`
+    :"Priorities: no setting from 0 to 3 changes the outcome with these ratings.");
+  items.push(r?`Ratings: ${diff(state,r.s).join(" and ")} gives ${outcome(r.s)}.`
+    :"Ratings: no single rating change alters the outcome.");
+  return `<p>Now: ${outcome(state)}. The smallest change of each kind that gives a different result:</p>${list(items)}`;
+}
+
+/* ---------- crossover plot ---------- */
+/* Every Price share that integer priorities 0..3 can produce. */
+const SHARES=(()=>{const m=new Map();for(let p=0;p<4;p++)for(let q=0;q<4;q++){if(p+q){const k=(p/(p+q)).toFixed(6);if(!m.has(k))m.set(k,{x:p/(p+q),pairs:[]});m.get(k).pairs.push([p,q]);}}return [...m.values()].sort((a,b)=>a.x-b.x);})();
+const pickPair=(share,from)=>share.pairs.slice().sort((a,b)=>(Math.abs(a[0]-from[0])+Math.abs(a[1]-from[1]))-(Math.abs(b[0]-from[0])+Math.abs(b[1]-from[1])))[0];
+const M={l:30,r:14,t:22,b:46};
+function drawPlot(){
+  const box=$("plot"), W=box.clientWidth, H=230; if(!W) return;
+  const X=s=>M.l+s*(W-M.l-M.r), Y=v=>M.t+(1-v/100)*(H-M.t-M.b);
+  const at=(v,s)=>20*(s*state.r[v][0]+(1-s)*state.r[v][1]);
+  let o=`<svg width="${W}" height="${H}" aria-hidden="true">`;
+  [0,25,50,75,100].forEach(v=>o+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4e6e9"/><text x="${M.l-6}" y="${Y(v)+4}" text-anchor="end" fill="#626973">${v}</text>`);
+  [0,.25,.5,.75,1].forEach(s=>o+=`<text x="${X(s)}" y="${H-M.b+24}" text-anchor="${s===0?"start":s===1?"end":"middle"}" fill="#626973">${s*100}%</text>`);
+  o+=`<text x="${M.l}" y="${H-3}" fill="#4c525a">← all Quiet</text><text x="${W-M.r}" y="${H-3}" text-anchor="end" fill="#4c525a">all Price →</text>`;
+  o+=`<text x="0" y="10" fill="#4c525a">Score</text>`;
+  /* crossover */
+  const d0=at(0,0)-at(1,0), d1=at(0,1)-at(1,1);
+  if(d0*d1<0){
+    const s=d0/(d0-d1);
+    o+=`<line x1="${X(s)}" x2="${X(s)}" y1="${M.t}" y2="${H-M.b}" stroke="#80868f" stroke-dasharray="2 3"/><text x="${X(s)}" y="${M.t-8}" text-anchor="middle" fill="#4c525a">tie at ${Math.round(s*100)}% Price</text>`;
+  }
+  o+=`<line x1="${X(0)}" y1="${Y(at(0,0))}" x2="${X(1)}" y2="${Y(at(0,1))}" stroke="#17191c" stroke-width="2"/>`;
+  o+=`<line x1="${X(0)}" y1="${Y(at(1,0))}" x2="${X(1)}" y2="${Y(at(1,1))}" stroke="#3f6f9c" stroke-width="2" stroke-dasharray="7 4"/>`;
+  SHARES.forEach(h=>o+=`<line x1="${X(h.x)}" x2="${X(h.x)}" y1="${H-M.b-5}" y2="${H-M.b}" stroke="#626973"/>`);
+  if(total(state.w)){
+    const s=state.w[0]/total(state.w), x=X(s);
+    o+=`<line x1="${x}" x2="${x}" y1="${M.t}" y2="${H-M.b}" stroke="#2f5d8a" stroke-width="1.5"/>`;
+    o+=`<circle cx="${x}" cy="${Y(at(0,s))}" r="5.5" fill="#17191c" stroke="#fff" stroke-width="1.5"/>`;
+    o+=`<rect x="${x-5}" y="${Y(at(1,s))-5}" width="10" height="10" fill="#3f6f9c" stroke="#fff" stroke-width="1.5"/>`;
+    o+=`<path d="M${x} ${H-M.b-1}l-7 11h14z" fill="#2f5d8a"/>`;
+    box.setAttribute("aria-valuenow",Math.round(s*100));
+    box.setAttribute("aria-valuetext",`${Math.round(s*100)} percent Price; priorities ${state.w[0]} and ${state.w[1]}; ${outcome(state)}`);
+  }else{
+    box.setAttribute("aria-valuenow",0);
+    box.setAttribute("aria-valuetext","No priorities set");
+  }
+  box.innerHTML=o+"</svg>";
+}
+function shareAt(clientX){
+  const b=$("plot").getBoundingClientRect();
+  const s=Math.min(1,Math.max(0,(clientX-b.left-M.l)/(b.width-M.l-M.r)));
+  return SHARES.reduce((a,h)=>Math.abs(h.x-s)<Math.abs(a.x-s)?h:a);
+}
+function preview(clientX){
+  state.w=pickPair(shareAt(clientX),drag.before.w).slice(); drag.moved=true; clearError(); render();
+}
+function endDrag(cancel){
+  if(!drag) return;
+  const {before}=drag; drag=null;
+  if(cancel) state=before;
+  else if(!same(before,state)){record(before,"Priorities "+before.w.join(":")+" → "+state.w.join(":")+" (Price:Quiet)");announce();}
+  render();
+}
+$("plot").addEventListener("pointerdown",e=>{
+  if(e.button) return;
+  drag={before:clone(state),x:e.clientX,id:e.pointerId,moved:false};
+  $("plot").setPointerCapture(e.pointerId);
+  if(e.pointerType!=="touch") preview(e.clientX);
+});
+$("plot").addEventListener("pointermove",e=>{
+  if(drag&&e.pointerId===drag.id&&(drag.moved||Math.abs(e.clientX-drag.x)>6)) preview(e.clientX);
+});
+$("plot").addEventListener("pointerup",e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  preview(e.clientX); endDrag(false);
+});
+$("plot").addEventListener("pointercancel",()=>endDrag(true));
+$("plot").addEventListener("lostpointercapture",()=>endDrag(false));
+$("plot").addEventListener("keydown",e=>{
+  const step={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+  if(!step&&e.key!=="Home"&&e.key!=="End") return;
+  e.preventDefault();
+  const s=total(state.w)?state.w[0]/total(state.w):.5;
+  let h;
+  if(e.key==="Home") h=SHARES[0];
+  else if(e.key==="End") h=SHARES[SHARES.length-1];
+  else h=step>0?SHARES.find(x=>x.x>s+1e-6):SHARES.slice().reverse().find(x=>x.x<s-1e-6);
+  if(!h) return;
+  const w=pickPair(h,state.w);
+  clearError(); commit("Priorities "+state.w.join(":")+" → "+w.join(":")+" (Price:Quiet)",x=>{x.w=w.slice()});
+});
+
+/* ---------- render ---------- */
+function render(){
+  const l=leader(state), ap=state.approved, ref=ap||START;
+  $("scoreA").textContent=fmt(score(state,0));
+  $("scoreB").textContent=fmt(score(state,1));
+  $("tabScore").textContent=total(state.w)?pair(state):"no score";
+  const gap=l===null?0:Math.abs(score(state,0)-score(state,1));
+  const verdict=l===null?"No valid score: both priorities are 0."
+    :l<0?`Tie: ${fmt(score(state,0))} each.`
+    :`${VENUES[l]} leads by ${fmt(gap)} points.`;
+  $("verdict").textContent=verdict;
+  $("verdict").className=l===null?"invalid":"";
+
+  const matches=ap&&same(ap,state);
+  $("status").textContent=l===null?"Raise a priority above 0 to score and approve."+(ap?` Approved version is kept at ${pair(ap)}.`:"")
+    :matches?`Approved by you. These values give ${pair(ap)}.`
+    :ap?`Unapproved draft. Approved version is kept at ${pair(ap)}.`
+    :"Draft, not yet approved.";
+  const approve=$("approve");
+  approve.textContent=matches?"Approved":ap?"Approve new draft":"Approve draft";
+  approve.setAttribute("aria-disabled",String(l===null||!!matches));
+  $("restore").hidden=!ap||matches;
+
+  const rec=$("record"); rec.hidden=!ap;
+  if(ap) rec.innerHTML=`<h2 class="who">Approved version</h2>
+    <p>Old Mill ${fmt(score(ap,0))}, Harbour Hall ${fmt(score(ap,1))}.</p>
+    <p class="small">Priorities: Price ${ap.w[0]}, Quiet ${ap.w[1]}. Old Mill rated ${ap.r[0].join(" and ")}, Harbour Hall ${ap.r[1].join(" and ")}. ${matches?"The sheet matches it.":"Your later edits have not altered it."}</p>`;
+
+  $("reading").textContent=l===null?"There is no score while both priorities are 0."
+    :l<0?`It is a tie at ${fmt(score(state,0))}. These priorities do not separate the two venues.`
+    :`${VENUES[l]} fits these priorities better: ${fmt(score(state,l))} against ${fmt(score(state,1-l))}.`;
+
+  [0,1].forEach(v=>{
+    const t=$(v?"trackB":"trackA"), p=points(state,v,0), q=points(state,v,1);
+    if(!t.firstChild) t.innerHTML='<span class="seg price"></span><span class="seg quiet"></span><span class="ref"></span>';
+    const [a,b,m]=t.children;
+    a.style.left="0"; a.style.width=p+"%"; b.style.left=p+"%"; b.style.width=q+"%";
+    const rs=score(ref,v); m.style.left=rs+"%";
+    t.setAttribute("aria-label",`${VENUES[v]}: ${total(state.w)?fmt(p)+" points from Price, "+fmt(q)+" from Quiet, "+fmt(score(state,v))+" in total":"no score"}. ${ap?"Approved":"Starting"} total ${fmt(rs)}.`);
+  });
+  $("refName").textContent=ap?"Approved total":"Starting total";
+
+  $("change").textContent=last
+    ?`Last change: ${last.label}. Old Mill ${fmt(score(last.before,0))} → ${fmt(score(state,0))}, Harbour Hall ${fmt(score(last.before,1))} → ${fmt(score(state,1))}.`
+    :"Price counts twice as much as Quiet, so Old Mill’s price advantage outweighs Harbour Hall’s quiet.";
+
+  [0,1].forEach(c=>{
+    const input=$("w"+c);
+    if(!input.getAttribute("aria-invalid")) input.value=state.w[c];
+    input.setAttribute("aria-valuenow",state.w[c]);
+    document.querySelectorAll(`[data-step][data-c="${c}"]`).forEach(b=>b.setAttribute("aria-disabled",String(state.w[c]+ +b.dataset.step<0||state.w[c]+ +b.dataset.step>3)));
+    [0,1].forEach(v=>document.querySelector(`input[name="r${v}${c}"][value="${state.r[v][c]}"]`).checked=true);
+  });
+
+  const lead=[0,1].map(v=>20*state.r[v][0]-20*state.r[v][1]);
+  const atQ=20*(state.r[0][1]-state.r[1][1]), atP=20*(state.r[0][0]-state.r[1][0]);
+  $("plotNote").textContent=(atQ===0&&atP===0)?"The two lines coincide: with these ratings it is a tie at every weighting."
+    :atQ*atP<0?"Solid: Old Mill. Dashed: Harbour Hall. The leader changes where the lines cross. Ticks mark the weightings that priorities 0 to 3 allow."
+    :`Solid: Old Mill. Dashed: Harbour Hall. The lines never cross, so ${VENUES[atQ+atP>0?0:1]} is never behind, whatever the priorities.`;
+
+  $("calcA").textContent=calc(0); $("calcB").textContent=calc(1);
+
+  const u=$("undo");
+  u.setAttribute("aria-disabled",String(!history.length));
+  u.title=history.length?"Undo: "+history[history.length-1].label:"Nothing to undo";
+
+  document.querySelectorAll("[data-q]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.q===asked)));
+  $("answerWrap").hidden=!asked;
+  if(asked){
+    $("question").textContent=Q[asked];
+    const html=answer(asked); if($("answer").innerHTML!==html) $("answer").innerHTML=html;
+  }
+  drawPlot();
+}
+function calc(v){
+  const [p,q]=state.w, [a,b]=state.r[v];
+  return total(state.w)
+    ?`${VENUES[v]}: 20 × (${p} × ${a} + ${q} × ${b}) ÷ (${p} + ${q}) = ${fmt(score(state,v))}`
+    :`${VENUES[v]}: not defined, because the priorities add up to 0.`;
+}
+
+/* ---------- layout: tabs and splitter ---------- */
+const tabs=[$("tabTalk"),$("tabSheet")];
+function show(view,focusTab){
+  const main=$("main"); if(main.dataset.view===view) return;
+  main.dataset.view=view;
+  tabs.forEach((t,i)=>{const on=(i===1)===(view==="sheet");t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;if(on&&focusTab)t.focus();});
+  const pane=$(view==="sheet"?"sheet":"conversation");
+  pane.style.setProperty("--from",view==="sheet"?"16px":"-16px");
+  pane.classList.remove("enter"); void pane.offsetWidth; pane.classList.add("enter");
+  drawPlot();
+}
+tabs.forEach((t,i)=>{
+  t.onclick=()=>show(i?"sheet":"talk");
+  t.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();show(i?"talk":"sheet",true);}};
+});
+$("skip").onclick=e=>{e.preventDefault();show("sheet");$("sheet").focus();};
+
+const split=$("splitter"); let width=380, resizing=false;
+const maxWidth=()=>Math.max(300,Math.min(560,window.innerWidth-560));
+function setWidth(n){
+  width=Math.round(Math.min(maxWidth(),Math.max(300,n)));
+  document.documentElement.style.setProperty("--conv",width+"px");
+  split.setAttribute("aria-valuenow",width); split.setAttribute("aria-valuemax",maxWidth());
+}
+split.addEventListener("pointerdown",e=>{resizing=true;split.setPointerCapture(e.pointerId);e.preventDefault();});
+split.addEventListener("pointermove",e=>{if(resizing)setWidth(e.clientX-4);});
+split.addEventListener("lostpointercapture",()=>{resizing=false;});
+split.addEventListener("dblclick",()=>setWidth(380));
+split.addEventListener("keydown",e=>{
+  const n={ArrowLeft:width-20,ArrowRight:width+20,Home:300,End:maxWidth()}[e.key];
+  if(n!==undefined){e.preventDefault();setWidth(n);}
+});
+window.addEventListener("resize",()=>setWidth(width));
+new ResizeObserver(()=>drawPlot()).observe($("plot"));
+setWidth(width);
+render();
+})();
+</script>
+</body>
+</html>
