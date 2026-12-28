@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="robots" content="noindex,nofollow" />
+  <title>Blackboard · Living figures</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <a href="../#start">← Blackboard</a><b>Living figures</b
+    ><span>Synthetic study</span>
+  </header>
+  <main>
+    <nav aria-label="Notebook">
+      <a href="#report">01　Venue report</a><a href="#evidence">02　Evidence</a
+      ><a href="#project">03　Project</a><a href="#place">04　Journey</a>
+    </nav>
+    <article>
+      <div class="line"><span id="number"></span><span id="rev"></span></div>
+      <h1></h1>
+      <p id="lead"></p>
+      <section aria-label="Working figure">
+        <div class="line controls">
+          <label
+            >Show as
+            <select></select></label
+          ><span id="family"></span>
+        </div>
+        <div id="figure"></div>
+        <div id="key"></div>
+        <div id="control"></div>
+      </section>
+      <p id="caption" aria-live="polite"></p>
+      <div class="line actions">
+        <button id="undo">Undo edit</button
+        ><button id="reset">Reset study</button
+        ><button id="export">Save report ↓</button>
+      </div>
+      <details>
+        <summary>Data, sources and edit history</summary>
+        <div id="source"></div>
+      </details>
+      <footer>
+        Local exploration only. These edits do not change an accepted decision.
+      </footer>
+    </article>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>

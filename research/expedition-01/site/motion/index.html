@@ -1,0 +1,2198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Blackboard · Motion lab</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ink: #111214;
+        --soft: #5b5e64;
+        --rule: #d5d7da;
+        --edge: #85888e;
+        --paper: #fff;
+        --blue: #0b4fd8;
+        --red: #c4161c;
+        --s1: 4px;
+        --s2: 8px;
+        --s3: 16px;
+        --s4: 24px;
+        --s5: 40px;
+        --s6: 64px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          400 16px/1.5 "Helvetica Neue",
+          Helvetica,
+          Arial,
+          "Liberation Sans",
+          sans-serif;
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 var(--s5);
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol,
+      fieldset {
+        margin: 0;
+        padding: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .vh {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .mast {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: var(--s3);
+        padding: var(--s4) 0 var(--s3);
+      }
+      .mast h1 {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .mast p {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid var(--ink);
+      }
+      nav button {
+        min-height: 48px;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        color: var(--soft);
+        cursor: pointer;
+        border-top: 3px solid transparent;
+      }
+      nav button:hover {
+        color: var(--ink);
+      }
+      nav button[aria-current="true"] {
+        color: var(--ink);
+        font-weight: 700;
+        border-top-color: var(--ink);
+      }
+
+      .lead {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: var(--s5);
+        align-items: end;
+        padding: var(--s4) 0 var(--s4);
+      }
+      h2 {
+        font-size: 32px;
+        line-height: 1.14;
+        font-weight: 700;
+        letter-spacing: -0.018em;
+        text-wrap: balance;
+      }
+      .lead p {
+        color: var(--soft);
+        max-width: 52ch;
+        text-wrap: pretty;
+      }
+
+      #stage {
+        display: block;
+        width: 100%;
+        overflow: hidden;
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      #stage text {
+        font-family: inherit;
+        fill: var(--ink);
+      }
+      .shape {
+        stroke-width: 2;
+        transition:
+          fill 0.22s,
+          stroke 0.22s;
+      }
+      .ring {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        transition: opacity 0.22s;
+      }
+      .link {
+        stroke: var(--edge);
+        stroke-width: 1.25;
+      }
+      .link.hot {
+        stroke: var(--blue);
+        stroke-width: 2;
+      }
+      .link.bad {
+        stroke: var(--red);
+        stroke-width: 2;
+        stroke-dasharray: 3 6;
+      }
+      .morph .node {
+        transition: transform 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+      }
+      .morph .shape {
+        transition:
+          fill 0.5s,
+          stroke 0.5s,
+          width 0.5s,
+          height 0.5s,
+          x 0.5s,
+          y 0.5s,
+          rx 0.5s;
+      }
+      .morph .wire {
+        animation: in 0.5s;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .now {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--s3);
+        padding: var(--s3) 0;
+        min-height: 80px;
+      }
+      .now b {
+        min-width: 88px;
+      }
+      .now p {
+        max-width: 78ch;
+        text-wrap: pretty;
+      }
+      .now.bad b {
+        color: var(--red);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s3) var(--s5);
+        align-items: end;
+        padding-bottom: var(--s3);
+      }
+      .set {
+        display: flex;
+        gap: var(--s2);
+      }
+      .btn {
+        min-height: 44px;
+        padding: 0 var(--s3);
+        border: 1px solid var(--ink);
+        border-radius: 2px;
+        background: var(--paper);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      .btn.main {
+        background: var(--ink);
+        color: var(--paper);
+        min-width: 92px;
+      }
+      .btn.fail {
+        color: var(--red);
+        border-color: var(--red);
+      }
+      .btn[aria-disabled="true"] {
+        color: #6b6e74;
+        border-color: var(--rule);
+        background: var(--paper);
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: var(--s2);
+      }
+      .field label {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      select {
+        min-height: 44px;
+        padding: 0 var(--s2);
+        border: 1px solid var(--ink);
+        border-radius: 2px;
+        background: var(--paper);
+        max-width: 100%;
+      }
+      fieldset {
+        border: 0;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--s2);
+        padding-bottom: var(--s3);
+      }
+      fieldset[hidden] {
+        display: none;
+      }
+      fieldset legend {
+        float: left;
+        font-size: 14px;
+        color: var(--soft);
+        padding: 0;
+        margin-right: var(--s1);
+      }
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s1) var(--s4);
+        font-size: 14px;
+        color: var(--soft);
+        padding: var(--s3) 0;
+        border-top: 1px solid var(--rule);
+      }
+      .key span {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--s2);
+      }
+      .key svg {
+        width: 14px;
+        height: 14px;
+        flex: none;
+      }
+
+      .read {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: var(--s5);
+        padding: var(--s5) 0 var(--s6);
+      }
+      h3 {
+        font-size: 18px;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+      #th {
+        line-height: 44px;
+      }
+      #script {
+        margin-top: 0;
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--s2) var(--s3);
+      }
+      .head .btn,
+      .side label {
+        min-height: 44px;
+        font-size: 14px;
+      }
+      .side {
+        border: 0;
+        padding: 0;
+        gap: 0;
+        flex-wrap: nowrap;
+      }
+      .side label {
+        display: flex;
+        align-items: center;
+        gap: var(--s2);
+        padding-right: var(--s3);
+        cursor: pointer;
+      }
+      .side input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--ink);
+      }
+      .what {
+        min-height: 48px;
+        margin: var(--s2) 0;
+        color: var(--soft);
+        text-wrap: pretty;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border-top: 1px solid var(--ink);
+      }
+      th,
+      td {
+        padding: 10px var(--s2) 10px 0;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--rule);
+        font-weight: 400;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+      }
+      thead th {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      tr.diff td:last-child {
+        font-weight: 700;
+      }
+      tr.diff td:last-child::before {
+        content: "→ ";
+      }
+      ol {
+        list-style: none;
+        margin-top: var(--s3);
+        border-top: 1px solid var(--ink);
+      }
+      li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--rule);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      li .n {
+        color: var(--soft);
+      }
+      li[aria-current] .n {
+        color: var(--ink);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 2px;
+      }
+      .if {
+        margin-top: var(--s3);
+        font-size: 15px;
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        padding: var(--s3) 0 var(--s5);
+        font-size: 14px;
+        color: var(--soft);
+      }
+      footer p {
+        max-width: 85ch;
+      }
+
+      @media (max-width: 900px) {
+        .lead {
+          grid-template-columns: 1fr;
+          gap: var(--s2);
+          padding: var(--s4) 0 var(--s3);
+        }
+        .page {
+          padding: 0 32px;
+        }
+        .controls {
+          column-gap: var(--s4);
+        }
+        .read {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 600px) {
+        .page {
+          padding: 0 var(--s3);
+        }
+        h2 {
+          font-size: 24px;
+        }
+        .mast {
+          padding: var(--s3) 0;
+        }
+        .wide {
+          display: none;
+        }
+        nav {
+          grid-template-columns: repeat(4, auto);
+          justify-content: space-between;
+        }
+        nav button {
+          font-size: 15px;
+        }
+        .now {
+          grid-template-columns: 1fr;
+          gap: 0;
+          align-content: start;
+          min-height: 128px;
+        }
+        .controls {
+          gap: var(--s2);
+        }
+        .set {
+          width: 100%;
+        }
+        .set .btn {
+          flex: 1;
+          padding: 0 var(--s2);
+        }
+        .field {
+          width: 100%;
+        }
+        .field label {
+          flex: none;
+          min-width: 88px;
+        }
+        .field select {
+          flex: 1;
+          min-width: 0;
+        }
+        fieldset#decide legend {
+          width: 100%;
+        }
+        fieldset#decide {
+          padding-top: var(--s2);
+        }
+        fieldset#decide .btn {
+          flex: 1;
+          padding: 0 var(--s1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        .morph .node,
+        .morph .shape,
+        .morph .wire {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      .mast a {
+        color: #28559a;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .mast a:hover {
+        text-decoration: underline;
+      }
+      #now {
+        min-height: 78px;
+      }
+      @media (max-width: 600px) {
+        #now {
+          min-height: 106px;
+        }
+        .mast {
+          gap: 4px;
+        }
+        .mast h1 {
+          font-size: 14px;
+        }
+        .lead {
+          padding: 14px 0;
+        }
+        .lead p {
+          font-size: 15px;
+        }
+        .controls {
+          gap: 8px;
+        }
+      }
+      @media print {
+        nav,
+        .controls,
+        .mast,
+        .key,
+        #decide,
+        .head .set,
+        .side {
+          display: none !important;
+        }
+        .page {
+          padding: 0;
+        }
+        #stage {
+          max-height: 340px;
+        }
+        section {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="mast">
+        <h1><a href="../#technology">← Blackboard</a>　Motion lab</h1>
+        <p>Simulation<span class="wide">, synthetic data</span></p>
+      </header>
+      <nav aria-label="Scenes" id="nav"></nav>
+      <main>
+        <div class="lead">
+          <h2 id="title"></h2>
+          <p id="intro"></p>
+        </div>
+        <svg id="stage" role="img" aria-labelledby="st sd">
+          <title id="st"></title>
+          <desc id="sd"></desc>
+        </svg>
+        <div class="now" id="now">
+          <b id="count"></b>
+          <p id="status"></p>
+        </div>
+        <div class="vh" aria-live="polite" id="live"></div>
+        <div class="controls">
+          <div class="set" role="group" aria-label="Playback">
+            <button class="btn main" id="play">Play</button
+            ><button class="btn" id="step">Step</button
+            ><button class="btn" id="reset">Reset</button>
+          </div>
+          <div class="field">
+            <label for="input" id="inputLabel"></label
+            ><select id="input"></select>
+          </div>
+          <div class="set" role="group" aria-label="Failure">
+            <button class="btn fail" id="fail"></button
+            ><button class="btn" id="recover">Recover</button>
+          </div>
+        </div>
+        <fieldset id="decide" hidden>
+          <legend>Reviewer decides</legend>
+          <span id="choices" class="set"></span>
+        </fieldset>
+        <div class="key" aria-label="Key" role="group">
+          <span
+            ><svg viewBox="0 0 14 14" aria-hidden="true">
+              <rect x="1" y="1" width="12" height="12" fill="#111214" /></svg
+            >Active</span
+          >
+          <span
+            ><svg viewBox="0 0 14 14" aria-hidden="true">
+              <rect
+                x="2"
+                y="2"
+                width="10"
+                height="10"
+                fill="none"
+                stroke="#111214"
+                stroke-width="2"
+              /></svg
+            >Asleep, offline or withdrawn</span
+          >
+          <span
+            ><svg viewBox="0 0 14 14" aria-hidden="true">
+              <circle cx="7" cy="7" r="6" fill="#0b4fd8" /></svg
+            >Stored or in transit</span
+          >
+          <span
+            ><svg viewBox="0 0 14 14" aria-hidden="true">
+              <path
+                d="M2 2 12 12M12 2 2 12"
+                stroke="#c4161c"
+                stroke-width="2.5"
+              /></svg
+            >Failed or rejected</span
+          >
+        </div>
+        <div class="read">
+          <section aria-labelledby="ih">
+            <div class="head">
+              <h3 id="ih">Before and after</h3>
+              <div class="set">
+                <button class="btn" id="prev">Earlier</button
+                ><button class="btn" id="next">Later</button>
+              </div>
+            </div>
+            <p class="what" id="what"></p>
+            <fieldset class="side">
+              <legend class="vh">State drawn on the stage</legend>
+              <label
+                ><input type="radio" name="side" value="before" />Draw
+                before</label
+              ><label
+                ><input type="radio" name="side" value="after" checked />Draw
+                after</label
+              >
+            </fieldset>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">State</th>
+                  <th scope="col">Before</th>
+                  <th scope="col">After</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </section>
+          <section aria-labelledby="th">
+            <h3 id="th">Transcript</h3>
+            <ol id="script"></ol>
+            <p class="if" id="iff"></p>
+          </section>
+        </div>
+      </main>
+      <footer>
+        <p>
+          Every state here comes from a small model running in this page. It
+          does not contact Cloudflare, a device, a database or any other
+          service, and it saves nothing. Reloading starts over.
+        </p>
+      </footer>
+      <noscript
+        ><p>
+          The interactive stage needs JavaScript. In short: a named object keeps
+          its stored revision through a restart and the client rejects an older
+          reply. An offline device catches up with its desired state after it
+          reconnects. Two offline edits to one value wait for a person to
+          choose. Withdrawn evidence flags a decision for review and leaves the
+          original record in place.
+        </p></noscript
+      >
+    </div>
+    <script>
+      "use strict";
+      /* ---------- 1. Models. Pure functions: next(state) returns one finite transition or null. ---------- */
+      const T = (after, path, label, text, more) => ({
+        after,
+        path,
+        label,
+        text,
+        ...more,
+      });
+      const SCENES = [
+        {
+          id: "restart",
+          tab: "Restart",
+          title: "A restart clears memory. The stored revision survives.",
+          intro:
+            "A Worker routes by name to one Durable Object. Reply A is delayed, so it reaches the client after a newer reply.",
+          inputLabel: "Object name",
+          inputs: [
+            ["atlas", "atlas, stored r7"],
+            ["birch", "birch, stored r41"],
+          ],
+          failLabel: "Crash object",
+          names: ["Client", "Worker", "Durable Object", "Storage"],
+          geo: [
+            ["c", 84, 84],
+            ["s", 68, 68],
+            ["s", 124, 124],
+            ["s", 92, 92],
+          ],
+          wide: [
+            [0.09, 0.5, "tb"],
+            [0.345, 0.5, "tb"],
+            [0.635, 0.5, "tb"],
+            [0.915, 0.5, "tb"],
+          ],
+          links: [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+          ],
+          slim: [
+            [0.24, 0.12, "r"],
+            [0.24, 0.373, "r"],
+            [0.24, 0.627, "r"],
+            [0.24, 0.88, "r"],
+          ],
+          init(i) {
+            const r = i === "atlas" ? 7 : 41;
+            return {
+              pc: 0,
+              name: i,
+              base: r,
+              client: r,
+              mem: null,
+              on: false,
+              store: r,
+              held: null,
+              log: ["r" + r],
+            };
+          },
+          next(s) {
+            const a = s.base + 1,
+              b = s.base + 2,
+              n = s.name;
+            switch (s.pc) {
+              case 0:
+                return T(
+                  { ...s, pc: 1 },
+                  [0, 1],
+                  "request A",
+                  `The client sends request A to the Worker, for the object named “${n}”.`,
+                );
+              case 1:
+                return T(
+                  { ...s, pc: 2, on: true },
+                  [1, 2],
+                  "to “" + n + "”",
+                  `The Worker uses the name “${n}” to reach that one object. The object wakes.`,
+                );
+              case 2:
+                return T(
+                  { ...s, pc: 3, mem: s.store },
+                  [3, 2],
+                  "load r" + s.store,
+                  `The object loads r${s.store} from its storage into memory.`,
+                );
+              case 3:
+                return T(
+                  { ...s, pc: 4, mem: a, store: a, log: [...s.log, "r" + a] },
+                  [2, 3],
+                  "save r" + a,
+                  `Request A is applied. Storage now holds r${a}.`,
+                );
+              case 4:
+                return T(
+                  { ...s, pc: 5, held: a },
+                  [2, 1],
+                  "reply A, r" + a,
+                  `Reply A leaves with r${a}, but is delayed on its way to the client.`,
+                );
+              case 5:
+                return T(
+                  { ...s, pc: 6, on: false, mem: null },
+                  null,
+                  "",
+                  `The object restarts. Its memory is empty; storage still holds r${s.store}.`,
+                );
+              case 6:
+                return T(
+                  { ...s, pc: 7 },
+                  [0, 1],
+                  "request B",
+                  `The client sends request B while reply A is still delayed.`,
+                );
+              case 7:
+                return T(
+                  { ...s, pc: 8, on: true },
+                  [1, 2],
+                  "to “" + n + "”",
+                  `The same name reaches the same object, which wakes again.`,
+                );
+              case 8:
+                return T(
+                  { ...s, pc: 9, mem: s.store },
+                  [3, 2],
+                  "load r" + s.store,
+                  `The object reloads r${s.store}. The restart lost no committed work.`,
+                );
+              case 9:
+                return T(
+                  { ...s, pc: 10, mem: b, store: b, log: [...s.log, "r" + b] },
+                  [2, 3],
+                  "save r" + b,
+                  `Request B is applied. Storage now holds r${b}.`,
+                );
+              case 10:
+                return T(
+                  { ...s, pc: 11, client: b },
+                  [2, 1, 0],
+                  "reply B, r" + b,
+                  `Reply B arrives first. The client accepts r${b}.`,
+                );
+              case 11:
+                return T(
+                  { ...s, pc: 12, held: null },
+                  ["held", 0],
+                  "r" + a + " is old",
+                  `Reply A finally arrives with r${a}. The client already has r${b}, so it rejects the older reply.`,
+                  { reject: true },
+                );
+            }
+            return null;
+          },
+          fail(s, lost) {
+            const was = s.on;
+            return T(
+              { ...s, failed: true, was, on: false, mem: null },
+              null,
+              "",
+              (lost
+                ? `The object crashes and “${lost.label}” is lost in transit. `
+                : "The object crashes. ") +
+                (was
+                  ? `Memory is gone; storage still holds r${s.store}.`
+                  : `It was asleep, so there was no memory to lose. Storage still holds r${s.store}.`),
+            );
+          },
+          recover(s) {
+            const { failed, was, ...r } = s;
+            if (!was)
+              return T(
+                r,
+                null,
+                "",
+                `The crash clears. The object stays asleep until the next request.`,
+              );
+            const pc = s.pc === 2 ? 3 : s.pc === 8 ? 9 : s.pc;
+            return T(
+              { ...r, pc, on: true, mem: s.store },
+              [3, 2],
+              "load r" + s.store,
+              `The object starts again and reloads r${s.store}. The unfinished request is retried under the same ID, so a saved write is not applied twice.`,
+            );
+          },
+          view: (s) => ({
+            nodes: [
+              { v: "r" + s.client, sub: "newest accepted", on: 1 },
+              { v: "", sub: "routes by name", on: 1 },
+              {
+                v: s.mem == null ? "empty" : "r" + s.mem,
+                sub: s.failed
+                  ? "“" + s.name + "” crashed"
+                  : "“" + s.name + "” " + (s.on ? "active" : "asleep"),
+                on: s.on,
+                bad: s.failed,
+              },
+              { v: "r" + s.store, sub: "persisted", store: 1 },
+            ],
+            held: s.held && "A, r" + s.held,
+          }),
+          fields: (s) => [
+            ["Client revision", "r" + s.client],
+            [
+              "Object",
+              "“" +
+                s.name +
+                "” " +
+                (s.failed ? "crashed" : s.on ? "active" : "asleep"),
+            ],
+            ["Object memory", s.mem == null ? "empty" : "r" + s.mem],
+            ["Stored revision", "r" + s.store],
+            ["Delayed reply", s.held ? "A, r" + s.held : "none"],
+          ],
+          iff: "If the object crashes before a save arrives, storage keeps the old revision. If it crashes after, storage keeps the new one. Recovery reloads whatever was stored.",
+        },
+        {
+          id: "reconnect",
+          tab: "Reconnect",
+          title: "A device can lag behind its target.",
+          intro:
+            "An offline heater cannot act on a new setting. Desired and observed values stay separate until the device reports back.",
+          inputLabel: "Desired setting",
+          inputs: [
+            ["21", "21 °C"],
+            ["19", "19 °C"],
+            ["24", "24 °C"],
+          ],
+          failLabel: "Drop connection",
+          names: ["Operator", "Desired", "Device", "Observed"],
+          geo: [
+            ["c", 84, 84],
+            ["s", 104, 76],
+            ["c", 116, 116],
+            ["s", 104, 76],
+          ],
+          wide: [
+            [0.1, 0.5, "tb"],
+            [0.5, 0.285, "t"],
+            [0.89, 0.5, "tb"],
+            [0.5, 0.715, "b"],
+          ],
+          links: [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+          ],
+          slim: [
+            [0.24, 0.12, "r"],
+            [0.24, 0.373, "r"],
+            [0.24, 0.627, "r"],
+            [0.24, 0.88, "r"],
+          ],
+          init: (i) => ({
+            pc: 0,
+            want: 18,
+            goal: +i,
+            obs: 18,
+            real: 18,
+            on: false,
+            wait: false,
+            log: ["want 18", "saw 18"],
+          }),
+          next(s) {
+            switch (s.pc) {
+              case 0:
+                return T(
+                  {
+                    ...s,
+                    pc: 1,
+                    want: s.goal,
+                    log: [...s.log, "want " + s.goal],
+                  },
+                  [0, 1],
+                  "set " + s.goal + " °C",
+                  `The operator asks for ${s.goal} °C. The request is stored as desired state.`,
+                );
+              case 1:
+                return T(
+                  { ...s, pc: 2, wait: true },
+                  null,
+                  "",
+                  `The device is offline. The setting waits; observed state stays at ${s.obs} °C and makes no claim of success.`,
+                );
+              case 2:
+                return T(
+                  {
+                    ...s,
+                    pc: 3,
+                    on: true,
+                    obs: s.real,
+                    log: [...s.log, "saw " + s.real],
+                  },
+                  [2, 3],
+                  "report " + s.real + " °C",
+                  `The device reconnects and first reports what is true now: ${s.real} °C.`,
+                );
+              case 3:
+                return T(
+                  { ...s, pc: 4, real: s.want, wait: false },
+                  [1, 2],
+                  "apply " + s.want + " °C",
+                  `The stored setting is delivered. The device changes to ${s.want} °C, but has not confirmed it yet.`,
+                );
+              case 4:
+                return T(
+                  {
+                    ...s,
+                    pc: 5,
+                    obs: s.real,
+                    log: [...s.log, "saw " + s.real],
+                  },
+                  [2, 3],
+                  "report " + s.real + " °C",
+                  `The device reports ${s.real} °C. Desired and observed state now agree.`,
+                );
+            }
+            return null;
+          },
+          fail(s, lost) {
+            return T(
+              { ...s, failed: true, was: s.on, on: false },
+              null,
+              "",
+              (lost
+                ? `The connection drops and “${lost.label}” is lost in transit. `
+                : "The connection drops. ") +
+                (s.real !== s.obs
+                  ? `The device is at ${s.real} °C, but the last report still says ${s.obs} °C.`
+                  : `Desired stays at ${s.want} °C and the last report stays at ${s.obs} °C.`),
+            );
+          },
+          recover(s) {
+            const { failed, was, ...r } = s;
+            if (!was)
+              return T(
+                r,
+                null,
+                "",
+                `The network is available again. The device has not reconnected yet, and the stored values are unchanged.`,
+              );
+            return T(
+              {
+                ...r,
+                on: true,
+                obs: s.real,
+                pc: s.pc === 4 ? 5 : s.pc,
+                log: [...s.log, "saw " + s.real],
+              },
+              [2, 3],
+              "report " + s.real + " °C",
+              `The device reconnects and reports its real value, ${s.real} °C. ${s.real === s.want ? "Desired and observed state agree." : "The stored setting still has to be delivered."}`,
+            );
+          },
+          view: (s) => ({
+            nodes: [
+              { v: "", sub: "sets the target", on: 1 },
+              {
+                v: s.want + "°",
+                sub: s.wait ? "stored, waiting" : "stored target",
+                store: 1,
+              },
+              {
+                v: s.real + "°",
+                sub: s.failed ? "connection lost" : s.on ? "online" : "offline",
+                on: s.on,
+                bad: s.failed,
+              },
+              { v: s.obs + "°", sub: "last report", store: 1 },
+            ],
+            aux:
+              s.want === s.obs ? "equal" : Math.abs(s.want - s.obs) + "° apart",
+            badLink: s.failed ? [1, 2] : [],
+          }),
+          fields: (s) => [
+            ["Desired", s.want + " °C"],
+            ["Observed", s.obs + " °C"],
+            ["Actual device value", s.real + " °C"],
+            ["Connection", s.failed ? "dropped" : s.on ? "online" : "offline"],
+            ["Setting waiting", s.wait ? "yes" : "no"],
+          ],
+          iff: "If the connection drops after the device acts but before it reports, observed state stays old. Recovery asks the device for its real value and does not assume success.",
+        },
+        {
+          id: "conflict",
+          tab: "Conflict",
+          title: "Two offline edits. One value. A person decides.",
+          intro:
+            "Ana and Ben change the same target from revision 3 while both are offline. The later sync does not silently win.",
+          inputLabel: "Ben’s edit",
+          inputs: [
+            ["24", "24, differs"],
+            ["22", "22, differs"],
+            ["18", "18, same as Ana"],
+          ],
+          failLabel: "Drop sync",
+          names: ["Ana", "Ben", "Shared record", "Reviewer"],
+          geo: [
+            ["c", 84, 84],
+            ["c", 84, 84],
+            ["s", 120, 120],
+            ["c", 84, 84],
+          ],
+          wide: [
+            [0.12, 0.255, "tb"],
+            [0.12, 0.745, "tb"],
+            [0.52, 0.5, "tb"],
+            [0.89, 0.5, "tb"],
+          ],
+          links: [
+            [0, 2],
+            [1, 2],
+            [2, 3],
+          ],
+          slim: [
+            [0.22, 0.215, "t"],
+            [0.78, 0.215, "t"],
+            [0.5, 0.565, "r"],
+            [0.5, 0.88, "r"],
+          ],
+          init: (i) => ({
+            pc: 0,
+            ben: +i,
+            a: 20,
+            b: 20,
+            ra: 3,
+            rb: 3,
+            ao: false,
+            bo: false,
+            rec: 20,
+            rev: 3,
+            conf: null,
+            pick: null,
+            log: ["r3: 20"],
+          }),
+          next(s) {
+            switch (s.pc) {
+              case 0:
+                return T(
+                  { ...s, pc: 1, a: 18 },
+                  null,
+                  "",
+                  `Ana changes 20 to 18 on her offline device.`,
+                );
+              case 1:
+                return T(
+                  { ...s, pc: 2, b: s.ben },
+                  null,
+                  "",
+                  `Ben changes 20 to ${s.ben} on his offline device. Both edits start from r3.`,
+                );
+              case 2:
+                return T(
+                  {
+                    ...s,
+                    pc: 3,
+                    ao: true,
+                    rec: 18,
+                    rev: 4,
+                    ra: 4,
+                    log: [...s.log, "r4: 18"],
+                  },
+                  [0, 2],
+                  "18, from r3",
+                  `Ana reconnects. The record is still at r3, so 18 is saved as r4.`,
+                );
+              case 3:
+                return s.ben === 18
+                  ? T(
+                      { ...s, pc: 7, bo: true, rb: 4 },
+                      [1, 2],
+                      "18, from r3",
+                      `Ben reconnects with the same value, 18. There is nothing to choose, so he joins r4.`,
+                    )
+                  : T(
+                      {
+                        ...s,
+                        pc: 4,
+                        bo: true,
+                        conf: [18, s.ben],
+                        log: [...s.log, "held: " + s.ben],
+                      },
+                      [1, 2],
+                      s.ben + ", from r3",
+                      `Ben reconnects with ${s.ben}, based on r3. The record is now r4, so ${s.ben} is held as a conflict and nothing is overwritten.`,
+                    );
+              case 4:
+                return T(
+                  { ...s, pc: 5 },
+                  [2, 3],
+                  "18 or " + s.ben + "?",
+                  `Both values go to the reviewer. The sequence stops here until a person decides.`,
+                );
+              case 5:
+                return { wait: true };
+              case 6:
+                return T(
+                  { ...s, pc: 7, a: s.rec, b: s.rec, ra: 5, rb: 5 },
+                  [2, [0, 1]],
+                  "r5: " + s.rec,
+                  `The decision, ${s.rec}, goes to both devices. All copies are now at r5.`,
+                );
+            }
+            return null;
+          },
+          choices: (s) => [
+            [18, "Keep 18"],
+            [s.ben === 18 ? 24 : s.ben, "Keep " + (s.ben === 18 ? 24 : s.ben)],
+            [21, "Set 21"],
+          ],
+          choose: (s, v) =>
+            T(
+              {
+                ...s,
+                pc: 6,
+                rec: v,
+                rev: 5,
+                conf: null,
+                pick: v,
+                log: [...s.log, "r5: " + v],
+              },
+              [3, 2],
+              "choose " + v,
+              `The reviewer explicitly chooses ${v}. It is saved as r5; r4 and the held edit stay in the record.`,
+            ),
+          fail(s, lost) {
+            return T(
+              { ...s, failed: true, was: [s.ao, s.bo], ao: false, bo: false },
+              null,
+              "",
+              (lost && lost.path
+                ? `Sync drops and “${lost.label}” is lost in transit. `
+                : "Sync drops. ") +
+                `The record stays at r${s.rev}, and each device keeps its own value.`,
+            );
+          },
+          recover(s) {
+            const { failed, was, ...r } = s;
+            return T(
+              { ...r, ao: was[0], bo: was[1] },
+              null,
+              "",
+              `Sync is available again. Unsent work can be sent with its original base revision; no value has been chosen automatically.`,
+            );
+          },
+          view: (s) => ({
+            nodes: [
+              {
+                v: s.a,
+                sub: (s.ao ? "online" : "offline") + ", r" + s.ra,
+                on: s.ao,
+                bad: s.failed,
+              },
+              {
+                v: s.b,
+                sub: (s.bo ? "online" : "offline") + ", r" + s.rb,
+                on: s.bo,
+                bad: s.failed,
+              },
+              {
+                v: s.rec,
+                sub: s.conf ? `r${s.rev}, ${s.conf[1]} held` : "r" + s.rev,
+                store: 1,
+                ring: !!s.conf,
+              },
+              {
+                v: s.pick ?? (s.pc === 5 ? "?" : ""),
+                sub: s.pick
+                  ? "decided"
+                  : s.pc === 5
+                    ? "choice needed"
+                    : "not involved",
+                on: s.pc >= 5 && !!(s.conf || s.pick),
+              },
+            ],
+            badLink: s.failed ? [0, 1] : [],
+          }),
+          fields: (s) => [
+            ["Ana’s device", `${s.a}, from r${s.ra}`],
+            ["Ben’s device", `${s.b}, from r${s.rb}`],
+            ["Shared record", `${s.rec} at r${s.rev}`],
+            ["Open conflict", s.conf ? s.conf.join(" or ") : "none"],
+            ["Human choice", s.pick ?? "none"],
+            ["Sync", s.failed ? "dropped" : "available"],
+          ],
+          iff: "If sync drops, edits stay on the devices with their original base revision. Recovery sends them again and still requires a person to settle a conflict.",
+        },
+        {
+          id: "withdrawal",
+          tab: "Withdrawal",
+          title: "Evidence is withdrawn. The decision stays on record.",
+          intro:
+            "Decision D-07 cites study S-14. Withdrawing the study adds a new entry and asks for a review. It does not edit the past.",
+          inputLabel: "Withdraw",
+          inputs: [
+            ["S-14", "S-14, cited"],
+            ["S-22", "S-22, not cited"],
+          ],
+          failLabel: "Lose notice",
+          names: ["Study S-14", "Study S-22", "Decision D-07", "Reviewer"],
+          geo: [
+            ["c", 76, 76],
+            ["c", 76, 76],
+            ["s", 148, 100],
+            ["c", 84, 84],
+          ],
+          wide: [
+            [0.12, 0.255, "tb"],
+            [0.12, 0.745, "tb"],
+            [0.52, 0.5, "tb"],
+            [0.89, 0.5, "tb"],
+          ],
+          links: [
+            [0, 2],
+            [2, 3],
+          ],
+          slim: [
+            [0.22, 0.215, "t"],
+            [0.78, 0.215, "t"],
+            [0.42, 0.565, "r"],
+            [0.42, 0.88, "r"],
+          ],
+          init: (i) => ({
+            pc: 0,
+            target: i,
+            s14: "valid",
+            s22: "valid",
+            cite: false,
+            dec: "draft",
+            flag: false,
+            asked: false,
+            log: ["S-14", "S-22"],
+          }),
+          next(s) {
+            const hit = s.target === "S-14";
+            switch (s.pc) {
+              case 0:
+                return T(
+                  { ...s, pc: 1, cite: true },
+                  [0, 2],
+                  "cited",
+                  `Decision D-07 cites study S-14. It does not cite S-22.`,
+                );
+              case 1:
+                return T(
+                  { ...s, pc: 2, dec: "approved", log: [...s.log, "D-07"] },
+                  [3, 2],
+                  "approve",
+                  `The reviewer approves D-07. The approval and its citation are recorded.`,
+                );
+              case 2:
+                return T(
+                  {
+                    ...s,
+                    pc: 3,
+                    [hit ? "s14" : "s22"]: "withdrawn",
+                    log: [...s.log, "−" + s.target],
+                  },
+                  null,
+                  "",
+                  `${s.target} is withdrawn. This is a new entry; the original ${s.target} entry remains.`,
+                );
+              case 3:
+                return hit
+                  ? T(
+                      { ...s, pc: 4, flag: true, log: [...s.log, "flag"] },
+                      [0, 2],
+                      "withdrawn",
+                      `The notice follows the citation to D-07. The decision is flagged for review and still reads “approved”.`,
+                    )
+                  : T(
+                      { ...s, pc: 5 },
+                      null,
+                      "",
+                      `The citation check finds no link from S-22 to D-07. The decision is not flagged.`,
+                    );
+              case 4:
+                return T(
+                  { ...s, pc: 5, asked: true },
+                  [2, 3],
+                  "review D-07",
+                  `The reviewer is asked to look again. The review stays open for a person to decide.`,
+                );
+            }
+            return null;
+          },
+          fail(s, lost) {
+            return T(
+              { ...s, failed: true },
+              null,
+              "",
+              (lost && lost.path
+                ? `Delivery fails and “${lost.label}” is lost. `
+                : "Delivery of notices fails. ") +
+                (s.pc === 3 && s.target === "S-14"
+                  ? "S-14 is withdrawn, but D-07 does not show it yet. The log still has the withdrawal."
+                  : "The log and the decision are unchanged."),
+            );
+          },
+          recover(s) {
+            const { failed, ...r } = s;
+            return T(
+              r,
+              null,
+              "",
+              `Delivery is available again. Work continues from the last recorded entry, so no notice has to be guessed.`,
+            );
+          },
+          view: (s) => ({
+            nodes: [
+              { v: "", sub: s.s14, on: s.s14 === "valid" },
+              { v: "", sub: s.s22, on: s.s22 === "valid" },
+              {
+                v: s.dec,
+                sub: s.flag
+                  ? "flagged for review"
+                  : s.cite
+                    ? "cites S-14"
+                    : "no citation yet",
+                on: s.dec !== "draft",
+                ring: s.flag,
+              },
+              {
+                v: s.asked ? "?" : "",
+                sub: s.asked ? "review open" : "no open review",
+                on: s.asked || s.dec === "draft",
+              },
+            ],
+            badLink: s.failed ? [0, 1] : [],
+          }),
+          fields: (s) => [
+            ["Study S-14", s.s14],
+            ["Study S-22", s.s22],
+            ["Decision D-07", s.dec],
+            ["Review flag", s.flag ? "raised" : "none"],
+            ["Log entries", s.log.length + ""],
+            ["Notices", s.failed ? "failed" : "available"],
+          ],
+          iff: "If the notice is lost, D-07 can look current although its evidence is withdrawn. Recovery continues from the log and raises the flag.",
+        },
+      ];
+
+      /* ---------- 2. Stage. One persistent SVG, four nodes, up to three links, one or two messages. ---------- */
+      const $ = (id) => document.getElementById(id),
+        NS = "http://www.w3.org/2000/svg";
+      const el = (t, c, p) => {
+        const e = document.createElementNS(NS, t);
+        if (c) e.setAttribute("class", c);
+        p.append(e);
+        return e;
+      };
+      const at = (e, o) => {
+        for (const k in o) e.setAttribute(k, o[k]);
+      };
+      const svg = $("stage"),
+        wire = el("g", "wire", svg);
+      const links = [0, 1, 2].map(() => el("line", "link", wire));
+      const nodes = [0, 1, 2, 3].map(() => {
+        const g = el("g", "node", svg);
+        return {
+          g,
+          ring: el("rect", "ring", g),
+          shape: el("rect", "shape", g),
+          v: el("text", "v", g),
+          name: el("text", "name", g),
+          sub: el("text", "sub", g),
+        };
+      });
+      const over = el("g", "wire", svg);
+      const aux = el("text", "aux", over),
+        heldDot = el("circle", "", over),
+        heldText = el("text", "heldText", over),
+        label = el("text", "label", over);
+      const dots = [0, 1].map(() => ({
+        c: el("circle", "", over),
+        x: el("path", "", over),
+      }));
+      const ledger = el("g", "ledger", svg),
+        ledRule = el("line", "", ledger),
+        ledName = el("text", "", ledger);
+      const ticks = [...Array(12)].map(() => ({
+        r: el("rect", "", ledger),
+        t: el("text", "", ledger),
+      }));
+      let L = null;
+      function layout() {
+        const sc = cur.scene,
+          w = Math.max(280, svg.clientWidth),
+          slim = w < 560,
+          h = slim ? 462 : Math.round(Math.min(430, 370 + w * 0.05)),
+          body = h - 76;
+        const k = slim ? 0.66 : Math.max(0.84, Math.min(1.12, w / 980));
+        const P = sc[slim ? "slim" : "wide"].map(([fx, fy, place], i) => {
+          const [sh, W, H] = sc.geo[i];
+          return {
+            x: Math.round(fx * w),
+            y: Math.round(fy * body) + (slim ? 2 : 4),
+            w: Math.round(W * k),
+            h: Math.round(H * k),
+            sh,
+            place,
+          };
+        });
+        if (!slim)
+          P.forEach((p) => {
+            p.x = Math.max(62, Math.min(w - 62, p.x));
+          });
+        else if (P.every((p) => p.place === "r")) {
+          const gap = (body - 28 - P.reduce((a, p) => a + p.h, 0)) / 3;
+          let y = 14;
+          P.forEach((p) => {
+            p.y = Math.round(y + p.h / 2);
+            y += p.h + gap;
+          });
+        } // equal gaps in a column
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        svg.style.height = h + 2 + "px";
+        L = { w, h, body, slim, k, P };
+      }
+      function edge(a, b) {
+        // point on the outline of a facing b, with clear space for the frame
+        const dx = b.x - a.x,
+          dy = b.y - a.y,
+          d = Math.hypot(dx, dy) || 1,
+          gap = L.slim ? (a.sh === "c" ? 7 : 10) : 12;
+        const r =
+          a.sh === "c"
+            ? a.w / 2
+            : Math.min(
+                dx ? a.w / 2 / Math.abs(dx / d) : 1e9,
+                dy ? a.h / 2 / Math.abs(dy / d) : 1e9,
+              );
+        return { x: a.x + (dx / d) * (r + gap), y: a.y + (dy / d) * (r + gap) };
+      }
+      const heldAt = () => {
+        const a = edge(L.P[0], L.P[1]),
+          b = edge(L.P[1], L.P[0]);
+        return {
+          x: (a.x + b.x) / 2 + (L.slim ? -18 : 0),
+          y: (a.y + b.y) / 2 + (L.slim ? 0 : 20),
+        };
+      };
+      function route(path) {
+        // one or two polylines of points
+        if (!path) return [];
+        const last = path[path.length - 1];
+        if (Array.isArray(last)) return last.map((t) => route([path[0], t])[0]);
+        if (path[0] === "held") return [[heldAt(), edge(L.P[0], L.P[1])]];
+        const pts = [];
+        for (let i = 0; i < path.length - 1; i++) {
+          const a = L.P[path[i]],
+            b = L.P[path[i + 1]];
+          if (!i) pts.push(edge(a, b));
+          else pts.push({ x: a.x, y: a.y });
+          if (i === path.length - 2) pts.push(edge(b, a));
+        }
+        return [pts];
+      }
+      function along(pts, t) {
+        const d = pts
+          .slice(1)
+          .map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
+        let q = t * d.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < d.length; i++) {
+          if (q <= d[i] || i === d.length - 1) {
+            const u = d[i] ? Math.min(1, q / d[i]) : 1;
+            return {
+              x: pts[i].x + (pts[i + 1].x - pts[i].x) * u,
+              y: pts[i].y + (pts[i + 1].y - pts[i].y) * u,
+            };
+          }
+          q -= d[i];
+        }
+      }
+      const INK = "#111214",
+        BLUE = "#0b4fd8",
+        RED = "#c4161c",
+        WHITE = "#fff";
+      function say(t, str, x, y, o = {}) {
+        t.textContent = str;
+        at(t, {
+          x,
+          y,
+          "text-anchor": o.a || "middle",
+          "font-size": o.s || 14,
+          "font-weight": o.w || 400,
+          style: `fill:${o.c || INK}`,
+        });
+      }
+      function drawMessage(ev, t) {
+        const paths = ev && ev.path ? route(ev.path) : [];
+        const bad = ev && (ev.lost || (ev.reject && t >= 1));
+        dots.forEach((d, i) => {
+          const p = paths[i];
+          d.c.style.display = p && !bad ? "" : "none";
+          d.x.style.display = p && bad ? "" : "none";
+          if (!p) return;
+          const q = along(p, t);
+          if (bad)
+            at(d.x, {
+              d: `M${q.x - 7} ${q.y - 7}L${q.x + 7} ${q.y + 7}M${q.x + 7} ${q.y - 7}L${q.x - 7} ${q.y + 7}`,
+              stroke: RED,
+              "stroke-width": 3,
+              fill: "none",
+            });
+          else at(d.c, { cx: q.x, cy: q.y, r: 7, fill: BLUE });
+        });
+      }
+      function draw(s, ev, t) {
+        const sc = cur.scene,
+          v = sc.view(s),
+          { P, slim } = L,
+          fs = slim ? 13 : 14;
+        P.forEach((p, i) => {
+          const n = nodes[i],
+            d = v.nodes[i],
+            solid = d.store || d.on;
+          n.g.style.transform = `translate(${p.x}px,${p.y}px)`;
+          const box = (e, g) => {
+            e.style.x = -p.w / 2 - g + "px";
+            e.style.y = -p.h / 2 - g + "px";
+            e.style.width = p.w + 2 * g + "px";
+            e.style.height = p.h + 2 * g + "px";
+            e.style.rx = (p.sh === "c" ? p.w / 2 + g : 0) + "px";
+          };
+          box(n.shape, 0);
+          box(n.ring, 7);
+          n.ring.style.opacity = d.ring ? 1 : 0;
+          n.shape.style.fill = d.bad
+            ? WHITE
+            : d.store
+              ? BLUE
+              : d.on
+                ? INK
+                : WHITE;
+          n.shape.style.stroke = d.bad ? RED : d.store ? BLUE : INK;
+          const str = String(d.v),
+            big = str.length > 5 ? (slim ? 15 : 20) : slim ? 20 : 26;
+          say(n.v, str, 0, big * 0.35, {
+            s: big,
+            w: 700,
+            c: d.bad ? RED : solid ? WHITE : INK,
+          });
+          const top = -p.h / 2 - 14,
+            bot = p.h / 2 + 24,
+            rx = p.w / 2 + 16;
+          if (p.place === "r") {
+            say(n.name, sc.names[i], rx, -4, { a: "start", s: fs + 1, w: 700 });
+            say(n.sub, d.sub, rx, 15, {
+              a: "start",
+              s: fs,
+              c: d.bad ? RED : "#5b5e64",
+            });
+          } else if (p.place === "t") {
+            say(n.name, sc.names[i], 0, top - 19, { s: fs + 1, w: 700 });
+            say(n.sub, d.sub, 0, top, { s: fs, c: d.bad ? RED : "#5b5e64" });
+          } else if (p.place === "b") {
+            say(n.name, sc.names[i], 0, bot, { s: fs + 1, w: 700 });
+            say(n.sub, d.sub, 0, bot + 19, {
+              s: fs,
+              c: d.bad ? RED : "#5b5e64",
+            });
+          } else {
+            say(n.name, sc.names[i], 0, top - (d.ring ? 6 : 0), {
+              s: fs + 1,
+              w: 700,
+            });
+            say(n.sub, d.sub, 0, bot + (d.ring ? 6 : 0), {
+              s: fs,
+              c: d.bad ? RED : "#5b5e64",
+            });
+          }
+        });
+        const used = (a, b) => {
+          if (!ev || !ev.path || ev.lost) return false;
+          const q = ev.path.flatMap((x, i) =>
+            i
+              ? []
+                  .concat(x)
+                  .map((z) => [
+                    ev.path[i - 1] === "held" ? 1 : ev.path[i - 1],
+                    z,
+                  ])
+              : [],
+          );
+          return q.some(
+            ([x, y]) => (x === a && y === b) || (x === b && y === a),
+          );
+        };
+        links.forEach((l, i) => {
+          const k = sc.links[i];
+          l.style.display = k ? "" : "none";
+          if (!k) return;
+          const a = edge(P[k[0]], P[k[1]]),
+            b = edge(P[k[1]], P[k[0]]);
+          at(l, {
+            x1: a.x,
+            y1: a.y,
+            x2: b.x,
+            y2: b.y,
+            class:
+              "link" +
+              ((v.badLink || []).includes(i)
+                ? " bad"
+                : used(...k)
+                  ? " hot"
+                  : ""),
+          });
+        });
+        // message label rests beside the final link, never on it
+        if (ev && ev.path && ev.label) {
+          const fin = ev.path[ev.path.length - 1];
+          let a = ev.path[ev.path.length - 2],
+            b = Array.isArray(fin) ? fin[0] : fin;
+          if (a === "held") a = 1;
+          const A = edge(P[a], P[b]),
+            B = edge(P[b], P[a]),
+            x = (A.x + B.x) / 2,
+            y = (A.y + B.y) / 2,
+            dx = B.x - A.x,
+            dy = B.y - A.y,
+            c = ev.lost || (ev.reject && t >= 1) ? RED : BLUE,
+            o = { s: fs, c, w: 700 };
+          if (Math.abs(dx) < 2)
+            say(label, ev.label, x + 16, y + 5, { ...o, a: "start" });
+          else if (Math.abs(dy) < 2) say(label, ev.label, x, y - 18, o);
+          else if (slim)
+            say(label, ev.label, x + (dx * dy > 0 ? -14 : 14), y + 8, {
+              ...o,
+              a: dx * dy > 0 ? "end" : "start",
+            });
+          else if (dx * dy > 0)
+            say(label, ev.label, x + 10, y - 12, { ...o, a: "start" });
+          else say(label, ev.label, x + 10, y + 24, { ...o, a: "start" });
+        } else label.textContent = "";
+        const moving = ev && ev.path && ev.path[0] === "held" && t < 1;
+        if (v.held && !moving) {
+          const h = heldAt();
+          heldDot.style.display = "";
+          at(heldDot, {
+            cx: h.x,
+            cy: h.y,
+            r: 6,
+            fill: WHITE,
+            stroke: BLUE,
+            "stroke-width": 2,
+          });
+          slim
+            ? say(heldText, v.held, h.x - 14, h.y + 5, {
+                a: "end",
+                s: fs,
+                c: BLUE,
+              })
+            : say(heldText, v.held, h.x, h.y + 25, { s: fs, c: BLUE });
+        } else {
+          heldDot.style.display = "none";
+          heldText.textContent = "";
+        }
+        if (v.aux && !slim)
+          say(aux, v.aux, P[1].x, (P[1].y + P[3].y) / 2 + 7, { s: 20 });
+        else aux.textContent = "";
+        // persisted record: an append-only ruler
+        const y = L.h - 52,
+          gap = slim ? 62 : 84,
+          fit = Math.max(1, Math.floor((L.w - (slim ? 0 : 176)) / gap)),
+          x0 = slim ? 2 : 176,
+          show = s.log.slice(-fit);
+        at(ledRule, {
+          x1: 0,
+          x2: L.w,
+          y1: slim ? y - 10 : y - 10,
+          y2: y - 10,
+          stroke: "#d5d7da",
+        });
+        say(
+          ledName,
+          s.log.length +
+            " stored " +
+            (s.log.length === 1 ? "entry" : "entries"),
+          0,
+          slim ? y + 9 : y + 22,
+          { a: "start", s: slim ? 13 : 14, c: "#5b5e64" },
+        );
+        ticks.forEach((k, i) => {
+          const on = i < show.length;
+          k.r.style.display = on ? "" : "none";
+          k.t.textContent = "";
+          if (!on) return;
+          const x = x0 + i * gap;
+          at(k.r, { x, y: y - 14, width: 8, height: 8, fill: BLUE });
+          say(k.t, show[i], x, slim ? y + 34 : y + 22, { a: "start", s: fs });
+        });
+        drawMessage(ev, t);
+        $("st").textContent = sc.title;
+        $("sd").textContent =
+          sc
+            .fields(s)
+            .map((f) => f.join(": "))
+            .join(". ") + ".";
+      }
+
+      /* ---------- 3. Player. A transition is committed only when its message arrives. ---------- */
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const mk = (scene, input = scene.inputs[0][0]) => ({
+        scene,
+        input,
+        state: scene.init(input),
+        hist: [],
+        view: null,
+      });
+      let runs = SCENES.map((s) => mk(s)),
+        cur = runs[0],
+        playing = false,
+        frozen = false,
+        flight = null,
+        dwell = 0,
+        raf = 0,
+        last = 0;
+      const ease = (t) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const waiting = () => !!(cur.scene.next(cur.state) || {}).wait;
+      const done = () =>
+        !cur.state.failed && cur.scene.next(cur.state) === null;
+      function start(ev) {
+        cur.view = null;
+        flight = {
+          ev,
+          t: 0,
+          dur: ev.path ? (ev.path.length > 2 ? 1500 : 1000) : 450,
+        };
+        if (still.matches) {
+          commit();
+          return;
+        }
+        ui();
+        wake();
+      }
+      function commit() {
+        const f = flight;
+        flight = null;
+        cur.hist.push({ before: cur.state, after: f.ev.after, ev: f.ev });
+        cur.state = f.ev.after;
+        dwell = 0;
+        if (done() || cur.state.failed || waiting()) playing = false;
+        $("live").textContent = f.ev.text;
+        ui();
+        wake();
+      }
+      function advance() {
+        if (cur.state.failed || flight) return;
+        const ev = cur.scene.next(cur.state);
+        if (!ev || ev.wait) {
+          playing = false;
+          ui();
+          return;
+        }
+        start(ev);
+      }
+      function wake() {
+        if (!raf && ((flight && !frozen) || playing)) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      }
+      function tick(now) {
+        raf = 0;
+        const dt = Math.min(64, now - last);
+        last = now;
+        if (flight && !frozen) {
+          flight.t += dt / flight.dur;
+          if (flight.t >= 1) {
+            commit();
+          } else drawMessage(flight.ev, ease(flight.t));
+        } else if (playing) {
+          dwell += dt;
+          if (dwell > (still.matches ? 2200 : 900)) advance();
+        }
+        if (!raf && ((flight && !frozen) || playing)) {
+          raf = requestAnimationFrame(tick);
+        }
+      }
+      function pause() {
+        playing = false;
+        frozen = !!flight;
+      }
+      function restart() {
+        cancel();
+        const i = runs.indexOf(cur);
+        cur = runs[i] = mk(cur.scene, cur.input);
+      }
+      function cancel() {
+        playing = false;
+        frozen = false;
+        flight = null;
+        dwell = 0;
+      }
+      const off = (b) => b.getAttribute("aria-disabled") === "true";
+      const on = (id, f) =>
+        $(id).addEventListener("click", (e) => {
+          if (!off(e.currentTarget)) f();
+        });
+      on("play", () => {
+        if (playing || (flight && !frozen)) {
+          pause();
+          ui();
+          return;
+        }
+        if (done() && !flight) restart();
+        if (innerWidth < 600 && svg.getBoundingClientRect().top < 0)
+          svg.scrollIntoView({ block: "start", behavior: "instant" });
+        cur.view = null;
+        playing = true;
+        frozen = false;
+        if (!flight) advance();
+        ui();
+        wake();
+      });
+      on("step", () => {
+        playing = false;
+        if (flight) {
+          if (frozen) {
+            frozen = false;
+            cur.view = null;
+            ui();
+            wake();
+            return;
+          }
+          commit();
+        }
+        advance();
+      });
+      on("reset", () => {
+        restart();
+        $("live").textContent = "Scene reset.";
+        ui();
+      });
+      on("fail", () => {
+        const f = flight,
+          lost = f && f.ev;
+        cancel();
+        cur.view = null;
+        const ev = cur.scene.fail(cur.state, lost);
+        ev.fail = true;
+        if (lost && lost.path) {
+          ev.path = lost.path;
+          ev.label = lost.label;
+          ev.lost = true;
+          ev.at = ease(f.t);
+        }
+        flight = { ev, t: 1 };
+        commit();
+      });
+      on("recover", () => {
+        cancel();
+        start(cur.scene.recover(cur.state));
+      });
+      $("input").addEventListener("change", (e) => {
+        cur.input = e.target.value;
+        restart();
+        $("live").textContent = "Input changed. Scene reset.";
+        ui();
+      });
+      function inspect(i, side) {
+        pause();
+        cur.view = { i, side };
+        ui();
+      }
+      const idx = () => (cur.view ? cur.view.i : cur.hist.length - 1),
+        side = () => (cur.view ? cur.view.side : "after");
+      on("prev", () => inspect(idx() - 1, side()));
+      on("next", () => inspect(idx() + 1, side()));
+      document.querySelectorAll("[name=side]").forEach((r) =>
+        r.addEventListener("change", () => {
+          if (cur.hist.length) inspect(idx(), r.value);
+          else ui();
+        }),
+      );
+      SCENES.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.textContent = s.tab;
+        b.addEventListener("click", () => {
+          if (cur === runs[i]) return;
+          cancel();
+          cur = runs[i];
+          svg.classList.add("morph");
+          clearTimeout(morph);
+          morph = setTimeout(() => svg.classList.remove("morph"), 560);
+          layout();
+          ui();
+        });
+        $("nav").append(b);
+      });
+      let morph = 0;
+
+      /* ---------- 4. Page. ---------- */
+      function script() {
+        // full, unbroken path for the chosen input
+        let s = cur.scene.init(cur.input),
+          out = [];
+        for (let i = 0; i < 20; i++) {
+          let ev = cur.scene.next(s);
+          if (!ev) break;
+          if (ev.wait) {
+            const c = cur.hist.find(
+              (h) => h.after.pick != null && h.before.pick == null,
+            );
+            const v = c ? c.after.pick : 21;
+            ev = cur.scene.choose(s, v);
+            out.push([
+              s.pc,
+              c
+                ? ev.text
+                : "A person chooses one value, or sets a third. The choice becomes r5.",
+            ]);
+            s = ev.after;
+            continue;
+          }
+          out.push([
+            s.pc,
+            s.pc === 6 && cur.scene.id === "conflict" && cur.state.pick == null
+              ? "The chosen value goes to both devices. All copies are now at r5."
+              : ev.text,
+          ]);
+          s = ev.after;
+        }
+        return out;
+      }
+      const dis = (id, v) =>
+        $(id).setAttribute("aria-disabled", v ? "true" : "false");
+      function ui() {
+        const sc = cur.scene,
+          h = cur.hist,
+          i = idx(),
+          rec = h[i],
+          live = !cur.view;
+        [...$("nav").children].forEach((b, j) =>
+          b.setAttribute("aria-current", sc === SCENES[j] ? "true" : "false"),
+        );
+        $("title").textContent = sc.title;
+        $("intro").textContent = sc.intro;
+        $("inputLabel").textContent = sc.inputLabel;
+        if ($("input").dataset.s !== sc.id) {
+          $("input").dataset.s = sc.id;
+          $("input").replaceChildren(
+            ...sc.inputs.map(([v, t]) => new Option(t, v)),
+          );
+        }
+        $("input").value = cur.input;
+        const running = playing || (flight && !frozen),
+          fin = done() && !flight,
+          wait = waiting() && !flight && !cur.state.failed;
+        $("play").textContent = running ? "Pause" : fin ? "Replay" : "Play";
+        $("fail").textContent = sc.failLabel;
+        dis("play", (cur.state.failed && !flight) || wait);
+        dis("step", (cur.state.failed && !flight) || wait || fin);
+        dis("fail", cur.state.failed);
+        dis("recover", !cur.state.failed || !!flight);
+        $("decide").hidden = !sc.choices;
+        if (sc.choices) {
+          const box = $("choices"),
+            c = sc.choices(cur.state);
+          while (box.children.length < c.length) {
+            const b = document.createElement("button");
+            b.className = "btn";
+            b.addEventListener("click", () => {
+              if (!off(b)) {
+                frozen = false;
+                start(cur.scene.choose(cur.state, +b.value));
+              }
+            });
+            box.append(b);
+          }
+          c.forEach(([v, t], j) => {
+            const b = box.children[j];
+            b.textContent = t;
+            b.value = v;
+            b.setAttribute("aria-disabled", wait ? "false" : "true");
+          });
+        }
+        const steps = script(),
+          pcNow =
+            flight && !cur.state.failed
+              ? cur.state.pc
+              : h.length
+                ? h[h.length - 1].before.pc
+                : -1;
+        // stage and status
+        let s, ev, t;
+        if (live && flight) {
+          s = cur.state;
+          ev = flight.ev;
+          t = ease(flight.t);
+        } else if (rec) {
+          s = rec[side()];
+          ev = rec.ev;
+          t = ev.at ?? 1;
+          if (side() === "before") {
+            t = 0;
+            if (ev.lost) t = ev.at;
+          }
+        } else {
+          s = cur.state;
+          ev = null;
+          t = 0;
+        }
+        draw(s, ev, t);
+        const bad = !!s.failed;
+        $("now").classList.toggle("bad", bad);
+        $("count").textContent = !live
+          ? `Viewing ${side()}`
+          : bad
+            ? "Failed"
+            : flight
+              ? frozen
+                ? "Paused in transit"
+                : "Moving"
+              : wait
+                ? "Your choice"
+                : fin
+                  ? "Complete"
+                  : h.length
+                    ? "Paused"
+                    : "Ready";
+        if (live && playing && !flight) $("count").textContent = "Playing";
+        $("status").textContent =
+          live && flight
+            ? ev.path
+              ? "In transit · " +
+                ev.label +
+                ". The receiving state has not changed yet."
+              : "Transition in progress. The last confirmed state is still shown."
+            : ev
+              ? ev.text
+              : "Press Play to run the sequence, or Step to move one transition at a time.";
+        // inspector
+        dis("prev", i <= 0);
+        dis("next", i < 0 || i >= h.length - 1);
+        $("what").textContent = rec
+          ? `Transition ${i + 1} of ${h.length}. ${rec.ev.text}`
+          : "No transition yet. This is the starting state.";
+        document.querySelectorAll("[name=side]").forEach((r) => {
+          r.checked = r.value === side();
+        });
+        const A = sc.fields(rec ? rec.before : cur.state),
+          B = rec ? sc.fields(rec.after) : null;
+        $("rows").replaceChildren(
+          ...A.map(([n, v], j) => {
+            const tr = document.createElement("tr"),
+              d = B && String(B[j][1]) !== String(v);
+            if (d) tr.className = "diff";
+            const th = document.createElement("th");
+            th.scope = "row";
+            th.textContent = n;
+            const a = document.createElement("td");
+            a.textContent = v;
+            const b = document.createElement("td");
+            b.textContent = B ? B[j][1] : "not run";
+            if (d) {
+              const x = document.createElement("span");
+              x.className = "vh";
+              x.textContent = " (changed)";
+              b.append(x);
+            }
+            tr.append(th, a, b);
+            return tr;
+          }),
+        );
+        // transcript
+        $("script").replaceChildren(
+          ...steps.map(([pc, txt], j) => {
+            const li = document.createElement("li");
+            const n = document.createElement("span");
+            n.className = "n";
+            n.textContent = j + 1;
+            const p = document.createElement("span");
+            p.textContent = txt;
+            li.append(n, p);
+            if (pc === pcNow) li.setAttribute("aria-current", "step");
+            return li;
+          }),
+        );
+        $("iff").textContent = sc.iff;
+      }
+      still.addEventListener("change", () => {
+        if (still.matches && flight) commit();
+      });
+      layout();
+      ui();
+      function sceneFromHash() {
+        const scene = SCENES.findIndex((s) => s.id === location.hash.slice(1));
+        if (scene >= 0) $("nav").children[scene].click();
+      }
+      $("nav").addEventListener("click", () => {
+        history.replaceState(null, "", "#" + cur.scene.id);
+      });
+      window.addEventListener("hashchange", sceneFromHash);
+      sceneFromHash();
+      new ResizeObserver(() =>
+        requestAnimationFrame(() => {
+          if (svg.clientWidth !== L.w) {
+            layout();
+            ui();
+          }
+        }),
+      ).observe(svg);
+    </script>
+  </body>
+</html>
