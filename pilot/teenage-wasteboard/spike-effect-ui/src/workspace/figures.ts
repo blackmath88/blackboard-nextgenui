@@ -64,6 +64,10 @@ export const comparison = (figures: ReadonlyArray<Figure>, id: string | undefine
 const LAYOUT_EVENTS: ReadonlyArray<InteractionEvent['kind']> = ['hid', 'showed', 'pinned', 'unpinned', 'dismissed']
 export const isLayoutEvent = (e: InteractionEvent) => LAYOUT_EVENTS.includes(e.kind)
 
+/** Something the person changed by hand, or accepted. A plan laid out from their words is the assistant's doing: the
+ *  request already carries it, and it is not a change of theirs to send along. */
+export const byHand = (e: InteractionEvent) => e.kind !== 'planned'
+
 /** The figures the assistant may not see: those with a withheld edit, and every one linked to such a figure. */
 export const hiddenFigures = (figures: ReadonlyArray<Figure>, events: ReadonlyArray<BoardEvent>, withheld: ReadonlySet<string>): ReadonlySet<string> => {
   const hidden = new Set(events.flatMap((e) => (withheld.has(e.id) && e.figure && !isLayoutEvent(e) ? [e.figure] : [])))

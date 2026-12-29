@@ -338,7 +338,7 @@ export const Workspace = Html.component({
       ? h.section.key('kept').class('inst kept').attr('aria-label', 'Decisions').children(
           h.div.class('inst-bar').children(h.span.class('inst-title').children('DECISIONS'), h.span.class('inst-id').children('as you made them')),
           ...decisions.map((k, i) => h.details.key(k.id).attrs(i === 0 ? { open: '' } : {}).children(
-            h.summary.children(h.strong.children(k.option), h.span.class('kept-when').children(k.when)),
+            h.summary.children(h.strong.children(k.option), h.span.class('kept-from').children(k.from), h.span.class('kept-when').children(k.when)),
             k.since ? h.p.children(k.since) : null,
             h.dl.class('est-list').children(...k.basis.flatMap((b) => [h.dt.children(b.label.toUpperCase()), h.dd.children(b.value)])),
           )),

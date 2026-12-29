@@ -165,6 +165,7 @@ body { background: transparent; color: var(--ink); }
 /* decisions kept as they were made */
 .kept details { padding: 10px 16px; border-top: 1px solid var(--plate-3); font-size: 13px; }
 .kept summary { cursor: pointer; }
+.kept-from { margin-left: 8px; color: var(--ink-2); }
 .kept-when { margin-left: 8px; font: 11px var(--mono); color: var(--ink-3); }
 .kept details p { margin: 6px 0 0; color: var(--ink-3); }
 .kept .est-list { padding: 10px 0 0; }

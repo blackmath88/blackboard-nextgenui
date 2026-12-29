@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { run } from './support.ts'
 import { Effect } from 'effect'
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing'
+import { Locator } from 'effect/ui/testing'
 import { Comparison } from '../src/modules/comparison/Comparison.ts'
 import { ComparisonEvents, type ComparisonProps } from '../src/modules/comparison/schema.ts'
 
@@ -30,4 +31,16 @@ test('without a select mandate the option is text, not a button', () =>
     assert.throws(() => s.expect(HtmlLocator.role('button', { name: 'Harbor' })).toExist())
     // Weights are shown, not offered: no slider to move.
     assert.throws(() => s.expect(HtmlLocator.role('slider', { name: 'Weight for Teach' })).toExist())
+  })))
+
+test('while nothing is chosen it says how to choose; afterwards, or without the right to, it does not', () =>
+  run(Effect.gen(function* () {
+    const hint = Locator.text('Press a name to choose it.')
+    const p = props({ select: true, weigh: true })
+    const s = yield* HtmlScene.make(Comparison, p)
+    s.expect(hint).toExist()
+    const chosen = yield* HtmlScene.make(Comparison, { ...p, rows: p.rows.map((r) => ({ ...r, selected: true })) })
+    chosen.expect(hint).toBeAbsent()
+    const fixed = yield* HtmlScene.make(Comparison, props({ select: false, weigh: true }))
+    fixed.expect(hint).toBeAbsent()
   })))

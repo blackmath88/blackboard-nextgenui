@@ -6,7 +6,7 @@ import type { ProposalView, TurnView } from '../modules/conversation/schema.ts'
 import { dayLabel, marginText } from '../open/schedule.ts'
 import type { Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
-import { comparison, type ComparisonFigure, current, taskLength, type TimelineFigure } from './figures.ts'
+import { byHand, comparison, type ComparisonFigure, current, taskLength, type TimelineFigure } from './figures.ts'
 export { taskLength }
 import type { KeptDecision, Mode } from './journal.ts'
 
@@ -37,7 +37,7 @@ export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mod
 /** Interaction events since the last question was sent. */
 export const pendingEvents = (d: Derived) => {
   const last = d.turns.at(-1)
-  return d.events.filter((e) => (last ? e.index > last.index : true))
+  return d.events.filter((e) => byHand(e) && (last ? e.index > last.index : true))
 }
 /** " · places", once there is more than one comparison to confuse. */
 export const inTitle = (d: Derived, figure: string | undefined) => {
@@ -141,6 +141,8 @@ export const keptDecisions = (kept: ReadonlyArray<KeptDecision>) =>
     const later = kept.slice(i + 1).find((v) => v.conversation === k.conversation && v.figure === k.figure)
     return [{
       id: k.id, option: k.option, when: when(k.at),
+      // What it was chosen from, as recorded then: "places", or the names themselves.
+      from: k.noun && k.noun !== 'option' ? k.noun : k.scores.map((s) => s.label).join(' / '),
       since: later ? `${later.option === null ? 'Withdrawn' : `Changed to ${later.option}`} · ${when(later.at)}` : '',
       basis: [
         { label: 'Weights', value: k.weights.map((w) => `${w.label} ×${w.value}`).join(' · ') || 'none' },
@@ -160,7 +162,7 @@ export const openSummaryProps = (_x: ExperienceDefinition, d: Derived, mode: Mod
   }),
   open: d.turns.flatMap((v) => v.proposals).filter((p) => p.status === 'open').map((p) => `Proposal: ${p.label}`),
 })
-const past = (kept: ReadonlyArray<KeptDecision>) => keptDecisions(kept).map((k) => ({ id: k.id, label: `${k.option} · ${k.when}`, basis: [k.since, ...k.basis.slice(0, 2).map((b) => `${b.label}: ${b.value}`)].filter(Boolean).join('. ') }))
+const past = (kept: ReadonlyArray<KeptDecision>) => keptDecisions(kept).map((k) => ({ id: k.id, label: `${k.option} · ${k.from} · ${k.when}`, basis: [k.since, ...k.basis.slice(0, 2).map((b) => `${b.label}: ${b.value}`)].filter(Boolean).join('. ') }))
 
 export const summaryProps = (x: ExperienceDefinition, d: Derived, mode: Mode, kept: ReadonlyArray<KeptDecision> = []) => {
   const s = d.state

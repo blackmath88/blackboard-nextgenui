@@ -70,7 +70,7 @@ test('choosing in the second comparison does not touch the first one\'s decision
   const all = keep('open', { journal: s.j, decisions: first, conversation: 1 }, '2026-12-29T21:00:00.000Z')
   assert.deepEqual(all.map((k) => [k.figure, k.option]), [['f1', 'Cabin'], ['f2', 'Noma']])
   assert.deepEqual(all[0], first[0])
-  assert.deepEqual(P.keptDecisions(all).map((k) => [k.option, k.since]), [['Noma', ''], ['Cabin', '']])
+  assert.deepEqual(P.keptDecisions(all).map((k) => [k.option, k.from, k.since]), [['Noma', 'Noma / Barr', ''], ['Cabin', 'place', '']])
   s.choose('Loft', 'f1')
   const third = P.keptDecisions(keep('open', { journal: s.j, decisions: all, conversation: 1 }, null))
   assert.deepEqual(third.map((k) => [k.option, k.since === '' ? '' : k.since.split(' · ')[0]]), [['Loft', ''], ['Noma', ''], ['Cabin', 'Changed to Loft']])
@@ -217,4 +217,13 @@ test('600 mixed edits end where the same edits one by one would, whatever order 
   assert.deepEqual([w, chosen(s.of('f1'))], [[3, 2], 'Harbour Hall'])
   assert.deepEqual(comparison(s.d.figures, 'f1')!.ranking.map((r) => [r.label, r.score]), [['Old Mill', Math.round(20 * (4 * 3 + 2 * 2) / 5)], ['Harbour Hall', Math.round(20 * (2 * 3 + 4 * 2) / 5)]])
   assert.equal(A.pendingEvents(OPEN, s.j).length, 53)
+})
+
+test('a plan laid out from their words is not sent along as a change of theirs', () => {
+  const s = two()
+  s.say('3 days in the city, then 4 days by the sea.')
+  assert.deepEqual(A.pendingEvents(OPEN, s.j), [])
+  const { request } = s.say('And now?')
+  assert.ok([...request.events, ...request.history].every((e) => e.kind !== 'planned'))
+  assert.equal(request.figures.at(-1)!.kind, 'timeline', 'it is there as a figure')
 })

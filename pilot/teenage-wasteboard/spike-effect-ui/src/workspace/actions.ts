@@ -12,7 +12,7 @@ import * as B from '../bridge/engine.ts'
 import { CATALOGUE } from './catalogue.ts'
 import { derive, type Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
-import { comparison, type Figure, hiddenFigures, isLayoutEvent, type TimelineFigure } from './figures.ts'
+import { byHand, comparison, type Figure, hiddenFigures, isLayoutEvent, type TimelineFigure } from './figures.ts'
 import { clock, type Entry, type HumanDecision, type LayoutOp, type ModuleId, type Place } from './journal.ts'
 import { placeFigure } from './place.ts'
 
@@ -48,7 +48,7 @@ export const ask = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, ques
 export const pendingEvents = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>) => {
   const d = derive(x, journal)
   const last = d.turns.at(-1)?.index ?? -1
-  return d.events.filter((e) => e.index > last)
+  return d.events.filter((e) => e.index > last && byHand(e))
 }
 
 const TRANSCRIPT_TURNS = 6
@@ -87,7 +87,7 @@ const openRequest = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, ent
   const cutoff = withheld[0]?.index ?? Infinity
   const hideLayout = withheld.some(isLayoutEvent)
   const last = d.turns.at(-1)?.index ?? -1
-  const allowed = d.events.filter((e) => !everWithheld.has(e.id) && !(e.figure && hidden.has(e.figure)))
+  const allowed = d.events.filter((e) => byHand(e) && !everWithheld.has(e.id) && !(e.figure && hidden.has(e.figure)))
   const events = allowed.filter((e) => e.index > last)
   const earlier = allowed.filter((e) => e.index <= last)
   const turns = d.turns.filter((t) => t.status === 'applied' || t.status === 'pending')
