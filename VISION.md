@@ -57,3 +57,9 @@ Empty space is a valid state. Start a fresh session without a compulsory scenari
 **Evidence levels.** A deterministic replay proves a repeatable journey. A simulated provider can prove protocol handling. Only an actual model receiving previously unseen turns can demonstrate live adaptation. Record each level separately. A passing five-turn script alone cannot close the product milestone.
 
 See the [current Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) and its [historical builder brief](DYNAMIC-WORKSPACE.md). Start new work from current `main`.
+
+## Preserve the direction across missions
+
+[Read the concert walkthrough and design reasoning](docs/surround/INTENT.md). The reference moment is “Why did that move?” after a manual change. Preserve the person's place, the reason behind the change and the ability to keep working when a figure closes. A plain reply is sometimes the best outcome.
+
+[Current mission](docs/surround/MISSION.md) · [Independent Claude review](docs/surround/SPARRING.md) · [Live status](https://github.com/blackmath88/blackboard-nextgenui/issues/56)
