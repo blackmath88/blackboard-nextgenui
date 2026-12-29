@@ -54,6 +54,7 @@ const eventLabel = (e: Derived['events'][number], d: Derived) =>
       : e.kind === 'choice' ? `chose ${e.after ?? 'nothing'}`
         : `${e.kind} ${e.subject}`) + (e.kind === 'weight' || e.kind === 'rating' || e.kind === 'choice' || e.kind === 'removed' ? inTitle(d, e.figure) : '')
 
+const nounOf = (f: { readonly noun: string }) => f.noun.charAt(0).toUpperCase() + f.noun.slice(1)
 /** The comparison in an open session: the frame's alternatives in ranking order, unranked ones listed without a score. */
 export const openComparisonProps = (x: ExperienceDefinition, f: ComparisonFigure, mode: Mode) => {
   const data = B.comparisonData(f.state)
@@ -72,7 +73,7 @@ export const openComparisonProps = (x: ExperienceDefinition, f: ComparisonFigure
       selected: entity === chosen,
     }
   })
-  return { optionNoun: data.optionNoun, criteria: data.criteria, weights: data.weights, rows, mandate: x.mandates.comparison, mode }
+  return { optionNoun: nounOf(f.frame), criteria: data.criteria, weights: data.weights, rows, mandate: x.mandates.comparison, mode }
 }
 
 /** "Comparison: places to stay" */
@@ -110,7 +111,7 @@ export const openDecisionsProps = (_x: ExperienceDefinition, d: Derived, mode: M
       : `${e.subject} weight ×${e.before ?? '?'} → ×${e.after}`}${inTitle(d, e.figure)}`,
     effect: e.ranking && e.ranking.after[0] ? `leader after: ${e.ranking.after[0].label}${e.ranking.after[0].score !== null ? ` (${e.ranking.after[0].score})` : ''}` : '',
   }))
-  return { ...data, items, optionNoun: B.optionNoun(d.state), focus: d.review, mandate: { decide: false }, mode }
+  return { ...data, items, optionNoun: nounOf(d.frame ?? { noun: 'option' }), focus: d.review, mandate: { decide: false }, mode }
 }
 export const openEvidenceProps = (_x: ExperienceDefinition, d: Derived, mode: Mode, subject: string | null) => {
   const ev = B.evidenceData(d.state, subject)

@@ -29,9 +29,14 @@ export interface Context {
   readonly board: BoardFacts
 }
 
+/** Composed for a layout that is no longer there. The same for panels and for figures. */
+export const stale = (ctx: Pick<Context, 'basisLayout' | 'capturedLayout' | 'currentLayout'>): Verdict | null =>
+  ctx.basisLayout !== ctx.capturedLayout ? no(`stale: read layout ${ctx.basisLayout}, the request saw ${ctx.capturedLayout}`)
+    : ctx.currentLayout !== ctx.capturedLayout ? no(`stale: the workspace changed while waiting (layout ${ctx.capturedLayout} → ${ctx.currentLayout})`) : null
+
 export const validateOp = (op: WorkspaceOp, ctx: Context): Verdict => {
-  if (ctx.basisLayout !== ctx.capturedLayout) return no(`stale: read layout ${ctx.basisLayout}, the request saw ${ctx.capturedLayout}`)
-  if (ctx.currentLayout !== ctx.capturedLayout) return no(`stale: the workspace changed while waiting (layout ${ctx.capturedLayout} → ${ctx.currentLayout})`)
+  const late = stale(ctx)
+  if (late) return late
   if (!ctx.experience.assistant.propose.includes(op.op)) return no(`the assistant may not propose "${op.op}" in this experience`)
   const inst = (id: string) => ctx.instances.find((i) => i.id === id)
   switch (op.op) {

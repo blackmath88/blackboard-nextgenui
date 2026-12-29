@@ -63,8 +63,8 @@ export const dropOption = (f: FrameSpec, key: string): FrameSpec => ({ ...f, opt
 /** The fixture the engine boots. Weights start equal (×1); ratings are 1–5 with their origin as the source. */
 export const frameFixture = (f: FrameSpec, ratings: ReadonlyArray<Rating>): unknown => ({
   scenario: 'open',
-  optionNoun: f.noun.charAt(0).toUpperCase() + f.noun.slice(1),
-  title: f.noun,
+  // The person's own word stays in the frame: the engine takes 24 characters at most and would refuse a longer one.
+  optionNoun: 'Option',
   entities: f.options.map((o) => ({ key: o.key, label: o.label, role: 'option' })),
   criteria: f.criteria.map((c) => ({ key: c.key, label: c.label.toUpperCase() })),
   quantities: ratings
