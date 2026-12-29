@@ -1,0 +1,463 @@
+{
+ "turns": [
+  {
+   "requestId": "req-1",
+   "question": "Help me choose between the Old Mill, Harbour Hall and the Park Stage based on price and noise.",
+   "status": "applied",
+   "prose": "I've laid out Old Mill, Harbour Hall and Park Stage by price and noise. Nothing is rated yet. Rate each one on the board, or tell me in your own words, like \"Old Mill is good for price\".",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-1#w0",
+     "op": "frame",
+     "status": "applied"
+    },
+    {
+     "id": "rep-1#w1",
+     "op": "mount",
+     "status": "applied"
+    }
+   ]
+  },
+  {
+   "requestId": "req-2",
+   "question": "Why did that one move up?",
+   "status": "applied",
+   "prose": "You changed NOISE weight from ×1 to ×3. Before, all 3 were tied at 70, so the order shown was alphabetical. Harbour Hall stays 1st (70 → 85); Park Stage 3rd → 2nd (70 → 65); Old Mill 2nd → 3rd (70 → 55). On noise Harbour Hall rates 5 and Old Mill rates 2, so raising that weight favours Harbour Hall most. Harbour Hall now leads with 85. Before that you made 6 other changes (Old Mill on price –→5, Old Mill on noise –→2, Harbour Hall on price –→2, Harbour Hall on noise –→5, Park Stage on price –→4, Park Stage on noise –→3).",
+   "detail": "",
+   "failure": "",
+   "proposals": []
+  },
+  {
+   "requestId": "req-3",
+   "question": "Let's go with Harbour Hall.",
+   "status": "applied",
+   "prose": "Shall I record Harbour Hall as the choice? It is 1st with 85. It is only recorded when you apply it.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-3#w0",
+     "op": "choose",
+     "status": "applied"
+    }
+   ]
+  },
+  {
+   "requestId": "req-4",
+   "question": "Undo my last adjustment.",
+   "status": "applied",
+   "prose": "Undo the change where you removed Park Stage? It applies when you accept it.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-4#w0",
+     "op": "revert",
+     "status": "applied"
+    }
+   ]
+  },
+  {
+   "requestId": "req-5",
+   "question": "We need design 2 weeks, then build 4 weeks; the deadline is in 5 weeks.",
+   "status": "applied",
+   "prose": "I'll lay out We need design (2 wk) and build (4 wk) against a deadline in 5 weeks, one after another as you said them.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-5#w0",
+     "op": "plan",
+     "status": "applied"
+    },
+    {
+     "id": "rep-5#w1",
+     "op": "mount",
+     "status": "applied"
+    }
+   ]
+  },
+  {
+   "requestId": "req-6",
+   "question": "What was it before?",
+   "status": "applied",
+   "prose": "Before your last change We need design was todo; now it's done.",
+   "detail": "",
+   "failure": "",
+   "proposals": []
+  },
+  {
+   "requestId": "req-7",
+   "question": "Let's just talk for a moment.",
+   "status": "applied",
+   "prose": "Sure. I put the instruments away; I left the pinned comparison where it is. Everything you set is kept and comes back when you ask for it.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-7#w0",
+     "op": "unmount",
+     "status": "applied"
+    }
+   ]
+  }
+ ],
+ "frame": {
+  "noun": "option",
+  "options": [
+   {
+    "key": "o-old-mill",
+    "label": "Old Mill"
+   },
+   {
+    "key": "o-harbour-hall",
+    "label": "Harbour Hall"
+   },
+   {
+    "key": "o-park-stage",
+    "label": "Park Stage"
+   }
+  ],
+  "criteria": [
+   {
+    "key": "c-price",
+    "label": "price"
+   },
+   {
+    "key": "c-noise",
+    "label": "noise"
+   }
+  ]
+ },
+ "ratings": [
+  {
+   "option": "o-old-mill",
+   "criterion": "c-price",
+   "value": 5,
+   "basis": "you"
+  },
+  {
+   "option": "o-old-mill",
+   "criterion": "c-noise",
+   "value": 2,
+   "basis": "you"
+  },
+  {
+   "option": "o-harbour-hall",
+   "criterion": "c-price",
+   "value": 2,
+   "basis": "you"
+  },
+  {
+   "option": "o-harbour-hall",
+   "criterion": "c-noise",
+   "value": 5,
+   "basis": "you"
+  }
+ ],
+ "weights": [
+  [
+   "PRICE",
+   2
+  ],
+  [
+   "NOISE",
+   0
+  ]
+ ],
+ "scores": [
+  [
+   "Old Mill",
+   100,
+   1
+  ],
+  [
+   "Harbour Hall",
+   40,
+   2
+  ],
+  [
+   "Park Stage",
+   null,
+   null
+  ]
+ ],
+ "chosen": "Old Mill",
+ "plan": {
+  "tasks": [
+   {
+    "key": "t-we-need-design",
+    "label": "We need design",
+    "weeks": 2
+   },
+   {
+    "key": "t-build",
+    "label": "build",
+    "weeks": 4
+   }
+  ],
+  "deadlineWeeks": 5
+ },
+ "taskStatus": {
+  "t-we-need-design": "done"
+ },
+ "planShown": {
+  "tasks": [
+   {
+    "label": "We need design",
+    "weeks": 2,
+    "start": "4 Jan",
+    "end": "18 Jan",
+    "status": "done"
+   },
+   {
+    "label": "build",
+    "weeks": 4,
+    "start": "18 Jan",
+    "end": "15 Feb",
+    "status": "todo"
+   }
+  ],
+  "deadline": "8 FEB",
+  "finish": "15 Feb",
+  "margin": "7 days late"
+ },
+ "instances": [
+  {
+   "module": "comparison",
+   "mode": "full",
+   "region": "right",
+   "pinned": true
+  }
+ ],
+ "withheld": [
+  "ev-25"
+ ],
+ "decisions": [
+  {
+   "id": "1:e16",
+   "conversation": 1,
+   "at": "2026-12-28T18:00:00.000Z",
+   "noun": "option",
+   "option": "Harbour Hall",
+   "weights": [
+    {
+     "label": "price",
+     "value": 1
+    },
+    {
+     "label": "noise",
+     "value": 3
+    }
+   ],
+   "ratings": [
+    {
+     "option": "Old Mill",
+     "criterion": "price",
+     "value": 5
+    },
+    {
+     "option": "Old Mill",
+     "criterion": "noise",
+     "value": 2
+    },
+    {
+     "option": "Harbour Hall",
+     "criterion": "price",
+     "value": 2
+    },
+    {
+     "option": "Harbour Hall",
+     "criterion": "noise",
+     "value": 5
+    },
+    {
+     "option": "Park Stage",
+     "criterion": "price",
+     "value": 4
+    },
+    {
+     "option": "Park Stage",
+     "criterion": "noise",
+     "value": 3
+    }
+   ],
+   "scores": [
+    {
+     "label": "Harbour Hall",
+     "score": 85
+    },
+    {
+     "label": "Park Stage",
+     "score": 65
+    },
+    {
+     "label": "Old Mill",
+     "score": 55
+    }
+   ]
+  },
+  {
+   "id": "1:e29",
+   "conversation": 1,
+   "at": "2026-12-28T26:00:00.000Z",
+   "noun": "option",
+   "option": "Old Mill",
+   "weights": [
+    {
+     "label": "price",
+     "value": 2
+    },
+    {
+     "label": "noise",
+     "value": 3
+    }
+   ],
+   "ratings": [
+    {
+     "option": "Old Mill",
+     "criterion": "price",
+     "value": 5
+    },
+    {
+     "option": "Old Mill",
+     "criterion": "noise",
+     "value": 2
+    },
+    {
+     "option": "Harbour Hall",
+     "criterion": "price",
+     "value": 2
+    },
+    {
+     "option": "Harbour Hall",
+     "criterion": "noise",
+     "value": 5
+    }
+   ],
+   "scores": [
+    {
+     "label": "Harbour Hall",
+     "score": 76
+    },
+    {
+     "label": "Old Mill",
+     "score": 64
+    },
+    {
+     "label": "Park Stage",
+     "score": null
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "ev-4",
+   "kind": "rating",
+   "subject": "Old Mill on price",
+   "before": null,
+   "after": "5"
+  },
+  {
+   "id": "ev-5",
+   "kind": "rating",
+   "subject": "Old Mill on noise",
+   "before": null,
+   "after": "2"
+  },
+  {
+   "id": "ev-6",
+   "kind": "rating",
+   "subject": "Harbour Hall on price",
+   "before": null,
+   "after": "2"
+  },
+  {
+   "id": "ev-7",
+   "kind": "rating",
+   "subject": "Harbour Hall on noise",
+   "before": null,
+   "after": "5"
+  },
+  {
+   "id": "ev-8",
+   "kind": "rating",
+   "subject": "Park Stage on price",
+   "before": null,
+   "after": "4"
+  },
+  {
+   "id": "ev-9",
+   "kind": "rating",
+   "subject": "Park Stage on noise",
+   "before": null,
+   "after": "3"
+  },
+  {
+   "id": "ev-10",
+   "kind": "weight",
+   "subject": "NOISE",
+   "before": "1",
+   "after": "3"
+  },
+  {
+   "id": "ev-15",
+   "kind": "choice",
+   "subject": "choice",
+   "before": null,
+   "after": "Harbour Hall"
+  },
+  {
+   "id": "ev-16",
+   "kind": "removed",
+   "subject": "Park Stage",
+   "before": "Park Stage",
+   "after": null
+  },
+  {
+   "id": "ev-22",
+   "kind": "planned",
+   "subject": "schedule",
+   "before": null,
+   "after": "We need design 2 wk, build 4 wk; deadline in 5 wk"
+  },
+  {
+   "id": "ev-24",
+   "kind": "task",
+   "subject": "We need design",
+   "before": "todo",
+   "after": "done"
+  },
+  {
+   "id": "ev-25",
+   "kind": "weight",
+   "subject": "PRICE",
+   "before": "1",
+   "after": "2"
+  },
+  {
+   "id": "ev-28",
+   "kind": "choice",
+   "subject": "choice",
+   "before": "Harbour Hall",
+   "after": "Old Mill"
+  },
+  {
+   "id": "ev-29",
+   "kind": "weight",
+   "subject": "NOISE",
+   "before": "3",
+   "after": "0"
+  },
+  {
+   "id": "ev-30",
+   "kind": "pinned",
+   "subject": "Comparison",
+   "before": null,
+   "after": null
+  }
+ ]
+}
