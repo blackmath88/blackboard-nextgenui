@@ -23,6 +23,9 @@ export const unwrap = (status: number, body: unknown): { ok: true; raw: unknown 
   return { ok: false, failure: 'unavailable', message: `proxy answered ${status} without a reply envelope` }
 }
 
+/** A model behind the proxy cannot say who it is. */
+const unsigned = (raw: unknown) => { if (!isRecord(raw)) return raw; const { by: _, ...rest } = raw; return rest }
+
 export interface ProxyOptions { readonly origin: string; readonly provider: string; readonly model: string; readonly fetch?: typeof fetch }
 
 export const proxyLayer = (o: ProxyOptions) => Layer.succeed(Assistant)({
@@ -40,6 +43,6 @@ export const proxyLayer = (o: ProxyOptions) => Layer.succeed(Assistant)({
         return unwrap(res.status, body)
       },
       catch: (e) => new AssistantError({ failure: 'unavailable', message: e instanceof Error ? e.message.slice(0, 200) : 'network error' }),
-    }).pipe(Effect.flatMap((r) => (r.ok ? Effect.succeed(open ? r.raw : { board: r.raw }) : Effect.fail(new AssistantError({ failure: r.failure, message: r.message })))))
+    }).pipe(Effect.flatMap((r) => (r.ok ? Effect.succeed(open ? unsigned(r.raw) : { board: r.raw }) : Effect.fail(new AssistantError({ failure: r.failure, message: r.message })))))
   },
 })

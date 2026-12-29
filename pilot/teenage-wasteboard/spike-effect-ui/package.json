@@ -7,6 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "start": "../node_modules/.bin/vite build --logLevel warn && node device/serve.mjs",
     "dev": "../node_modules/.bin/vite --host 127.0.0.1 --port 4342 --strictPort",
     "check": "../node_modules/.bin/tsc -p tsconfig.tests.json --noEmit && node --test 'tests/*.test.ts' && ../node_modules/.bin/vite build"
   },

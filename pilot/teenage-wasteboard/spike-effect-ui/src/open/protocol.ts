@@ -41,6 +41,8 @@ export const OpenReply = Schema.Struct({
   ops: Schema.Array(OpenOp).check(Schema.isMaxLength(10)),
   /** The layout revision the reply was composed against; a different current layout makes layout ops stale. */
   basis: Schema.Struct({ layout: Schema.Number }),
+  /** Who answered, set by our own provider code (src/assistant/device.ts), never by a model. */
+  by: Schema.optionalKey(Schema.Literals(['rules', 'device'])),
 })
 export type OpenReply = typeof OpenReply.Type
 export const decodeOpenReply = (raw: unknown) => Schema.decodeUnknownResult(OpenReply)(raw, { onExcessProperty: 'error' })
