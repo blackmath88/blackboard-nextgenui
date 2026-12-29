@@ -227,3 +227,9 @@ test('a plan laid out from their words is not sent along as a change of theirs',
   assert.ok([...request.events, ...request.history].every((e) => e.kind !== 'planned'))
   assert.equal(request.figures.at(-1)!.kind, 'timeline', 'it is there as a figure')
 })
+
+test('an option can be chosen before it is rated, and shows as chosen', () => {
+  const s = session()
+  s.say(HOUSES); s.choose('Loft')
+  assert.deepEqual(P.openComparisonProps(OPEN, s.of('f1'), 'full').rows.map((r) => [r.label, r.selected]), [['Cabin', false], ['Farmhouse', false], ['Loft', true]])
+})

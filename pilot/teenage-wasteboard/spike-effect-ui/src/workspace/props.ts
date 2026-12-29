@@ -59,13 +59,17 @@ export const openComparisonProps = (x: ExperienceDefinition, f: ComparisonFigure
   const data = B.comparisonData(f.state)
   const ids = B.options(f.state)
   const ranked = ranking(f.state, f.frame)
+  const chosen = B.selected(f.state)
   const rows = ranked.map((r) => {
     const engine = data.rows.find((row) => row.label === r.label)
+    const entity = engine?.entity ?? ids.find((o) => o.label === r.label)?.id ?? r.key
     return {
-      entity: engine?.entity ?? ids.find((o) => o.label === r.label)?.id ?? r.key,
+      entity,
       label: r.label, rank: r.rank, value: r.score,
       equalValue: r.score === null ? null : engine?.equalValue ?? null,
-      scores: engine?.scores ?? [], selected: engine?.selected ?? false,
+      scores: engine?.scores ?? [],
+      // The engine lists only rated options; a choice counts before everything is rated.
+      selected: entity === chosen,
     }
   })
   return { optionNoun: data.optionNoun, criteria: data.criteria, weights: data.weights, rows, mandate: x.mandates.comparison, mode }
