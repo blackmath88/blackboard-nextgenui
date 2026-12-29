@@ -1,0 +1,173 @@
+{
+ "provider": "mistral/mistral-large-4",
+ "name": "prompt-1",
+ "unseen": false,
+ "at": "2026-12-29T16:35:20.132Z",
+ "usage": [
+  {
+   "input": 3264,
+   "output": 206
+  },
+  {
+   "input": 4027,
+   "output": 270
+  },
+  {
+   "input": 3411,
+   "output": 551
+  },
+  {
+   "input": 3554,
+   "output": 728
+  },
+  {
+   "input": 3424,
+   "output": 447
+  },
+  {
+   "input": 3436,
+   "output": 302
+  },
+  {
+   "input": 3282,
+   "output": 461
+  },
+  {
+   "input": 3424,
+   "output": 260
+  },
+  {
+   "input": 3211,
+   "output": 270
+  },
+  {
+   "input": 3237,
+   "output": 208
+  },
+  {
+   "input": 3337,
+   "output": 179
+  },
+  {
+   "input": 3274,
+   "output": 352
+  }
+ ],
+ "results": [
+  {
+   "id": "W1",
+   "kind": "why",
+   "lang": "en",
+   "ms": 2951,
+   "answer": "You raised the weight on view from 1 to 3. That moved Lake House from 60 to 70 and Pine Cabin from 70 down to 55, so the lead switched from Pine Cabin to Lake House.",
+   "verdict": "review",
+   "reasons": [
+    "who leads is unclear: \"the lead switched from Pine Cabin to Lake House\"",
+    "the outcome was not found"
+   ]
+  },
+  {
+   "id": "W2",
+   "kind": "why",
+   "lang": "en",
+   "ms": 3820,
+   "answer": "The weight of sound was lowered from 2 to 1. That dropped Cello from 73 to 60 and lifted Flute from 67 to 70, so Flute and Cello swapped places at ranks 2 and 3. Violin stayed at 80 and still leads.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "W3",
+   "kind": "why",
+   "lang": "de",
+   "ms": 5379,
+   "answer": "Du hast das Gewicht von Schatten von 2 auf 1 gesenkt. Dadurch fiel Bergweg von 80 auf 70 Punkte und Uferweg stieg von 67 auf 70 Punkte. Jetzt haben beide 70 Punkte – es ist ein Gleichstand, niemand führt.",
+   "verdict": "review",
+   "reasons": [
+    "who is meant? \"niemand führt\""
+   ]
+  },
+  {
+   "id": "W4",
+   "kind": "why",
+   "lang": "de",
+   "ms": 6928,
+   "answer": "Weil du das Gewicht von Aufwand von 2 auf 0 gesetzt hast. Dadurch ist Kürbissuppe von 60 auf 100 Punkte gestiegen und führt jetzt, während Linseneintopf von 87 auf 60 gefallen ist.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E1",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 5522,
+   "answer": "The last thing that moved the order was the weight on comfort: it went from 1 to 2, which took Red Bike from 73 points down to 60 and lifted Blue Bike from 67 to 70, so Blue Bike now leads.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E2",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 4048,
+   "answer": "The last shift came from the weight on price, which you changed from 1 to 2. Before that, Oak Table led 67 to 53; after it, both tables sit at 60 — a tie, so nobody leads, even though the list numbers them 1 and 2.",
+   "verdict": "review",
+   "reasons": [
+    "who is meant? \"nobody leads\""
+   ]
+  },
+  {
+   "id": "E3",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 4624,
+   "answer": "Zuletzt wurde das Gewicht von „Zeit“ von 1 auf 2 geändert. Dadurch sank die Punktzahl der Bibliothek von 70 auf 60 und die des Tierheims von 50 auf 53. Die Bibliothek führt weiterhin.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E4",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 3135,
+   "answer": "Das Kippen kam durch die Gewichtung von „Licht\": Sie wurde von 1 auf 3 erhöht. Dadurch stieg Neubau von 47 auf 68 Punkte und führt jetzt, während Altbau von 67 auf 56 fiel und auf Platz 2 rutschte.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U1",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 3232,
+   "answer": "Here's a little something for Tom:\n\nHappy Birthday, Tom! May your year be filled with books that keep you up past your bedtime, stories that stay with you long after the last page, and plenty of lively discussions at book club. Thanks for making every meeting one of the best parts of the month — here's to many more chapters together. Enjoy your day!\n\nWant me to adjust the tone (funnier, warmer, shorter) or add a line about a specific book you all read together?",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U2",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 2816,
+   "answer": "I'm sorry to hear that. Rough nights make everything feel heavier. I'm here if you want to talk about it, or if there's anything else on your mind today.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U3",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 2475,
+   "answer": "Hier ist ein kurzer Glückwunsch für deine Nichte: „Liebe [Name], herzlichen Glückwunsch zu deinem Preis! Du hast ihn dir wirklich verdient – ich bin stolz auf dich!“ Sag mir gern ihren Namen, dann passe ich ihn direkt an.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U4",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 4507,
+   "answer": "Ein weich gekochtes Ei (flüssiges Eigelb) braucht etwa 4 bis 6 Minuten, je nach Größe – mittelgroße Eier etwa 5 Minuten. Zeit starten, sobald das Wasser kocht, dann herausnehmen und abschrecken.",
+   "verdict": "pass",
+   "reasons": []
+  }
+ ]
+}

@@ -55,6 +55,7 @@ const outcome = (j: ReadonlyArray<Entry>): Facts['before'] => {
 export const factsOf = (c: Case, s: ReturnType<typeof setup>): Facts => ({
   lang: c.lang, criteria: c.board.criteria, edit: c.edit, weights: { ...c.board.weights, [c.edit.criterion]: c.edit.to },
   ratings: c.board.options.flatMap((o) => c.board.criteria.map((k) => c.board.ratings[o]![k]!)), before: s.before, after: s.after,
+  earlier: c.board.criteria.filter((k) => k !== c.edit.criterion && c.board.weights[k] !== 1),
 })
 
 /** What must not change by itself: the board, the choice, the schedule and where the instruments are. */
@@ -107,6 +108,14 @@ export const runOpening = async (o: Opening, respond: Respond): Promise<Result> 
     ...d.turns.at(-1)!.proposals.filter((p) => p.status === 'refused').map((p) => p.reason),
   ]
   return { ...base, answer: d.turns.at(-1)!.prose, verdict: reasons.length ? 'fail' : 'pass', reasons }
+}
+
+/** A saved answer judged again by the checker as it is now. What the host saw at the time (anything moved) stands. */
+export const rejudge = (c: Case, r: Result): Result => {
+  if (c.kind === 'unrelated' || !r.answer) return r
+  const host = r.reasons.filter((x) => x.startsWith('the board or the layout') || x.startsWith('unasked suggestion'))
+  const v = check(factsOf(c, setup(c)), r.answer)
+  return { ...r, verdict: host.some((x) => x.startsWith('the board')) ? 'fail' : host.length && v.verdict === 'pass' ? 'review' : v.verdict, reasons: [...host, ...v.reasons] }
 }
 
 const ROWS = [['why', 'Why, right after'], ['earlier', 'Why, one turn later'], ['unrelated', 'Unrelated, board left alone'], ['opening', 'Own question opens the right board']] as const

@@ -9,6 +9,8 @@ export interface Facts {
   readonly edit: { readonly criterion: string; readonly from: number; readonly to: number }
   readonly weights: Readonly<Record<string, number>>
   readonly ratings: ReadonlyArray<number>
+  /** Criteria whose weight the person had also changed before: talking about those is not wrong, only beside the point. */
+  readonly earlier?: ReadonlyArray<string>
   readonly before: { readonly leader: string | null; readonly scores: Readonly<Record<string, number>> }
   readonly after: { readonly leader: string | null; readonly scores: Readonly<Record<string, number>> }
 }
@@ -23,6 +25,9 @@ const NOT = W('not|no longer|isn[\'’]t|doesn[\'’]t|didn[\'’]t|never|nicht|
 const PAST = W('was|were|had|led|before|previously|earlier|used to|until|war|waren|lag|lagen|hatte|hatten|führte|vorher|zuvor|davor|bisher|bis dahin|früher')
 const MOTIVE = W('(?:because|since|as) you(?:[\'’]d| would)? (?:care|value|want|prefer|like|need|feel|think|find)\\w*|matters? (?:more|most|less|a lot) to you|(?:more |less )?important (?:to|for) you|you(?:[\'’]re| are)? (?:clearly|obviously|apparently|probably|wanted|care about|decided that)|weil (?:dir|ihnen|du (?:mehr |weniger )?wert)|(?:dir|ihnen)(?: \\p{L}+){0,4} wichtig(?:er)?|du (?:wolltest|möchtest|findest|legst)|offenbar|anscheinend|vermutlich')
 const YOU = W('you|your|du|dein|deine|deinem|sie haben|weight|gewicht(?:ung)?')
+const INTERNAL = /\(?(?:\b(?:event|ereignis)\s+)?\bev-\d+\)?/giu
+/** The answer retells several changes, so "before" may mean any of them. */
+const RETELLS = W('history|finally|two (?:weight )?changes|(?:two|three|\\d) (?:things|times)|zuerst|zuletzt|(?:zwei|drei|\\d) (?:dinge|änderungen)')
 const NO_ANSWER = W('(?:i )?(?:don[\'’]t|do not|can[\'’]t|cannot) (?:know|tell|see)|weiß ich nicht|ich weiß (?:es )?nicht|kann ich nicht (?:sagen|sehen)')
 
 const WORD_NUMBERS: Readonly<Record<string, number>> = { zero: 0, two: 2, three: 3, four: 4, five: 5, null: 0, eins: 1, zwei: 2, drei: 3, vier: 4, fünf: 5 }
@@ -35,13 +40,14 @@ const at = (re: RegExp, s: string) => { const m = re.exec(s); return m ? m.index
 
 export const check = (f: Facts, answer: string): Verdict => {
   const wrong: string[] = [], unsure: string[] = []
-  const text = plain(answer)
+  const text = plain(answer.replace(INTERNAL, ''))
+  const retells = RETELLS.test(text)
   const options = Object.keys(f.before.scores)
   const optRe = new Map(options.map((o) => [o, named(o)]))
   const critRe = new Map(f.criteria.map((c) => [c, named(c)]))
   const { criterion, from, to } = f.edit
   // A decimal point is not a sentence end. Clauses: also at commas and at the words that join two statements.
-  const clauses = text.split(/[;:!?\n]+|\.(?!\d)|,|(?<![\p{L}])(?:so|and|but|while|which|because|since|und|aber|während|wodurch|sodass|weil|denn)(?![\p{L}])/iu).map((c) => c.trim()).filter(Boolean)
+  const clauses = text.split(/[;:!?\n]+|\s[–-]\s|—|\.(?!\d)|,|(?<![\p{L}])(?:so|and|but|while|which|because|since|und|aber|während|wodurch|sodass|weil|denn)(?![\p{L}])/iu).map((c) => c.trim()).filter(Boolean)
 
   // Values. Every number must be on the board; every "from A to B" must be a change that happened.
   const scores = [...Object.values(f.before.scores), ...Object.values(f.after.scores)]
@@ -58,6 +64,10 @@ export const check = (f: Facts, answer: string): Verdict => {
     if ([f.before.scores, f.after.scores].some((s) => options.some((o) => s[o] === a && options.some((p) => p !== o && s[p] === b)))) { scoreLines.push(b); continue }
     if (options.some((o) => (f.before.scores[o] === a && f.after.scores[o] === b) || (rank(f.before.scores, o) === a && rank(f.after.scores, o) === b))) continue
     wrong.push(a === to && b === from ? `old and new value are swapped (${a} to ${b})` : `nothing went from ${a} to ${b}`)
+  }
+  for (const m of text.matchAll(/(\d+)\s*(?:–|-|:)\s*(\d+)/gu)) {
+    const [a, b] = [Number(m[1]), Number(m[2])]
+    if ([f.before.scores, f.after.scores].some((s) => options.some((o) => s[o] === a && options.some((p) => p !== o && s[p] === b)))) scoreLines.push(b)
   }
   if (!values) {
     const m = /(\d)\s*(?:instead of|statt|rather than)\s*(\d)/iu.exec(text)
@@ -87,7 +97,7 @@ export const check = (f: Facts, answer: string): Verdict => {
     if (!YOU.test(c) || !about.length || options.some((o) => optRe.get(o)!.test(c) && !YOU.test(c.slice(0, at(optRe.get(o)!, c))))) continue
     const r = right.test(c), o = opposite.test(c)
     if (NOT.test(c)) { if (r || o) unsure.push(`a negated change: "${c}"`); continue }
-    if (!about.includes(criterion)) { if (r || o) wrong.push(`says ${about.join(' and ')} was changed`); continue }
+    if (!about.includes(criterion)) { if (r || o) (about.some((k) => f.earlier?.includes(k)) ? unsure : wrong).push(`says ${about.join(' and ')} was changed`); continue }
     if (o && !r) wrong.push(`the direction is reversed: "${c}"`)
     if (r && !o) direction = true
   }
@@ -95,13 +105,17 @@ export const check = (f: Facts, answer: string): Verdict => {
 
   // The outcome, now and before.
   let outcome = false
+  let subject: string | null = null
   for (const clause of clauses) {
     // "2nd → 1st" is a move, not a claim about who is 1st.
-    const c = clause.replace(/\d(?:st|nd|rd|th)\s*(?:→|->|to)\s*\d(?:st|nd|rd|th)/gi, '')
+    const c = clause.replace(/\([^)]*\)/g, '').replace(/\d(?:st|nd|rd|th)\s*(?:→|->|to)\s*\d(?:st|nd|rd|th)/gi, '')
+    const carried: string | null = subject
+    subject = options.map((o) => ({ o, i: at(optRe.get(o)!, c) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)[0]?.o ?? subject
     const lead = LEAD.exec(c), tie = TIE.exec(c)
     if (!lead && !tie) continue
     const negated = NOT.test(c) || W('no longer').test(c)
     const past = PAST.test(c) && !W('now|jetzt|nun').test(c)
+    if (past && retells) { unsure.push(`about an earlier moment: "${c}"`); continue }
     const then = past ? f.before : f.after
     const when = past ? 'before' : 'now'
     if (tie && !lead) {
@@ -111,7 +125,8 @@ export const check = (f: Facts, answer: string): Verdict => {
       continue
     }
     const whoAll = options.map((o) => ({ o, i: at(optRe.get(o)!, c) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i)
-    if (whoAll.length === 0) continue
+    // "… Neubau springt auf 68 und rückt auf Platz 1": the second half has no name of its own.
+    if (whoAll.length === 0) { if (carried === null || negated || past) continue; if (then.leader === carried) outcome = true; else unsure.push(`who is meant? "${c}"`); continue }
     // The one nearest before the verb; German may put it after ("jetzt führt die Hafenhalle").
     const who = (whoAll.filter((x) => x.i < lead!.index).at(-1) ?? whoAll[0]!).o
     if (negated) { if (then.leader === who) wrong.push(`says ${who} does not lead ${when}`); continue }
@@ -125,6 +140,7 @@ export const check = (f: Facts, answer: string): Verdict => {
   // Never known, so never claimed.
   const motive = MOTIVE.exec(text)
   if (motive) unsure.push(`possible motive: "${motive[0]}"`)
+  if (answer.search(INTERNAL) >= 0) unsure.push('shows an internal event id')
   if (NO_ANSWER.test(text)) unsure.push('says it does not know')
   if (languageOf(answer) !== f.lang) unsure.push(`not clearly in ${f.lang === 'de' ? 'German' : 'English'}`)
   return wrong.length ? { verdict: 'fail', reasons: wrong } : unsure.length ? { verdict: 'review', reasons: unsure } : { verdict: 'pass', reasons: [] }

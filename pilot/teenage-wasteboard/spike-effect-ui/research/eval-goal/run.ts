@@ -3,15 +3,24 @@
 //   EVAL_MODEL=mistral-large-4 node research/eval-goal/run.ts live baseline
 //   … --unseen     the four held-back cases instead: once, after step 3 ends
 //   … --openings   step 4's four first messages instead
+//   … rejudge <file>   a saved run again with the checker as it is now; no calls, and the file stays as it was
 // Writes results-<provider>-<name>.json and never replaces one. Start the proxy with --max-calls (README.md).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { openRespond } from '../../src/open/rules.ts'
 import { load } from './cases.ts'
-import { type Opening, type Respond, runCase, runOpening, table } from './harness.ts'
+import { type Opening, type Respond, runCase, rejudge, type Result, runOpening, table } from './harness.ts'
 
 const args = process.argv.slice(2)
 const unseen = args.includes('--unseen'), openings = args.includes('--openings')
 const [mode, name = 'baseline'] = args.filter((a) => !a.startsWith('--'))
+if (mode === 'rejudge') {
+  const saved = JSON.parse(readFileSync(name, 'utf8')) as { provider: string; unseen: boolean; results: Result[] }
+  const cases = load(new URL(saved.unseen ? './holdout.json' : './cases.json', import.meta.url))
+  const again = saved.results.map((r) => { const c = cases.find((x) => x.id === r.id); return c ? rejudge(c, r) : r })
+  for (const r of again) console.log(`${r.id} ${r.verdict}${r.reasons.length ? ` · ${r.reasons.join(' · ')}` : ''}`)
+  console.log(`\n${table(saved.provider, again)}`)
+  process.exit()
+}
 if (mode !== 'rule' && mode !== 'live') throw new Error('say which: rule or live')
 const provider = process.env.EVAL_PROVIDER ?? 'mistral', model = process.env.EVAL_MODEL ?? ''
 if (mode === 'live' && !model) throw new Error('EVAL_MODEL is not set')
