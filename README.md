@@ -1,6 +1,6 @@
 # Blackboard
 
-Start with a conversation. When a comparison would help, bring it into view. Move a weight, ask what changed and keep the decision after closing the comparison. [The product vision](VISION.md) describes the full loop. [Genesis](GENESIS.md) explains why a comparison that scrolled out of sight mattered.
+**[VISION.md](VISION.md) says what Blackboard is, now and later. It is the source of truth.** [Genesis](GENESIS.md) explains why a comparison that scrolled out of sight mattered.
 
 **Build here** · [Teenage Wasteboard on Effect UI](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current frontend. The historical directory name is `spike-effect-ui`. Its journal records conversation, proposals, human actions and layout changes per experience in browser storage. Comparison, timeline, evidence, decisions, tasks, summary and activity read that record. A standalone comparison can reopen it.
 
@@ -27,7 +27,7 @@ The [proxy setup](pilot/teenage-wasteboard/spike-effect-ui/README.md#commissioni
 
 | Question | Start here |
 |---|---|
-| What should it look like? | [Surround 16](research/surround-16/README.md) and its [frozen HTML](research/surround-16/16-blackboard-surround.html), then [NIGHT-02 desktop](pilot/teenage-wasteboard/docs-shots/N2/after-preview-1440.png) and [phone](pilot/teenage-wasteboard/docs-shots/N2/after-preview-timeline-390.png). Keep the bright central conversation, graphite field and precise physical controls. The [NIGHT-01](pilot/teenage-wasteboard/reviews/night-01-C0.md) and [NIGHT-02](pilot/teenage-wasteboard/reviews/night-02-C1.md) reviews explain the design progression. |
+| What should it look like? | [The vision](VISION.md#visual-style) decides. [Surround 16](research/surround-16/README.md) and its [frozen HTML](research/surround-16/16-blackboard-surround.html) are the layout and movement reference. The current graphite look is captured in [NIGHT-02 desktop](pilot/teenage-wasteboard/docs-shots/N2/after-preview-1440.png) and [phone](pilot/teenage-wasteboard/docs-shots/N2/after-preview-timeline-390.png). The [NIGHT-01](pilot/teenage-wasteboard/reviews/night-01-C0.md) and [NIGHT-02](pilot/teenage-wasteboard/reviews/night-02-C1.md) reviews explain the design progression. |
 | Where are the rules? | [Engine contract](pilot/teenage-wasteboard/CONTRACT.md), [Effect UI findings](pilot/teenage-wasteboard/spike-effect-ui/FINDINGS.md), [functional modules](docs/software-as-an-activity/README.md) and [five ways to share scoring](pilot/teenage-wasteboard/spike-effect-ui/research/eval-weighting/RESULTS.md). |
 | Which ideas are proposals? | [Contextual workspaces](pilot/teenage-wasteboard/CONTEXTUAL-WORKSPACES.md) covers daily, project, HERMES and PRINCE2 work. [Panel canvas](pilot/panel-canvas/MISSION.md) is an alternative design brief. Neither grants access or implements collaboration. |
 | What was tested? | [Consolidation 02](docs/consolidation/02/REPORT.md), [verification](docs/consolidation/02/VERIFICATION.md), [01C findings](pilot/teenage-wasteboard/spike-effect-ui/research/01c/FINDINGS-01C.md) and [01D findings](pilot/teenage-wasteboard/spike-effect-ui/research/01d/FINDINGS-01D.md). |

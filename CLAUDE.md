@@ -1,10 +1,8 @@
 # Claude Code · Blackboard
 
-Read the product vision and repository instructions before planning.
+[VISION.md](VISION.md) is the source of truth for the product. Read it and the repository instructions before planning, and answer the drift check in [AGENTS.md](AGENTS.md) in every product PR.
 
 @VISION.md
 @AGENTS.md
 
-For Wasteboard, demonstrate both directions. Chat changes which instruments are useful. Manipulating an instrument changes what the assistant understands on the next turn. Keep the conversation in the centre and preserve accepted work when tools disappear.
-
-See [DYNAMIC-WORKSPACE.md](DYNAMIC-WORKSPACE.md) for the current build and review brief. Its execution steps apply when assigned that mission.
+Use the [README](README.md) to run the current application. [DYNAMIC-WORKSPACE.md](DYNAMIC-WORKSPACE.md) is a historical brief.

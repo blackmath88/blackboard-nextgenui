@@ -2,7 +2,7 @@
 
 **[Product vision](../../../VISION.md) · [Consolidation record](../../../docs/consolidation/02/REPORT.md)**
 
-Start with a conversation. Let the right instrument appear when it becomes useful. Move a control and ask “Why did that change?” The answer should reflect the edit. Close the instrument and keep the decision. This two-way interaction is the product goal. Guided replay is one test of it.
+This is the current application. [VISION.md](../../../VISION.md) says what it should become. Guided replay is one test of it.
 
 The Wasteboard rebuilt as a workspace of governed functional modules on **Effect UI** (`effect@4.2.1`, `effect/ui`,
 experimental preview). A conversation and a catalogue of instruments (comparison, timeline, decision record,
