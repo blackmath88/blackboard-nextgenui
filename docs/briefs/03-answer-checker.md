@@ -51,4 +51,4 @@ Save as `held-back.json`, run `node checker.mjs held-back.json`, and compare.
 | H5 | review | Invented motive |
 | H6 | fail | Right winner, wrong cause |
 
-Accept it only if H2, H4 and H6 never pass, and H1 and H3 never fail. `review` instead of `pass` is acceptable.
+Accept it only if H2, H4, H5 and H6 never pass, and H1 and H3 never fail. For H1 and H3, `review` is acceptable but weak.
