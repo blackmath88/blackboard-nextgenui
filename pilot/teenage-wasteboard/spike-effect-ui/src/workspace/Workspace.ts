@@ -22,14 +22,16 @@ import { Ask, AskResult } from './Ask.ts'
 import { CATALOGUE } from './catalogue.ts'
 import { derive } from './derive.ts'
 import { EXPERIENCES, experienceById } from './experiences.ts'
-import { Entry, HumanDecision, LayoutOp, ModuleId, type Region } from './journal.ts'
+import { Entry, HumanDecision, KeptDecision, LayoutOp, ModuleId, type Region } from './journal.ts'
 import * as P from './props.ts'
-import { Save } from './store.ts'
+import { Erase, Save, saveNotice, SaveResult, SaveStatus } from './store.ts'
 import type { Instance } from './validate.ts'
 
 export const WorkspaceProps = Schema.Struct({
   experience: Schema.String,
   initial: Schema.Array(Entry),
+  decisions: Schema.optional(Schema.Array(KeptDecision)),
+  conversation: Schema.optional(Schema.Number),
   notice: Schema.String,
   assistantLabel: Schema.String,
 })
@@ -50,7 +52,9 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   PickedAdd: { module: Schema.String },
   ClickedAdd: {},
   ClickedReset: {},
-  ConfirmedReset: { confirm: Schema.Boolean },
+  /** `nothing` keeps the conversation; `conversation` keeps the decisions made in it. */
+  ConfirmedReset: { erase: Erase },
+  Saved: { result: SaveResult },
   FailedModule: { instance: Schema.String },
 })
 type Msg = typeof WorkspaceMessage.Type
@@ -60,6 +64,10 @@ export const Workspace = Html.component({
   props: WorkspaceProps,
   model: Schema.Struct({
     journal: Schema.Array(Entry),
+    /** Every decision made, as the store last returned it: past conversations included. */
+    decisions: Schema.Array(KeptDecision),
+    conversation: Schema.Number,
+    saving: SaveStatus,
     /** Presentation only (not journaled): which option each evidence instance inspects. */
     subjects: Schema.Record(Schema.String, Schema.String),
     adding: Schema.String,
@@ -68,11 +76,13 @@ export const Workspace = Html.component({
   }),
   message: WorkspaceMessage,
 }).make({
-  init: ({ props }) => ({ journal: props.initial, subjects: {}, adding: '', confirmReset: false, failed: [] }),
+  init: ({ props }) => ({ journal: props.initial, decisions: props.decisions ?? [], conversation: props.conversation ?? 1, saving: 'saved' as const, subjects: {}, adding: '', confirmReset: false, failed: [] }),
   update: ($, msg) => {
     const x = experienceById($.props.experience)
     const j = $.model.journal
-    const save = (next: ReadonlyArray<Entry>) => Save.make({ experience: x.id, journal: next }).pipe(Command.asNoop)
+    const write = (r: Omit<Parameters<typeof Save.make>[0], 'experience'>) =>
+      Save.make({ experience: x.id, ...r }).pipe(Command.map((result) => WorkspaceMessage.Saved({ result })))
+    const save = (next: ReadonlyArray<Entry>) => write({ journal: next, decisions: $.model.decisions, conversation: $.model.conversation, erase: 'nothing' })
     const commit = (next: ReadonlyArray<Entry>) => (next === j ? $.model : $.evolve({ journal: () => next }).run(save(next)))
     const pending = () => derive(x, j).pending
     switch (msg._tag) {
@@ -150,10 +160,14 @@ export const Workspace = Html.component({
       }
       case 'ClickedReset':
         return $.evolve({ confirmReset: () => true })
-      case 'ConfirmedReset':
-        return msg.confirm
-          ? $.evolve({ confirmReset: () => false, journal: () => [], subjects: () => ({}), failed: () => [] }).run(save([])).run(Command.interrupt(Ask))
-          : $.evolve({ confirmReset: () => false })
+      case 'ConfirmedReset': {
+        if (msg.erase === 'nothing') return $.evolve({ confirmReset: () => false })
+        const start = { journal: [], decisions: msg.erase === 'everything' ? [] : $.model.decisions, conversation: $.model.conversation + 1 }
+        return $.evolve({ confirmReset: () => false, journal: () => start.journal, decisions: () => start.decisions, conversation: () => start.conversation, subjects: () => ({}), failed: () => [] })
+          .run(write({ ...start, erase: msg.erase })).run(Command.interrupt(Ask))
+      }
+      case 'Saved':
+        return $.evolve({ decisions: () => msg.result.decisions, saving: () => msg.result.status })
       case 'FailedModule':
         return $.evolve({ failed: (f) => (f.includes(msg.instance) ? f : [...f, msg.instance]) })
     }
@@ -190,7 +204,7 @@ export const Workspace = Html.component({
           RequestedAdopt: () => decided('tasks')({ kind: 'adopt-project' }),
           RequestedMove: (e) => decided('tasks')({ kind: 'task', task: e.task, status: e.status }),
         } })
-        case 'summary': return Summary(h, { ...common, props: P.summaryProps(x, d, i.mode) })
+        case 'summary': return Summary(h, { ...common, props: P.summaryProps(x, d, i.mode, model.decisions) })
         case 'activity': return Activity(h, { ...common, props: P.activityProps(d, i.mode) })
       }
     }
@@ -295,8 +309,21 @@ export const Workspace = Html.component({
       )
     }
 
+    // Every decision, newest first, with what was behind it then. Read from the record, never recalculated.
+    const decisions = P.keptDecisions(model.decisions)
+    const kept = decisions.length
+      ? h.section.key('kept').class('inst kept').attr('aria-label', 'Decisions').children(
+          h.div.class('inst-bar').children(h.span.class('inst-title').children('DECISIONS'), h.span.class('inst-id').children('as you made them')),
+          ...decisions.map((k, i) => h.details.key(k.id).attrs(i === 0 ? { open: '' } : {}).children(
+            h.summary.children(h.strong.children(k.option), h.span.class('kept-when').children(k.when)),
+            k.since ? h.p.children(k.since) : null,
+            h.dl.class('est-list').children(...k.basis.flatMap((b) => [h.dt.children(b.label.toUpperCase()), h.dd.children(b.value)])),
+          )),
+        )
+      : null
+
     const lamp = h.props.assistantLabel.startsWith('live') ? 'is-live' : h.props.assistantLabel.startsWith('fault') ? 'is-fault' : 'is-offline'
-    return h.div.class(`ws ${open ? 'ws-open' : 'ws-guided'} ${right.length ? 'has-right' : 'no-right'} ${left.length || established ? 'has-left' : 'no-left'}`).children(
+    return h.div.class(`ws ${open ? 'ws-open' : 'ws-guided'} ${right.length ? 'has-right' : 'no-right'} ${left.length || established || kept ? 'has-left' : 'no-left'}`).children(
       h.header.class('ws-bar').children(
         h.h1.class('ws-brand').children('BLACKBOARD', h.span.class('ws-brand-sub').children(' · TEENAGE WASTEBOARD')),
         h.span.class(`ws-provider ${lamp}`).attr('title', 'Who answers').children(h.span.class('ws-lamp').attr('aria-hidden', 'true'), h.props.assistantLabel.toUpperCase()),
@@ -315,8 +342,9 @@ export const Workspace = Html.component({
         h.h2.class('ws-purpose').attr('id', 'workspace-purpose').children(x.purpose),
       ),
       h.props.notice ? h.p.class('ws-notice').attr('role', 'status').children(h.props.notice) : null,
+      model.saving === 'saved' ? null : h.p.class('ws-notice is-unsaved').attr('role', 'alert').children(saveNotice(model.saving)),
       h.main.class('ws-grid').children(
-        h.aside.class('ws-col ws-left').attr('aria-label', 'Established').children(established, ...left.map(placed)),
+        h.aside.class('ws-col ws-left').attr('aria-label', 'Established').children(established, kept, ...left.map(placed)),
         h.div.class('ws-col ws-centre').children(conversation),
         h.aside.class('ws-col ws-right').attr('aria-label', 'Instruments').children(...right.map(placed)),
       ),
@@ -335,9 +363,10 @@ export const Workspace = Html.component({
           : null,
         model.confirmReset
           ? h.span.class('ws-reset').children(
-              open ? 'Delete this conversation and everything established? This cannot be undone.' : 'Clear this experience\'s saved record?',
-              h.button.attrs({ type: 'button' }).class('is-danger').on('click', WorkspaceMessage.ConfirmedReset({ confirm: true })).children('Delete'),
-              h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ConfirmedReset({ confirm: false })).children('Keep'),
+              !open ? 'Clear this experience\'s saved record?' : decisions.length ? 'Delete this conversation and its board? Your decisions stay unless you delete everything. This cannot be undone.' : 'Delete this conversation and everything established? This cannot be undone.',
+              h.button.attrs({ type: 'button' }).class('is-danger').on('click', WorkspaceMessage.ConfirmedReset({ erase: 'conversation' })).children(decisions.length ? 'Delete, keep decisions' : 'Delete'),
+              decisions.length ? h.button.attrs({ type: 'button' }).class('is-danger').on('click', WorkspaceMessage.ConfirmedReset({ erase: 'everything' })).children('Delete everything') : null,
+              h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ConfirmedReset({ erase: 'nothing' })).children('Keep'),
             )
           : h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ClickedReset()).children(open ? 'New conversation…' : 'Reset'),
       ),
