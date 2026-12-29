@@ -83,6 +83,7 @@ Test with free text, changed subjects, different manual edits, a rejected sugges
 
 ## Visual style
 
+- **Now:** [How Blackboard looks](direction/DIRECTION.md) shows the current look in pictures: the page from Prototype 16, the instruments from Mission 06.
 - **Now:** [Prototype 16](research/surround-16/16-blackboard-surround.html) is the reference for layout and movement in every style. Never edit that file. The current app keeps its graphite look until “Why did that move?” works with a real model and the owner moves Neutral to Now.
 - **Later:** Neutral is the intended everyday style: generous whitespace, precise typography, muted blue, fine separators, content dominant. Teenage Engineering and Glass / Plum come after it.
 - **Now, for any style:** all styles share the same state, behaviour, accessibility and positions. Changing style never resets the work.

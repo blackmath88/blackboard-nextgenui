@@ -4,5 +4,6 @@
 
 @VISION.md
 @AGENTS.md
+@direction/DIRECTION.md
 
 Use the [README](README.md) to run the current application. [DYNAMIC-WORKSPACE.md](DYNAMIC-WORKSPACE.md) is a historical brief.
