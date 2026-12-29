@@ -6,6 +6,7 @@
 //   {
 //     id: string,                                   // routing key (?provider=<id>); never read by the engine
 //     capabilities: ReadonlyArray<'structured' | 'tools' | 'plain'>,
+//     limits?: { timeoutMs?: number, maxTokens?: number },   // instead of the proxy's defaults, for this model
 //     call: ({ system, user, schema, capability, signal, repair }) => Promise<Attempt>,
 //   }
 // Attempt = { text: string, usage: { input: number, output: number } }       // text = the model's JSON output
@@ -19,7 +20,7 @@ export const CAPABILITIES = /** @type {const} */ (['structured', 'tools', 'plain
 
 /** Failure kinds. `schema-rejected` = the provider refused the schema itself (the proxy then downgrades). */
 export const ERROR_KINDS = /** @type {const} */ ([
-  'schema-rejected', 'malformed', 'http', 'network', 'timeout', 'budget', 'cancelled', 'config',
+  'schema-rejected', 'malformed', 'cut-off', 'http', 'network', 'timeout', 'budget', 'cancelled', 'config',
 ])
 
 export class AdapterError extends Error {
@@ -112,6 +113,7 @@ export const redact = (line) =>
 export const PUBLIC_MESSAGE = {
   'schema-rejected': 'the provider refused every reply format',
   malformed: 'the provider output was not one JSON object',
+  'cut-off': 'the answer was cut off before it was complete',
   http: 'the provider answered with an error',
   network: 'the provider could not be reached',
   timeout: 'the provider did not answer in time',

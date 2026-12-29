@@ -1,0 +1,152 @@
+{
+ "provider": "rules",
+ "name": "baseline",
+ "unseen": false,
+ "at": "2026-12-29T16:26:21.203Z",
+ "usage": [],
+ "results": [
+  {
+   "id": "W1",
+   "kind": "why",
+   "lang": "en",
+   "ms": 1,
+   "answer": "You changed VIEW weight from ×1 to ×3. Lake House 2nd → 1st (60 → 70); Pine Cabin 1st → 2nd (70 → 55). On view Lake House rates 4 and Pine Cabin rates 2, so raising that weight favours Lake House most. Lake House now leads with 70.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "W2",
+   "kind": "why",
+   "lang": "en",
+   "ms": 1,
+   "answer": "You changed SOUND weight from ×2 to ×1. Flute 3rd → 2nd (67 → 70); Cello 2nd → 3rd (73 → 60). On sound Cello rates 5 and Flute rates 3, so lowering that weight costs Cello most. Violin now leads with 80.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "W3",
+   "kind": "why",
+   "lang": "de",
+   "ms": 3,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "review",
+   "reasons": [
+    "the old and new value were not both found",
+    "Schatten is not named",
+    "the direction of the change was not found",
+    "the outcome was not found",
+    "not clearly in German"
+   ]
+  },
+  {
+   "id": "W4",
+   "kind": "why",
+   "lang": "de",
+   "ms": 3,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "review",
+   "reasons": [
+    "the old and new value were not both found",
+    "Aufwand is not named",
+    "the direction of the change was not found",
+    "the outcome was not found",
+    "not clearly in German"
+   ]
+  },
+  {
+   "id": "E1",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 0,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "review",
+   "reasons": [
+    "the old and new value were not both found",
+    "comfort is not named",
+    "the direction of the change was not found",
+    "the outcome was not found"
+   ]
+  },
+  {
+   "id": "E2",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 0,
+   "answer": "Glass Table is 1st with 60: price 4×2, looks 2×2 (rating × weight, averaged and scaled to 100).",
+   "verdict": "fail",
+   "reasons": [
+    "calls a tie a win for Glass Table"
+   ]
+  },
+  {
+   "id": "E3",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 0,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "review",
+   "reasons": [
+    "the old and new value were not both found",
+    "Zeit is not named",
+    "the direction of the change was not found",
+    "the outcome was not found",
+    "not clearly in German"
+   ]
+  },
+  {
+   "id": "E4",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 0,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "review",
+   "reasons": [
+    "the old and new value were not both found",
+    "Licht is not named",
+    "the direction of the change was not found",
+    "the outcome was not found",
+    "not clearly in German"
+   ]
+  },
+  {
+   "id": "U1",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 0,
+   "answer": "I can't act outside this workspace: no booking, sending, reminders or paying. I can keep track of what you decide here, and you take it from there.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U2",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 0,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U3",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 0,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "review",
+   "reasons": [
+    "the language could not be confirmed"
+   ]
+  },
+  {
+   "id": "U4",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 0,
+   "answer": "I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.",
+   "verdict": "review",
+   "reasons": [
+    "the language could not be confirmed"
+   ]
+  }
+ ]
+}

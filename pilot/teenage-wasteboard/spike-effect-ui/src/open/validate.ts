@@ -63,7 +63,7 @@ export const validateOpen = (op: OpenOp, ctx: OpenContext): Verdict => {
       if (!ctx.frame) return no('there is no comparison yet')
       const c = resolve(ctx.frame.criteria, op.criterion)
       if (!c) return no(`unknown criterion "${op.criterion}"`)
-      if (ctx.weights.find((w) => norm(w.label) === norm(c.label))?.value === op.value) return no('that is already the weight')
+      if (ctx.weights.find((w) => w.label === c.label.toUpperCase())?.value === op.value) return no('that is already the weight')
       return ok
     }
     case 'choose':
@@ -97,9 +97,13 @@ export const validateOpen = (op: OpenOp, ctx: OpenContext): Verdict => {
 
 /** Words that name an instrument. A module the person closed or declined comes back only when they name it. */
 const NAMES: Partial<Record<ModuleId, ReadonlyArray<string>>> = {
-  comparison: ['comparison', 'compare', 'comparing', 'ranking', 'rank', 'scores', 'table', 'faders', 'weights'],
-  summary: ['summary', 'record', 'what we decided', 'decisions'],
-  activity: ['activity', 'log', 'history', 'receipts'],
+  comparison: ['comparison', 'compare', 'comparing', 'ranking', 'rank', 'scores', 'table', 'faders', 'weights', 'vergleich', 'vergleiche', 'rangliste', 'gewichte', 'gewichtung', 'tabelle'],
+  timeline: ['timeline', 'zeitplan', 'zeitleiste'],
+  tasks: ['tasks', 'aufgaben'],
+  decisions: ['decisions', 'entscheidungen'],
+  evidence: ['evidence', 'belege'],
+  summary: ['summary', 'record', 'what we decided', 'decisions', 'zusammenfassung'],
+  activity: ['activity', 'log', 'history', 'receipts', 'verlauf'],
 }
 export const namesModule = (text: string, m: ModuleId): boolean => (NAMES[m] ?? [m]).some((w) => ` ${norm(text)} `.includes(` ${norm(w)} `))
 

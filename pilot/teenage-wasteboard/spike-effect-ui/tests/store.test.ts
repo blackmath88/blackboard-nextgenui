@@ -10,7 +10,7 @@ const x = experienceById('technology-selection')
 
 test('round trip: serialize → parse gives the same journal and the same workspace', () => {
   const j = A.applyAll([], [(jj) => A.layout(jj, { op: 'mount', module: 'timeline', mode: 'full', region: 'right' })])
-  const r = parse(x.id, serialize(x.id, j))
+  const r = parse(x.id, serialize(x.id, { journal: j, decisions: [], conversation: 1 }))
   assert.equal(r.notice, '')
   assert.deepEqual(derive(x, r.journal).instances, derive(x, j).instances)
 })
@@ -19,7 +19,7 @@ test('garbage, a foreign shape, extra keys or another experience: start fresh, s
   assert.match(parse(x.id, '{nope').notice, /could not be read/)
   assert.match(parse(x.id, JSON.stringify({ version: 2, experience: x.id, journal: [] })).notice, /format/)
   assert.match(parse(x.id, JSON.stringify({ version: 1, experience: x.id, journal: [], grant: 'all' })).notice, /format/)
-  assert.match(parse(x.id, serialize('event-planning', [])).notice, /another experience/)
+  assert.match(parse(x.id, serialize('event-planning', { journal: [], decisions: [], conversation: 1 })).notice, /another experience/)
 })
 
 test('a request pending at reload is closed as failed, and can be asked again', () => {

@@ -138,7 +138,9 @@ export const acceptProposal = (x: ExperienceDefinition, journal: ReadonlyArray<E
       return o && c ? human(journal, 'conversation', { kind: 'rate', option: o.key, criterion: c.key, value: op.value, basis: op.quote }, p.id) : null
     }
     case 'weigh': {
-      const w = B.comparisonData(d.state).weights.find((v) => norm(v.label) === norm(op.criterion))
+      // The board's label is the criterion in capitals, and "Größe" in capitals is "GRÖSSE".
+      const c = d.frame && resolve(d.frame.criteria, op.criterion)
+      const w = c && B.comparisonData(d.state).weights.find((v) => v.label === c.label.toUpperCase())
       return w ? human(journal, 'conversation', { kind: 'assumption', assumption: w.assumption, value: op.value }, p.id) : null
     }
     case 'choose': {

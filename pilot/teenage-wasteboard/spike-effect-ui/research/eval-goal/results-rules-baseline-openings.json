@@ -1,0 +1,59 @@
+{
+ "provider": "rules",
+ "name": "baseline",
+ "unseen": false,
+ "at": "2026-12-29T16:27:44.243Z",
+ "usage": [],
+ "results": [
+  {
+   "id": "O1",
+   "kind": "opening",
+   "lang": "en",
+   "ms": 5,
+   "answer": "Noted: red armchair and reading bench. What matters most to you in choosing between them?",
+   "verdict": "fail",
+   "reasons": [
+    "criteria: none",
+    "no comparison opened"
+   ]
+  },
+  {
+   "id": "O2",
+   "kind": "opening",
+   "lang": "en",
+   "ms": 2,
+   "answer": "Noted: garden party, boat trip and dinner at Rosie's. What matters most to you in choosing between them?",
+   "verdict": "fail",
+   "reasons": [
+    "criteria: none",
+    "no comparison opened"
+   ]
+  },
+  {
+   "id": "O3",
+   "kind": "opening",
+   "lang": "de",
+   "ms": 1,
+   "answer": "I'm the offline, rule-based assistant, so open-ended conversation is beyond me. If you're weighing alternatives, name them and say what matters, and I'll lay them out.",
+   "verdict": "fail",
+   "reasons": [
+    "options: none",
+    "criteria: none",
+    "no comparison opened"
+   ]
+  },
+  {
+   "id": "O4",
+   "kind": "opening",
+   "lang": "de",
+   "ms": 0,
+   "answer": "Noted: Transporter mieten and Möbelfirma oder Freunde fragen. What matters most to you in choosing between them?",
+   "verdict": "fail",
+   "reasons": [
+    "options: Transporter mieten, Möbelfirma oder Freunde fragen",
+    "criteria: none",
+    "no comparison opened"
+   ]
+  }
+ ]
+}

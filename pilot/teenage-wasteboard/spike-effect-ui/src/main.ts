@@ -24,12 +24,12 @@ const q = new URLSearchParams(location.search)
 const el = document.getElementById('app')!
 const x = experienceById(q.get('experience') ?? (q.get('app') || q.get('scale') ? null : 'open'))
 const scale = q.get('scale')
-const store = scale ? memoryLayer() : storageLayer(localStorage)
+const store = scale ? memoryLayer() : storageLayer(() => localStorage)
 // The scale seed is a technology-selection record: its atom ids mean nothing (or something else) on another board.
 const loaded = scale
   ? x.id === 'technology-selection'
-    ? { journal: scaleJournal(Number(scale)), notice: `Scale ${scale.padStart(2, '0')} · in-memory copy, not saved.` }
-    : { journal: [], notice: 'In-memory session, not saved.' }
+    ? { journal: scaleJournal(Number(scale)), decisions: [], conversation: 1, notice: `Scale ${scale.padStart(2, '0')} · in-memory copy, not saved.` }
+    : { journal: [], decisions: [], conversation: 1, notice: 'In-memory session, not saved.' }
   : Effect.runSync(Effect.map(Effect.service(Store), (s) => s.load(x.id)).pipe(Effect.provide(store)))
 const save = Save.layer.pipe(Layer.provide(store))
 
@@ -38,12 +38,12 @@ const launch = (layer: Layer.Layer<never, unknown, never>) => layer.pipe(Layer.l
 if (q.get('view') === 'matrix') launch(BrowserHost.mount(Matrix, {}, el))
 else if (q.get('view') === 'scales') launch(BrowserHost.mount(Scales, {}, el))
 else if (q.get('app') === 'comparison')
-  launch(BrowserHost.mount(ComparisonApp.pipe(Component.provide(save)), { experience: x.id, initial: loaded.journal, persist: !scale }, el))
+  launch(BrowserHost.mount(ComparisonApp.pipe(Component.provide(save)), { experience: x.id, initial: loaded.journal, decisions: loaded.decisions, conversation: loaded.conversation, notice: loaded.notice, persist: !scale }, el))
 else {
   const assistant = choose(location.search)
   const services = Layer.mergeAll(Ask.layer.pipe(Layer.provide(assistant.layer)), save)
   launch(BrowserHost.mount(Workspace.pipe(Component.provide(services)), {
-    experience: x.id, initial: recover(x, loaded.journal), notice: loaded.notice,
+    experience: x.id, initial: recover(x, loaded.journal), decisions: loaded.decisions, conversation: loaded.conversation, notice: loaded.notice,
     // The offline provider of an open session is a set of rules, and the label says so. It is never called AI.
     assistantLabel: x.kind === 'open' && assistant.label === 'replay' ? 'offline · rule-based' : assistant.label,
   }, el))

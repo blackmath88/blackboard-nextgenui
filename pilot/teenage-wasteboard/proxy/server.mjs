@@ -5,7 +5,8 @@
 //   GET /health → { ok, adapters: { <id>: { ready } } }   (presence only, never a value)
 // Listens on 127.0.0.1 only. CORS for http://127.0.0.1:4341 only; any other Origin gets no CORS headers and is refused.
 // The proxy never decodes or checks the reply against the contract: the host does (src/turn/check.ts).
-// Run: node proxy/server.mjs [--port 4350]
+// Run: node proxy/server.mjs [--port 4350] [--max-calls 10]
+//   --max-calls counts every upstream call ever recorded in the budget file, retries included; it can only lower the cap.
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -44,7 +45,7 @@ export const OPEN_PROMPT = readFileSync(here('./open-prompt.md'), 'utf8')
 export const OPEN_SCHEMA = JSON.parse(readFileSync(here('./open.schema.json'), 'utf8'))
 const openHint = (raw) => (raw && typeof raw === 'object' && typeof raw.say === 'string' && Array.isArray(raw.ops) ? null : 'expected {"say": string, "ops": [...], "basis": {"layout": number}}')
 
-const STATUS = { config: 400, budget: 429, timeout: 504, malformed: 502, http: 502, network: 502, 'schema-rejected': 502, cancelled: 499 }
+const STATUS = { config: 400, budget: 429, timeout: 504, malformed: 502, 'cut-off': 502, http: 502, network: 502, 'schema-rejected': 502, cancelled: 499 }
 
 /**
  * @param {{
@@ -55,11 +56,11 @@ const STATUS = { config: 400, budget: 429, timeout: 504, malformed: 502, http: 5
  */
 export const createProxy = (o = {}) => {
   const env = o.env ?? process.env
-  const timeoutMs = o.timeoutMs ?? TIMEOUT_MS
   const maxBody = o.maxBodyBytes ?? MAX_BODY_BYTES
   const adapters = o.adapters ?? ADAPTERS
   const adapterOptions = o.adapterOptions ?? {}
-  const maxTokens = o.maxTokens ?? MAX_TOKENS
+  // An explicit option wins, then what the adapter asks for this model, then the default.
+  const limitsOf = (adapter) => ({ timeoutMs: o.timeoutMs ?? adapter.limits?.timeoutMs ?? TIMEOUT_MS, maxTokens: o.maxTokens ?? adapter.limits?.maxTokens ?? MAX_TOKENS })
   const secrets = () => configuredSecrets(env) // read at call time; never logged
   const budget = createBudget({ path: o.budgetPath ?? DEFAULT_BUDGET_PATH, caps: o.caps ?? CAPS })
   const sink = o.log ?? ((line) => process.stderr.write(line + '\n'))
@@ -90,20 +91,21 @@ export const createProxy = (o = {}) => {
 
   const adapterFor = (id, model) => {
     if (!Object.hasOwn(adapters, id)) return null
-    return adapters[id]({ model, env, maxTokens, ...(adapterOptions[id] ?? {}) })
+    return adapters[id]({ model, env, maxTokens: o.maxTokens ?? MAX_TOKENS, ...(adapterOptions[id] ?? {}) })
   }
 
   // Token reservation for one upstream call, an UPPER bound: every UTF-8 byte sent counts as one token (a token is
   // never shorter than one byte), plus 512 for message framing, plus the request's max_tokens. Reconciled after.
   const bytes = (x) => Buffer.byteLength(typeof x === 'string' ? x : JSON.stringify(x ?? ''), 'utf8')
-  const estimate = (args) =>
+  const estimate = (args, maxTokens) =>
     Math.ceil((bytes(args.system) + bytes(args.user) + bytes(args.schema) + bytes(args.repair?.previous ?? '') + bytes(args.repair?.error ?? '') + 512)) + maxTokens
 
   const withBudget = (adapter, seen) => ({
     ...adapter,
-    call: async (args) => {
+    call: async (a) => {
+      const args = { ...a, maxTokens: limitsOf(adapter).maxTokens }
       if (args.signal?.aborted) throw new AdapterError(args.signal.reason?.kind === 'timeout' ? 'timeout' : 'cancelled', 'aborted before the call')
-      const r = await budget.reserve(estimate(args))
+      const r = await budget.reserve(estimate(args, args.maxTokens))
       if (!r.ok) throw new AdapterError('budget', r.reason)
       // Errors keep the whole reservation (conservative: a failed call may still have been billed).
       const out = await adapter.call(args)
@@ -174,7 +176,7 @@ export const createProxy = (o = {}) => {
     }
 
     const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort({ kind: 'timeout' }), timeoutMs)
+    const timer = setTimeout(() => ctrl.abort({ kind: 'timeout' }), limitsOf(adapter).timeoutMs)
     const onClose = () => { if (!res.writableFinished) ctrl.abort({ kind: 'cancelled' }) }
     res.on('close', onClose)
     const started = performance.now()
@@ -198,7 +200,7 @@ export const createProxy = (o = {}) => {
       const kind = e instanceof AdapterError ? e.kind : 'network'
       const detail = e instanceof AdapterError ? e.message : 'internal proxy error'
       const calls = e instanceof AdapterError ? e.attempts ?? 0 : 0
-      log(`[proxy] error provider=${provider} model=${model} kind=${kind} attempts=${calls} latencyMs=${latencyMs} detail=${detail}`)
+      log(`[proxy] error provider=${provider} model=${model} kind=${kind} attempts=${calls} in=${e?.usage?.input || 'n/a'} out=${e?.usage?.output || 'n/a'} latencyMs=${latencyMs} detail=${detail}`)
       // Only a fixed text per kind leaves the proxy; the diagnostic stays in the redacted log line above.
       fail(res, cors, kind, PUBLIC_MESSAGE[kind] ?? 'the provider failed')
     } finally {
@@ -225,9 +227,15 @@ export const createProxy = (o = {}) => {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const i = process.argv.indexOf('--port')
   const port = i > 0 ? Number(process.argv[i + 1]) : DEFAULT_PORT
-  const proxy = createProxy({ port })
+  const m = process.argv.indexOf('--max-calls')
+  const calls = m > 0 ? Number(process.argv[m + 1]) : CAPS.calls
+  if (!Number.isSafeInteger(calls) || calls < 0 || calls > CAPS.calls) {
+    process.stderr.write(`[proxy] --max-calls must be a whole number from 0 to ${CAPS.calls}\n`)
+    process.exit(2)
+  }
+  const proxy = createProxy({ port, caps: { ...CAPS, calls } })
   proxy.listen().then((p) => {
     const ready = Object.keys(ADAPTERS).map((id) => `${id}:${ADAPTERS[id]({ model: 'x', env: process.env }).ready() === null ? 'ready' : 'not-configured'}`)
-    process.stderr.write(`[proxy] listening on http://${HOST}:${p} · budget ${DEFAULT_BUDGET_PATH} · ${ready.join(' ')}\n`)
+    process.stderr.write(`[proxy] listening on http://${HOST}:${p} · budget ${DEFAULT_BUDGET_PATH} · at most ${calls} calls, ${proxy.budget.read().calls} used · ${ready.join(' ')}\n`)
   })
 }

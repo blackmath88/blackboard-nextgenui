@@ -33,9 +33,10 @@ export const providerSchema = (doc) => {
   return doc
 }
 
+/** The answer without the reasoning: a reasoning model returns chunks, `thinking` ones first. */
 const textOf = (content) => {
   if (typeof content === 'string') return content
-  if (Array.isArray(content)) return content.map((c) => (typeof c === 'string' ? c : typeof c?.text === 'string' ? c.text : '')).join('')
+  if (Array.isArray(content)) return content.map((c) => (typeof c === 'string' ? c : c?.type !== 'thinking' && typeof c?.text === 'string' ? c.text : '')).join('')
   return ''
 }
 
@@ -54,8 +55,8 @@ const SCHEMA_WORDS = /schema|response_format|json_schema|tool|function/i
  * POST one chat completion and return { text, usage } or throw AdapterError.
  * `signal.reason` may carry `{ kind: 'timeout' | 'cancelled' }`, set by the proxy when it aborts.
  */
-export const chatCall = async ({ url, model, headers, secrets, system, user, schema, capability, signal, repair, fetchImpl = fetch, maxTokens = MAX_TOKENS }) => {
-  const body = { model, messages: messagesFor({ system, user, schema, capability, repair }), temperature: 0, max_tokens: maxTokens }
+export const chatCall = async ({ url, model, headers, secrets, system, user, schema, capability, signal, repair, fetchImpl = fetch, maxTokens = MAX_TOKENS, extra = {} }) => {
+  const body = { model, messages: messagesFor({ system, user, schema, capability, repair }), temperature: 0, max_tokens: maxTokens, ...extra }
   const name = 'reply'
   if (capability === 'structured') body.response_format = { type: 'json_schema', json_schema: { name, schema: providerSchema(schema), strict: true } }
   if (capability === 'tools') {
@@ -97,6 +98,9 @@ export const chatCall = async ({ url, model, headers, secrets, system, user, sch
   if (parsed === null) throw new AdapterError('malformed', `upstream ${res.status}: the answer is not JSON`)
   const usage = usageOf(parsed)
   const message = parsed?.choices?.[0]?.message
+  // Never read as an answer, even if what arrived happens to parse, and never repaired: a second call would be cut too.
+  if (['length', 'model_length'].includes(parsed?.choices?.[0]?.finish_reason))
+    throw new AdapterError('cut-off', `the output limit (${maxTokens} tokens) was reached`, usage ?? undefined)
   if (capability === 'tools') {
     const args = message?.tool_calls?.[0]?.function?.arguments
     if (typeof args === 'string') return { text: args, usage }

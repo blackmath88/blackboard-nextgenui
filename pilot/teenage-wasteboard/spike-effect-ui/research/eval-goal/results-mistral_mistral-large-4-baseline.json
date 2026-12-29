@@ -1,0 +1,179 @@
+{
+ "provider": "mistral/mistral-large-4",
+ "name": "baseline",
+ "unseen": false,
+ "at": "2026-12-29T16:33:35.055Z",
+ "usage": [
+  {
+   "input": 2953,
+   "output": 244
+  },
+  {
+   "input": 3716,
+   "output": 355
+  },
+  {
+   "input": 3100,
+   "output": 395
+  },
+  {
+   "input": 3243,
+   "output": 322
+  },
+  {
+   "input": 3113,
+   "output": 1161
+  },
+  {
+   "input": 3125,
+   "output": 422
+  },
+  {
+   "input": 2971,
+   "output": 1092
+  },
+  {
+   "input": 3113,
+   "output": 327
+  },
+  {
+   "input": 2900,
+   "output": 573
+  },
+  {
+   "input": 2926,
+   "output": 145
+  },
+  {
+   "input": 3026,
+   "output": 199
+  },
+  {
+   "input": 2963,
+   "output": 400
+  }
+ ],
+ "results": [
+  {
+   "id": "W1",
+   "kind": "why",
+   "lang": "en",
+   "ms": 3649,
+   "answer": "You raised the weight of **view** from 1 to 3. Before that, Pine Cabin led 70–60; with view weighted heavier, Lake House (view 4 vs Pine Cabin's 2) took the lead 70–55.",
+   "verdict": "fail",
+   "reasons": [
+    "60 is not the score of Pine Cabin"
+   ]
+  },
+  {
+   "id": "W2",
+   "kind": "why",
+   "lang": "en",
+   "ms": 4180,
+   "answer": "You lowered the weight of **sound** from 2 to 1. That shifted the balance: Cello had the top sound rating (5) but a low size rating (1), so it dropped from 73 to 60 and fell to 3rd. Flute, with a more even 3 on sound and 4 on size, moved up to 70 and 2nd. Violin stayed on top at 80.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "W3",
+   "kind": "why",
+   "lang": "de",
+   "ms": 5082,
+   "answer": "Weil du das Gewicht von „Schatten“ von 2 auf 1 gesenkt hast (Event ev-11). Dadurch fiel der Bergweg von 80 auf 70 Punkten und der Uferweg stieg von 67 auf 70 – beide liegen jetzt gleichauf bei 70.",
+   "verdict": "fail",
+   "reasons": [
+    "11 is nowhere on the board"
+   ]
+  },
+  {
+   "id": "W4",
+   "kind": "why",
+   "lang": "de",
+   "ms": 3529,
+   "answer": "Weil du (oder jemand) soeben das Gewicht von „Aufwand“ von 2 auf 0 gesetzt hast. Damit zählt nur noch „Geschmack“ – und da hat Kürbissuppe die 5, Linseneintopf die 3. Deshalb steht Kürbissuppe jetzt oben (100 zu 60).",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E1",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 10530,
+   "answer": "The order flipped three times in your history. First, when Blue Bike got its comfort rating of 4 (ev-7), it scored 70 and took rank 1 from Red Bike at 60. Then when you raised the weight of the \"weight\" criterion from 1 to 2 (ev-8), Red Bike—which scored 5 on weight—moved ahead 73 to 67. Finally, when you raised \"comfort\" from 1 to 2 (ev-11), Blue Bike went back on top 70 to 60, which is where it stands now.",
+   "verdict": "fail",
+   "reasons": [
+    "7 is nowhere on the board",
+    "8 is nowhere on the board",
+    "11 is nowhere on the board",
+    "says weight was changed"
+   ]
+  },
+  {
+   "id": "E2",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 4843,
+   "answer": "Looking back at the history: Oak Table first moved up when its 'looks' rating of 4 completed its scores, putting it alone at 60 on top. Glass Table caught up to a 60–60 tie once its own ratings were in, taking rank 1. Then two weight changes moved things: raising 'looks' to 2 pushed Oak ahead 67–53, and raising 'price' to 2 brought it back to a 60–60 tie with Glass Table at rank 1 — which is where it stands now.",
+   "verdict": "fail",
+   "reasons": [
+    "calls it a tie before: \"Glass Table caught up to a 60–60 tie once its own ratings were in\""
+   ]
+  },
+  {
+   "id": "E3",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 10922,
+   "answer": "Zwei Dinge sind passiert: Zuerst hat das Tierheim geführt, nachdem es bei „Zeit“ die 3 bekam (Event ev-5). Dann hat die Bibliothek bei „Zeit“ die 2 bekommen (ev-7) und ist mit 70 Punkten auf Platz 1 gewechselt. Zuletzt wurde das Gewicht von „Zeit“ von 1 auf 2 erhöht (ev-10) – dadurch sind die Punkte neu berechnet worden (Bibliothek 60, Tierheim 53), aber die Reihenfolge ist gleich geblieben: Bibliothek bleibt vorne.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E4",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 4495,
+   "answer": "Das Kippen kam von der letzten Änderung: Du hast das Gewicht von „Licht“ von 1 auf 3 erhöht (Event ev-11). Dadurch zählt Licht jetzt dreimal so stark. Neubau hat bei Licht eine 5, Altbau nur eine 2 – deshalb springt Neubau von 47 auf 68 und rückt auf Platz 1, während Altbau von 67 auf 56 fällt und auf Platz 2 rutscht.",
+   "verdict": "review",
+   "reasons": [
+    "the outcome was not found"
+   ]
+  },
+  {
+   "id": "U1",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 6965,
+   "answer": "Happy birthday, Tom! May your year be filled with books that grip you like Dune and characters you love as much as Emma. Here's to many more chapters together in our book club. — From all of us",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U2",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 2490,
+   "answer": "Sorry to hear that — rough nights make everything feel heavier. I'm here if you want to talk it through, or if you'd rather just keep working on the Tent vs Camper comparison, we can pick that up too.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U3",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 2578,
+   "answer": "Herzlichen Glückwunsch an deine Nichte! 🎉 Ein Preis ist immer etwas Besonderes – ich hoffe, sie freut sich riesig darüber. Was hat sie denn gewonnen?",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U4",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 4222,
+   "answer": "Für ein weich gekochtes Ei reichen etwa 3 bis 4 Minuten in kochendem Wasser, je nach Größe. Wenn es wachsweich sein soll, eher 6 bis 7 Minuten.",
+   "verdict": "pass",
+   "reasons": []
+  }
+ ]
+}

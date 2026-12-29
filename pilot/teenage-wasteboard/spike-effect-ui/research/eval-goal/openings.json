@@ -1,0 +1,6 @@
+[
+ {"id": "O1", "lang": "en", "question": "I can't decide between the red armchair and the reading bench. Comfort and floor space are what I care about.", "options": ["red armchair", "reading bench"], "criteria": ["comfort", "floor space"]},
+ {"id": "O2", "lang": "en", "question": "Mum's 70th: garden party, a boat trip or dinner at Rosie's? It mostly comes down to how much walking there is, and the cost.", "options": ["garden party", "boat trip", "dinner at Rosie's"], "criteria": ["walking", "cost"]},
+ {"id": "O3", "lang": "de", "question": "Wir überlegen, ob wir mit dem Kleinen Chor oder der Blauen Kapelle auftreten. Wichtig sind Lautstärke und Gage.", "options": ["Kleinen Chor", "Blauen Kapelle"], "criteria": ["Lautstärke", "Gage"]},
+ {"id": "O4", "lang": "de", "question": "Umzug: Transporter mieten, Möbelfirma oder Freunde fragen? Mir geht's um Kosten und Rückenschmerzen.", "options": ["Transporter mieten", "Möbelfirma", "Freunde fragen"], "criteria": ["Kosten", "Rückenschmerzen"]}
+]
