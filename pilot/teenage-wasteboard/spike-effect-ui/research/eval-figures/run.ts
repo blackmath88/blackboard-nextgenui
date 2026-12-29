@@ -60,7 +60,7 @@ if (process.argv[1]?.endsWith('eval-figures/run.ts')) {
   const [file, out, provider = 'mistral', model = 'mistral-large-4'] = process.argv.slice(2)
   const cases = JSON.parse(readFileSync(file!, 'utf8')) as TwoTopics[]
   const respond: Respond = provider === 'rules' ? async (r) => ({ raw: openRespond(r) }) : live(provider, model)
-  const results = []
+  const results: { id: string; lang: string; apart: boolean; exact: boolean; reasons: ReadonlyArray<string>; turns: unknown; figures: unknown }[] = []
   for (const c of cases) {
     const { d, errors } = await play(c.turns, respond)
     const v = errors.length ? { apart: false, exact: false, reasons: errors } : judge(c, d)

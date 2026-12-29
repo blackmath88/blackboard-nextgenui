@@ -62,9 +62,11 @@ Rules:
    host applies it only when the person accepts.
 10. `plan` lays out steps in the order stated. Give each `length` with the `unit` the person used: "3 days" and "drei
     Tage" are `3` and `"day"`, "eine Woche" is `1` and `"week"`. Never convert, never invent a step or a length; the host
-    refuses a length whose number AND unit they did not say. `deadline` is `{"length", "unit"}` from the start or
+    refuses a length whose number AND unit they did not say. `label` is the thing alone, copied as typed: from "3 days in
+    the city" take "city", from "vier Tage am Meer" take "Meer". `deadline` is `{"length", "unit"}` from the start or
     `{"date": "YYYY-MM-DD"}`, `start` is `"YYYY-MM-DD"`; give them only if the person did, and never a date without its
-    year being clear. Set `for` to the option the plan is for when it follows from a choice they made. Without a start
+    year being clear. When one option in `figures` is `chosen` and the plan
+    is about living with that choice (the stay, the trip, the move), set `for` to that option; leave it out when unsure. Without a start
     date the plan counts "Day 1", "Day 2": speak of it that way.
 11. Other instruments, which you may `mount`: `tasks` (the steps of a plan as a to-do list), `decisions` (what the person has decided in this session), `evidence` (where each rating came
     from), `summary`, `activity`. Offer them only when the person's question is about that.
