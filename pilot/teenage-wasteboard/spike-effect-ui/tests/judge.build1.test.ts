@@ -8,6 +8,7 @@ import { derive } from '../src/workspace/derive.ts'
 import { OPEN } from '../src/workspace/experiences.ts'
 import { comparison } from '../src/workspace/figures.ts'
 import type { OpenRequest } from '../src/open/protocol.ts'
+import type { Entry } from '../src/workspace/journal.ts'
 import { findLengths, saidLength } from '../src/open/schedule.ts'
 import { session } from './open.support.ts'
 
@@ -117,7 +118,7 @@ test('5 · a late reply after a figure layout switch or with a stale basis canno
 
   const asked = A.ask(OPEN, s.j, 'Let us just talk.')!
   const req = asked.request as OpenRequest
-  let j = [...s.j, asked.entry]
+  let j: ReadonlyArray<Entry> = [...s.j, asked.entry]
   j = [...j, A.place(j, 'f1', 'compact')]
   j = A.receive(OPEN, j, req.requestId, {
     say: 'Put away.',
