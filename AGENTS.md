@@ -11,6 +11,12 @@ Read [VISION.md](VISION.md) before designing, coding or reviewing. It says what 
 
 The [Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current application.
 
+## Visual work
+
+Read [direction/DIRECTION.md](direction/DIRECTION.md), look at its pictures and open both source designs before you write visual code. Every visual PR shows its build beside Surround 16.
+
+Do not add another vision, direction or handoff document. Propose changes to these two instead.
+
 ## Drift check
 
 Every PR that changes the product answers:
@@ -21,7 +27,7 @@ Every PR that changes the product answers:
 4. Does accepted work survive when the figure closes?
 5. What was deliberately left out?
 
-If a change serves no Now item, stop and ask the owner. The [PR template](.github/pull_request_template.md) carries the same questions.
+If a change serves no Now item, stop and ask the owner. The [PR template](.github/pull_request_template.md) carries the same questions and asks for pictures of visual changes.
 
 ## Branch lifecycle
 

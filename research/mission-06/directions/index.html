@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en" data-page="directions-index">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Directions · Blackboard Mission 06</title>
+  <link rel="stylesheet" href="../assets/material.css">
+  <style>
+    /* Two-row seamless top hardware bar: zero overflow at 1440/1024/768/390px */
+    .m6-bar-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .m6-controls {
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+    }
+    .m6-ctl {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+    @media (max-width: 760px) {
+      .m6-bar-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .dir-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+
+    /* Intro header plate */
+    .dir-intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .dir-intro-copy {
+      padding: 20px 22px;
+      display: grid;
+      gap: 8px;
+      align-content: center;
+    }
+
+    .dir-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dir-h1 {
+      margin: 0;
+      font: 500 24px/1.2 var(--sans);
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+
+    .dir-lead {
+      margin: 0;
+      max-width: 66ch;
+      font: 14.5px/1.55 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .dir-domain-panel {
+      padding: 18px 20px;
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+
+    .dir-domain-meta {
+      display: grid;
+      gap: 3px;
+    }
+
+    .dir-domain-meta strong {
+      font: 500 14px/1.3 var(--sans);
+      color: var(--ink);
+    }
+
+    .dir-domain-meta span {
+      font: 12.5px/1.4 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .dir-domain-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 3 Divergent Direction Cards */
+    .dir-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .dir-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .dir-card > .grid {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: var(--seam);
+    }
+
+    .dir-card-head {
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dir-card-title {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .dir-card-title h2 {
+      margin: 0;
+      font: 500 17px/1.25 var(--sans);
+      color: var(--ink);
+    }
+
+    .dir-card-title p {
+      margin: 0;
+      font: 12.5px/1.4 var(--sans);
+      color: var(--ink-2);
+    }
+
+    /* Miniature structural previews */
+    .dir-stage {
+      padding: 16px;
+      min-height: 224px;
+      display: grid;
+      place-items: center;
+      background: var(--plate-2);
+    }
+
+    .dir-stage.desk-env {
+      background: var(--env);
+    }
+
+    /* Preview A: Monolithic Silver Lab */
+    .mini-lab {
+      width: 100%;
+      max-width: 340px;
+      background: var(--alu);
+      padding: 6px;
+      border-radius: 8px;
+      box-shadow: inset 0 1px 0 var(--alu-hi), inset 0 -1px 0 var(--alu-lo);
+    }
+
+    .mini-lab-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: var(--seam);
+      background: var(--substrate);
+      padding: var(--seam);
+      border-radius: 2px;
+    }
+
+    .mini-lab-cell {
+      background: var(--plate);
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mini-lab-wide {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-dials {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mini-dial {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--well);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--recess);
+    }
+
+    .mini-dial i {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cap-dark);
+      position: relative;
+      display: block;
+    }
+
+    .mini-dial i::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 2px;
+      width: 1.5px;
+      height: 6px;
+      margin-left: -.75px;
+      background: #fff;
+    }
+
+    .mini-lcd {
+      background: var(--lcd);
+      padding: 6px 8px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-lcd-val {
+      font: 600 13px/1 var(--mono);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Preview B: 5 Sculpted Coloured Desk Devices */
+    .mini-desk {
+      width: 100%;
+      max-width: 356px;
+      display: grid;
+      grid-template-columns: 74px 104px 1fr;
+      grid-template-rows: auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .md-mixer {
+      grid-row: 1 / 3;
+      background: var(--body-input);
+      border-radius: 9px;
+      padding: 5px;
+      display: grid;
+      gap: 5px;
+      box-shadow: inset 0 1px 0 #eceef0, inset 0 -1px 0 #8e9296;
+    }
+
+    .md-mixer-glass {
+      background: var(--display);
+      color: var(--orange-s);
+      border-radius: 2px;
+      padding: 5px 4px;
+      text-align: center;
+      font: 600 13px/1 var(--mono);
+    }
+
+    .md-faders {
+      background: var(--plate);
+      border-radius: 2px;
+      padding: 7px 5px;
+      display: flex;
+      justify-content: space-between;
+      height: 76px;
+      align-items: flex-end;
+    }
+
+    .md-fader-track {
+      width: 6px;
+      height: 100%;
+      background: var(--plate-3);
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .md-fader-cap {
+      position: absolute;
+      left: -2px;
+      width: 10px;
+      height: 6px;
+      border-radius: 1.5px;
+      background: var(--cap-dark);
+    }
+
+    .md-commit {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--orange);
+      margin: 0 auto;
+    }
+
+    .md-wheel {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--body-media);
+      padding: 6px;
+      margin: 0 auto;
+      box-shadow: inset 0 1px 0 #e2c9a4, inset 0 -1px 0 #8d7451;
+    }
+
+    .md-wheel-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--display);
+      display: grid;
+      place-items: center;
+      position: relative;
+      color: var(--ochre-s);
+      font: 600 11px/1.1 var(--mono);
+      text-align: center;
+    }
+
+    .md-wheel-dot {
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    .md-navy {
+      background: var(--body-system);
+      border-radius: 7px;
+      padding: 6px;
+      display: grid;
+      gap: 4px;
+      box-shadow: inset 0 1px 0 #55638a, inset 0 -1px 0 #1d2437;
+    }
+
+    .md-navy-row {
+      background: var(--plate);
+      border-radius: 2px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font: 10px/1 var(--sans);
+      color: var(--ink);
+    }
+
+    .md-talkie {
+      background: var(--body-media);
+      border-radius: 7px;
+      padding: 5px;
+      display: grid;
+      gap: 4px;
+      box-shadow: inset 0 1px 0 #e2c9a4, inset 0 -1px 0 #8d7451;
+    }
+
+    .md-grille {
+      height: 16px;
+      border-radius: 2px;
+      background: repeating-linear-gradient(180deg, var(--plate-2) 0 3px, #3a3d40 3px 4.5px);
+    }
+
+    .md-osc {
+      height: 22px;
+      border-radius: 2px;
+      background: var(--display);
+      display: grid;
+      place-items: center;
+    }
+
+    .md-jar {
+      background: var(--body-commerce);
+      border-radius: 7px;
+      padding: 5px;
+      display: grid;
+      gap: 4px;
+      box-shadow: inset 0 1px 0 #ff906e, inset 0 -1px 0 #a9401f;
+    }
+
+    .md-jar-glass {
+      height: 44px;
+      border-radius: 2px;
+      background: var(--display);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .md-jar-sand {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46%;
+      background: linear-gradient(180deg, var(--glass) 0 22%, var(--ochre-s) 22% 58%, var(--navy-s) 58% 85%, #8e9398 85% 100%);
+      opacity: .9;
+    }
+
+    .md-jar-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 38%;
+      border-top: 1px dashed rgb(255 255 255 / .45);
+    }
+
+    /* Preview C: Modular Workstation Rack */
+    .mini-rack {
+      width: 100%;
+      max-width: 356px;
+      background: var(--substrate);
+      padding: 5px;
+      border-radius: 8px;
+      display: grid;
+      gap: 3px;
+    }
+
+    .mr-bus {
+      background: var(--cap-dark);
+      border-radius: 2px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: #dfe3e6;
+      font: 9px/1 var(--mono);
+      letter-spacing: .08em;
+    }
+
+    .mr-body {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) 82px;
+      gap: 3px;
+    }
+
+    .mr-col {
+      background: var(--plate);
+      border-radius: 2px;
+      padding: 7px;
+      display: grid;
+      gap: 5px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .mr-paper {
+      background: var(--paper);
+      border-radius: 2px;
+      padding: 8px;
+      display: grid;
+      gap: 6px;
+      align-content: space-between;
+      min-height: 112px;
+    }
+
+    .mr-bar {
+      height: 6px;
+      border-radius: 2px;
+      background: var(--plate-3);
+    }
+
+    .mr-bar.navy { background: var(--navy); width: 78%; }
+    .mr-bar.ochre { background: var(--ochre); width: 64%; }
+    .mr-bar.dark { background: var(--cap-dark); width: 52%; }
+
+    .mr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: var(--fill);
+      font: 9px/1.2 var(--mono);
+      color: var(--tx2);
+    }
+
+    .dir-card-body {
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .dir-card-body p {
+      margin: 0;
+      font: 13.5px/1.5 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .dir-specs {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .dir-specs li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font: 12.5px/1.4 var(--sans);
+      color: var(--ink);
+    }
+
+    .dir-specs li b {
+      font: 500 10px/1 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      flex: none;
+      width: 72px;
+    }
+
+    .dir-card-actions {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dir-launch {
+      text-decoration: none;
+    }
+
+    /* Comparison Table */
+    .dir-table-plate {
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .dir-table-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dir-table-head h2 {
+      margin: 0;
+      font: 500 16px/1.3 var(--sans);
+      color: var(--ink);
+    }
+
+    .dir-table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .dir-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font: 13px/1.45 var(--sans);
+    }
+
+    .dir-table th,
+    .dir-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--plate-3);
+      vertical-align: top;
+    }
+
+    .dir-table thead th {
+      font: 500 10.5px/1.2 var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      background: var(--plate-2);
+    }
+
+    .dir-table tbody th {
+      font: 500 11px/1.3 var(--mono);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      width: 150px;
+      white-space: nowrap;
+    }
+
+    .dir-table tbody tr:last-child th,
+    .dir-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .dir-table .col-priority {
+      background: rgb(196 166 124 / .1);
+    }
+
+    @media (max-width: 1120px) {
+      .dir-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      .dir-intro-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .dir-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .dir-wrap {
+        padding: 10px 10px 36px;
+      }
+      .dir-intro-copy,
+      .dir-domain-panel {
+        padding: 14px;
+      }
+      .dir-table {
+        min-width: 0;
+      }
+      .dir-table thead {
+        display: none;
+      }
+      .dir-table,
+      .dir-table tbody,
+      .dir-table tr,
+      .dir-table th,
+      .dir-table td {
+        display: block;
+        width: 100%;
+      }
+      .dir-table tr {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--plate-3);
+      }
+      .dir-table th,
+      .dir-table td {
+        border-bottom: 0;
+        padding: 4px 0;
+      }
+      .dir-table td::before {
+        content: attr(data-col) " · ";
+        font: 600 10px/1 var(--mono);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+      }
+    }
+  </style>
+</head>
+<body data-depth="flat">
+  <header class="m6-shell">
+    <div class="m6-bar" data-r="9">
+      <div class="m6-bar-grid" data-nest>
+        <a class="m6-brand" href="../index.html">
+          <i class="pip dark" aria-hidden="true"></i>
+          <b>Blackboard · 06</b>
+          <span>Directions</span>
+        </a>
+
+        <nav class="m6-nav" aria-label="Mission 06 sections">
+          <a href="../index.html"><i class="pip sm" aria-hidden="true"></i>Hub</a>
+          <a href="../references/index.html"><i class="pip sm" aria-hidden="true"></i>References</a>
+          <a href="./index.html" aria-current="page"><i class="pip sm" aria-hidden="true"></i>Directions</a>
+          <a href="../instruments/index.html"><i class="pip sm" aria-hidden="true"></i>Instruments</a>
+          <a href="../compositions/index.html"><i class="pip sm" aria-hidden="true"></i>Compositions</a>
+          <a href="../review/gallery.html"><i class="pip sm" aria-hidden="true"></i>Gallery</a>
+        </nav>
+
+        <div class="m6-controls">
+          <div class="m6-ctl" title="Material surface depth">
+            <span class="legend">Depth</span>
+            <div class="slot" data-shell="depth" role="tablist" aria-label="Surface depth" style="--n:3;--i:0">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-depth="flat" aria-selected="true">Flat</button>
+              <button type="button" role="tab" data-depth="layered" aria-selected="false">Layer</button>
+              <button type="button" role="tab" data-depth="machined" aria-selected="false">Mach</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="sw sm" data-shell="sound" role="switch" aria-checked="false" aria-label="Toggle instrument sound">
+              <span class="legend">Sound</span>
+              <span class="track"><span class="knob"></span></span>
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-shell="expose" aria-pressed="false">
+              <i class="pip sm" aria-hidden="true"></i>Expose Seams
+            </button>
+            <button type="button" class="m6-pill-btn" data-shell="motion" aria-pressed="false">
+              <i class="pip sm" aria-hidden="true"></i>Reduced Motion
+            </button>
+          </div>
+
+          <div class="m6-ctl">
+            <span class="legend">Domain</span>
+            <div class="slot" id="dir-domain-slot" role="tablist" aria-label="Synthetic domain" style="--n:2;--i:0;width:168px">
+              <span class="ins" aria-hidden="true"></span>
+              <button type="button" role="tab" data-val="learning-platform" aria-selected="true">Platform</button>
+              <button type="button" role="tab" data-val="concert-venue" aria-selected="false">Venue</button>
+            </div>
+          </div>
+
+          <div class="m6-ctl">
+            <button type="button" class="m6-pill-btn" data-fb-export aria-label="Open feedback JSON export">
+              Feedback <span class="m6-fb-count" data-fb-count>0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dir-wrap">
+    <!-- Quiet Hub Introduction -->
+    <section class="chassis" data-r="12" aria-labelledby="dir-heading">
+      <div class="dir-intro-grid" data-nest>
+        <div class="plate dir-intro-copy">
+          <div class="dir-kicker">
+            <span class="tag">Mission 06 · Return to Instruments</span>
+            <span class="tag ochre">3 Divergent Architectures</span>
+          </div>
+          <h1 class="dir-h1" id="dir-heading">Three genuinely divergent instrument directions</h1>
+          <p class="dir-lead">
+            Every direction runs the same deterministic Blackboard store and synthetic datasets, but makes a distinct structural bet on geometry, anodised housing colour, and how instruments speak to conversation.
+          </p>
+        </div>
+
+        <div class="plate p2 dir-domain-panel">
+          <span class="legend">Active Live Preview Dataset</span>
+          <div class="dir-domain-meta">
+            <strong id="hub-domain-title">Autumn Learning Platform</strong>
+            <span id="hub-domain-sub">Synthetic university brief · 3 platforms · 14 Sep 2027 semester start</span>
+          </div>
+          <div class="dir-domain-stats" id="hub-domain-stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three Divergent Direction Cards -->
+    <section class="dir-cards" aria-label="Direction explorations">
+      <!-- Direction A -->
+      <article class="chassis dir-card" data-r="12">
+        <div class="grid" data-nest>
+          <header class="plate dir-card-head">
+            <div class="dir-card-title">
+              <span class="legend">Direction A · Lab Bench</span>
+              <h2>Precision Laboratory</h2>
+              <p>Monolithic brushed raw aluminium bench with tight seam grid &amp; olive LCDs.</p>
+            </div>
+            <span class="tag">Neutral Silver</span>
+          </header>
+
+          <div class="plate dir-stage">
+            <div class="mini-lab" aria-label="Miniature preview of Direction A laboratory bench">
+              <div class="mini-lab-grid">
+                <div class="mini-lab-cell">
+                  <span class="legend">Weights</span>
+                  <div class="mini-dials">
+                    <span class="mini-dial"><i></i></span>
+                    <span class="mini-dial"><i></i></span>
+                    <span class="mini-dial"><i></i></span>
+                  </div>
+                </div>
+                <div class="mini-lab-cell">
+                  <span class="legend">Leader LCD</span>
+                  <div class="mini-lcd">
+                    <span class="legend" id="prev-a-leader">HRB</span>
+                    <span class="mini-lcd-val" id="prev-a-score">75</span>
+                  </div>
+                </div>
+                <div class="mini-lab-cell mini-lab-wide">
+                  <span class="legend">Calibrator · Baseline vs Live</span>
+                  <span class="mini-lcd-val" id="prev-a-date">30 Aug</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate dir-card-body">
+            <p>
+              Zero loud chassis colours. Four calibrated bays tile cleanly on a single dark substrate grid with 21-detent rotary encoders, hairline faders, and Swiss tabular rankings.
+            </p>
+            <ul class="dir-specs">
+              <li><b>Geometry</b><span>Monolithic 12-col bench, zero seam holes</span></li>
+              <li><b>Displays</b><span>Recessed olive-grey LCDs &amp; hairline glass</span></li>
+              <li><b>Best for</b><span>Auditable scoring, calm side-by-side calibration</span></li>
+            </ul>
+          </div>
+
+          <div class="plate dir-card-actions">
+            <span class="legend dim">4 bays · shared store</span>
+            <a class="btn dark dir-launch" href="./direction-a.html"><span>Open Direction A →</span></a>
+          </div>
+
+          <div id="fb-slot-a"></div>
+        </div>
+      </article>
+
+      <!-- Direction B (Priority) -->
+      <article class="chassis dir-card" data-r="12">
+        <div class="grid" data-nest>
+          <header class="plate dir-card-head">
+            <div class="dir-card-title">
+              <span class="legend">Direction B · Sculpted Objects</span>
+              <h2>Colourful Desk Devices</h2>
+              <p>Five individually sculpted anodised instruments resting on open desk space.</p>
+            </div>
+            <span class="tag orange">Priority</span>
+          </header>
+
+          <div class="plate dir-stage desk-env">
+            <div class="mini-desk" aria-label="Miniature preview of Direction B sculpted desk devices">
+              <div class="md-mixer">
+                <div class="md-mixer-glass" id="prev-b-score">75</div>
+                <div class="md-faders">
+                  <span class="md-fader-track"><span class="md-fader-cap" style="bottom:30%"></span></span>
+                  <span class="md-fader-track"><span class="md-fader-cap" style="bottom:65%"></span></span>
+                  <span class="md-fader-track"><span class="md-fader-cap" style="bottom:50%"></span></span>
+                  <span class="md-fader-track"><span class="md-fader-cap" style="bottom:40%"></span></span>
+                </div>
+                <span class="md-commit" aria-hidden="true"></span>
+              </div>
+
+              <div class="md-wheel">
+                <div class="md-wheel-inner">
+                  <span class="md-wheel-dot" aria-hidden="true"></span>
+                  <span id="prev-b-date">30.08<br>15d</span>
+                </div>
+              </div>
+
+              <div class="md-navy">
+                <div class="md-navy-row"><i class="pip sm navy"></i><span id="prev-b-tasks">1 / 6 done</span></div>
+                <div class="md-navy-row"><i class="pip sm ochre"></i><span>Active check</span></div>
+              </div>
+
+              <div class="md-talkie">
+                <div class="md-grille"></div>
+                <div class="md-osc">
+                  <svg width="64" height="16" viewBox="0 0 64 16" aria-hidden="true">
+                    <path d="M2 8 Q10 1, 18 8 T34 8 T50 8 T62 8" fill="none" stroke="#f0c27a" stroke-width="1.5"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="md-jar">
+                <div class="md-jar-glass">
+                  <span class="md-jar-sand"></span>
+                  <span class="md-jar-line"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate dir-card-body">
+            <p>
+              No uniform card grid. A tall silver Decision Mixer, circular ochre Timeline Wheel, compact navy Task Register, handheld ochre Talkie, and orange Token Jar operate live together.
+            </p>
+            <ul class="dir-specs">
+              <li><b>Geometry</b><span>5 distinct silhouettes on plain #e5e6e7 desk</span></li>
+              <li><b>Displays</b><span>Glow seg7, radial dial, HD scope &amp; sand jar</span></li>
+              <li><b>Best for</b><span>Physical memorability &amp; spatial muscle memory</span></li>
+            </ul>
+          </div>
+
+          <div class="plate dir-card-actions">
+            <span class="legend dim">5 devices · live physics</span>
+            <a class="btn orange dir-launch" href="./direction-b.html"><span>Open Direction B →</span></a>
+          </div>
+
+          <div id="fb-slot-b"></div>
+        </div>
+      </article>
+
+      <!-- Direction C -->
+      <article class="chassis dir-card" data-r="12">
+        <div class="grid" data-nest>
+          <header class="plate dir-card-head">
+            <div class="dir-card-title">
+              <span class="legend">Direction C · Mounted Rack</span>
+              <h2>Modular Workstation</h2>
+              <p>Dark-substrate 12-column rack with top Signal Bus &amp; calm paper centre.</p>
+            </div>
+            <span class="tag navy">Signal Bus</span>
+          </header>
+
+          <div class="plate dir-stage">
+            <div class="mini-rack" aria-label="Miniature preview of Direction C modular workstation">
+              <div class="mr-bus">
+                <span><i class="pip sm navy"></i> WGT</span>
+                <span><i class="pip sm ochre"></i> SCH</span>
+                <span><i class="pip sm gray"></i> TSK</span>
+                <span><i class="pip sm hot"></i> FOC</span>
+              </div>
+              <div class="mr-body">
+                <div class="mr-col">
+                  <span class="legend">Matrix</span>
+                  <div class="mr-bar navy"></div>
+                  <div class="mr-bar ochre"></div>
+                  <div class="mr-bar dark"></div>
+                </div>
+                <div class="mr-paper">
+                  <div style="display:grid;gap:4px">
+                    <span class="legend" style="color:var(--tx3)">Paper Centre</span>
+                    <span class="mr-chip" id="prev-c-leader">Harbor · 75</span>
+                    <span class="mr-chip" id="prev-c-date">30 Aug</span>
+                  </div>
+                  <span class="legend" style="font-size:8px;color:var(--navy)">Proposals ready</span>
+                </div>
+                <div class="mr-col">
+                  <span class="legend">Rail</span>
+                  <div class="mr-bar ochre"></div>
+                  <span class="legend" style="margin-top:4px">Tasks</span>
+                  <div class="mr-bar dark"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate dir-card-body">
+            <p>
+              Heterogeneous rack bays surround a wide calm paper conversation centre. A slim top Signal Bus flashes lit pips across connected modules—routing state cleanly with zero decorative wires.
+            </p>
+            <ul class="dir-specs">
+              <li><b>Geometry</b><span>12-col dark mounting frame (3 / 6 / 3)</span></li>
+              <li><b>Linking</b><span>Signal Bus LEDs + inline projection tokens</span></li>
+              <li><b>Best for</b><span>Long-running chat + board co-pilot workflows</span></li>
+            </ul>
+          </div>
+
+          <div class="plate dir-card-actions">
+            <span class="legend dim">4 modules + signal bus</span>
+            <a class="btn navy dir-launch" href="./direction-c.html"><span>Open Direction C →</span></a>
+          </div>
+
+          <div id="fb-slot-c"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Concise Structural Comparison Table -->
+    <section class="chassis" data-r="12" aria-labelledby="compare-heading">
+      <div class="grid" data-nest>
+        <div class="plate dir-table-plate">
+          <div class="dir-table-head">
+            <h2 id="compare-heading">Structural comparison across the three directions</h2>
+            <span class="legend dim">Same reactive store · Different physical architecture</span>
+          </div>
+
+          <div class="dir-table-scroll">
+            <table class="dir-table">
+              <thead>
+                <tr>
+                  <th scope="col">Dimension</th>
+                  <th scope="col">A · Precision Laboratory</th>
+                  <th scope="col" class="col-priority">B · Colourful Desk Devices (Priority)</th>
+                  <th scope="col">C · Modular Workstation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Geometry</th>
+                  <td data-col="Dir A">Monolithic brushed bench tiled on a tight 1px/2px dark seam grid with zero holes.</td>
+                  <td data-col="Dir B" class="col-priority">Open #e5e6e7 desk holding five radically different silhouettes (tall mixer, 1:1 round wheel, compact register, handheld talkie, sand jar).</td>
+                  <td data-col="Dir C">Unified dark-substrate 12-column rack (3 / 6 / 3) anchored by a top horizontal Signal Bus.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Housing</th>
+                  <td data-col="Dir A">Neutral raw silver aluminium only; zero loud coloured chassis bodies.</td>
+                  <td data-col="Dir B" class="col-priority">Role-coded anodised housings: silver input, ochre media/time, navy system, orange context jar.</td>
+                  <td data-col="Dir C">Dark substrate mounting rail framing neutral instrument plates and a calm off-white paper centre bay.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Interaction</th>
+                  <td data-col="Dir A">21-detent rotary encoders, hairline horizontal fader, tabular Swiss registers.</td>
+                  <td data-col="Dir B" class="col-priority">Vertical mixer faders, circular perimeter dial drag, round completion wells, falling-sand context physics.</td>
+                  <td data-col="Dir C">Conversation-first centre with inline projection tokens, governed Accept/Dismiss proposals, and flanking rack strips.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Best use case</th>
+                  <td data-col="Dir A">Methodical scoring audits where visual calm and exact tabular deltas come first.</td>
+                  <td data-col="Dir B" class="col-priority">Tactile spatial memory where every tool has an unmistakable shape, colour, and physical metaphor.</td>
+                  <td data-col="Dir C">Sustained human-AI collaboration where structured instruments directly surround an active reading thread.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initShellControls, nestRadii, wireSlot } from '../assets/engines.mjs';
+    import { createWasteboardStore } from '../assets/data.mjs';
+    import { renderFeedbackBar, wireFeedbackBars } from '../assets/feedback.mjs';
+
+    // Mount local feedback bars
+    document.getElementById('fb-slot-a').innerHTML = renderFeedbackBar('dir-a', 'Direction A · Precision Laboratory');
+    document.getElementById('fb-slot-b').innerHTML = renderFeedbackBar('dir-b', 'Direction B · Colourful Desk Devices');
+    document.getElementById('fb-slot-c').innerHTML = renderFeedbackBar('dir-c', 'Direction C · Modular Workstation');
+
+    initShellControls(document);
+    wireFeedbackBars(document);
+
+    const store = createWasteboardStore('learning-platform');
+
+    function shortNumericDate(iso) {
+      const [, m, d] = String(iso).split('-');
+      return `${d}.${m}`;
+    }
+
+    function renderHubPreview() {
+      const state = store.getState();
+      const domain = store.getDomain();
+      const rankings = store.getRankings();
+      const sched = store.getSchedule();
+      const leader = rankings[0];
+      const doneCount = state.tasks.filter((t) => t.col === 'done').length;
+
+      document.getElementById('hub-domain-title').textContent = domain.title;
+      document.getElementById('hub-domain-sub').textContent = domain.subtitle;
+      document.getElementById('hub-domain-stats').innerHTML =
+        `<span class="tag navy">Leader · ${leader.name} ${leader.score}</span>` +
+        `<span class="tag ochre">Go-live · ${sched.scenario.goLiveLabel} (${sched.scenario.marginText})</span>` +
+        `<span class="tag">Tasks · ${doneCount}/${state.tasks.length} done</span>`;
+
+      document.getElementById('prev-a-leader').textContent = leader.short;
+      document.getElementById('prev-a-score').textContent = String(leader.score);
+      document.getElementById('prev-a-date').textContent = sched.scenario.goLiveLabel;
+
+      document.getElementById('prev-b-score').textContent = String(leader.score);
+      document.getElementById('prev-b-date').innerHTML = `${shortNumericDate(sched.scenario.goLiveIso)}<br>${sched.scenario.marginDays}d`;
+      document.getElementById('prev-b-tasks').textContent = `${doneCount} / ${state.tasks.length} done`;
+
+      document.getElementById('prev-c-leader').textContent = `${leader.name} · ${leader.score}`;
+      document.getElementById('prev-c-date').textContent = `${sched.scenario.goLiveLabel} (${sched.scenario.marginText})`;
+    }
+
+    store.subscribe(renderHubPreview);
+
+    wireSlot(document.getElementById('dir-domain-slot'), (_idx, val) => {
+      if (val) store.setDomain(val);
+    });
+
+    document.addEventListener('m6:shell-change', () => nestRadii(document));
+    renderHubPreview();
+    nestRadii(document);
+  </script>
+</body>
+</html>
