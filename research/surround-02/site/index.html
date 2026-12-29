@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Blackboard · Venue study</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="stylesheet" href="./study.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <button class="btn narrow" id="leftBtn" aria-controls="left" aria-expanded="false">
+          Project
+        </button>
+        <h1 id="title">Workspace conversation</h1>
+        <span class="note" id="storeNote" role="status"></span>
+        <button class="btn" id="resetBtn">Reset</button>
+      </header>
+      <div class="body" id="body">
+        <aside id="left" aria-label="Project knowledge and chats"></aside>
+        <main id="center"></main>
+        <aside id="right" aria-label="Comparison instrument" hidden></aside>
+      </div>
+    </div>
+    <div class="backdrop" id="backdrop"></div>
+    <dialog id="resetDlg" aria-labelledby="rdT">
+      <form method="dialog">
+        <h2 id="rdT">Reset everything?</h2>
+        <p>
+          This deletes the project, both chats, drafts and all accepted decisions stored in this
+          browser.
+        </p>
+        <div class="row">
+          <button class="btn" value="cancel" autofocus>Cancel</button
+          ><button class="btn primary" value="reset">Reset all data</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
