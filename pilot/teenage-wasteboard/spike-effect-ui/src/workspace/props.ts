@@ -6,12 +6,14 @@ import type { ProposalView, TurnView } from '../modules/conversation/schema.ts'
 import { dayLabel, marginText } from '../open/schedule.ts'
 import type { Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
-import { comparison, type ComparisonFigure, current, taskLength, type TimelineFigure } from './figures.ts'
+import { byHand, comparison, type ComparisonFigure, current, type Figure, taskLength, type TimelineFigure } from './figures.ts'
 export { taskLength }
 import type { KeptDecision, Mode } from './journal.ts'
 
 export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mode, assistantLabel: string) => {
-  const turns: TurnView[] = d.turns.map((t) => {
+  const turns: TurnView[] = d.turns.map((t, n) => {
+    const since = d.turns[n - 1]?.index ?? -1
+    const changes = x.kind !== 'open' ? [] : d.events.filter((e) => byHand(e) && e.index > since && e.index < t.index && !t.excluded.includes(e.id)).map((e) => eventLabel(e, d))
     const board: ProposalView[] = t.status === 'applied'
       ? B.mintedProposals(d.state, t.minted).map((m) => ({ id: m.id, label: m.label, kind: m.kind, status: m.status as ProposalView['status'], reason: 'on the board as a proposal: decide in the decision record or the evidence inspector' }))
       : []
@@ -20,7 +22,7 @@ export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mod
       kind: p.op.op === 'adjust' || p.op.op === 'select' || p.op.op === 'review' || p.op.op === 'frame' || p.op.op === 'rate' || p.op.op === 'weigh' || p.op.op === 'choose' ? p.op.op : 'layout',
       status: p.status, reason: p.reason,
     }))
-    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, context: t.context, proposals: [...ws, ...board] }
+    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, context: t.context, proposals: [...ws, ...board], ...(changes.length ? { changes } : {}) }
   })
   const last = d.turns.at(-1)
   // Open sessions: the context you control is what you changed by hand since your last message (each can be withheld).
@@ -37,7 +39,7 @@ export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mod
 /** Interaction events since the last question was sent. */
 export const pendingEvents = (d: Derived) => {
   const last = d.turns.at(-1)
-  return d.events.filter((e) => (last ? e.index > last.index : true))
+  return d.events.filter((e) => byHand(e) && (last ? e.index > last.index : true))
 }
 /** " · places", once there is more than one comparison to confuse. */
 export const inTitle = (d: Derived, figure: string | undefined) => {
@@ -66,6 +68,12 @@ export const openComparisonProps = (x: ExperienceDefinition, f: ComparisonFigure
   })
   return { optionNoun: data.optionNoun, criteria: data.criteria, weights: data.weights, rows, mandate: x.mandates.comparison, mode }
 }
+
+/** "Comparison: places to stay" */
+export const figureName = (f: Figure) => `${f.kind === 'timeline' ? 'Timeline' : 'Comparison'}: ${f.title}`
+/** What just happened to it, for people who don't see it move. */
+export const movedText = (f: Figure, wide: boolean) => `${figureName(f)} ${
+  { inline: 'is in its answer', beside: wide ? 'is beside the conversation' : 'is in its answer', compact: 'is shown compact', dormant: 'is put away, its link stays in the answer', removed: 'is removed, your decisions stay' }[f.place]}.`
 
 /** "Day 7 · 2 days to spare" */
 export const planEnd = (f: TimelineFigure) => [dayLabel(f.schedule.finishDay, f.plan.start), marginText(f.schedule.marginDays)].filter(Boolean).join(' · ')
@@ -141,6 +149,8 @@ export const keptDecisions = (kept: ReadonlyArray<KeptDecision>) =>
     const later = kept.slice(i + 1).find((v) => v.conversation === k.conversation && v.figure === k.figure)
     return [{
       id: k.id, option: k.option, when: when(k.at),
+      // What it was chosen from, as recorded then: "places", or the names themselves.
+      from: k.noun && k.noun !== 'option' ? k.noun : k.scores.map((s) => s.label).join(' / '),
       since: later ? `${later.option === null ? 'Withdrawn' : `Changed to ${later.option}`} · ${when(later.at)}` : '',
       basis: [
         { label: 'Weights', value: k.weights.map((w) => `${w.label} ×${w.value}`).join(' · ') || 'none' },
@@ -160,7 +170,7 @@ export const openSummaryProps = (_x: ExperienceDefinition, d: Derived, mode: Mod
   }),
   open: d.turns.flatMap((v) => v.proposals).filter((p) => p.status === 'open').map((p) => `Proposal: ${p.label}`),
 })
-const past = (kept: ReadonlyArray<KeptDecision>) => keptDecisions(kept).map((k) => ({ id: k.id, label: `${k.option} · ${k.when}`, basis: [k.since, ...k.basis.slice(0, 2).map((b) => `${b.label}: ${b.value}`)].filter(Boolean).join('. ') }))
+const past = (kept: ReadonlyArray<KeptDecision>) => keptDecisions(kept).map((k) => ({ id: k.id, label: `${k.option} · ${k.from} · ${k.when}`, basis: [k.since, ...k.basis.slice(0, 2).map((b) => `${b.label}: ${b.value}`)].filter(Boolean).join('. ') }))
 
 export const summaryProps = (x: ExperienceDefinition, d: Derived, mode: Mode, kept: ReadonlyArray<KeptDecision> = []) => {
   const s = d.state
