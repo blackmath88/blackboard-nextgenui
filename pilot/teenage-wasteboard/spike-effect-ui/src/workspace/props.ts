@@ -6,12 +6,14 @@ import type { ProposalView, TurnView } from '../modules/conversation/schema.ts'
 import { dayLabel, marginText } from '../open/schedule.ts'
 import type { Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
-import { byHand, comparison, type ComparisonFigure, current, taskLength, type TimelineFigure } from './figures.ts'
+import { byHand, comparison, type ComparisonFigure, current, type Figure, taskLength, type TimelineFigure } from './figures.ts'
 export { taskLength }
 import type { KeptDecision, Mode } from './journal.ts'
 
 export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mode, assistantLabel: string) => {
-  const turns: TurnView[] = d.turns.map((t) => {
+  const turns: TurnView[] = d.turns.map((t, n) => {
+    const since = d.turns[n - 1]?.index ?? -1
+    const changes = x.kind !== 'open' ? [] : d.events.filter((e) => byHand(e) && e.index > since && e.index < t.index && !t.excluded.includes(e.id)).map((e) => eventLabel(e, d))
     const board: ProposalView[] = t.status === 'applied'
       ? B.mintedProposals(d.state, t.minted).map((m) => ({ id: m.id, label: m.label, kind: m.kind, status: m.status as ProposalView['status'], reason: 'on the board as a proposal: decide in the decision record or the evidence inspector' }))
       : []
@@ -20,7 +22,7 @@ export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mod
       kind: p.op.op === 'adjust' || p.op.op === 'select' || p.op.op === 'review' || p.op.op === 'frame' || p.op.op === 'rate' || p.op.op === 'weigh' || p.op.op === 'choose' ? p.op.op : 'layout',
       status: p.status, reason: p.reason,
     }))
-    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, context: t.context, proposals: [...ws, ...board] }
+    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, context: t.context, proposals: [...ws, ...board], ...(changes.length ? { changes } : {}) }
   })
   const last = d.turns.at(-1)
   // Open sessions: the context you control is what you changed by hand since your last message (each can be withheld).
@@ -66,6 +68,12 @@ export const openComparisonProps = (x: ExperienceDefinition, f: ComparisonFigure
   })
   return { optionNoun: data.optionNoun, criteria: data.criteria, weights: data.weights, rows, mandate: x.mandates.comparison, mode }
 }
+
+/** "Comparison: places to stay" */
+export const figureName = (f: Figure) => `${f.kind === 'timeline' ? 'Timeline' : 'Comparison'}: ${f.title}`
+/** What just happened to it, for people who don't see it move. */
+export const movedText = (f: Figure, wide: boolean) => `${figureName(f)} ${
+  { inline: 'is in its answer', beside: wide ? 'is beside the conversation' : 'is in its answer', compact: 'is shown compact', dormant: 'is put away, its link stays in the answer', removed: 'is removed, your decisions stay' }[f.place]}.`
 
 /** "Day 7 · 2 days to spare" */
 export const planEnd = (f: TimelineFigure) => [dayLabel(f.schedule.finishDay, f.plan.start), marginText(f.schedule.marginDays)].filter(Boolean).join(' · ')

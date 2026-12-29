@@ -355,7 +355,7 @@ export const replayOpen = (x: ExperienceDefinition, journal: ReadonlyArray<Entry
     const f = figures.get(e.figure)
     const p = behind(e.source)
     const byHand = e.source === 'user'
-    const what = f ? `${e.pinned === null ? (e.place === 'dormant' ? 'put away' : 'show') : e.pinned ? 'pin' : 'unpin'} ${title(f)}` : 'move a figure'
+    const what = f ? `${e.pinned === null ? (e.place === 'dormant' ? 'put away' : e.place === 'removed' ? 'remove' : 'show') : e.pinned ? 'pin' : 'unpin'} ${title(f)}` : 'move a figure'
     const refuse = (reason: string) => { receipt({ at: e.at, actor: byHand ? 'you' : 'host', module: 'workspace', request: what, verdict: 'refused', reason }) }
     // Old records count a layout change even for a figure that has nothing in it yet.
     if (!f) { layoutRevision++; if (p && typeof p !== 'string') setProposal(p.id, { status: 'applied' }); return refuse('no such figure') }
@@ -365,11 +365,11 @@ export const replayOpen = (x: ExperienceDefinition, journal: ReadonlyArray<Entry
     const to = e.place
     figures.set(f.id, {
       ...f, pinned: e.pinned ?? f.pinned, placedBy: byHand ? 'you' : f.placedBy,
-      ...(to === null ? {} : { place: to, lastPlace: to === 'dormant' || to === 'removed' ? (f.place === 'dormant' ? f.lastPlace : f.place) : to }),
+      ...(to === null ? {} : { place: to, lastPlace: to === 'dormant' || to === 'removed' ? (f.place === 'dormant' || f.place === 'removed' ? f.lastPlace : f.place) : to }),
     })
     if (p) setProposal(p.id, { status: 'applied' })
     if (byHand) {
-      const kind = e.pinned !== null ? (e.pinned ? 'pinned' : 'unpinned') : to === 'dormant' ? 'hid' : f.place === 'dormant' ? 'showed' : null
+      const kind = e.pinned !== null ? (e.pinned ? 'pinned' : 'unpinned') : to === 'dormant' || to === 'removed' ? 'hid' : f.place === 'dormant' || f.place === 'removed' ? 'showed' : null
       if (kind) event(index, e.at, { origin: 'workspace', figure: f.id, kind, subject: title(f), before: null, after: null })
     }
     receipt({ at: e.at, actor: byHand ? 'you' : 'host', module: 'workspace', request: what, verdict: 'applied', reason: p ? 'assistant proposal, applied by policy' : byHand ? '' : 'placed by the workspace' })

@@ -71,7 +71,7 @@ def journey(browser, name, width):
 
     houses.get_by_role("button", name="Put away Comparison: places (its work is kept)").click()
     expect(houses).to_have_count(0)
-    page.get_by_role("button", name="Bring back comparison: places").click()
+    page.locator(".cv-log").get_by_role("button", name="Bring back Comparison: places").click()
     assert houses.locator(".cmp").inner_text() == before, "bringing it back changed it"
     page.reload()
     assert houses.locator(".cmp").inner_text() == before, "a reload changed it"

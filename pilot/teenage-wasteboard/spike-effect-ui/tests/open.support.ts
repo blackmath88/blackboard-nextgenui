@@ -14,23 +14,23 @@ export const inFigure = (ops: ReadonlyArray<Record<string, unknown>>, req: OpenR
   ops.map((op) => ('figure' in op || ['mount', 'unmount', 'present', 'revert'].includes(String(op.op)) ? op
     : { ...op, figure: req.figures.filter((f) => f.kind === (op.op === 'plan' ? 'timeline' : 'comparison')).at(-1)?.id ?? 'new' }))
 
-export const session = (start: ReadonlyArray<Entry> = []) => {
+export const session = (start: ReadonlyArray<Entry> = [], width = A.WIDE) => {
   let j = start
   const api = {
     get j() { return j },
     get d() { return derive(OPEN, j) },
     say(q: string, withheld: ReadonlyArray<string> = []) {
-      const r = A.ask(OPEN, j, q, withheld)
+      const r = A.send(OPEN, j, q, withheld, width)
       assert.ok(r, `could not ask: ${q}`)
-      j = [...j, r.entry]
+      j = r.journal
       j = A.receive(OPEN, j, r.request.requestId, openRespond(r.request as OpenRequest))
       return { turn: derive(OPEN, j).turns.at(-1)!, request: r.request as OpenRequest }
     },
     /** A turn answered by a given reply (a stand-in for any provider), then the policy's auto-apply. */
     sayWith(q: string, reply: (req: OpenRequest) => unknown, withheld: ReadonlyArray<string> = []) {
-      const r = A.ask(OPEN, j, q, withheld)
+      const r = A.send(OPEN, j, q, withheld, width)
       assert.ok(r, `could not ask: ${q}`)
-      j = [...j, r.entry]
+      j = r.journal
       j = A.receive(OPEN, j, r.request.requestId, reply(r.request as OpenRequest))
       return { turn: derive(OPEN, j).turns.at(-1)!, request: r.request as OpenRequest }
     },
@@ -38,7 +38,7 @@ export const session = (start: ReadonlyArray<Entry> = []) => {
     of(figure?: string) { return figure ? comparison(api.d.figures, figure)! : current(api.d.figures, 'comparison')! },
     drop(option: string, figure?: string) { const f = api.of(figure); j = [...j, A.drop(j, f.id, f.frame.options.find((x) => x.label === option)!.key)] },
     revert(eventId: string) { const e = A.revertEntry(OPEN, j, eventId); assert.ok(e, `cannot revert ${eventId}`); j = [...j, e] },
-    apply(id: string) { const e = A.acceptProposal(OPEN, j, id); assert.ok(e); j = A.settle(OPEN, [...j, e]) },
+    apply(id: string) { const e = A.acceptProposal(OPEN, j, id); assert.ok(e); j = [...j, e] },
     dismiss(id: string) { j = [...j, A.dismissed(j, id)] },
     weight(criterion: string, value: number, figure?: string) {
       const f = api.of(figure)
@@ -54,7 +54,7 @@ export const session = (start: ReadonlyArray<Entry> = []) => {
       const f = api.of(figure)
       j = [...j, A.human(j, 'comparison', { kind: 'select', entity: option && B.options(f.state).find((o) => o.label === option)!.id }, 'user', f.id)]
     },
-    place(figure: string, to: Parameters<typeof A.place>[2]) { j = [...j, A.place(j, figure, to)] },
+    place(figure: string, to: Parameters<typeof A.movedByHand>[3]) { j = A.movedByHand(OPEN, j, figure, to) },
     pin(figure: string, pinned = true) { j = [...j, A.pin(j, figure, pinned)] },
     ranking() { return api.d.frame ? api.d.events.length >= 0 && rankingOf(api.d) : [] },
   }

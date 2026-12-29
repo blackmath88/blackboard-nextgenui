@@ -239,26 +239,51 @@ export const applyAll = (journal: ReadonlyArray<Entry>, build: ReadonlyArray<(j:
 
 /** The window's width when nothing is known about it (tests, the first render). */
 export const WIDE = 1440
-/** Give every figure that has no place of its own yet the one the host's rules say. */
-export const settle = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, width = WIDE): ReadonlyArray<Entry> =>
-  x.kind !== 'open' ? journal : derive(x, journal).figures.reduce<ReadonlyArray<Entry>>((j, f) => {
-    if (j.some((e) => e.kind === 'place' && e.figure === f.id)) return j
-    const to = placeFigure(derive(x, j).figures, { kind: 'created', figure: f.id }, width)
-    return to ? [...j, place(j, to.figure, to.place, 'app')] : j
-  }, journal)
+const move = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, event: Parameters<typeof placeFigure>[1], width: number): ReadonlyArray<Entry> => {
+  const to = x.kind === 'open' ? placeFigure(derive(x, journal).figures, event, width) : null
+  return to ? [...journal, place(journal, to.figure, to.place, to.by === 'you' ? 'user' : 'app')] : journal
+}
+/** The person moves a figure, or brings it back. */
+export const movedByHand = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, figure: string, to: Place | 'back'): ReadonlyArray<Entry> =>
+  move(x, journal, { kind: 'moved', figure, to }, WIDE)
 
-/** Asked for by name ("bring back the comparison", "zeig mir den Zeitplan"): the figure of that kind last worked on. */
-const reopen = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, question: string): ReadonlyArray<Entry> => {
-  if (!/(?<!\p{L})(?:bring|show|open|reopen|back|again|zeig|zeige|öffne|hol|zurück|wieder|nochmal)(?!\p{L})/iu.test(question)) return journal
-  const away = derive(x, journal).figures.filter((f) => f.place === 'dormant').sort((a, b) => b.active - a.active)
-  const f = away.find((v) => norm(question).includes(norm(v.title))) ?? away.find((v) => namesModule(question, v.kind))
-  return f ? [...journal, place(journal, f.id, f.lastPlace, 'app')] : journal
+/** They want less around them, not one thing more: nothing glides aside for such a question. */
+const asksAway = (q: string) => /(?<!\p{L})(?:away|hide|close|remove|forget|clear|just talk|step back|not a comparison|weg|ausblenden|schließ\p{L}*|entfern\p{L}*|vergiss|kein vergleich)(?!\p{L})/iu.test(q)
+
+/** A question leaves. First the one figure they worked with moves aside, so the answer is composed for what they see. */
+export const send = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, question: string, excluded: ReadonlyArray<string>, width = WIDE) => {
+  if (!ask(x, journal, question, excluded)) return null
+  const aside = asksAway(question) ? journal : move(x, journal, { kind: 'asked' }, width)
+  const a = ask(x, aside, question, excluded)!
+  return { journal: [...aside, a.entry], request: a.request }
 }
 
-/** An answer arrives: record it, apply what the policy allows, and let the host place what is new or was asked for. */
-export const receive = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, requestId: string, raw: unknown, width = WIDE): ReadonlyArray<Entry> => {
-  const recorded = [...journal, reply(journal, requestId, raw)]
-  const applied = applyAll(recorded, autoApplicable(x, recorded, requestId).map((id) => (j: ReadonlyArray<Entry>) => acceptProposal(x, j, id)))
-  const t = x.kind === 'open' ? derive(x, applied).turns.find((v) => v.requestId === requestId) : undefined
-  return settle(x, t?.status === 'applied' ? reopen(x, applied, t.question) : applied, width)
+/** Asked for by name ("bring back the comparison", "zeig mir den Zeitplan"): the figure of that kind last worked on. */
+const namedAway = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, question: string) => {
+  if (x.kind !== 'open' || !/(?<!\p{L})(?:bring|show|open|reopen|back|again|zeig|zeige|öffne|hol|zurück|wieder|nochmal)(?!\p{L})/iu.test(question)) return null
+  const away = derive(x, journal).figures.filter((f) => f.place === 'dormant').sort((a, b) => b.active - a.active)
+  return away.find((v) => norm(question).includes(norm(v.title))) ?? away.find((v) => namesModule(question, v.kind)) ?? null
+}
+const isMove = (p: Proposal | undefined) => p !== undefined && ['mount', 'unmount', 'present'].includes(p.op.op)
+
+/**
+ * An answer arrives: record it and apply what the policy allows. In an open conversation at most one thing moves by
+ * itself for each question, counting the figure that glided aside when it was asked; what they asked for by name goes
+ * first, and any further change waits as an offer. A figure that is new appears in its answer, which moves nothing.
+ */
+export const receive = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, requestId: string, raw: unknown): ReadonlyArray<Entry> => {
+  let j: ReadonlyArray<Entry> = [...journal, reply(journal, requestId, raw)]
+  const t = derive(x, j).turns.find((v) => v.requestId === requestId)
+  if (t?.status !== 'applied') return j
+  const before = journal[t.index - 1]
+  let moved = before?.kind === 'place' && before.source === 'app'
+  const named = moved ? null : namedAway(x, j, t.question)
+  if (named) { j = move(x, j, { kind: 'named', figure: named.id }, WIDE); moved = true }
+  for (const id of autoApplicable(x, j, requestId)) {
+    const layout = x.kind === 'open' && isMove(t.proposals.find((p) => p.id === id))
+    if (layout && moved) continue
+    const e = acceptProposal(x, j, id)
+    if (e) { j = [...j, e]; moved ||= layout }
+  }
+  return j
 }
