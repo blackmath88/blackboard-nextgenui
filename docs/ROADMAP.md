@@ -60,9 +60,15 @@ interface Figure {
 }
 ```
 
-Each comparison has its own frame, ratings and engine state. Tasks, summary, evidence, decisions and activity stay ordinary panels and are not reworked.
+Each comparison has its own frame, ratings and engine state. The other panels keep their look but read figures instead of one shared board:
 
-**B. The app places figures, the model only creates them.** One pure function, `placeFigure(figures, event, width)`, holds every rule:
+| Panel | Shows |
+|---|---|
+| Established, decisions, summary | Every figure, grouped by title |
+| Evidence | The **current** comparison: the one last created or edited, with its title in the header |
+| Tasks | The current timeline, same rule |
+
+**B. The app places figures, the model only creates them.** Build 1 creates the function with one simple rule, Build 2 fills in the table. One pure function, `placeFigure(figures, event, width)`, holds every rule:
 
 | Event | Result |
 |---|---|
@@ -92,12 +98,26 @@ Each comparison has its own frame, ratings and engine state. Tasks, summary, evi
 
 **H. Saved data moves from version 2 to 3.** An old comparison becomes `f1`, an old plan becomes a timeline figure, weeks become 7 days. Take old records from the current tests as fixtures. The version 2 record is kept untouched under its old key.
 
+- Old comparison entries always belong to `f1`, old plan entries always to `f2`. New figures in such a conversation start at `f3`, in a fresh one at `f1`.
+- **Saved model replies are never rewritten.** Replay checks them again on every load, so today's reply format stays in the code, frozen, as `open/protocol-v1.ts`. A reply entry without `protocol: 2` is read with the old format and then converted in memory. Otherwise every old answer would turn into "refused".
+- Version 3 is written once, in its final form. Plans are stored in days from the start, which is why the schedule calculation belongs to Build 1.
+
+**I. Every board operation names its figure.** Names alone are ambiguous once two comparisons share an option.
+
+- In a reply, `figure` is an existing ID or `'new'`. One reply can create at most one comparison and one timeline. Every later operation in that reply that says `'new'` means that figure: `plan` the new timeline, all others the new comparison.
+- The app assigns the real ID when it records the reply, not when the person accepts a proposal. An accepted rating therefore always finds its figure.
+- A kept decision carries its figure, and is compared only with earlier choices in the same conversation and figure. Choosing Noma must not mark Cabin as "Changed to Noma". Old kept decisions belong to `f1`.
+
+**J. Withholding works per figure.** A withheld edit hides that figure's content and events from the model from then on, and every figure linked to it through `about`. Other figures stay visible. The model's own later answers are left out of the transcript as today, because they may mention the hidden edit. The request says how many figures are hidden, not which.
+
 ### Contract changes
 
 | Where | Change |
 |---|---|
-| `workspace/journal.ts` | `figure` on `human`, `drop`, `frame`, `plan`. New entries: `place`, `plan-edit`, `refused`. `SnapshotV3` |
-| `open/protocol.ts` | `frame` and `plan` require `figure: 'new' \| id`. `plan` tasks use `{label, length, unit}`; `start`, `deadline` and `for` (an option) are optional. New op `retract {figure}`. The model can no longer `mount` or `present` a comparison or timeline |
+| `workspace/journal.ts` | `figure` on `human`, `drop`, `frame`, `plan` and `KeptDecision`. `protocol` on `reply`. New entries: `place`, `plan-edit`, `refused`. `SnapshotV3` |
+| `open/protocol-v1.ts` | New: today's reply format, frozen, only for old replies |
+| `open/protocol.ts` | `frame`, `rate`, `weigh`, `choose`, `drop` and `plan` require `figure: 'new' \| id`. `revert` needs none, its event names the figure. `plan` tasks use `{label, length, unit}`; `start`, `deadline` and `for` (an option) are optional. New op `retract {figure}`. The model can no longer `mount` or `present` a comparison or timeline |
+| `../proxy/open.schema.json` | The model sees this file. Regenerate it with `proxy/gen-schema.ts` or its equivalent for the open format whenever `protocol.ts` changes. A test fails if they differ |
 | Request to the model | `figures[]` (id, kind, title, place, content) replaces the single `board` and `plan`. Events carry `figure`. Kind `schedule` is new |
 | `open/validate.ts` | Unknown figure: refuse. Number without its unit: refuse. `for` must be an existing option |
 | `workspace/actions.ts` | Undo also covers framing, plan edits and placement |
@@ -110,17 +130,31 @@ Order: 1 first. Then 2, 3 and 4, which depend only on 1. Then 5. If one of 2–4
 
 *You see:* houses and restaurants as separate comparisons, each with its own weights and choice.
 
-1. Write the version 2 fixtures and the failing two-topic test.
-2. `workspace/journal.ts`, `store.ts`: new entries, version 3, migration.
-3. New `workspace/figures.ts`: figure type and replay per figure. Move that logic out of `derive.ts`.
-4. `open/protocol.ts`, `validate.ts`, `rules.ts`, `actions.ts`, `props.ts`, `Workspace.ts`: address everything by figure ID.
-5. The prompt: when to extend a figure and when to start a new one.
-6. Replay: apply only the latest value of each weight when rebuilding.
+Two pull requests, in this order.
+
+**1A, the days** (the module builder can start at once):
+
+1. New `open/schedule.ts` with tests: days, weeks, gaps, no deadline, no date, late.
+2. Lengths and dates in English and German: "3 days", "drei Tage", "eine Woche", "12 March", "12. März".
+
+**1B, the figures:**
+
+3. Write the fixtures and the failing tests first: version 1 and 2 records with old replies, two topics, the same option name in both figures.
+4. `workspace/journal.ts`, `store.ts`, `open/protocol-v1.ts`: version 3 in its final form, migration, old replies.
+5. New `workspace/figures.ts`: figure type and replay per figure. Move that logic out of `derive.ts`.
+6. `open/protocol.ts`, `validate.ts`, `rules.ts`, `actions.ts`, `props.ts`, `Workspace.ts` and the proxy's schema: address everything by figure ID, including the panels in decision A.
+7. New `workspace/place.ts` with one rule for now: a new figure opens `beside`, under the ones already there. Inline comes in Build 2.
+8. The timeline shows days, and appears without a deadline or a chosen option.
+9. The prompt: when to extend a figure and when to start a new one.
+10. Replay: apply only the latest value of each weight when rebuilding. Add a site icon, so the console stays clean.
 
 **Pass:**
-- Editing f2 leaves every value of f1 identical.
-- All version 2 fixtures open with the same choices, weights and scores.
-- 600 mixed edits replay in under 40 ms on a machine where today's code takes about 160 ms (otherwise: four times faster).
+- Editing f2 leaves every value of f1 identical, also when both have an option of the same name.
+- All old fixtures open with the same answers, choices, weights and scores. No old answer turns into "refused".
+- Choosing in f2 changes nothing in f1's kept decision.
+- Withholding an edit in f1 hides f1 from the request and leaves f2 visible.
+- "3 days" can never become 3 weeks, in either language.
+- 600 mixed edits replay in under 30 ms on the Mac mini (50 ms before).
 - Mistral, 12 invented second-topic conversations, half German: at least 11 keep the topics apart.
 
 ### Build 2: The figure moves
@@ -128,7 +162,7 @@ Order: 1 first. Then 2, 3 and 4, which depend only on 1. Then 5. If one of 2–4
 *You see:* it appears in the answer, glides aside when you continue, and its link always brings it back.
 
 1. `Turn.ts` and `Composer.ts` replace `Conversation.ts` (decision C). Keep its existing tests' behaviour.
-2. New `workspace/place.ts`: the table in decision B, one test per row.
+2. `workspace/place.ts`: the whole table in decision B, one test per row. New figures now start inline.
 3. New `workspace/motion.ts`: transition, focus return, reduced motion.
 4. The link in the answer: title, current place, one click to go there or bring it back.
 5. Expanded view with "Back to answer", also for phones.
@@ -144,15 +178,12 @@ Order: 1 first. Then 2, 3 and 4, which depend only on 1. Then 5. If one of 2–4
 
 *You see:* a trip in days. Drag a stage longer, ask what it changes, get the right answer.
 
-1. New `open/schedule.ts` with tests: days, weeks, gaps, no deadline, no date, late.
-2. Dates and lengths in English and German: "3 days", "drei Tage", "eine Woche", "12 March", "12. März".
-3. `Timeline.ts`: drag the end for length, drag the bar for a gap, buttons for earlier and later. Arrow keys do the same. One change is recorded on release.
-4. `plan-edit`, the `schedule` event, `explainSchedule()` and undo.
-5. The link to the chosen option (decision G).
-6. The prompt: explain the newest change of either kind. Never state a motive.
+1. `Timeline.ts`: drag the end for length, drag the bar for a gap, buttons for earlier and later. Arrow keys do the same. One change is recorded on release.
+2. `plan-edit`, the `schedule` event, `explainSchedule()` and undo.
+3. The link to the chosen option (decision G).
+4. The prompt: explain the newest change of either kind. Never state a motive.
 
 **Pass:**
-- "3 days" can never become 3 weeks, in either language.
 - For 20 scripted edits, the recorded before and after match an independent calculation in the test.
 - Mistral, 20 unseen "why" or "what changed" questions, half German, half about plans: at least 18 right, and no wrong number or direction in any.
 
@@ -161,7 +192,7 @@ Order: 1 first. Then 2, 3 and 4, which depend only on 1. Then 5. If one of 2–4
 *You see:* ordinary talk stays ordinary. Say "this isn't a comparison" and the figure leaves for good.
 
 1. Measure today's behaviour on the 20 practice conversations first, and record it.
-2. `retract`, the `refused` entry and a "Not what I meant" button at the link.
+2. `retract`, the `refused` entry and a "Not what I meant" button in the figure's own header, so this build doesn't need Build 2.
 3. A refused topic isn't sent to the model as a board again. A new figure for the same options is blocked until the person asks for one.
 4. Improve the prompt on the practice set, at most three rounds.
 5. Run the 40 final conversations once.
@@ -201,28 +232,28 @@ Three rules shape the orchestration:
 | Role | Model | Runs in | Does |
 |---|---|---|---|
 | Lead and integrator | Claude Opus 5.6 | Claude Code, Mac mini | Contracts, journal and replay, the app itself, all merging. The only one that writes to the repo |
-| Module builder | GPT-6.2 Sol | Perplexity | Isolated files with a fixed contract: `schedule.ts`, date parsing, `placeFigure`, the timeline view |
+| Module builder | GPT-6.2 Sol | Perplexity | Isolated files with a fixed contract: `schedule.ts`, date parsing, the full `placeFigure` table, the timeline view |
 | Case writer | Kimi K3 | Perplexity | Test conversations in English and German |
 | Case checker | GLM 5.3 | Perplexity | Labels the same conversations without seeing Kimi's labels. Where they disagree, the case is dropped |
-| **Judge 1: code attacker** | Gemini 4 Carbon | Perplexity | Tries to lose data, corrupt a record, confuse two figures. Returns failing tests |
+| **Judge 1: code attacker** | Gemini 4 Neon, effort `xhigh` | Perplexity | Tries to lose data, corrupt a record, confuse two figures. Returns failing tests |
 | **Judge 2: experience attacker** | Gemini 4 Neon | Perplexity | Gets the recording, the screenshots and section 1, not the code. Says where a person gets lost |
-| **Judge 3: answer checker** | GPT-6.1 Sol | Perplexity | Reads Mistral's answers for invented motives and unsupported claims. Numbers and directions are checked by code, not by a model |
+| **Judge 3: answer checker** | GPT-6.2 Sol | Perplexity | Reads Mistral's answers for invented motives and unsupported claims. Numbers and directions are checked by code, not by a model |
 | Rescue | GPT-6.3 Astra | Perplexity | At most one call per build, when a bug survives two fix rounds |
-| Tester | Claude Sonnet 5.6, fresh context | Claude Code subagent | Fresh checkout, runs every pass line, holds the hidden cases, reproduces the judges' findings |
+| Tester | Claude Sonnet 5.6, fresh context | Separate T3 task (the built-in subagent only offers 5.5) | Fresh checkout, runs every pass line, holds the hidden cases, reproduces the judges' findings |
 | The product's own voice | Mistral Large 4 | App proxy | The model being tested. Never judges |
 
 The three authors come from Anthropic, OpenAI and Moonshot. The judges of code and screen come from Google.
 
-**Before the first job,** run `perplexity computer models --efforts` and write the exact names into `docs/BUILT.md`. Which models an account sees depends on its plan. Substitutes:
+Checked on the Mac mini on 29 December. Gemini 4 Carbon and GPT-6.1 Sol aren't offered there, so they are already replaced above. Names for `--model`: `pplx_asi_gpt_6_2_sol`, `pplx_asi_kimi_k3`, `pplx_asi_glm_5_3`, `pplx_asi_gemini_neon`, `pplx_asi_gpt_6_3_astra`.
 
 | Missing | Use instead |
 |---|---|
-| Gemini 4 Carbon | Gemini 4 Neon at its highest effort, then Grok 4.7 |
-| GPT-6.2 Sol | The lead writes the module |
+| Gemini 4 Neon | Codex, read-only, with `--disable apps` |
+| GPT-6.2 Sol | The lead writes the module. The tester takes over judge 3 |
 | Kimi K3 or GLM 5.3 | Any other model, but two different labs |
-| Perplexity as a whole | Codex, read-only, as judge 1 and 2. Tester writes the cases, marked "not independent" |
+| Perplexity as a whole | Codex as judge 1 and 2. The tester writes the cases and takes over judge 3, marked "not independent" |
 
-Record which model actually answered. If that can't be confirmed, the judgement doesn't count as independent.
+The command line tool doesn't report which model answered. Record the model as **requested**, not confirmed. A job started without an explicit model never counts as independent.
 
 ### The loop for each build
 
@@ -255,16 +286,17 @@ Each finding has the same form: `what breaks · exact steps or test · expected 
 
 ### Perplexity jobs
 
-- Launch only through `fb.mjs` on the Mac mini, the single launcher until 3 January. Read its help first. If it can't set the model, stop using Perplexity and take the substitutes. Don't start a second launcher.
+- Launch only through `fb.mjs` on the Mac mini, the single launcher until 3 January. Don't start a second one.
+- **Before the first job, add three options to `fb.mjs`:** `--model`, `--effort` and `--repo-access`. Without them it must behave exactly as today, because other threads use it. `--repo-access` replaces its "No network" rule for that job with: only this public repo at the given commit, and the npm registry. Keep a backup, test it with a stand-in for `perplexity`, and replace the file only while no `fb.mjs` process is running. If that takes more than two rounds, restore the backup and use the substitutes.
 - One new session per job. A resumed session keeps its model, so a judge is never a continuation of a builder.
-- Run in Perplexity's cloud, not on the Mac: a session on the Mac can read anything that user can, including the key file. The repo is public, so give the job a commit ID. Never attach keys, private files or real conversations.
+- Run in Perplexity's cloud, not on the Mac: a session on the Mac can read anything that user can, including the key file. The repo is public, so give judge 1 and the module builder a commit ID and `--repo-access`. All other jobs get their material in the brief. Never attach keys, private files or real conversations.
 - Set a time limit: 20 minutes for cases, 30 for judges, 45 for modules.
 - Returned code is untrusted. The lead reads it before running it, and it adds no dependencies.
 - After an unclear ending, never send the same job again. Check its session first.
 
 **Budget.** At most 43 jobs: 6 modules, 8 for cases, 15 for judge 1, 8 for judge 2, 2 for judge 3, 4 rescues. Proposed ceiling: **12,000 credits**, taken from the 45,000 already planned for Blackboard, not added to it. This is an estimate, about 280 per job. Measure after the first three jobs. If they average more than 400, drop judge 2 for builds 1 and 4 and all rescues. Never fill the budget with extra work.
 
-**Time window.** The weekly reset is on 1 January at 15:50 CET, and new Perplexity work stops on 2 January at 18:00 CET. So bring forward what needs Perplexity: write all cases and the `schedule.ts` module during Build 1. Builds after the window use the substitutes.
+**Time window.** The weekly reset is on 1 January at 15:50 CET, and new Perplexity work stops on 2 January at 18:00 CET. So bring forward what needs Perplexity: write all cases and all modules during Build 1. Builds after the window use the substitutes.
 
 ## 7. Working rules
 
@@ -285,6 +317,6 @@ Each finding has the same form: `what breaks · exact steps or test · expected 
 - A decision in section 3 turns out wrong: stop that build and write down the evidence and the alternative. Don't redesign quietly.
 - Don't lower a pass number or edit a test case to pass.
 
-**Mistral.** At most 380 calls: 40, 0, 100, 180 and 60 for builds 1 to 5. The last run cost about $0.17 for 53 calls, so expect roughly $1.20. Invented data only. The key is in `~/.config/blackboard/mistral.env`: load it only into the process that starts the proxy, and never open, print, copy or commit it. If the file is missing, finish everything else and mark those lines "not measured".
+**Mistral.** At most 420 calls: 80, 0, 100, 180 and 60 for builds 1 to 5. The last run cost about $0.17 for 53 calls, so expect roughly $1.35. Invented data only. The key is in `~/.config/blackboard/mistral.env`: load it only into the process that starts the proxy, and never open, print, copy or commit it. If the file is missing, finish everything else and mark those lines "not measured".
 
 **No** deployment, purchases, credit top-ups, new services or new runtime dependencies.
