@@ -21,8 +21,9 @@ import * as A from './actions.ts'
 import { Ask, AskResult } from './Ask.ts'
 import { CATALOGUE } from './catalogue.ts'
 import { derive } from './derive.ts'
+import { comparison, type ComparisonFigure, current, type TimelineFigure } from './figures.ts'
 import { EXPERIENCES, experienceById } from './experiences.ts'
-import { Entry, HumanDecision, KeptDecision, LayoutOp, ModuleId, type Region } from './journal.ts'
+import { Entry, HumanDecision, KeptDecision, LayoutOp, ModuleId, Place, type Region } from './journal.ts'
 import * as P from './props.ts'
 import { Erase, Save, saveNotice, SaveResult, SaveStatus } from './store.ts'
 import type { Instance } from './validate.ts'
@@ -42,12 +43,16 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   RequestedProposal: { id: Schema.String, accept: Schema.Boolean },
   RequestedProposals: { ids: Schema.Array(Schema.String) },
   Received: { result: AskResult },
-  Decided: { by: ModuleId, decision: HumanDecision },
+  /** `figure`: the comparison or timeline it was made in; the guided examples have one board and name none. */
+  Decided: { by: ModuleId, decision: HumanDecision, figure: Schema.optionalKey(Schema.String) },
   /** A rating cell pressed in an open session's comparison: engine ids, mapped to the frame here. */
-  Rated: { entity: Schema.String, criterion: Schema.String, value: Schema.Number },
-  Removed: { entity: Schema.String },
+  Rated: { figure: Schema.String, entity: Schema.String, criterion: Schema.String, value: Schema.Number },
+  Removed: { figure: Schema.String, entity: Schema.String },
   Reverted: { event: Schema.String },
   ChangedLayout: { op: LayoutOp },
+  /** A figure moved or pinned by hand. */
+  Placed: { figure: Schema.String, place: Place },
+  Pinned: { figure: Schema.String, pinned: Schema.Boolean },
   PickedSubject: { instance: Schema.String, subject: Schema.String },
   PickedAdd: { module: Schema.String },
   ClickedAdd: {},
@@ -58,6 +63,9 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   FailedModule: { instance: Schema.String },
 })
 type Msg = typeof WorkspaceMessage.Type
+
+/** Read when an answer arrives; the tests have no window. */
+const windowWidth = () => globalThis.window?.innerWidth ?? A.WIDE
 
 export const Workspace = Html.component({
   name: 'Workspace',
@@ -102,38 +110,37 @@ export const Workspace = Html.component({
       }
       case 'Received': {
         const r = msg.result
-        let next: ReadonlyArray<Entry> = [...j, r.ok ? A.reply(j, r.requestId, r.raw) : A.failed(j, r.requestId, r.failure, r.message)]
-        if (r.ok) for (const id of A.autoApplicable(x, next, r.requestId)) { const e = A.acceptProposal(x, next, id); if (e) next = [...next, e] }
+        const next = r.ok ? A.receive(x, j, r.requestId, r.raw, windowWidth()) : [...j, A.failed(j, r.requestId, r.failure, r.message)]
         return commit(next)
       }
       case 'RequestedProposal': {
         // A board proposal (a decision or fact the assistant minted) is decided like any human decision, through the
         // conversation's `accept` right; the engine still checks it.
-        const kind = derive(x, j).state.atoms[msg.id]?._tag
+        const kind = x.kind === 'open' ? undefined : derive(x, j).state.atoms[msg.id]?._tag
         if (kind === 'decision') return msg.accept ? commit([...j, A.human(j, 'conversation', { kind: 'decision', decision: msg.id, accept: true })]) : $.model
         if (kind === 'claim' || kind === 'quantity') return commit([...j, A.human(j, 'conversation', { kind: 'fact', fact: msg.id, accept: msg.accept })])
         const e = msg.accept ? A.acceptProposal(x, j, msg.id) : A.dismissed(j, msg.id)
-        return e ? commit([...j, e]) : $.model
+        return e ? commit(A.settle(x, [...j, e], windowWidth())) : $.model
       }
       case 'RequestedProposals':
-        return commit(A.applyAll(j, msg.ids.map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(x, jj, id))))
+        return commit(A.settle(x, A.applyAll(j, msg.ids.map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(x, jj, id))), windowWidth()))
       case 'Decided':
-        return commit([...j, A.human(j, msg.by, msg.decision)])
+        return commit([...j, A.human(j, msg.by, msg.decision, 'user', msg.figure)])
       case 'Rated': {
-        const d = derive(x, j)
-        const s = d.state
-        const label = B.labelOf(s, msg.entity)
-        const crit = B.comparisonData(s).criteria.find((c) => c.id === msg.criterion)?.label
-        const o = d.frame?.options.find((f) => f.label === label)
-        const c = d.frame?.criteria.find((f) => f.label.toUpperCase() === crit)
-        if (!o || !c) return $.model
-        return commit([...j, A.human(j, 'comparison', { kind: 'rate', option: o.key, criterion: c.key, value: msg.value, basis: 'you' })])
+        const f = comparison(derive(x, j).figures, msg.figure)
+        if (!f) return $.model
+        const crit = B.comparisonData(f.state).criteria.find((c) => c.id === msg.criterion)?.label
+        const o = f.frame.options.find((v) => v.label === B.labelOf(f.state, msg.entity))
+        const c = f.frame.criteria.find((v) => v.label.toUpperCase() === crit)
+        return o && c ? commit([...j, A.human(j, 'comparison', { kind: 'rate', option: o.key, criterion: c.key, value: msg.value, basis: 'you' }, 'user', f.id)]) : $.model
       }
       case 'Removed': {
-        const d = derive(x, j)
-        const o = d.frame?.options.find((f) => f.label === B.labelOf(d.state, msg.entity))
-        return o ? commit([...j, A.drop(j, o.key)]) : $.model
+        const f = comparison(derive(x, j).figures, msg.figure)
+        const o = f?.frame.options.find((v) => v.label === B.labelOf(f.state, msg.entity))
+        return f && o ? commit([...j, A.drop(j, f.id, o.key)]) : $.model
       }
+      case 'Placed': return commit([...j, A.place(j, msg.figure, msg.place)])
+      case 'Pinned': return commit([...j, A.pin(j, msg.figure, msg.pinned)])
       case 'Reverted': {
         const e = A.revertEntry(x, j, msg.event)
         return e ? commit([...j, e]) : $.model
@@ -175,22 +182,25 @@ export const Workspace = Html.component({
   view: (h, model) => {
     const x = experienceById(h.props.experience)
     const d = derive(x, model.journal)
-    const decided = (by: ModuleId) => (decision: typeof HumanDecision.Type): Msg => WorkspaceMessage.Decided({ by, decision })
+    const decided = (by: ModuleId) => (decision: typeof HumanDecision.Type, figure?: string): Msg => WorkspaceMessage.Decided({ by, decision, ...(figure ? { figure } : {}) })
     const layout = (op: typeof LayoutOp.Type): Msg => WorkspaceMessage.ChangedLayout({ op })
     const open = x.kind === 'open'
     const fallback = (title: string) => () => h.p.class('mod-fail').attr('role', 'alert').children(`${title} stopped working. The rest of the workspace is unaffected.`)
 
+    /** The figure an instance draws; the guided examples have none. */
+    const figure = (i: Instance) => d.figures.find((f) => f.id === i.id)
+    const heading = (i: Instance) => { const f = figure(i); return f ? `${CATALOGUE[i.module].title}: ${f.title}` : CATALOGUE[i.module].title }
     const body = (i: Instance) => {
       const common = { key: i.id, onFailure: () => WorkspaceMessage.FailedModule({ instance: i.id }), fallback: fallback(CATALOGUE[i.module].title) }
       switch (i.module) {
         case 'conversation': return null // placed separately (it carries the slot)
-        case 'comparison': return Comparison(h, { ...common, props: open ? P.openComparisonProps(x, d, i.mode) : P.comparisonProps(x, d, i.mode), onEmit: {
-          RequestedWeight: (e) => decided('comparison')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
-          RequestedSelect: (e) => decided('comparison')({ kind: 'select', entity: e.entity }),
-          RequestedRate: (e) => WorkspaceMessage.Rated({ entity: e.entity, criterion: e.criterion, value: e.value }),
-          RequestedRemove: (e) => WorkspaceMessage.Removed({ entity: e.entity }),
+        case 'comparison': return Comparison(h, { ...common, props: open ? P.openComparisonProps(x, figure(i) as ComparisonFigure, i.mode) : P.comparisonProps(x, d, i.mode), onEmit: {
+          RequestedWeight: (e) => decided('comparison')({ kind: 'assumption', assumption: e.assumption, value: e.value }, figure(i)?.id),
+          RequestedSelect: (e) => decided('comparison')({ kind: 'select', entity: e.entity }, figure(i)?.id),
+          RequestedRate: (e) => WorkspaceMessage.Rated({ figure: i.id, entity: e.entity, criterion: e.criterion, value: e.value }),
+          RequestedRemove: (e) => WorkspaceMessage.Removed({ figure: i.id, entity: e.entity }),
         } })
-        case 'timeline': return Timeline(h, { ...common, props: open ? P.openTimelineProps(x, d, i.mode) : P.timelineProps(x, d, i.mode), onEmit: {
+        case 'timeline': return Timeline(h, { ...common, props: open ? P.openTimelineProps(x, figure(i) as TimelineFigure, i.mode) : P.timelineProps(x, d, i.mode), onEmit: {
           RequestedShift: (e) => decided('timeline')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
         } })
         case 'decisions': return Decisions(h, { ...common, props: open ? P.openDecisionsProps(x, d, i.mode) : P.decisionsProps(x, d, i.mode), onEmit: {
@@ -202,38 +212,39 @@ export const Workspace = Html.component({
         } })
         case 'tasks': return Tasks(h, { ...common, props: open ? P.openTasksProps(x, d, i.mode) : P.tasksProps(x, d, i.mode), onEmit: {
           RequestedAdopt: () => decided('tasks')({ kind: 'adopt-project' }),
-          RequestedMove: (e) => decided('tasks')({ kind: 'task', task: e.task, status: e.status }),
+          RequestedMove: (e) => decided('tasks')({ kind: 'task', task: e.task, status: e.status }, current(d.figures, 'timeline')?.id),
         } })
-        case 'summary': return Summary(h, { ...common, props: P.summaryProps(x, d, i.mode, model.decisions) })
+        case 'summary': return Summary(h, { ...common, props: (open ? P.openSummaryProps : P.summaryProps)(x, d, i.mode, model.decisions) })
         case 'activity': return Activity(h, { ...common, props: P.activityProps(d, i.mode) })
       }
     }
 
     // The same LayoutOp vocabulary as the assistant's proposals; here the user is the source.
     const chrome = (i: Instance) => {
-      const c = CATALOGUE[i.module]
+      const c = { ...CATALOGUE[i.module], title: heading(i) }
+      const f = figure(i)
       const move = (region: Region, label: string) =>
-        c.regions.includes(region) && i.region !== region
+        !f && c.regions.includes(region) && i.region !== region
           ? h.button.attrs({ type: 'button', 'aria-label': label === 'into the conversation' ? `Show ${c.title} in chat` : `Move ${c.title} ${label}` }).on('click', layout({ op: 'present', instance: i.id, mode: i.mode, region })).children(label === 'into the conversation' ? 'IN CHAT' : label === 'left' ? '◀' : '▶')
           : null
       return h.div.class('inst-bar').children(
-        h.span.class('inst-title').children(c.title.toUpperCase()),
-        h.span.class('inst-id').children(i.id),
+        h.span.class('inst-title').children(CATALOGUE[i.module].title.toUpperCase()),
+        h.span.class('inst-id').children(f ? f.title : i.id),
         h.span.class('inst-tools').children(
           c.modes.length > 1
-            ? h.button.attrs({ type: 'button', 'aria-pressed': `${i.mode === 'compact'}`, 'aria-label': `${i.mode === 'full' ? 'Compact' : 'Full'} ${c.title}` }).on('click', layout({ op: 'present', instance: i.id, mode: i.mode === 'full' ? 'compact' : 'full', region: i.region })).children(i.mode === 'full' ? 'COMPACT' : 'FULL')
+            ? h.button.attrs({ type: 'button', 'aria-pressed': `${i.mode === 'compact'}`, 'aria-label': `${i.mode === 'full' ? 'Compact' : 'Full'} ${c.title}` }).on('click', f ? WorkspaceMessage.Placed({ figure: f.id, place: i.mode === 'full' ? 'compact' : 'beside' }) : layout({ op: 'present', instance: i.id, mode: i.mode === 'full' ? 'compact' : 'full', region: i.region })).children(i.mode === 'full' ? 'COMPACT' : 'FULL')
             : null,
           move('left', 'left'), move('inline', 'into the conversation'), move('right', 'right'),
           open
             ? h.button.attrs({ type: 'button', 'aria-pressed': `${i.pinned === true}`, 'aria-label': `${i.pinned ? 'Unpin' : 'Pin'} ${c.title}`, title: i.pinned ? 'Pinned: the assistant will not put it away' : 'Pin: keep it here when the conversation moves on' })
-                .class(i.pinned ? 'inst-pin is-on' : 'inst-pin').on('click', layout({ op: 'pin', instance: i.id, pinned: !i.pinned })).children(i.pinned ? 'PINNED' : 'PIN')
+                .class(i.pinned ? 'inst-pin is-on' : 'inst-pin').on('click', f ? WorkspaceMessage.Pinned({ figure: f.id, pinned: !i.pinned }) : layout({ op: 'pin', instance: i.id, pinned: !i.pinned })).children(i.pinned ? 'PINNED' : 'PIN')
             : null,
           // Closing puts the instrument away. Its accepted work stays in the record; asking brings it back.
-          h.button.attrs({ type: 'button', 'aria-label': `Put away ${c.title} (its work is kept)`, title: 'Put away. Nothing is deleted.' }).on('click', layout({ op: 'unmount', instance: i.id })).children('×'),
+          h.button.attrs({ type: 'button', 'aria-label': `Put away ${c.title} (its work is kept)`, title: 'Put away. Nothing is deleted.' }).on('click', f ? WorkspaceMessage.Placed({ figure: f.id, place: 'dormant' }) : layout({ op: 'unmount', instance: i.id })).children('×'),
         ),
       )
     }
-    const placed = (i: Instance) => h.div.key(i.id).class(`inst inst-${i.module} is-${i.mode}${i.pinned ? ' is-pinned' : ''}`).children(chrome(i), body(i))
+    const placed = (i: Instance) => h.div.key(i.id).class(`inst inst-${i.module} is-${i.mode}${i.pinned ? ' is-pinned' : ''}`).attrs(figure(i) ? { role: 'group', 'aria-label': heading(i) } : {}).children(chrome(i), body(i))
 
     const conv = d.instances.find((i) => i.module === 'conversation')
     const convProps: ConversationProps = P.conversationProps(x, d, conv?.mode ?? 'full', h.props.assistantLabel)
@@ -274,35 +285,47 @@ export const Workspace = Html.component({
     // LEFT · what have we established. Open sessions: the accepted record, readable without any instrument open.
     const established = open ? establishedPanel() : null
     function establishedPanel() {
-      if (!d.frame) return null
-      const f = d.frame
-      const data = B.comparisonData(d.state)
-      const chosen = B.selected(d.state)
-      const weighted = data.weights.filter((w) => w.value !== 1)
+      const figures = d.figures.filter((f) => f.place !== 'removed')
+      if (figures.length === 0) return null
+      const facts = (f: (typeof figures)[number]): ReadonlyArray<readonly [string, string, string?]> => {
+        if (f.kind === 'timeline') return [
+          ['STEPS', f.plan.tasks.map((t) => `${t.label} ${P.taskLength(t)}`).join(' · ')],
+          ['ENDS', P.planEnd(f)],
+          ...(f.about ? [['FOR', f.about.option] as const] : []),
+        ]
+        const weighted = B.comparisonData(f.state).weights.filter((w) => w.value !== 1)
+        const chosen = B.selected(f.state)
+        return [
+          [`${f.frame.noun.toUpperCase()}S`, f.frame.options.map((o) => o.label).join(' · ') || '—'],
+          ['WHAT MATTERS', f.frame.criteria.map((c) => c.label).join(' · ') || 'not said yet'],
+          ['WEIGHTS', weighted.length ? weighted.map((w) => `${w.label.replace(/ WEIGHT$/, '')} ×${w.value}`).join(' · ') : 'equal'],
+          ['RATINGS', `${f.ratings.length} of ${f.frame.options.length * f.frame.criteria.length}, all from you`],
+          ['CHOICE', chosen ? `${B.labelOf(f.state, chosen)} · chosen by you` : 'not decided', chosen ? 'est-chosen' : ''],
+        ]
+      }
       const putAway = d.away.filter((m) => !d.instances.some((i) => i.module === m))
+      const dormant = figures.filter((f) => f.place === 'dormant')
       // The last few board changes that can be undone (newest first). Undo is a new change; history is never rewritten.
       const recentChanges = d.events.filter((e) => (e.kind === 'weight' || e.kind === 'rating') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed').slice(-3).reverse()
       return h.section.key('established').class('inst est').attr('aria-label', 'Established').children(
-        h.div.class('inst-bar').children(h.span.class('inst-title').children('ESTABLISHED'), h.span.class('inst-id').children(`rev ${d.state.revision}`)),
-        h.dl.class('est-list').children(
-          h.dt.children(f.noun.toUpperCase() + 'S'), h.dd.children(f.options.map((o) => o.label).join(' · ') || '—'),
-          h.dt.children('WHAT MATTERS'), h.dd.children(f.criteria.map((c) => c.label).join(' · ') || 'not said yet'),
-          h.dt.children('WEIGHTS'), h.dd.children(weighted.length ? weighted.map((w) => `${w.label.replace(/ WEIGHT$/, '')} ×${w.value}`).join(' · ') : 'equal'),
-          h.dt.children('RATINGS'), h.dd.children(`${d.ratings.length} of ${f.options.length * f.criteria.length}, all from you`),
-          h.dt.children('CHOICE'), h.dd.class(chosen ? 'est-chosen' : '').children(chosen ? `${B.labelOf(d.state, chosen)} · chosen by you` : 'not decided'),
-        ),
+        h.div.class('inst-bar').children(h.span.class('inst-title').children('ESTABLISHED'), h.span.class('inst-id').children(`rev ${d.boardRevision}`)),
+        ...figures.map((f) => h.section.key(f.id).attr('aria-label', f.title).children(
+          figures.length > 1 ? h.h3.class('est-figure').children(f.title) : null,
+          h.dl.class('est-list').children(...facts(f).flatMap(([k, v, c]) => [h.dt.children(k), h.dd.class(c ?? '').children(v)])),
+        )),
         recentChanges.length
           ? h.div.class('est-changes').children(
               h.span.class('est-away-label').children('YOUR RECENT CHANGES'),
               h.ul.children(...recentChanges.map((e) => h.li.key(e.id).children(
-                h.span.children(e.kind === 'removed' ? `removed ${e.subject}` : e.kind === 'choice' ? `chose ${e.after ?? 'nothing'}` : `${e.subject.replace(/ on /, ' · ')} ${e.before ?? '–'} → ${e.after}`),
+                h.span.children(e.kind === 'removed' ? `removed ${e.subject}` : e.kind === 'choice' ? `chose ${e.after ?? 'nothing'}` : `${e.subject.replace(/ on /, ' · ')} ${e.before ?? '–'} → ${e.after}`, P.inTitle(d, e.figure)),
                 h.button.attrs({ type: 'button', 'aria-label': `Undo: ${e.kind === 'removed' ? `removed ${e.subject}` : `${e.subject} ${e.before ?? ''} to ${e.after ?? ''}`}` }).on('click', WorkspaceMessage.Reverted({ event: e.id })).children('Undo'),
               ))),
             )
           : null,
-        putAway.length
+        putAway.length || dormant.length
           ? h.div.class('est-away').children(
               h.span.class('est-away-label').children('PUT AWAY · WORK KEPT'),
+              ...dormant.map((f) => h.button.key(f.id).attrs({ type: 'button' }).on('click', WorkspaceMessage.Placed({ figure: f.id, place: f.lastPlace })).children(`Bring back ${f.kind === 'timeline' ? 'timeline' : 'comparison'}${dormant.filter((v) => v.kind === f.kind).length > 1 || figures.filter((v) => v.kind === f.kind).length > 1 ? `: ${f.title}` : ''}`)),
               ...putAway.map((m) => h.button.key(m).attrs({ type: 'button' }).on('click', layout({ op: 'mount', module: m, mode: 'full', region: CATALOGUE[m].regions.includes('right') ? 'right' : CATALOGUE[m].regions[0]! })).children(`Bring back ${CATALOGUE[m].title.toLowerCase()}`)),
             )
           : null,
@@ -349,7 +372,7 @@ export const Workspace = Html.component({
         h.aside.class('ws-col ws-right').attr('aria-label', 'Instruments').children(...right.map(placed)),
       ),
       h.footer.class('ws-foot').children(
-        h.span.children(`BOARD rev ${d.state.revision}`),
+        h.span.children(`BOARD rev ${open ? d.boardRevision : d.state.revision}`),
         h.span.children(`LAYOUT rev ${d.layoutRevision}`),
         h.span.children(`RECORD ${model.journal.length} entries`),
         addable.length && !open

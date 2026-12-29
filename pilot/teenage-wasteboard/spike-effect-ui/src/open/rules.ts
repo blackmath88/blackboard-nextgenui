@@ -5,8 +5,9 @@
 // Every number it states comes from the request, which carries the engine's own calculation.
 import { explainChange } from './board.ts'
 import { norm } from './frame.ts'
+import { findLengths, type SaidLength } from './schedule.ts'
 import { statedCellRating } from './validate.ts'
-import type { BoardProjection, InteractionEvent, OpenOp, OpenReply, OpenRequest, RankedOption } from './protocol.ts'
+import type { BoardProjection, FigureProjection, InteractionEvent, OpenOp, OpenReply, OpenRequest, RankedOption } from './protocol.ts'
 
 const NOUNS = ['offer', 'offers', 'job', 'jobs', 'bike', 'bikes', 'gym', 'gyms', 'dentist', 'dentists', 'phone', 'phones', 'contract', 'contracts', 'neighbourhood', 'neighbourhoods', 'university', 'universities', 'place', 'places', 'venue', 'venues', 'option', 'options', 'tool', 'tools', 'supplier', 'suppliers', 'vendor', 'vendors', 'location', 'locations', 'candidate', 'candidates', 'route', 'routes', 'plan', 'plans', 'approach', 'approaches', 'product', 'products', 'platform', 'platforms', 'school', 'schools', 'flat', 'flats', 'apartment', 'apartments', 'car', 'cars', 'laptop', 'laptops', 'idea', 'ideas', 'name', 'names', 'city', 'cities', 'hotel', 'hotels', 'restaurant', 'restaurants', 'design', 'designs', 'alternative', 'alternatives', 'choice', 'choices', 'service', 'services', 'band', 'bands', 'date', 'dates']
 const NUMBER: Readonly<Record<string, number>> = { two: 2, three: 3, four: 4, five: 5, six: 6, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, couple: 2 }
@@ -71,7 +72,9 @@ export const findCriteria = (text: string): { criteria: string[]; heavier: strin
   const listShapes = [
     /\b(?:compar\w*|rank\w*|choos\w*|decid\w*|judg\w*)\b.*?\b(?:by|on)\s+((?:[\w' -]{2,30})(?:,|\band\b)\s*.+?)(?:[.?!]|$)/i,
     /\b(?:care (?:most )?about|criteria\s*(?:are|is|:)|it'?s (?:mostly |mainly |all )?about|based on|in terms of|judge (?:them )?(?:on|by)|what matters (?:is|are)|matters? (?:to us|to me)?\s*(?:is|are|:))\s+(.+?)(?:[.?!]|$)/i,
-    /\b(?:the\s+)?([\w' -]{2,40}?)\s+(?:matters|is important|is key|is crucial)(?![\w ]*\bmore\b)(?![\w ]*\bmost\b)/i,
+    /\b(?:the\s+)?([\w' -]{2,40}?)\s+(?:matters?|(?:is|are) important|is key|is crucial)(?![\w ]*\bmore\b)(?![\w ]*\bmost\b)/i,
+    // "Noma or Barr, by food"
+    /[,;]\s*(?:judged |ranked )?by\s+(.+?)(?:[.?!]|$)/i,
   ]
   for (const re of listShapes) {
     const m = t.match(re)
@@ -96,7 +99,7 @@ const mentionedCriterion = (board: BoardProjection, text: string) => {
 }
 
 /** Ratings stated in words: "<option> is great for <criterion>", "<option> 4 on <criterion>". Quote = their clause. */
-const findRatings = (board: BoardProjection, text: string): OpenOp[] => {
+const findRatings = (figure: string, board: BoardProjection, text: string): OpenOp[] => {
   const ops: OpenOp[] = []
   // "Teaching: A is outstanding, B is good" — a leading criterion applies to every clause that names none.
   const lead = text.match(/^\s*([^:]{2,40}):\s*\S/)
@@ -110,7 +113,7 @@ const findRatings = (board: BoardProjection, text: string): OpenOp[] => {
     const word = SCALE.find(([re]) => re.test(lower))
     const value = num ? Number(num[1]) : word ? word[1] : null
     if (value === null) continue
-    ops.push({ op: 'rate', option: o.label, criterion: c.label, value, quote: clause.trim().replace(/[.;!?]+$/, '') })
+    ops.push({ op: 'rate', figure, option: o.label, criterion: c.label, value, quote: clause.trim().replace(/[.;!?]+$/, '') })
   }
   return ops
 }
@@ -141,17 +144,43 @@ const why = (b: BoardProjection, label: string) => {
   return `${label} is ${place(o.rank)} with ${o.score}: ${parts.join(', ')} (rating × weight, averaged and scaled to 100).`
 }
 
-const mountComparison = (req: OpenRequest, asked = false): OpenOp[] =>
-  req.workspace.mounted.some((m) => m.module === 'comparison') || !req.workspace.available.includes('comparison') || (!asked && req.workspace.declined.includes('comparison'))
-    ? [] : [{ op: 'mount', module: 'comparison', mode: 'full', region: 'right' }]
+type Comparison = Extract<FigureProjection, { kind: 'comparison' }>
+const names = (list: ReadonlyArray<{ readonly label: string }>, q: string) => list.some((o) => ` ${norm(q)} `.includes(` ${norm(o.label)} `))
+/** The comparison a message is about: one whose option, title or criterion it names, otherwise the one last worked on. */
+const addressed = (all: ReadonlyArray<Comparison>, q: string): Comparison | null => {
+  const latest = [...all].reverse()
+  return latest.find((f) => names(f.board.options, q)) ?? latest.find((f) => names([{ label: f.title }], q)) ?? latest.find((f) => names(f.board.criteria, q)) ?? latest[0] ?? null
+}
+
+/** Steps and their lengths, one per clause: "design 2 weeks", "setup takes 3 days", "4 days by the sea". */
+export const findSteps = (text: string): { tasks: { label: string; length: number; unit: SaidLength['unit'] }[]; deadline: { length: number; unit: SaidLength['unit'] } | null } => {
+  const tasks: { label: string; length: number; unit: SaidLength['unit'] }[] = []
+  let deadline: { length: number; unit: SaidLength['unit'] } | null = null
+  for (const c of text.split(/[,;.!?](?=\s|$)|\b(?:then|and|after that)\b/i)) {
+    const found = findLengths(c)
+    if (found.length !== 1) continue
+    const { length, unit, index, end } = found[0]!
+    if (/\b(?:deadline|due|done|finished|ready|launch)\b/i.test(c)) { deadline = { length, unit }; continue }
+    const before = c.slice(0, index).replace(/^\s*(?:we need|i need|we have|first|next|finally)\b/i, '').replace(/(?:\b(?:takes?|will take|needs|for|is)|[:=–-])\s*$/i, '')
+    const after = c.slice(end).replace(/^\s*(?:(?:in|at|by|on|for|of|near|with)\s+)?(?:(?:the|a|an|our|my)\s+)?/i, '')
+    const label = cleanItem(before) || cleanItem(after)
+    if (label.length > 1 && label.split(' ').length <= 4 && !tasks.some((t) => norm(t.label) === norm(label))) tasks.push({ label, length, unit })
+  }
+  return { tasks, deadline }
+}
 
 export const openRespond = (req: OpenRequest): OpenReply => {
   const say = (s: string, ops: OpenOp[] = []): OpenReply => ({ say: s, ops, basis: { layout: req.workspace.layout } })
   const q = req.question.trim()
   const lq = q.toLowerCase()
-  const b = req.board
+  const comparisons = req.figures.filter((f): f is Comparison => f.kind === 'comparison')
+  const plan = req.figures.filter((f) => f.kind === 'timeline').at(-1) ?? null
+  let target = addressed(comparisons, q)
+  let b = target?.board ?? null
+  let figure = target?.id ?? 'new'
+  const boardOf = (e: InteractionEvent) => comparisons.find((f) => f.id === e.figure)?.board ?? null
   const lastModel = [...req.transcript].reverse().find((t) => t.from === 'model')?.text ?? ''
-  const instruments = req.workspace.mounted.filter((m) => m.module !== 'conversation')
+  const instruments = [...req.workspace.mounted.filter((m) => m.module !== 'conversation'), ...req.figures.filter((f) => f.place !== 'dormant').map((f) => ({ instance: f.id, module: comparisons.length > 1 && f.kind === 'comparison' ? `comparison of ${f.title}` : f.kind, pinned: f.pinned }))]
 
   // 0 · Things this workspace cannot do, asked plainly or as an instruction.
   if (has(lq, /^(?:please\s+)?(?:book|reserve|send|email|e-mail|text|call|buy|order|pay|post|publish|invite|remind|set up a reminder|schedule)\b/) ||
@@ -184,18 +213,18 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   // 0c · Removing an alternative: a suggestion that waits for the person.
   if (has(lq, /\b(?:remove|delete|drop|get rid of|take out|cross off|rule out|scrap|eliminate)\b/) && b) {
     const o = mentionedOption(b, q)
-    if (o) return say(`Remove ${o.label} from the comparison? Its ratings go with it. It applies when you accept.`, [{ op: 'drop', option: o.label }])
+    if (o) return say(`Remove ${o.label} from the comparison? Its ratings go with it. It applies when you accept.`, [{ op: 'drop', figure, option: o.label }])
   }
 
   // 0d · A schedule stated in the person's words: "design 2 weeks, build 4 weeks; deadline in 6 weeks".
-  const tasks = [...q.matchAll(/([A-Za-z][A-Za-z ]{1,30}?)\s*(?:takes?|will take|needs|for|:|-|=|is)?\s*(\d{1,2})\s*(?:weeks?|wks?)\b/g)]
-    .map((m) => ({ label: cleanItem(m[1]!.replace(/\b(?:then|and|after that|first|next|finally)\b/gi, '').trim()), weeks: Number(m[2]) }))
-    .filter((t) => t.label.length > 1 && !/\b(?:deadline|due|in|within|by|finish|done|have)\b$/i.test(t.label))
-  const dl = lq.match(/\b(?:deadline|due|done|finished|ready|launch)\b[^.]*?\b(?:in|within)\s+(\d{1,3})\s*(?:weeks?|wks?)/)
+  const { tasks, deadline } = findSteps(q)
   if (tasks.length > 0) {
-    const mounted = instruments.some((m) => m.module === 'timeline')
-    return say(`I'll lay out ${list(tasks.map((t) => `${t.label} (${t.weeks} wk)`))}${dl ? ` against a deadline in ${dl[1]} weeks` : ''}, one after another as you said them.`,
-      [{ op: 'plan', tasks, ...(dl ? { deadlineWeeks: Number(dl[1]) } : {}) }, ...(mounted || req.workspace.declined.includes('timeline') ? [] : [{ op: 'mount' as const, module: 'timeline' as const, mode: 'full' as const, region: 'right' as const }])])
+    const chosen = target?.board.chosen ?? null
+    const long = (t: { length: number; unit: string }) => `${t.length} ${t.unit}${t.length === 1 ? '' : 's'}`
+    // A plan for another choice is another plan; otherwise the steps join the one there is.
+    const into = plan?.kind === 'timeline' && (!plan.about || !chosen || plan.about.option === chosen) ? plan.id : 'new'
+    return say(`I'll lay out ${list(tasks.map((t) => `${t.label} (${long(t)})`))}${deadline ? ` against a deadline in ${long(deadline)}` : ''}${chosen && into === 'new' ? ` for ${chosen}` : ''}, one after another as you said them.`,
+      [{ op: 'plan', figure: into, tasks, ...(deadline ? { deadline } : {}), ...(chosen && into === 'new' ? { for: chosen } : {}) }])
   }
 
   // 1 · "Why did that move?" — from the events the person's own changes produced (the engine's numbers).
@@ -207,14 +236,14 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     const pendingBoard = req.events.filter((e) => e.ranking)
     const fromHistory = pendingBoard.length === 0 && has(lq, /move|chang|rank|jump|drop|climb/)
     const boardEvents = fromHistory ? req.history.filter((e) => e.ranking).slice(-1) : pendingBoard
-    if (fromHistory && boardEvents.length) return say(`You haven't changed anything since your last message. Your most recent change before that: ${explainChange(boardEvents[0]!, b)}`)
+    if (fromHistory && boardEvents.length) return say(`You haven't changed anything since your last message. Your most recent change before that: ${explainChange(boardEvents[0]!, boardOf(boardEvents[0]!))}`)
     const named = mentionedOption(b, q)
     if (boardEvents.length > 0 && !(named && !has(lq, /move|chang|jump|drop|climb|up|down|now/))) {
-      if (boardEvents.length <= 2) return say(boardEvents.map((e) => explainChange(e, b)).join(' '))
+      if (boardEvents.length <= 2) return say(boardEvents.map((e) => explainChange(e, boardOf(e))).join(' '))
       // Several changes: "that" is the latest one; the earlier ones are mentioned, not explained.
       const last = boardEvents[boardEvents.length - 1]!
       const earlier = boardEvents.slice(0, -1)
-      return say(`${explainChange(last, b)} Before that you made ${earlier.length} other change${earlier.length === 1 ? '' : 's'} (${earlier.map((e) => `${e.subject} ${e.before ?? '–'}→${e.after}`).join(', ')}).`)
+      return say(`${explainChange(last, boardOf(last))} Before that you made ${earlier.length} other change${earlier.length === 1 ? '' : 's'} (${earlier.map((e) => `${e.subject} ${e.before ?? '–'}→${e.after}`).join(', ')}).`)
     }
     if (named) return say(why(b, named.label))
     const lead = b.options.find((o) => o.rank === 1)
@@ -237,8 +266,7 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   if (has(lq, /\b(?:bring (?:back|up)|show (?:me )?(?:the|our|it|that)|reopen|re-open|open (?:the|our|up)|back to (?:the|our)|get (?:the|it) back|where (?:is|was|did) (?:the|our))\b/) && has(lq, /compar|rank|table|scores|weights|it\b|that\b|what we had|we were working on/)) {
     if (!b) return say("There's no comparison to bring back yet. Tell me what you're choosing between.")
     if (b.criteria.length === 0 || b.options.length < 2) return say(`There's not enough to compare yet: ${b.options.length} alternative${b.options.length === 1 ? '' : 's'} and ${b.criteria.length} criteria. What matters to you in choosing?`)
-    const ops = mountComparison(req, true)
-    return say(ops.length ? `Here it is again, as you left it. ${standing(b)}` : `The comparison is already open. ${standing(b)}`, ops)
+    return say(target?.place === 'dormant' ? `Here it is again, as you left it. ${standing(b)}` : `The comparison is already open. ${standing(b)}`)
   }
 
   // 4 · Commit to a choice: a suggestion that waits for you.
@@ -248,7 +276,7 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     const pronoun = /^(it|that|that one|this one|the first|the top one|the leader)$/.test((chooseM[1] ?? chooseM[2] ?? '').trim())
     const pick = target ?? (pronoun ? b.options.find((o) => o.rank === 1) ?? null : null)
     if (!pick) return say(`Which one do you mean? On the board: ${list(b.options.map((o) => o.label))}.`)
-    return say(`Shall I record ${pick.label} as the choice? It is ${place(pick.rank)}${pick.score !== null ? ` with ${pick.score}` : ''}. It is only recorded when you apply it.`, [{ op: 'choose', option: pick.label }])
+    return say(`Shall I record ${pick.label} as the choice? It is ${place(pick.rank)}${pick.score !== null ? ` with ${pick.score}` : ''}. It is only recorded when you apply it.`, [{ op: 'choose', figure, option: pick.label }])
   }
 
   // 5 · Structure from what was said: alternatives, criteria, relative importance, ratings.
@@ -259,6 +287,9 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     if (items.length >= 2) found = { ...found, options: items.slice(0, 8) }
   }
   const crit = findCriteria(q)
+  // Two or more new names, and none that is on a board already: another subject gets its own comparison.
+  const other = target && target.board.options.length >= 2 && found.options.length >= 2 && !comparisons.some((f) => names(f.board.options, found.options.join(' ; '))) && !/\b(?:also|too|as well|add)\b/i.test(q) ? target : null
+  if (other) { target = null; b = null; figure = 'new' }
   const knownCrit = new Set((b?.criteria ?? []).map((c) => norm(c.label)))
   const newCrit = crit.criteria.filter((c) => !knownCrit.has(norm(c)) && !found.options.some((o) => norm(o) === norm(c)))
   const newOpts = found.options.filter((o) => !(b?.options ?? []).some((x) => norm(x.label) === norm(o)))
@@ -267,14 +298,14 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   if (addM && !newOpts.length && !(b?.options ?? []).some((x) => norm(x.label) === norm(addM[1]!))) newOpts.push(addM[1]!)
 
   const ops: OpenOp[] = []
-  if (newOpts.length || newCrit.length) ops.push({ op: 'frame', ...(found.noun ? { noun: found.noun } : {}), options: newOpts, criteria: newCrit })
+  if (newOpts.length || newCrit.length) ops.push({ op: 'frame', figure, ...(found.noun ? { noun: found.noun } : {}), options: newOpts, criteria: newCrit })
   const optCount = (b?.options.length ?? 0) + newOpts.length
   const critCount = (b?.criteria.length ?? 0) + newCrit.length
-  if (optCount >= 2 && critCount >= 1) ops.push(...mountComparison(req))
+  if (!b && !newOpts.length && req.omitted.hiddenFigures && newCrit.length) return say('You withheld that comparison from me, so I can\'t add to it. You can change it on the board.')
   // relative importance → weight suggestions (wait for you)
   const weighs: OpenOp[] = []
-  if (crit.heavier) weighs.push({ op: 'weigh', criterion: crit.heavier, value: 2 })
-  if (crit.most) weighs.push({ op: 'weigh', criterion: crit.most, value: 3 })
+  if (crit.heavier) weighs.push({ op: 'weigh', figure, criterion: crit.heavier, value: 2 })
+  if (crit.most) weighs.push({ op: 'weigh', figure, criterion: crit.most, value: 3 })
   // ratings in words, against the board as it will be
   const virtual: BoardProjection | null = b || newOpts.length
     ? {
@@ -284,11 +315,11 @@ export const openRespond = (req: OpenRequest): OpenReply => {
         ratings: b?.ratings ?? [], chosen: b?.chosen ?? null,
       }
     : null
-  const rates = virtual && virtual.criteria.length ? findRatings(virtual, q) : []
+  const rates = virtual && virtual.criteria.length ? findRatings(figure, virtual, q) : []
 
   if (ops.length || weighs.length || rates.length) {
     const parts: string[] = []
-    if (newOpts.length && newCrit.length) parts.push(`I've laid out ${list(newOpts)}${b ? '' : ''} by ${list(newCrit)}.`)
+    if (newOpts.length && newCrit.length) parts.push(`I've laid out ${list(newOpts)}${other ? ' in a comparison of their own' : ''} by ${list(newCrit)}.${other ? ` The comparison of ${other.title} stays as it is.` : ''}`)
     else if (newOpts.length) parts.push(`Noted: ${list(newOpts)}.`)
     else if (newCrit.length) parts.push(`Added ${list(newCrit)} as ${newCrit.length > 1 ? 'criteria' : 'a criterion'}.`)
     if (weighs.length) parts.push(`You said ${crit.heavier ?? crit.most} matters ${crit.heavier ? `more than ${crit.lighter}` : 'most'}; I suggest weighting it ×${crit.heavier ? 2 : 3}. That changes the ranking only if you apply it.`)
@@ -322,14 +353,14 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   // 6 · Weights in words on an existing board: "make X more important", "X matters less".
   if (b) {
     const c = mentionedCriterion(b, q)
-    if (c && has(lq, /more important|matters more|prioriti|weight .* (?:up|higher|more)|count (?:it )?more|boost/)) return say(`Suggest raising ${c.label} to ×${Math.min(3, c.weight + 1)}? It applies when you do.`, [{ op: 'weigh', criterion: c.label, value: Math.min(3, c.weight + 1) }])
-    if (c && has(lq, /less important|matters less|doesn.?t matter|ignore|weight .* (?:down|lower|less)|count (?:it )?less/)) return say(`Suggest lowering ${c.label} to ×${Math.max(0, c.weight - 1)}? It applies when you do.`, [{ op: 'weigh', criterion: c.label, value: Math.max(0, c.weight - 1) }])
+    if (c && has(lq, /more important|matters more|prioriti|weight .* (?:up|higher|more)|count (?:it )?more|boost/)) return say(`Suggest raising ${c.label} to ×${Math.min(3, c.weight + 1)}? It applies when you do.`, [{ op: 'weigh', figure, criterion: c.label, value: Math.min(3, c.weight + 1) }])
+    if (c && has(lq, /less important|matters less|doesn.?t matter|ignore|weight .* (?:down|lower|less)|count (?:it )?less/)) return say(`Suggest lowering ${c.label} to ×${Math.max(0, c.weight - 1)}? It applies when you do.`, [{ op: 'weigh', figure, criterion: c.label, value: Math.max(0, c.weight - 1) }])
   }
 
   // 7 · Honest limits.
   if (has(lq, /^(?:when|how long|by when|what time)\b/) || (has(lq, /\b(?:timeline|schedule|deadline|leave|arrive|dates?|plan)\b/) && /\?\s*$/.test(q))) {
-    if (req.plan) return say(`As you laid it out, the last step ends ${req.plan.finish}${req.plan.deadline ? `; the deadline is ${req.plan.deadline}, so ${req.plan.margin}` : ''}.`)
-    return say(`Tell me the steps and roughly how many weeks each takes (and the deadline, if there is one), and I'll lay them out.${b ? ' The comparison stays as it is.' : ''}`)
+    if (plan?.kind === 'timeline') return say(`As you laid it out, the last step ends on ${plan.plan.finish}${plan.plan.deadline ? `; the deadline is ${plan.plan.deadline}, so ${plan.plan.margin}` : ''}.`)
+    return say(`Tell me the steps and roughly how many days or weeks each takes (and the deadline, if there is one), and I'll lay them out.${b ? ' The comparison stays as it is.' : ''}`)
   }
   if (has(lq, /\b(?:remove|delete|drop|get rid of|take out)\b/) && b)
     return say(`Which one should I take out: ${list(b.options.map((o) => o.label))}?`)

@@ -12,20 +12,20 @@ import { makeStore, memoryDisk, parse, type SaveRequest } from '../src/workspace
 
 // Written by the version on main at 0e88297: Old Mill chosen at price ×2, then price put to ×0.
 const V1 = readFileSync(new URL('./fixtures/workspace.v1.open.json', import.meta.url), 'utf8')
-const V1_KEY = 'wasteboard.workspace.v1.open', KEY = 'wasteboard.workspace.v2.open'
+const V1_KEY = 'wasteboard.workspace.v1.open', KEY = 'wasteboard.workspace.v3.open'
 const DAY1 = '2026-12-29T18:00:00.000Z', DAY2 = '2026-12-30T08:00:00.000Z'
 
 const page = (disk: ReturnType<typeof memoryDisk>) => { const store = makeStore(() => disk); return { store, loaded: store.load('open') } }
 const req = (r: Partial<SaveRequest>): SaveRequest => ({ journal: [], decisions: [], conversation: 1, erase: 'nothing', ...r })
 const choose = (j: ReadonlyArray<Entry>, label: string | null) =>
-  [...j, A.human(j, 'comparison', { kind: 'select', entity: label && B.options(derive(OPEN, j).state).find((o) => o.label === label)!.id })]
+  [...j, A.human(j, 'comparison', { kind: 'select', entity: label && B.options(derive(OPEN, j).state).find((o) => o.label === label)!.id }, 'user', 'f1')]
 const weigh = (j: ReadonlyArray<Entry>, label: string, value: number) =>
-  [...j, A.human(j, 'comparison', { kind: 'assumption', assumption: B.comparisonData(derive(OPEN, j).state).weights.find((w) => w.label === label)!.assumption, value })]
+  [...j, A.human(j, 'comparison', { kind: 'assumption', assumption: B.comparisonData(derive(OPEN, j).state).weights.find((w) => w.label === label)!.assumption, value }, 'user', 'f1')]
 
 test('a record saved by the previous version opens unchanged, and its choice gets the weights and scores of its moment', () => {
   const r = parse('open', V1)
   assert.equal(r.notice, '')
-  assert.deepEqual(r.journal, JSON.parse(V1).journal)
+  assert.deepEqual(r.journal.map((e) => e.id), JSON.parse(V1).journal.map((e: { id: string }) => e.id))
   assert.equal(r.decisions.length, 1)
   const k = r.decisions[0]!
   assert.equal(k.option, 'Old Mill')
@@ -63,7 +63,7 @@ test('taking a choice back is recorded, not erased; so is removing the chosen al
   assert.deepEqual(undone.map((k) => k.option), ['Old Mill', null])
   assert.match(keptDecisions(undone)[0]!.since, /^Withdrawn/)
   const key = derive(OPEN, start.journal).frame!.options.find((o) => o.label === 'Old Mill')!.key
-  const dropped = page(memoryDisk()).store.save('open', req({ ...start, journal: [...start.journal, A.drop(start.journal, key)] }), DAY1).decisions
+  const dropped = page(memoryDisk()).store.save('open', req({ ...start, journal: [...start.journal, A.drop(start.journal, 'f1', key)] }), DAY1).decisions
   assert.deepEqual(dropped.map((k) => k.option), ['Old Mill', null])
 })
 
@@ -71,7 +71,7 @@ test('adding an alternative or a criterion after choosing does not count as anot
   const start = parse('open', V1)
   const r = A.ask(OPEN, start.journal, 'What about Town Hall, and parking?')!
   const j: ReadonlyArray<Entry> = [...start.journal, r.entry]
-  const framed: ReadonlyArray<Entry> = [...j, { id: `e${j.length + 1}`, at: '', kind: 'frame', noun: 'venue', options: ['Town Hall'], criteria: ['parking'], source: 'user' }]
+  const framed: ReadonlyArray<Entry> = [...j, { id: `e${j.length + 1}`, at: '', kind: 'frame', figure: 'f1', noun: 'venue', options: ['Town Hall'], criteria: ['parking'], source: 'user' }]
   const d = derive(OPEN, framed)
   assert.equal(d.frame!.options.length, 3)
   assert.equal(d.choices.length, 1)

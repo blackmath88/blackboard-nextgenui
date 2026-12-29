@@ -3,8 +3,11 @@
 import * as B from '../bridge/engine.ts'
 import { ranking } from '../open/board.ts'
 import type { ProposalView, TurnView } from '../modules/conversation/schema.ts'
+import { dayLabel, marginText } from '../open/schedule.ts'
 import type { Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
+import { comparison, type ComparisonFigure, current, taskLength, type TimelineFigure } from './figures.ts'
+export { taskLength }
 import type { KeptDecision, Mode } from './journal.ts'
 
 export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mode, assistantLabel: string) => {
@@ -22,7 +25,7 @@ export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mod
   const last = d.turns.at(-1)
   // Open sessions: the context you control is what you changed by hand since your last message (each can be withheld).
   const context = x.kind === 'open'
-    ? pendingEvents(d).map((e) => ({ id: e.id, kind: e.kind, label: eventLabel(e) }))
+    ? pendingEvents(d).map((e) => ({ id: e.id, kind: e.kind, label: eventLabel(e, d) }))
     : B.contextItems(d.state)
   return {
     turns, context, suggestions: last?.status === 'applied' ? last.suggestions : [],
@@ -36,17 +39,22 @@ export const pendingEvents = (d: Derived) => {
   const last = d.turns.at(-1)
   return d.events.filter((e) => (last ? e.index > last.index : true))
 }
-const eventLabel = (e: Derived['events'][number]) =>
-  e.kind === 'weight' ? `${e.subject} ×${e.before} → ×${e.after}`
+/** " · places", once there is more than one comparison to confuse. */
+export const inTitle = (d: Derived, figure: string | undefined) => {
+  const f = comparison(d.figures, figure)
+  return f && d.figures.filter((v) => v.kind === 'comparison').length > 1 ? ` · ${f.title}` : ''
+}
+const eventLabel = (e: Derived['events'][number], d: Derived) =>
+  (e.kind === 'weight' ? `${e.subject} ×${e.before} → ×${e.after}`
     : e.kind === 'rating' ? `${e.subject}: ${e.before ?? '–'} → ${e.after}`
       : e.kind === 'choice' ? `chose ${e.after ?? 'nothing'}`
-        : `${e.kind} ${e.subject}`
+        : `${e.kind} ${e.subject}`) + (e.kind === 'weight' || e.kind === 'rating' || e.kind === 'choice' || e.kind === 'removed' ? inTitle(d, e.figure) : '')
 
 /** The comparison in an open session: the frame's alternatives in ranking order, unranked ones listed without a score. */
-export const openComparisonProps = (x: ExperienceDefinition, d: Derived, mode: Mode) => {
-  const data = B.comparisonData(d.state)
-  const ids = B.options(d.state)
-  const ranked = ranking(d.state, d.frame)
+export const openComparisonProps = (x: ExperienceDefinition, f: ComparisonFigure, mode: Mode) => {
+  const data = B.comparisonData(f.state)
+  const ids = B.options(f.state)
+  const ranked = ranking(f.state, f.frame)
   const rows = ranked.map((r) => {
     const engine = data.rows.find((row) => row.label === r.label)
     return {
@@ -59,25 +67,43 @@ export const openComparisonProps = (x: ExperienceDefinition, d: Derived, mode: M
   return { optionNoun: data.optionNoun, criteria: data.criteria, weights: data.weights, rows, mandate: x.mandates.comparison, mode }
 }
 
-/** Open session instruments read only the session's own record: the frame, its ratings, the stated plan, events. */
-export const openTimelineProps = (x: ExperienceDefinition, d: Derived, mode: Mode) => {
-  const t = B.timelineData(d.state)
-  return { ...t, subjectLabel: d.plan?.tasks.length ? 'your plan' : 'no schedule yet', unavailable: d.plan?.tasks.length ? t.unavailable : 'Nothing scheduled yet. Tell me the steps and how long each takes.', mandate: x.mandates.timeline, mode }
+/** "Day 7 · 2 days to spare" */
+export const planEnd = (f: TimelineFigure) => [dayLabel(f.schedule.finishDay, f.plan.start), marginText(f.schedule.marginDays)].filter(Boolean).join(' · ')
+
+/** A stated plan in days, drawn on the timeline's own scale (its unit is seven days). */
+export const openTimelineProps = (_x: ExperienceDefinition, f: TimelineFigure, mode: Mode) => {
+  const s = f.schedule, label = (day: number) => dayLabel(day, f.plan.start), at = (day: number) => day / 7
+  const last = Math.max(s.finishDay, s.deadlineDay ?? 0)
+  const step = last <= 10 ? 1 : last <= 28 ? 7 : Math.ceil(last / 28) * 7
+  return {
+    subjectLabel: f.about ? `for ${f.about.option}` : 'your plan', unavailable: '', spanWeeks: at(last), shift: null, mandate: { shift: false }, mode,
+    months: Array.from({ length: Math.ceil(last / step) }, (_, i) => ({ label: label(i * step + 1), week: at(i * step) })),
+    plan: {
+      bars: s.bars.map((b) => ({ task: b.key, label: b.label, startWeek: at(b.startDay - 1), endWeek: at(b.endDay), startLabel: label(b.startDay), endLabel: label(b.endDay), critical: false, flexible: false })),
+      launch: { week: at(s.finishDay), label: label(s.finishDay) },
+      deadline: s.deadlineDay === null || s.deadlineDay < 1 ? null : { week: at(s.deadlineDay), label: label(s.deadlineDay), name: 'Deadline' },
+      marginText: marginText(s.marginDays), late: s.late, finishLabel: 'Ends',
+    },
+  }
 }
-export const openTasksProps = (x: ExperienceDefinition, d: Derived, mode: Mode) => ({
-  subjectLabel: 'your plan', adopted: (d.plan?.tasks.length ?? 0) > 0, drafted: false,
-  cards: (d.plan?.tasks ?? []).map((t) => ({ id: t.key, title: `${t.label} · ${t.weeks} wk`, status: d.taskStatus[t.key] ?? 'todo', fromMessage: null })),
-  mandate: { adopt: false, move: x.mandates.tasks.move }, mode,
-})
+/** Tasks and evidence show the figure last worked on, and name it. */
+export const openTasksProps = (x: ExperienceDefinition, d: Derived, mode: Mode) => {
+  const f = current(d.figures, 'timeline')
+  return {
+    subjectLabel: f?.title ?? 'your plan', adopted: f !== null, drafted: false,
+    cards: (f?.plan.tasks ?? []).map((t) => ({ id: t.key, title: `${t.label} · ${taskLength(t)}`, status: f!.taskStatus[t.key] ?? 'todo' as const, fromMessage: null })),
+    mandate: { adopt: false, move: x.mandates.tasks.move }, mode,
+  }
+}
 export const openDecisionsProps = (_x: ExperienceDefinition, d: Derived, mode: Mode) => {
   const data = B.decisionsData(d.state)
-  // What the person decided in this session, newest last: choices, removals, weight changes, with their effect.
-  const items = d.events.filter((e) => e.kind === 'choice' || e.kind === 'removed' || e.kind === 'weight').map((e) => ({
+  // What the person decided in this session, by figure: choices, removals, weight changes, with their effect.
+  const items = d.figures.flatMap((f) => d.events.filter((e) => e.figure === f.id && (e.kind === 'choice' || e.kind === 'removed' || e.kind === 'weight'))).map((e) => ({
     id: e.id, accepted: true, status: 'accepted', author: e.origin.includes('suggestion') ? 'you (accepted suggestion)' : 'you',
     fromMessage: null, launchIfToggled: null, launchDeltaDays: null,
-    label: e.kind === 'choice' ? `Chose ${e.after ?? 'nothing'}${e.before ? ` (was ${e.before})` : ''}`
+    label: `${e.kind === 'choice' ? `Chose ${e.after ?? 'nothing'}${e.before ? ` (was ${e.before})` : ''}`
       : e.kind === 'removed' ? `Removed ${e.subject}`
-      : `${e.subject} weight ×${e.before ?? '?'} → ×${e.after}`,
+      : `${e.subject} weight ×${e.before ?? '?'} → ×${e.after}`}${inTitle(d, e.figure)}`,
     effect: e.ranking && e.ranking.after[0] ? `leader after: ${e.ranking.after[0].label}${e.ranking.after[0].score !== null ? ` (${e.ranking.after[0].score})` : ''}` : '',
   }))
   return { ...data, items, optionNoun: B.optionNoun(d.state), focus: d.review, mandate: { decide: false }, mode }
@@ -85,13 +111,14 @@ export const openDecisionsProps = (_x: ExperienceDefinition, d: Derived, mode: M
 export const openEvidenceProps = (_x: ExperienceDefinition, d: Derived, mode: Mode, subject: string | null) => {
   const ev = B.evidenceData(d.state, subject)
   const label = ev.subjectLabel
+  const several = d.figures.filter((f) => f.kind === 'comparison').length > 1
   const opt = d.frame?.options.find((o) => o.label === label)
   const crit = (k: string) => d.frame?.criteria.find((c) => c.key === k)?.label ?? k
   const claims = d.ratings.filter((r) => r.option === opt?.key).map((r) => ({
     id: `${r.option}-${r.criterion}`, point: crit(r.criterion), text: `${r.value}/5 on ${crit(r.criterion)}`, polarity: r.value >= 3 ? 'pro' : 'con',
     source: r.basis === 'you' ? 'set by you in the comparison' : `your words: “${r.basis}”`, sourceKind: r.basis === 'you' ? 'instrument' : 'conversation', status: 'accepted',
   }))
-  return { ...ev, pro: claims.filter((c) => c.polarity === 'pro'), con: claims.filter((c) => c.polarity === 'con'), conflicts: [], proposed: [], proposedQuantities: [], mandate: { judge: false }, mode }
+  return { ...ev, subjectLabel: several ? `${label} · ${current(d.figures, 'comparison')?.title ?? ''}` : label, pro: claims.filter((c) => c.polarity === 'pro'), con: claims.filter((c) => c.polarity === 'con'), conflicts: [], proposed: [], proposedQuantities: [], mandate: { judge: false }, mode }
 }
 
 export const comparisonProps = (x: ExperienceDefinition, d: Derived, mode: Mode) => ({ ...B.comparisonData(d.state), mandate: x.mandates.comparison, mode })
@@ -106,11 +133,11 @@ export const activityProps = (d: Derived, mode: Mode) => ({ receipts: d.receipts
 const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
 const when = (at: string | null) => (at === null || Number.isNaN(Date.parse(at)) ? 'date not recorded' : day.format(new Date(at)))
 
-/** Kept decisions for display, newest first. `since` says when a later one in the same conversation took its place. */
+/** Kept decisions for display, newest first. `since` says when a later one in the same comparison took its place. */
 export const keptDecisions = (kept: ReadonlyArray<KeptDecision>) =>
   kept.flatMap((k, i) => {
     if (k.option === null) return []
-    const later = kept.slice(i + 1).find((v) => v.conversation === k.conversation)
+    const later = kept.slice(i + 1).find((v) => v.conversation === k.conversation && v.figure === k.figure)
     return [{
       id: k.id, option: k.option, when: when(k.at),
       since: later ? `${later.option === null ? 'Withdrawn' : `Changed to ${later.option}`} · ${when(later.at)}` : '',
@@ -121,6 +148,18 @@ export const keptDecisions = (kept: ReadonlyArray<KeptDecision>) =>
       ],
     }]
   }).reverse()
+
+/** What stands and what is open, figure by figure. */
+export const openSummaryProps = (_x: ExperienceDefinition, d: Derived, mode: Mode, kept: ReadonlyArray<KeptDecision> = []) => ({
+  title: '', mode, past: past(kept),
+  decided: d.figures.filter((f) => f.place !== 'removed').map((f) => {
+    if (f.kind === 'timeline') return { label: f.title, value: [f.about ? `for ${f.about.option}` : '', `ends ${planEnd(f)}`].filter(Boolean).join(' · ') }
+    const chosen = B.selected(f.state), r = f.ranking.find((o) => chosen !== null && o.label === B.labelOf(f.state, chosen))
+    return { label: f.title, value: r ? `${r.label}${r.score === null ? '' : ` · score ${r.score}`}` : 'not decided' }
+  }),
+  open: d.turns.flatMap((v) => v.proposals).filter((p) => p.status === 'open').map((p) => `Proposal: ${p.label}`),
+})
+const past = (kept: ReadonlyArray<KeptDecision>) => keptDecisions(kept).map((k) => ({ id: k.id, label: `${k.option} · ${k.when}`, basis: [k.since, ...k.basis.slice(0, 2).map((b) => `${b.label}: ${b.value}`)].filter(Boolean).join('. ') }))
 
 export const summaryProps = (x: ExperienceDefinition, d: Derived, mode: Mode, kept: ReadonlyArray<KeptDecision> = []) => {
   const s = d.state
@@ -141,6 +180,5 @@ export const summaryProps = (x: ExperienceDefinition, d: Derived, mode: Mode, ke
     ...dr.items.filter((i) => !i.accepted && i.status === 'proposed').map((i) => `Decision: ${i.label}`),
     ...B.evidenceData(s, null).proposedQuantities.map((q) => `Fact to judge: ${q.text}`),
   ]
-  const past = keptDecisions(kept).map((k) => ({ id: k.id, label: `${k.option} · ${k.when}`, basis: [k.since, ...k.basis.slice(0, 2).map((b) => `${b.label}: ${b.value}`)].filter(Boolean).join('. ') }))
-  return { title: x.purpose, decided, open, past, mode }
+  return { title: x.purpose, decided, open, past: past(kept), mode }
 }

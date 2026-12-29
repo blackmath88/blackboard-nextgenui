@@ -10,9 +10,11 @@ import * as P from '../src/workspace/props.ts'
 import * as B from '../src/bridge/engine.ts'
 import { explicitRating } from '../src/open/validate.ts'
 import type { OpenOp, OpenRequest } from '../src/open/protocol.ts'
-import { rankingOf, session } from './open.support.ts'
+import { current } from '../src/workspace/figures.ts'
+import { inFigure, rankingOf, session } from './open.support.ts'
 
-const reply = (ops: OpenOp[], say = 'ok') => (req: OpenRequest) => ({ say, ops, basis: { layout: req.workspace.layout } })
+type Loose = OpenOp extends infer O ? O extends { figure: string } ? Omit<O, 'figure'> & { figure?: string } : O : never
+const reply = (ops: ReadonlyArray<Loose>, say = 'ok') => (req: OpenRequest) => ({ say, ops: inFigure(ops, req), basis: { layout: req.workspace.layout } })
 const framed = () => {
   const s = session()
   s.say('Help me choose between the Old Mill, Harbour Hall and the Park Stage based on price and noise.')
@@ -148,8 +150,8 @@ test('withholding protects current and historical state, including the next edit
   assert.notDeepEqual(neighbor.ranking?.before, hidden.ranking?.before)
   for (const exclusions of [[hidden.id], []]) {
     const { request, turn } = s.say('Why did the ranking change?', exclusions)
-    assert.equal(request.board, null)
-    assert.equal(request.plan, null)
+    assert.deepEqual(request.figures, [])
+    assert.equal(request.omitted.hiddenFigures, 1)
     assert.ok([...request.events, ...request.history].every((e) => e.id !== hidden.id && e.id !== neighbor.id))
     assert.equal(request.omitted.withheldEvents, 1)
     assert.match(turn.prose, /you withheld/i)
@@ -163,18 +165,17 @@ test('withholding task and layout changes keeps their current values local', () 
   const s = framed()
   s.say('We need design 2 weeks, then build 4 weeks; the deadline is in 6 weeks.')
   const task = s.d.plan!.tasks[0]!
-  const comparison = s.d.instances.find((i) => i.module === 'comparison')!
-  const changed = [...s.j, A.human(s.j, 'tasks', { kind: 'task', task: task.key, status: 'done' })]
-  const journal = [...changed, A.layout(changed, { op: 'pin', instance: comparison.id, pinned: true })]
+  const changed = [...s.j, A.human(s.j, 'tasks', { kind: 'task', task: task.key, status: 'done' }, 'user', 'f2')]
+  const journal = [...changed, A.pin(changed, 'f1', true)]
   const d = derive(OPEN, journal)
   const hidden = d.events.slice(-2).map((e) => e.id)
   const request = A.ask(OPEN, journal, 'What is established?', hidden)!.request as OpenRequest
-  assert.equal(request.plan, null)
+  assert.deepEqual(request.figures.map((f) => [f.id, f.place, f.pinned]), [['f1', null, false]], 'the plan is gone, and the pin is not told')
   assert.deepEqual(request.workspace.mounted, [])
   assert.deepEqual(request.workspace.declined, [])
   assert.ok(request.events.every((e) => !hidden.includes(e.id)))
   assert.equal(d.taskStatus[task.key], 'done')
-  assert.equal(d.instances.find((i) => i.id === comparison.id)?.pinned, true)
+  assert.equal(d.figures.find((f) => f.id === 'f1')?.pinned, true)
 })
 
 test('older allowed events stay bounded', () => {
@@ -194,7 +195,7 @@ test('a pending provider answer becomes stale when a task is moved by hand', () 
   const task = s.d.plan!.tasks[0]!
   const asked = A.ask(OPEN, s.j, 'How are we doing?')!
   const pending = [...s.j, asked.entry]
-  const edited = [...pending, A.human(pending, 'tasks', { kind: 'task', task: task.key, status: 'done' })]
+  const edited = [...pending, A.human(pending, 'tasks', { kind: 'task', task: task.key, status: 'done' }, 'user', 'f1')]
   const answered = A.reply(edited, asked.request.requestId, reply([])(asked.request as OpenRequest))
   const d = derive(OPEN, [...edited, answered])
   assert.equal(d.turns.at(-1)?.status, 'rejected')
@@ -217,13 +218,14 @@ test('P4 · a plan from stated words: timeline and tasks read it; unstated durat
   assert.equal(s.d.plan?.tasks.length, 3)
   assert.ok(s.d.instances.some((i) => i.module === 'timeline'))
   assert.ok(!s.d.instances.some((i) => i.module === 'comparison'), 'no comparison for a schedule')
-  const tl = P.openTimelineProps(OPEN, s.d, 'full')
+  const tl = P.openTimelineProps(OPEN, current(s.d.figures, 'timeline')!, 'full')
   assert.equal(tl.plan?.marginText, '7 days late')
-  assert.match(t.prose, /design \(2 wk\)/)
+  assert.match(t.prose, /design \(2 weeks\)/)
   const r = s.say('When will we be done?')
-  assert.equal(r.request.plan?.margin, '7 days late')
+  const f = r.request.figures.at(-1)!
+  assert.equal(f.kind === 'timeline' && f.plan.margin, '7 days late')
   assert.match(r.turn.prose, /7 days late/)
-  const forged = s.sayWith('ok', reply([{ op: 'plan', tasks: [{ label: 'design', weeks: 9 }] }])).turn
+  const forged = s.sayWith('ok', reply([{ op: 'plan', tasks: [{ label: 'design', length: 9, unit: 'week' }] }])).turn
   assert.equal(forged.proposals[0]!.status, 'refused')
   assert.match(forged.proposals[0]!.reason, /did not state/)
   const tasks = P.openTasksProps(OPEN, s.d, 'full')
@@ -271,13 +273,13 @@ test('P4 · scenarios: no comparison first, comparison → schedule, new constra
 test('a model cannot automatically swap two stated durations, and a new task preserves the deadline', () => {
   const s = session()
   const q = 'We need design 2 weeks, then build 4 weeks; the deadline is in 6 weeks.'
-  const wrong = reply([{ op: 'plan', tasks: [{ label: 'design', weeks: 4 }, { label: 'build', weeks: 2 }], deadlineWeeks: 6 }])
+  const wrong = reply([{ op: 'plan', tasks: [{ label: 'design', length: 4, unit: 'week' }, { label: 'build', length: 2, unit: 'week' }], deadline: { length: 6, unit: 'week' } }])
   assert.equal(s.sayWith(q, wrong).turn.proposals[0]?.status, 'open')
-  const reverse = reply([{ op: 'plan', tasks: [{ label: 'build', weeks: 4 }, { label: 'design', weeks: 2 }], deadlineWeeks: 6 }])
+  const reverse = reply([{ op: 'plan', tasks: [{ label: 'build', length: 4, unit: 'week' }, { label: 'design', length: 2, unit: 'week' }], deadline: { length: 6, unit: 'week' } }])
   assert.equal(s.sayWith(q, reverse).turn.proposals[0]?.status, 'open')
   assert.equal(derive(OPEN, s.j).plan, null)
   s.say(q)
   s.say('Testing takes 1 week.')
-  assert.equal(s.d.plan?.deadlineWeeks, 6)
+  assert.deepEqual(s.d.plan?.deadline, { days: 42 })
   assert.equal(s.d.plan?.tasks.at(-1)?.label.toLowerCase(), 'testing')
 })

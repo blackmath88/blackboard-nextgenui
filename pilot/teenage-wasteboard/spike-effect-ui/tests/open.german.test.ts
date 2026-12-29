@@ -1,12 +1,13 @@
 // German in an open session: the host's own checks. A stand-in reply plays the model; no provider is called.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { saidNumber } from '../src/open/frame.ts'
+import { saidNumber } from '../src/open/protocol-v1.ts'
 import { namesModule } from '../src/open/validate.ts'
 import * as B from '../src/bridge/engine.ts'
-import { session } from './open.support.ts'
+import type { OpenRequest } from '../src/open/protocol.ts'
+import { inFigure, session } from './open.support.ts'
 
-const reply = (ops: unknown[]) => (r: { workspace: { layout: number } }) => ({ say: 'Gut.', ops, basis: { layout: r.workspace.layout } })
+const reply = (ops: Record<string, unknown>[]) => (r: OpenRequest) => ({ say: 'Gut.', ops: inFigure(ops, r), basis: { layout: r.workspace.layout } })
 
 test('names count as said only in the form they were typed: the check is not loosened for endings', () => {
   const q = 'Wir schwanken zwischen dem Alten Speicher und der Hafenhalle, es geht um Größe und Lärm.'
@@ -27,7 +28,7 @@ test('a suggested weight for a criterion with ß is applied when the person acce
   assert.match(s.sayWith('Nochmal: Größe.', reply([{ op: 'weigh', criterion: 'Größe', value: 3 }])).turn.proposals[0]!.reason, /already the weight/)
 })
 
-test('durations in German words are the person\'s; an approximate or different one is not', () => {
+test('old plans: durations in German words are the person\'s; an approximate or different one is not', () => {
   assert.ok(saidNumber(3, ['Der Umbau dauert drei Wochen.']))
   assert.ok(saidNumber(12, ['in zwölf Wochen']))
   assert.ok(saidNumber(1, ['Das braucht eine Woche.']))

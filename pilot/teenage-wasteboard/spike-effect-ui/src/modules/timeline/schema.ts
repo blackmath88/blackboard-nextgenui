@@ -18,9 +18,13 @@ export type Bar = typeof Bar.Type
 export const Plan = Schema.Struct({
   bars: Schema.Array(Bar),
   launch: Schema.Struct({ week: Schema.Number, label: Schema.String }),
-  deadline: Schema.Struct({ week: Schema.Number, label: Schema.String, name: Schema.String }),
+  /** Null when the person set none. */
+  deadline: Schema.NullOr(Schema.Struct({ week: Schema.Number, label: Schema.String, name: Schema.String })),
+  /** Empty without a deadline to measure against. */
   marginText: Schema.String,
   late: Schema.Boolean,
+  /** What the end is called; "Go-live" when absent. */
+  finishLabel: Schema.optionalKey(Schema.String),
 })
 export type Plan = typeof Plan.Type
 

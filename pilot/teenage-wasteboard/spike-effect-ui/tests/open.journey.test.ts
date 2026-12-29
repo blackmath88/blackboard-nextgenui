@@ -89,7 +89,6 @@ test('ratings stated in words carry the quote; an invented option or quote is re
 test("let's just talk puts unpinned instruments away; pinned stays; asking brings it back with the same state", () => {
   const s = rated()
   s.weight('last train', 3)
-  const cmp = s.d.instances.find((i) => i.module === 'comparison')!
   s.say("Let's just talk for a moment.")
   assert.ok(!s.d.instances.some((i) => i.module === 'comparison'))
   const before = rankingOf(s.d)
@@ -97,16 +96,15 @@ test("let's just talk puts unpinned instruments away; pinned stays; asking bring
   assert.ok(s.d.instances.some((i) => i.module === 'comparison'))
   assert.deepEqual(rankingOf(s.d), before, 'accepted state survived the instrument')
   const again = s.d.instances.find((i) => i.module === 'comparison')!
-  s.layout({ op: 'pin', instance: again.id, pinned: true })
+  s.pin(again.id)
   s.say("Let's just talk for a moment.")
   assert.ok(s.d.instances.some((i) => i.id === again.id), 'pinned stays')
-  void cmp
 })
 
 test('an instrument the person closed is not re-placed on an unrelated turn, only when asked', () => {
   const s = rated()
   const cmp = s.d.instances.find((i) => i.module === 'comparison')!
-  s.layout({ op: 'unmount', instance: cmp.id })
+  s.place(cmp.id, 'dormant')
   s.say('Also consider the Rowing Club, and noise matters.')
   assert.ok(!s.d.instances.some((i) => i.module === 'comparison'), 'declined: offered, not placed')
   s.say('Show me the comparison again.')
@@ -121,7 +119,7 @@ test('a choice is a suggestion until applied, then a record; unsupported request
   s.apply(p.id)
   assert.equal(B.labelOf(s.d.state, B.selected(s.d.state)), 'Harbour Hall')
   assert.match(s.say('Can you book it for me please?').turn.prose, /can't act outside/)
-  assert.match(s.say('When do we need to leave?').turn.prose, /steps and roughly how many weeks/)
+  assert.match(s.say('When do we need to leave?').turn.prose, /steps and roughly how many days or weeks/)
 })
 
 test('a late reply after a manual edit is stale: nothing from it applies', () => {
@@ -129,7 +127,7 @@ test('a late reply after a manual edit is stale: nothing from it applies', () =>
   const r = A.ask(OPEN, s.j, 'Add the Rowing Club too, and noise matters.')!
   let j: ReadonlyArray<Entry> = [...s.j, r.entry]
   const w = B.comparisonData(derive(OPEN, j).state).weights[0]!
-  j = [...j, A.human(j, 'comparison', { kind: 'assumption', assumption: w.assumption, value: 3 })]
+  j = [...j, A.human(j, 'comparison', { kind: 'assumption', assumption: w.assumption, value: 3 }, 'user', 'f1')]
   j = [...j, A.reply(j, r.request.requestId, openRespond(r.request as OpenRequest))]
   const t = derive(OPEN, j).turns.at(-1)!
   assert.equal(t.status, 'rejected')
@@ -148,9 +146,9 @@ test('a second change that evens the scores says they are tied, not that someone
 test('instruments the assistant put away are listed as kept, and can be brought back', () => {
   const s = rated()
   s.say("Let's just talk for a moment.")
-  assert.deepEqual(s.d.away, ['comparison'])
+  assert.deepEqual(s.d.figures.map((f) => f.place), ['dormant'])
   s.say('Bring back the comparison.')
-  assert.deepEqual(s.d.away, [])
+  assert.deepEqual(s.d.figures.map((f) => f.place), ['beside'])
 })
 
 // Regressions from the independent unseen-journey run (research/eval-01c). Phrasings differ from the evaluator's.
@@ -183,7 +181,7 @@ test('rating prose counts the board after the rating, and names a value it repla
   assert.match(t.prose, /makes 1 of 4 ratings/)
 })
 
-test('a withheld change is not explained and not denied; "let\'s just talk" keeps instruments away on the next turn', () => {
+test('a withheld change is not explained and not denied', () => {
   const s = rated()
   s.say('ok')
   s.weight('price', 3)
@@ -191,6 +189,10 @@ test('a withheld change is not explained and not denied; "let\'s just talk" keep
   const r = s.say('why did that move?', ev.map((e) => e.id))
   assert.match(r.turn.prose, /You withheld a change from me, so I can't say what moved/)
   assert.doesNotMatch(r.turn.prose, /nothing moved/)
+})
+
+test('"let\'s just talk" keeps instruments away on the next turn', () => {
+  const s = rated()
   s.say("Let's just talk for a moment.")
   s.say('The Old Mill is excellent on price.')
   assert.ok(!s.d.instances.some((i) => i.module === 'comparison'), 'stepping back was remembered')

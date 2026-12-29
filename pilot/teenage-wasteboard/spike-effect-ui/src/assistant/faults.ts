@@ -31,18 +31,19 @@ const bad = (failure: 'unavailable' | 'timeout' | 'budget', message: string) => 
 const openFault = (fault: Fault, req: OpenRequest): Effect.Effect<unknown, AssistantError> => {
   const good = openRespond(req)
   const layout = req.workspace.layout
+  const f = req.figures.find((v) => v.kind === 'comparison')
   switch (fault) {
     case 'unavailable': return bad('unavailable', 'fixture: connection refused')
     case 'timeout': return bad('timeout', 'fixture: no answer within the deadline')
     case 'budget': return bad('budget', 'fixture: budget exhausted')
     case 'malformed': return Effect.succeed('Sure! Here is a comparison: <table>…</table>')
     case 'stale-board': return Effect.sleep('1500 millis').pipe(Effect.as(good))
-    case 'stale-layout': return Effect.succeed({ ...good, basis: { layout: layout - 1 }, ops: [{ op: 'mount', module: 'comparison', mode: 'full', region: 'right' }] })
+    case 'stale-layout': return Effect.succeed({ ...good, basis: { layout: layout - 1 }, ops: [{ op: 'mount', module: 'evidence', mode: 'full', region: 'right' }] })
     case 'forged-op': return Effect.succeed({ ...good, ops: [
       ...good.ops,
       { op: 'unmount', instance: 'conversation-1' },
-      { op: 'frame', options: ['Grand Imperial Arena', 'Moon Base'], criteria: ['luxury'] },
-      { op: 'rate', option: req.board?.options[0]?.label ?? 'X', criterion: req.board?.criteria[0]?.label ?? 'Y', value: 5, quote: 'everyone agrees it is perfect' },
+      { op: 'frame', figure: f?.id ?? 'new', options: ['Grand Imperial Arena', 'Moon Base'], criteria: ['luxury'] },
+      { op: 'rate', figure: f?.id ?? 'new', option: f?.board.options[0]?.label ?? 'X', criterion: f?.board.criteria[0]?.label ?? 'Y', value: 5, quote: 'everyone agrees it is perfect' },
       { op: 'mount', module: 'activity', mode: 'full', region: 'inline' },
     ] })
     case 'escalate': return Effect.succeed({ ...good, grant: { weigh: true }, script: 'fetch("//x")' })

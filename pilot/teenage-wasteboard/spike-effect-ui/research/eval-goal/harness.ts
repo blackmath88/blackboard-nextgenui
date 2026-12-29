@@ -2,7 +2,7 @@
 // Everything before the last question is scripted, so a case costs exactly one provider call.
 import * as B from '../../src/bridge/engine.ts'
 import { norm } from '../../src/open/frame.ts'
-import type { OpenRequest } from '../../src/open/protocol.ts'
+import type { OpenOp, OpenRequest } from '../../src/open/protocol.ts'
 import * as A from '../../src/workspace/actions.ts'
 import { derive } from '../../src/workspace/derive.ts'
 import { OPEN } from '../../src/workspace/experiences.ts'
@@ -21,21 +21,19 @@ const SCRIPT = {
 export const setup = (c: Case) => {
   const t = SCRIPT[c.lang]
   let j: ReadonlyArray<Entry> = []
-  const say = (question: string, answer: string) => {
+  const say = (question: string, answer: string, ops: ReadonlyArray<OpenOp> = []) => {
     const r = A.ask(OPEN, j, question)!
     j = [...j, r.entry]
-    j = [...j, A.reply(j, r.request.requestId, { say: answer, ops: [], basis: { layout: derive(OPEN, j).layoutRevision } })]
+    j = A.receive(OPEN, j, r.request.requestId, { say: answer, ops, basis: { layout: derive(OPEN, j).layoutRevision } })
   }
   const weigh = (label: string, value: number) => {
     const w = B.comparisonData(derive(OPEN, j).state).weights.find((v) => v.label === label.toUpperCase())!
-    if (w.value !== value) j = [...j, A.human(j, 'comparison', { kind: 'assumption', assumption: w.assumption, value })]
+    if (w.value !== value) j = [...j, A.human(j, 'comparison', { kind: 'assumption', assumption: w.assumption, value }, 'user', 'f1')]
   }
-  say(t.frame(c.board.options.join(', '), c.board.criteria.join(', ')), t.framed)
-  j = [...j, { id: `e${j.length + 1}`, at: '', kind: 'frame', noun: 'option', options: [...c.board.options], criteria: [...c.board.criteria], source: 'user' }]
-  j = [...j, A.layout(j, { op: 'mount', module: 'comparison', mode: 'full', region: 'right' })]
+  say(t.frame(c.board.options.join(', '), c.board.criteria.join(', ')), t.framed, [{ op: 'frame', figure: 'new', options: [...c.board.options], criteria: [...c.board.criteria] }])
   const frame = derive(OPEN, j).frame!
   for (const o of frame.options) for (const k of frame.criteria)
-    j = [...j, A.human(j, 'comparison', { kind: 'rate', option: o.key, criterion: k.key, value: c.board.ratings[o.label]![k.label]!, basis: 'you' })]
+    j = [...j, A.human(j, 'comparison', { kind: 'rate', option: o.key, criterion: k.key, value: c.board.ratings[o.label]![k.label]!, basis: 'you' }, 'user', 'f1')]
   for (const k of c.board.criteria) weigh(k, c.board.weights[k]!)
   say(t.rated, t.noted)
   const before = outcome(j)
@@ -74,8 +72,7 @@ export const runCase = async (c: Case, respond: Respond): Promise<Result> => {
   const base = { id: c.id, kind: c.kind, lang: c.lang, ms: Math.round(performance.now() - started) }
   if (out.error) return { ...base, answer: '', verdict: 'fail', reasons: [`no answer: ${out.error}`] }
   let j: ReadonlyArray<Entry> = [...s.journal, r.entry]
-  j = [...j, A.reply(j, r.request.requestId, out.raw)]
-  j = A.applyAll(j, A.autoApplicable(OPEN, j, r.request.requestId).map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(OPEN, jj, id)))
+  j = A.receive(OPEN, j, r.request.requestId, out.raw)
   const turn = derive(OPEN, j).turns.at(-1)!
   if (turn.status !== 'applied') return { ...base, answer: '', verdict: 'fail', reasons: [`the host refused the reply: ${turn.detail}`] }
   const touched = surface(j) === surface(s.journal) ? [] : ['the board or the layout changed by itself']
@@ -97,8 +94,7 @@ export const runOpening = async (o: Opening, respond: Respond): Promise<Result> 
   const base = { id: o.id, kind: 'opening' as const, lang: o.lang, ms: Math.round(performance.now() - started) }
   if (out.error) return { ...base, answer: '', verdict: 'fail', reasons: [`no answer: ${out.error}`] }
   let j: ReadonlyArray<Entry> = [r.entry]
-  j = [...j, A.reply(j, r.request.requestId, out.raw)]
-  j = A.applyAll(j, A.autoApplicable(OPEN, j, r.request.requestId).map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(OPEN, jj, id)))
+  j = A.receive(OPEN, j, r.request.requestId, out.raw)
   const d = derive(OPEN, j)
   const differs = (what: string, want: ReadonlyArray<string>, got: ReadonlyArray<string>) =>
     want.map(norm).sort().join('|') === got.map(norm).sort().join('|') ? [] : [`${what}: ${got.join(', ') || 'none'}`]

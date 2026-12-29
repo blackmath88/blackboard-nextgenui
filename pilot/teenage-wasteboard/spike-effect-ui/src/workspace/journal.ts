@@ -35,11 +35,20 @@ export const LayoutOp = Schema.Union([
 ])
 export type LayoutOp = typeof LayoutOp.Type
 
+/** Where a figure is. `inline`: in the answer it came from. `dormant`: only its link is left. `removed`: gone, though
+ *  what was decided in it stays. */
+export const Place = Schema.Literals(['inline', 'beside', 'compact', 'dormant', 'removed'])
+export type Place = typeof Place.Type
+
+/** Every entry about a comparison or a timeline of an open conversation names its figure. The guided examples have none. */
+const figure = Schema.String
+const maybeFigure = Schema.optionalKey(Schema.String)
+const Unit = Schema.Literals(['day', 'week'])
 const base = { id: Schema.String, at: Schema.String }
 
 export const Entry = Schema.Union([
   Schema.Struct({
-    ...base, kind: Schema.Literal('human'), by: ModuleId, decision: HumanDecision,
+    ...base, kind: Schema.Literal('human'), figure: maybeFigure, by: ModuleId, decision: HumanDecision,
     /** `user` when made directly in a module; otherwise the assistant proposal id the user accepted. */
     source: Schema.String,
   }),
@@ -51,8 +60,9 @@ export const Entry = Schema.Union([
     /** Atom ids the user chose to leave out of this request's context. */
     excluded: Schema.Array(Schema.String),
   }),
-  /** The assistant's untrusted output, kept verbatim so replay re-runs the same checks. */
-  Schema.Struct({ ...base, kind: Schema.Literal('reply'), requestId: Schema.String, raw: Schema.Unknown }),
+  /** The assistant's untrusted output, kept verbatim so replay re-runs the same checks. Without `protocol` it is in the
+   *  frozen old format (src/open/protocol-v1.ts). */
+  Schema.Struct({ ...base, kind: Schema.Literal('reply'), requestId: Schema.String, raw: Schema.Unknown, protocol: Schema.optionalKey(Schema.Literal(2)) }),
   Schema.Struct({ ...base, kind: Schema.Literal('failed'), requestId: Schema.String, failure: Schema.String, message: Schema.String }),
   Schema.Struct({ ...base, kind: Schema.Literal('cancelled'), requestId: Schema.String }),
   Schema.Struct({
@@ -62,30 +72,32 @@ export const Entry = Schema.Union([
   }),
   Schema.Struct({ ...base, kind: Schema.Literal('dismissed'), proposal: Schema.String }),
   /** Open sessions: an alternative removed (by the person, or a removal they applied). Its ratings go with it. */
-  Schema.Struct({ ...base, kind: Schema.Literal('drop'), option: Schema.String, source: Schema.String }),
-  /** Open sessions: a schedule the person stated (tasks in order with weeks, an optional deadline in weeks). */
+  Schema.Struct({ ...base, kind: Schema.Literal('drop'), figure, option: Schema.String, source: Schema.String }),
+  /** Open sessions: a schedule the person stated, in days: tasks in order, an optional start and deadline. */
   Schema.Struct({
-    ...base, kind: Schema.Literal('plan'),
-    tasks: Schema.Array(Schema.Struct({ label: Schema.String, weeks: Schema.Number })), deadlineWeeks: Schema.NullOr(Schema.Number),
+    ...base, kind: Schema.Literal('plan'), figure,
+    tasks: Schema.Array(Schema.Struct({ label: Schema.String, days: Schema.Number, unit: Unit })),
+    start: Schema.NullOr(Schema.String),
+    deadline: Schema.NullOr(Schema.Union([Schema.Struct({ days: Schema.Number }), Schema.Struct({ date: Schema.String })])),
+    /** The choice this plan is for. */
+    about: Schema.NullOr(Schema.Struct({ figure, option: Schema.String })),
     source: Schema.String,
   }),
+  /** Open sessions: one task of a plan changed by hand: its length and the gap before it, as they are afterwards. */
+  Schema.Struct({ ...base, kind: Schema.Literal('plan-edit'), figure, task: Schema.String, days: Schema.Number, gapBefore: Schema.Number, source: Schema.String }),
+  /** Open sessions: a figure moved or pinned. `source`: `user`, `app` for the host's own rules, or a proposal id. */
+  Schema.Struct({ ...base, kind: Schema.Literal('place'), figure, place: Schema.NullOr(Place), pinned: Schema.NullOr(Schema.Boolean), source: Schema.String }),
+  /** Open sessions: "this isn't a comparison". The figure goes and its subject is not set up again unasked. */
+  Schema.Struct({ ...base, kind: Schema.Literal('refused'), figure, source: Schema.String }),
   /** Open sessions: alternatives and criteria added to the board, from the person's words. Never removes anything. */
   Schema.Struct({
-    ...base, kind: Schema.Literal('frame'),
+    ...base, kind: Schema.Literal('frame'), figure,
     noun: Schema.String, options: Schema.Array(Schema.String), criteria: Schema.Array(Schema.String),
     /** `user` or the proposal id that carried it. */
     source: Schema.String,
   }),
 ])
 export type Entry = typeof Entry.Type
-
-/** What is persisted. `experience` guards against restoring one experience's record into another. */
-export const Snapshot = Schema.Struct({
-  version: Schema.Literal(1),
-  experience: Schema.String,
-  journal: Schema.Array(Entry),
-})
-export type Snapshot = typeof Snapshot.Type
 
 /**
  * A choice as it was made: the weights, ratings and scores behind it, by label, and the real date. Written once and
@@ -94,6 +106,8 @@ export type Snapshot = typeof Snapshot.Type
 export const KeptDecision = Schema.Struct({
   /** `<conversation>:<entry id>`: entry ids start again with every conversation. */
   id: Schema.String, conversation: Schema.Number,
+  /** The comparison it was made in: a choice replaces only an earlier one in the same figure. */
+  figure: Schema.String,
   /** Wall time. Null when the choice comes from a version 1 record, which had no real dates. */
   at: Schema.NullOr(Schema.String),
   noun: Schema.String,
@@ -105,15 +119,16 @@ export const KeptDecision = Schema.Struct({
 })
 export type KeptDecision = typeof KeptDecision.Type
 
-/** Version 2 of what is persisted: the journal of the current conversation and every decision made so far. */
-export const SnapshotV2 = Schema.Struct({
-  version: Schema.Literal(2),
+/** What is persisted: the journal of the current conversation and every decision made so far. `experience` guards against
+ *  restoring one experience's record into another. Earlier versions are read by src/workspace/journal-v2.ts. */
+export const SnapshotV3 = Schema.Struct({
+  version: Schema.Literal(3),
   experience: Schema.String,
   conversation: Schema.Number,
   journal: Schema.Array(Entry),
   decisions: Schema.Array(KeptDecision),
 })
-export type SnapshotV2 = typeof SnapshotV2.Type
+export type SnapshotV3 = typeof SnapshotV3.Type
 
 /** A logical clock: entry n happens at BASE + n minutes. Replay-safe; only a KeptDecision carries wall time. */
 const BASE = Date.parse('2027-01-04T09:00:00.000Z')
