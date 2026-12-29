@@ -96,7 +96,7 @@ const mergePlan = (prev: PlanSpec | null, add: PlanEntry): PlanSpec => {
 
 /** The noun as the person said it ("places"), or the names themselves. Never a word they did not use. */
 const comparisonTitle = (f: FrameSpec, said: ReadonlyArray<string>) =>
-  [`${f.noun}s`, f.noun].find((n) => norm(f.noun) !== 'option' && saidBy(n, said)) ?? (f.options.map((o) => o.label).join(' · ') || f.criteria.map((c) => c.label).join(' · '))
+  [`${f.noun}s`, f.noun].find((n) => norm(f.noun) !== 'option' && saidBy(n, said)) ?? (f.options.map((o) => o.label).join(' / ') || f.criteria.map((c) => c.label).join(' / '))
 
 /** What replay keeps while it runs. Titles are worked out at the end. */
 type Work =

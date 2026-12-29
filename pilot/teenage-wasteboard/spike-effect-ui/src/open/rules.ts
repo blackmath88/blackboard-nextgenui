@@ -219,7 +219,9 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   // 0d · A schedule stated in the person's words: "design 2 weeks, build 4 weeks; deadline in 6 weeks".
   const { tasks, deadline } = findSteps(q)
   if (tasks.length > 0) {
-    const chosen = target?.board.chosen ?? null
+    // The choice a plan follows from, only while there is just one: a trip is not "for" the restaurant chosen last.
+    const choices = comparisons.flatMap((f) => f.board.chosen ?? [])
+    const chosen = choices.length === 1 ? choices[0]! : null
     const long = (t: { length: number; unit: string }) => `${t.length} ${t.unit}${t.length === 1 ? '' : 's'}`
     // A plan for another choice is another plan; otherwise the steps join the one there is.
     const into = plan?.kind === 'timeline' && (!plan.about || !chosen || plan.about.option === chosen) ? plan.id : 'new'

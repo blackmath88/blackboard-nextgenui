@@ -174,9 +174,9 @@ test('the panels show every figure, or name the one they show', () => {
   const s = two()
   s.rate('Noma', 'food', 5); s.choose('Noma', 'f2')
   const sum = P.openSummaryProps(OPEN, s.d, 'full')
-  assert.deepEqual(sum.decided.map((d) => [d.label, d.value.split(' · ')[0]]), [['places', 'Cabin'], ['Noma · Barr', 'Noma']])
+  assert.deepEqual(sum.decided.map((d) => [d.label, d.value.split(' · ')[0]]), [['places', 'Cabin'], ['Noma / Barr', 'Noma']])
   assert.ok(P.openDecisionsProps(OPEN, s.d, 'full').items.some((i) => i.label === 'Chose Cabin · places'))
-  assert.match(P.openEvidenceProps(OPEN, s.d, 'full', null).subjectLabel, /Noma · Barr$/)
+  assert.match(P.openEvidenceProps(OPEN, s.d, 'full', null).subjectLabel, /Noma \/ Barr$/)
 })
 
 test('a plan in days appears without a deadline, a date or a choice; 3 days never become 3 weeks', () => {
@@ -198,7 +198,10 @@ test('the offline rules lay out a plan in days for the choice made', () => {
   s.say('3 days in the city, then 4 days by the sea.')
   const f = s.d.figures.at(-1)!
   assert.ok(f.kind === 'timeline')
-  assert.deepEqual([f.plan.tasks.map((t) => [t.label, t.days]), f.about], [[['city', 3], ['sea', 4]], null], 'the last comparison has no choice yet')
+  assert.deepEqual([f.plan.tasks.map((t) => [t.label, t.days]), f.about], [[['city', 3], ['sea', 4]], { figure: 'f1', option: 'Cabin' }], 'the only choice made')
+  const both = two(); both.choose('Noma', 'f2'); both.say('3 days in the city, then 4 days by the sea.')
+  const h = both.d.figures.at(-1)!
+  assert.equal(h.kind === 'timeline' && h.about, null, 'two choices: it does not guess which')
   const t = session(); t.say(HOUSES); t.choose('Cabin'); t.say('3 days in the city, then 4 days by the sea.')
   const g = t.d.figures.at(-1)!
   assert.deepEqual(g.kind === 'timeline' && g.about, { figure: 'f1', option: 'Cabin' })

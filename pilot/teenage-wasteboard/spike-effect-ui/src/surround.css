@@ -79,6 +79,10 @@ body { background: transparent; color: var(--ink); }
 .inst-title { letter-spacing: .18em; }
 .inst-title::after { content: " ·"; color: var(--ink-3); }
 .ws-left .inst-id, .ws-right .inst-id { display: none; }
+/* What a figure is about, in the person's words: with two comparisons this is what tells them apart. */
+.inst-what { font: 600 12px var(--sans, inherit); color: var(--ink); min-width: 0; flex: 1 1 8em; overflow-wrap: anywhere; }
+.est .est-figure { margin: 0; padding: 14px 16px 0; font: 600 13px var(--sans); letter-spacing: 0; color: var(--ink); }
+.est .est-figure + .est-list { padding-top: 8px; }
 .ws .inst-tools button { padding: 5px 6px; white-space: nowrap; }
 .ws-right .cmp-table th, .ws-right .cmp-table td { padding-left: 4px; padding-right: 4px; }
 .inst-pin.is-on { color: var(--ochre) !important; font-weight: 700; }

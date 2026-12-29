@@ -229,7 +229,7 @@ export const Workspace = Html.component({
           : null
       return h.div.class('inst-bar').children(
         h.span.class('inst-title').children(CATALOGUE[i.module].title.toUpperCase()),
-        h.span.class('inst-id').children(f ? f.title : i.id),
+        h.span.class(f ? 'inst-what' : 'inst-id').children(f ? f.title : i.id),
         h.span.class('inst-tools').children(
           c.modes.length > 1
             ? h.button.attrs({ type: 'button', 'aria-pressed': `${i.mode === 'compact'}`, 'aria-label': `${i.mode === 'full' ? 'Compact' : 'Full'} ${c.title}` }).on('click', f ? WorkspaceMessage.Placed({ figure: f.id, place: i.mode === 'full' ? 'compact' : 'beside' }) : layout({ op: 'present', instance: i.id, mode: i.mode === 'full' ? 'compact' : 'full', region: i.region })).children(i.mode === 'full' ? 'COMPACT' : 'FULL')
@@ -296,7 +296,7 @@ export const Workspace = Html.component({
         const weighted = B.comparisonData(f.state).weights.filter((w) => w.value !== 1)
         const chosen = B.selected(f.state)
         return [
-          [`${f.frame.noun.toUpperCase()}S`, f.frame.options.map((o) => o.label).join(' · ') || '—'],
+          ['OPTIONS', f.frame.options.map((o) => o.label).join(' · ') || '—'],
           ['WHAT MATTERS', f.frame.criteria.map((c) => c.label).join(' · ') || 'not said yet'],
           ['WEIGHTS', weighted.length ? weighted.map((w) => `${w.label.replace(/ WEIGHT$/, '')} ×${w.value}`).join(' · ') : 'equal'],
           ['RATINGS', `${f.ratings.length} of ${f.frame.options.length * f.frame.criteria.length}, all from you`],
@@ -309,7 +309,7 @@ export const Workspace = Html.component({
       const recentChanges = d.events.filter((e) => (e.kind === 'weight' || e.kind === 'rating') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed').slice(-3).reverse()
       return h.section.key('established').class('inst est').attr('aria-label', 'Established').children(
         h.div.class('inst-bar').children(h.span.class('inst-title').children('ESTABLISHED'), h.span.class('inst-id').children(`rev ${d.boardRevision}`)),
-        ...figures.map((f) => h.section.key(f.id).attr('aria-label', f.title).children(
+        ...figures.map((f) => h.div.key(f.id).attrs({ role: 'group', 'aria-label': f.title }).children(
           figures.length > 1 ? h.h3.class('est-figure').children(f.title) : null,
           h.dl.class('est-list').children(...facts(f).flatMap(([k, v, c]) => [h.dt.children(k), h.dd.class(c ?? '').children(v)])),
         )),

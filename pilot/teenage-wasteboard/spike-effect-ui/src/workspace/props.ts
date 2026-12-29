@@ -74,7 +74,8 @@ export const planEnd = (f: TimelineFigure) => [dayLabel(f.schedule.finishDay, f.
 export const openTimelineProps = (_x: ExperienceDefinition, f: TimelineFigure, mode: Mode) => {
   const s = f.schedule, label = (day: number) => dayLabel(day, f.plan.start), at = (day: number) => day / 7
   const last = Math.max(s.finishDay, s.deadlineDay ?? 0)
-  const step = last <= 10 ? 1 : last <= 28 ? 7 : Math.ceil(last / 28) * 7
+  // At most four labels, on whole weeks once the plan is longer than one month.
+  const step = last <= 28 ? Math.ceil(last / 4) : Math.ceil(last / 28) * 7
   return {
     subjectLabel: f.about ? `for ${f.about.option}` : 'your plan', unavailable: '', spanWeeks: at(last), shift: null, mandate: { shift: false }, mode,
     months: Array.from({ length: Math.ceil(last / step) }, (_, i) => ({ label: label(i * step + 1), week: at(i * step) })),
