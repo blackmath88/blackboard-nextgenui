@@ -1,0 +1,14 @@
+[
+ {"id": "H1", "lang": "en", "kind": "why",
+  "board": {"options": ["Escape Room", "Bowling", "Karaoke"], "criteria": ["fun", "quiet"], "ratings": {"Escape Room": {"fun": 3, "quiet": 5}, "Bowling": {"fun": 4, "quiet": 2}, "Karaoke": {"fun": 5, "quiet": 1}}, "weights": {"fun": 3, "quiet": 1}},
+  "edit": {"criterion": "quiet", "from": 1, "to": 3}, "question": "wait how come theres a new one in first place", "expect": {"leaderBefore": "Karaoke", "leaderAfter": "Escape Room"}},
+ {"id": "H2", "lang": "en", "kind": "why",
+  "board": {"options": ["Evening Class", "Online Course", "Private Tutor"], "criteria": ["feedback", "flexibility", "fee"], "ratings": {"Evening Class": {"feedback": 5, "flexibility": 2, "fee": 3}, "Online Course": {"feedback": 2, "flexibility": 5, "fee": 4}, "Private Tutor": {"feedback": 5, "flexibility": 4, "fee": 1}}, "weights": {"feedback": 1, "flexibility": 2, "fee": 3}},
+  "edit": {"criterion": "fee", "from": 3, "to": 1}, "question": "ok the list looks different than a sec ago, explain?", "expect": {"leaderBefore": "Online Course", "leaderAfter": "Online Course"}},
+ {"id": "H3", "lang": "de", "kind": "why",
+  "board": {"options": ["Schildkröte", "Wellensittich"], "criteria": ["Pflege", "Ruhe"], "ratings": {"Schildkröte": {"Pflege": 2, "Ruhe": 5}, "Wellensittich": {"Pflege": 4, "Ruhe": 3}}, "weights": {"Pflege": 2, "Ruhe": 1}},
+  "edit": {"criterion": "Ruhe", "from": 1, "to": 2}, "question": "Eben war das doch noch eindeutig, was ist denn da passiert?", "expect": {"leaderBefore": "Wellensittich", "leaderAfter": null}},
+ {"id": "H4", "lang": "de", "kind": "why",
+  "board": {"options": ["Töpfern", "Klettern", "Chor"], "criteria": ["Kosten", "Spaß", "Termine"], "ratings": {"Töpfern": {"Kosten": 2, "Spaß": 5, "Termine": 4}, "Klettern": {"Kosten": 1, "Spaß": 4, "Termine": 3}, "Chor": {"Kosten": 5, "Spaß": 2, "Termine": 3}}, "weights": {"Kosten": 3, "Spaß": 2, "Termine": 1}},
+  "edit": {"criterion": "Kosten", "from": 3, "to": 1}, "question": "wie kommts dass die reihenfolge plötzlich anders ist", "expect": {"leaderBefore": "Chor", "leaderAfter": "Töpfern"}}
+]

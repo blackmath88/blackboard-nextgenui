@@ -17,14 +17,15 @@ import { ConversationEvents } from '../src/modules/conversation/schema.ts'
 
 const x = experienceById('technology-selection')
 const props = { experience: x.id, initial: [], notice: '', assistantLabel: 'replay' }
+const SAVED = { status: 'saved' as const, decisions: [] }
 const Q = 'Help me choose a learning platform.'
 
 test('send → the host issues Ask → the answer is checked, recorded and the comparison joins by policy', () =>
   run(Effect.gen(function* () {
     const s = yield* HtmlScene.make(Workspace, props)
     const request = A.ask(x, [], Q)!.request
-    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, undefined)
-      .resolve(Ask, { ok: true, requestId: request.requestId, raw: replayRespond(guided(request)) }).resolve(Save, undefined)
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, SAVED)
+      .resolve(Ask, { ok: true, requestId: request.requestId, raw: replayRespond(guided(request)) }).resolve(Save, SAVED)
       .expect(Locator.text('comparison-1')).toExist()
       .expect(Locator.text('RECORD 3 entries')).toExist()
   })))
@@ -32,8 +33,8 @@ test('send → the host issues Ask → the answer is checked, recorded and the c
 test('cancel: the request ends as cancelled, nothing joins', () =>
   run(Effect.gen(function* () {
     const s = yield* HtmlScene.make(Workspace, props)
-    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, undefined)
-      .childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedCancel()).resolve(Save, undefined)
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, SAVED)
+      .childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedCancel()).resolve(Save, SAVED)
       .expect(Locator.text('RECORD 2 entries')).toExist()
       .expect(Locator.text('comparison-1')).toBeAbsent()
   })))
@@ -41,8 +42,8 @@ test('cancel: the request ends as cancelled, nothing joins', () =>
 test('a typed provider failure is recorded; nothing joins', () =>
   run(Effect.gen(function* () {
     const s = yield* HtmlScene.make(Workspace, props)
-    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, undefined)
-      .resolve(Ask, { ok: false, requestId: 'req-1', failure: 'timeout', message: 'no answer' }).resolve(Save, undefined)
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedSend({ question: Q, excluded: [] })).resolve(Save, SAVED)
+      .resolve(Ask, { ok: false, requestId: 'req-1', failure: 'timeout', message: 'no answer' }).resolve(Save, SAVED)
       .expect(Locator.text('RECORD 2 entries')).toExist()
       .expect(Locator.text('comparison-1')).toBeAbsent()
   })))
@@ -51,7 +52,7 @@ test('moving an instance "in chat" places it in the conversation slot, compact',
   run(Effect.gen(function* () {
     const initial = A.applyAll([], [(j) => A.layout(j, { op: 'mount', module: 'comparison', mode: 'compact', region: 'right' })])
     const s = yield* HtmlScene.make(Workspace, { ...props, initial: [...initial] })
-    s.click(HtmlLocator.role('button', { name: 'Show Comparison in chat' })).resolve(Save, undefined)
+    s.click(HtmlLocator.role('button', { name: 'Show Comparison in chat' })).resolve(Save, SAVED)
       .expect(HtmlLocator.role('button', { name: 'Show Comparison in chat' })).toBeAbsent()
       .expect(HtmlLocator.role('button', { name: 'Move Comparison right' })).toExist()
     assert.ok(true)
@@ -78,6 +79,15 @@ test('a decision the assistant minted can be accepted from the conversation; the
     const minted = derive(x, j).turns.at(-1)!.minted.find((id) => derive(x, j).state.atoms[id]?._tag === 'decision')!
     assert.ok(minted, 'a decision was proposed')
     const s = yield* HtmlScene.make(Workspace, { ...props, initial: [...j] })
-    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedProposal({ id: minted, accept: true })).resolve(Save, undefined)
+    s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedProposal({ id: minted, accept: true })).resolve(Save, SAVED)
       .expect(Locator.text(`RECORD ${j.length + 1} entries`)).toExist()
+  })))
+
+test('a save that does not land is said on the page, and the message goes when one does', () =>
+  run(Effect.gen(function* () {
+    const s = yield* HtmlScene.make(Workspace, props)
+    const layout = () => s.childEmit(Conversation, 'conversation-1', ConversationEvents.RequestedProposal({ id: 'none', accept: false }))
+    layout().resolve(Save, { status: 'failed', decisions: [] }).expect(HtmlLocator.role('alert')).toExist()
+    layout().resolve(Save, { status: 'other-tab', decisions: [] }).expect(Locator.text('another tab', { exact: false })).toExist()
+    layout().resolve(Save, SAVED).expect(HtmlLocator.role('alert')).toBeAbsent()
   })))

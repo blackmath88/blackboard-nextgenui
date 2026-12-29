@@ -7,9 +7,21 @@ Role in the programme: interface research — human–AI interface explainers, t
 
 ## Product direction for every Blackboard and Wasteboard change
 
-Read [VISION.md](VISION.md) before designing, coding or reviewing. The conversation stays central. Instruments appear, change and recede with the task. A manual edit must inform the next answer. Accepted work outlives its panel.
+Read [VISION.md](VISION.md) before designing, coding or reviewing. It says what Blackboard is, and what is Now, Later or Hypothesis. If documents disagree, VISION.md wins. Agents may propose changes to it, but only the owner approves them.
 
-The [Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current application. Keep Surround 16 and NIGHT-02 as visual references. Report guided replay, synthetic provider tests and actual model evidence separately.
+The [Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current application. [docs/ROADMAP.md](docs/ROADMAP.md) is the current build plan: what to build, in which order, who does what and when to stop.
+
+## Drift check
+
+Every PR that changes the product answers:
+
+1. Which Now item does this serve?
+2. Does the conversation stay in the centre?
+3. Does the next answer know what the person changed by hand?
+4. Does accepted work survive when the figure closes?
+5. What was deliberately left out?
+
+If a change serves no Now item, stop and ask the owner. The [PR template](.github/pull_request_template.md) carries the same questions.
 
 ## Branch lifecycle
 

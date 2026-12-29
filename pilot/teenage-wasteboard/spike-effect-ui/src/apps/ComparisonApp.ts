@@ -8,23 +8,24 @@ import { Comparison } from '../modules/comparison/Comparison.ts'
 import * as A from '../workspace/actions.ts'
 import { derive } from '../workspace/derive.ts'
 import { experienceById } from '../workspace/experiences.ts'
-import { Entry, HumanDecision } from '../workspace/journal.ts'
+import { Entry, HumanDecision, KeptDecision } from '../workspace/journal.ts'
 import * as P from '../workspace/props.ts'
-import { Save } from '../workspace/store.ts'
+import { Save, saveNotice, SaveResult, SaveStatus } from '../workspace/store.ts'
 
-export const ComparisonAppMessage = UiSchema.TaggedEnum({ Decided: { decision: HumanDecision } })
+export const ComparisonAppMessage = UiSchema.TaggedEnum({ Decided: { decision: HumanDecision }, Saved: { result: SaveResult } })
 
 export const ComparisonApp = Html.component({
   name: 'ComparisonApp',
-  props: Schema.Struct({ experience: Schema.String, initial: Schema.Array(Entry), persist: Schema.Boolean }),
-  model: Schema.Struct({ journal: Schema.Array(Entry) }),
+  props: Schema.Struct({ experience: Schema.String, initial: Schema.Array(Entry), decisions: Schema.Array(KeptDecision), conversation: Schema.Number, notice: Schema.String, persist: Schema.Boolean }),
+  model: Schema.Struct({ journal: Schema.Array(Entry), decisions: Schema.Array(KeptDecision), saving: SaveStatus }),
   message: ComparisonAppMessage,
 }).make({
-  init: ({ props }) => ({ journal: props.initial }),
-  update: ($, { decision }) => {
-    const next = [...$.model.journal, A.human($.model.journal, 'comparison', decision)]
+  init: ({ props }) => ({ journal: props.initial, decisions: props.decisions, saving: 'saved' as const }),
+  update: ($, msg) => {
+    if (msg._tag === 'Saved') return $.evolve({ decisions: () => msg.result.decisions, saving: () => msg.result.status })
+    const next = [...$.model.journal, A.human($.model.journal, 'comparison', msg.decision)]
     const t = $.evolve({ journal: () => next })
-    return $.props.persist ? t.run(Save.make({ experience: $.props.experience, journal: next }).pipe(Command.asNoop)) : t
+    return $.props.persist ? t.run(Save.make({ experience: $.props.experience, journal: next, decisions: $.model.decisions, conversation: $.props.conversation, erase: 'nothing' }).pipe(Command.map((result) => ComparisonAppMessage.Saved({ result })))) : t
   },
   view: (h, model) => {
     const x = experienceById(h.props.experience)
@@ -35,6 +36,8 @@ export const ComparisonApp = Html.component({
         h.span.class('ws-sub').children(x.purpose),
         h.a.attrs({ href: `?experience=${x.id}` }).children('Open in the workspace'),
       ),
+      h.props.notice ? h.p.class('ws-notice').attr('role', 'status').children(h.props.notice) : null,
+      model.saving === 'saved' ? null : h.p.class('ws-notice is-unsaved').attr('role', 'alert').children(saveNotice(model.saving)),
       Comparison(h, {
         key: 'standalone',
         props: P.comparisonProps(x, d, 'full'),

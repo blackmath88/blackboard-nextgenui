@@ -1,0 +1,62 @@
+{
+ "provider": "mistral/mistral-large-4",
+ "name": "prompt-2",
+ "unseen": false,
+ "at": "2026-12-29T16:36:59.538Z",
+ "usage": [
+  {
+   "input": 2301,
+   "output": 302
+  },
+  {
+   "input": 2312,
+   "output": 921
+  },
+  {
+   "input": 2304,
+   "output": 376
+  },
+  {
+   "input": 2303,
+   "output": 344
+  }
+ ],
+ "results": [
+  {
+   "id": "O1",
+   "kind": "opening",
+   "lang": "en",
+   "ms": 3499,
+   "answer": "Let's set that up as a comparison: red armchair vs. reading bench, judged on Comfort and floor space. I'll open the comparison board on the right — rate each option on both criteria whenever you're ready.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "O2",
+   "kind": "opening",
+   "lang": "en",
+   "ms": 7725,
+   "answer": "Let's set up a comparison for those three options against walking and cost. I've put the board on the right.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "O3",
+   "kind": "opening",
+   "lang": "de",
+   "ms": 3767,
+   "answer": "Gern – ich lege den Vergleich mit „Kleinen Chor“ und „Blauen Kapelle“ an, mit den Kriterien „Lautstärke“ und „Gage“. Sag mir, wie du die beiden bei jedem Kriterium bewertest (1–5), oder welche Gewichtung dir wichtig ist.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "O4",
+   "kind": "opening",
+   "lang": "de",
+   "ms": 4733,
+   "answer": "Gute Frage – das lässt sich sauber gegenüberstellen. Ich lege dir die drei Optionen mit deinen beiden Kriterien an: Transporter mieten, Möbelfirma und Freunde fragen, jeweils bewertet nach Kosten und Rückenschmerzen.",
+   "verdict": "pass",
+   "reasons": []
+  }
+ ]
+}

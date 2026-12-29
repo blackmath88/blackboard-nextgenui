@@ -12,7 +12,7 @@ import { Assistant, AssistantError, type AssistantFailure } from './Assistant.ts
 const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost):[0-9]{1,5}$/
 
 const failureOf = (kind: unknown): AssistantFailure =>
-  kind === 'budget' || kind === 'timeout' || kind === 'malformed' || kind === 'config' ? kind : 'unavailable'
+  kind === 'cut-off' ? 'malformed' : kind === 'budget' || kind === 'timeout' || kind === 'malformed' || kind === 'config' ? kind : 'unavailable'
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 
