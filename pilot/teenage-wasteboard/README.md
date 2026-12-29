@@ -1,8 +1,8 @@
 # Teenage Wasteboard
 
-**[Product vision](../../VISION.md) · [Current implementation brief](../../DYNAMIC-WORKSPACE.md) · [Effect UI workspace PR](https://github.com/blackmath88/blackboard-nextgenui/pull/35)**
+**[Product vision](../../VISION.md) · [Historical 01C brief](../../DYNAMIC-WORKSPACE.md) · [Effect UI workspace PR](https://github.com/blackmath88/blackboard-nextgenui/pull/35)**
 
-Start with a conversation. Let the right instrument appear when it becomes useful. Move a control and ask “Why did that change?” The answer should reflect the edit. Close the instrument and keep the decision. This two-way interaction is the product goal. Guided replay is one test of it.
+[VISION.md](../../VISION.md) says what the product should become. The current application is the [Effect UI workspace](spike-effect-ui/README.md).
 
 ## Earlier Foldkit milestone
 
