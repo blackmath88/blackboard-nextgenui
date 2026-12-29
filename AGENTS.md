@@ -9,7 +9,7 @@ Role in the programme: interface research — human–AI interface explainers, t
 
 Read [VISION.md](VISION.md) before designing, coding or reviewing. It says what Blackboard is, and what is Now, Later or Hypothesis. If documents disagree, VISION.md wins. Agents may propose changes to it, but only the owner approves them.
 
-The [Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current application.
+The [Effect UI workspace](pilot/teenage-wasteboard/spike-effect-ui/README.md) is the current application. [docs/ROADMAP.md](docs/ROADMAP.md) is the current build plan: what to build, in which order, who does what and when to stop.
 
 ## Drift check
 
