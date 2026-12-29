@@ -8,7 +8,7 @@
 //   - a pinned instrument is never removed by anyone but the person.
 import type { WorkspaceOp } from '../assistant/contract.ts'
 import type { ModuleId } from '../workspace/journal.ts'
-import { type BoardFacts, type Instance, validateOp, type Verdict } from '../workspace/validate.ts'
+import { type BoardFacts, type Instance, stale, validateOp, type Verdict } from '../workspace/validate.ts'
 import type { ExperienceDefinition } from '../workspace/experiences.ts'
 import { type FrameSpec, norm, saidBy } from './frame.ts'
 import type { InteractionEvent, OpenOp } from './protocol.ts'
@@ -63,7 +63,7 @@ export const validateOpen = (op: OpenOp, ctx: OpenContext): Verdict => {
       if (fig && op.op === 'present') return no('the workspace places figures, not the assistant')
       if (fig && !fig.shown) return no('already put away')
       if (op.op === 'unmount' && (fig ?? ctx.instances.find((i) => i.id === op.instance))?.pinned) return no('pinned by you: only you can put it away')
-      return fig ? ok : validateOp(op as WorkspaceOp, ctx)
+      return fig ? stale(ctx) ?? ok : validateOp(op as WorkspaceOp, ctx)
     }
     case 'mount': return validateOp(op as WorkspaceOp, ctx)
     case 'frame': {
