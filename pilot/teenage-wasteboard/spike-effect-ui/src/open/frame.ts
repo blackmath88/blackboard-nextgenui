@@ -117,5 +117,7 @@ export const EMPTY_FIXTURE = frameFixture({ noun: 'option', options: [], criteri
 
 /** Did the person state this number (as digits or a small number word)? */
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+// German: 1 only as "eine Woche", because "ein" and "eine" alone are articles.
+const WORTE = ['null', '(?:einer?|1) woche', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf']
 export const saidNumber = (n: number, said: ReadonlyArray<string>): boolean =>
-  said.some((t) => new RegExp(`(^|[^\\d.])${n}([^\\d]|$)`).test(t) || (WORDS[n] !== undefined && new RegExp(`\\b${WORDS[n]}\\b`, 'i').test(t)))
+  said.some((t) => (WORTE[n] !== undefined && new RegExp(`(?<!\\p{L})${WORTE[n]}(?!\\p{L})`, 'iu').test(t)) || new RegExp(`(^|[^\\d.])${n}([^\\d]|$)`).test(t) || (WORDS[n] !== undefined && new RegExp(`\\b${WORDS[n]}\\b`, 'i').test(t)))

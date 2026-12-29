@@ -6,7 +6,8 @@ A ready-rated board, one weight changed by hand, one question. 16 cases, half in
 |---|---|
 | `cases.json` | The 12 open cases. |
 | `holdout.json` | Four "why" cases, written by a separate agent. **Do not read them until step 3 ends.** |
-| `frozen.json` | Checksums of both. `tests/goal.cases.test.ts` fails if a case changes. |
+| `openings.json` | Step 4: two first messages per language and the names they must produce. |
+| `frozen.json` | Checksums of all three. `tests/goal.cases.test.ts` fails if a case changes. |
 | `check.ts` | Judges a "why" answer: `pass`, `fail` (provably wrong) or `review` (a person reads it). |
 | `results-*.json` | Every answer in full. A run never replaces an earlier one. |
 
@@ -14,6 +15,7 @@ A ready-rated board, one weight changed by hand, one question. 16 cases, half in
 node research/eval-goal/run.ts rule <name>                                   # offline
 EVAL_MODEL=mistral-large-4 node research/eval-goal/run.ts live <name>        # 12 calls through the proxy
 EVAL_MODEL=mistral-large-4 node research/eval-goal/run.ts live <name> --unseen  # 4 calls, once
+EVAL_MODEL=mistral-large-4 node research/eval-goal/run.ts live <name> --openings  # 4 calls, step 4
 ```
 
 Start the proxy with `--max-calls`. It counts every upstream call in `judge/budget.json` of its own checkout, retries included.
@@ -25,6 +27,7 @@ Start the proxy with `--max-calls`. It counts every upstream call in `judge/budg
 | Why, right after | 2 of 2 | 0 of 2 |
 | Why, one turn later | 0 of 2 | 0 of 2 |
 | Unrelated, board left alone | 2 of 2 | 0 of 2, answered in English |
+| Own question opens the right board | 0 of 2 | 0 of 2 |
 
 **Mistral: not run.** No key was on the machine.
 

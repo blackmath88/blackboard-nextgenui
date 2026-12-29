@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { load, problems } from '../research/eval-goal/cases.ts'
-import { type Respond, runCase, setup } from '../research/eval-goal/harness.ts'
+import { type Opening, type Respond, runCase, runOpening, setup } from '../research/eval-goal/harness.ts'
 import { decodeOpenReply, type OpenRequest } from '../src/open/protocol.ts'
 
 const dir = new URL('../research/eval-goal/', import.meta.url)
@@ -44,6 +44,15 @@ test('an unrelated turn fails when anything moves by itself, and is read when so
   assert.equal((await runCase(by('U1'), reply(say, [{ op: 'unmount', instance: 'comparison-1' }]))).verdict, 'fail')
   assert.equal((await runCase(by('U1'), reply(say, [{ op: 'mount', module: 'summary', mode: 'full', region: 'right' }]))).verdict, 'fail')
   assert.equal((await runCase(by('U1'), reply(say, [{ op: 'weigh', criterion: 'mood', value: 0 }]))).verdict, 'review')
+})
+
+test('every opening can be passed with the typed names, and an added or altered name fails', async () => {
+  const openings = JSON.parse(readFileSync(new URL('openings.json', dir), 'utf8')) as Opening[]
+  const mount = { op: 'mount', module: 'comparison', mode: 'full', region: 'right' }
+  for (const o of openings) {
+    assert.deepEqual((await runOpening(o, reply('ok', [{ op: 'frame', options: o.options, criteria: o.criteria }, mount]))).reasons, [], o.id)
+    assert.equal((await runOpening(o, reply('ok', [{ op: 'frame', options: [...o.options, 'Plan B'], criteria: o.criteria }, mount]))).verdict, 'fail')
+  }
 })
 
 test('a right answer passes, a wrong one fails, and no answer is a failure rather than a skipped case', async () => {

@@ -1,22 +1,23 @@
 // The goal test. One provider call per case; nothing is retried and no failure is replaced by the rules.
 //   node research/eval-goal/run.ts rule
 //   EVAL_MODEL=mistral-large-4 node research/eval-goal/run.ts live baseline
-//   … --unseen   the four held-back cases instead: once, after step 3 ends
+//   … --unseen     the four held-back cases instead: once, after step 3 ends
+//   … --openings   step 4's four first messages instead
 // Writes results-<provider>-<name>.json and never replaces one. Start the proxy with --max-calls (README.md).
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { openRespond } from '../../src/open/rules.ts'
 import { load } from './cases.ts'
-import { type Respond, runCase, table } from './harness.ts'
+import { type Opening, type Respond, runCase, runOpening, table } from './harness.ts'
 
 const args = process.argv.slice(2)
-const unseen = args.includes('--unseen')
-const [mode, name = 'baseline'] = args.filter((a) => a !== '--unseen')
+const unseen = args.includes('--unseen'), openings = args.includes('--openings')
+const [mode, name = 'baseline'] = args.filter((a) => !a.startsWith('--'))
 if (mode !== 'rule' && mode !== 'live') throw new Error('say which: rule or live')
 const provider = process.env.EVAL_PROVIDER ?? 'mistral', model = process.env.EVAL_MODEL ?? ''
 if (mode === 'live' && !model) throw new Error('EVAL_MODEL is not set')
 
 const label = mode === 'rule' ? 'rules' : `${provider}/${model}`
-const file = new URL(`./results-${`${label}-${name}${unseen ? '-unseen' : ''}`.replace(/[^\w.-]+/g, '_')}.json`, import.meta.url)
+const file = new URL(`./results-${`${label}-${name}${unseen ? '-unseen' : openings ? '-openings' : ''}`.replace(/[^\w.-]+/g, '_')}.json`, import.meta.url)
 if (existsSync(file)) throw new Error(`${file.pathname} exists: give this run another name`)
 
 const respond: Respond = mode === 'rule'
@@ -33,8 +34,12 @@ const respond: Respond = mode === 'rule'
 const usage: unknown[] = []
 
 const results = []
-for (const c of load(new URL(unseen ? './holdout.json' : './cases.json', import.meta.url))) {
-  const r = await runCase(c, respond)
+const here = (f: string) => new URL(f, import.meta.url)
+const asked = openings
+  ? (JSON.parse(readFileSync(here('./openings.json'), 'utf8')) as Opening[]).map((o) => () => runOpening(o, respond))
+  : load(here(unseen ? './holdout.json' : './cases.json')).map((c) => () => runCase(c, respond))
+for (const one of asked) {
+  const r = await one()
   results.push(r)
   console.log(`${r.id} ${r.verdict}${r.reasons.length ? ` · ${r.reasons.join(' · ')}` : ''}`)
   // No key, no budget, no such model: every further call would fail the same way.

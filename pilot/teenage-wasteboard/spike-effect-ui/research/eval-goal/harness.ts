@@ -1,6 +1,7 @@
 // One goal case through the same pure host the workspace uses: set the board up, change one weight, ask.
 // Everything before the last question is scripted, so a case costs exactly one provider call.
 import * as B from '../../src/bridge/engine.ts'
+import { norm } from '../../src/open/frame.ts'
 import type { OpenRequest } from '../../src/open/protocol.ts'
 import * as A from '../../src/workspace/actions.ts'
 import { derive } from '../../src/workspace/derive.ts'
@@ -62,7 +63,7 @@ const surface = (j: ReadonlyArray<Entry>) => {
   return JSON.stringify({ frame: d.frame, ratings: d.ratings, weights: B.comparisonData(d.state).weights.map((w) => w.value), chosen: B.selected(d.state), plan: d.plan, instances: d.instances })
 }
 
-export interface Result extends Verdict { readonly id: string; readonly kind: Case['kind']; readonly lang: Case['lang']; readonly answer: string; readonly ms: number }
+export interface Result extends Verdict { readonly id: string; readonly kind: Case['kind'] | 'opening'; readonly lang: Case['lang']; readonly answer: string; readonly ms: number }
 
 export const runCase = async (c: Case, respond: Respond): Promise<Result> => {
   const s = setup(c)
@@ -86,7 +87,29 @@ export const runCase = async (c: Case, respond: Respond): Promise<Result> => {
   return { ...base, answer: turn.prose, verdict: touched.length ? 'fail' : offered.length && v.verdict === 'pass' ? 'review' : v.verdict, reasons }
 }
 
-const ROWS = [['why', 'Why, right after'], ['earlier', 'Why, one turn later'], ['unrelated', 'Unrelated, board left alone']] as const
+export interface Opening { readonly id: string; readonly lang: 'en' | 'de'; readonly question: string; readonly options: ReadonlyArray<string>; readonly criteria: ReadonlyArray<string> }
+/** Step 4: a first message in the person's own words must open a comparison of exactly what they named. */
+export const runOpening = async (o: Opening, respond: Respond): Promise<Result> => {
+  const r = A.ask(OPEN, [], o.question)!
+  const started = performance.now()
+  const out = await respond(r.request as OpenRequest)
+  const base = { id: o.id, kind: 'opening' as const, lang: o.lang, ms: Math.round(performance.now() - started) }
+  if (out.error) return { ...base, answer: '', verdict: 'fail', reasons: [`no answer: ${out.error}`] }
+  let j: ReadonlyArray<Entry> = [r.entry]
+  j = [...j, A.reply(j, r.request.requestId, out.raw)]
+  j = A.applyAll(j, A.autoApplicable(OPEN, j, r.request.requestId).map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(OPEN, jj, id)))
+  const d = derive(OPEN, j)
+  const differs = (what: string, want: ReadonlyArray<string>, got: ReadonlyArray<string>) =>
+    want.map(norm).sort().join('|') === got.map(norm).sort().join('|') ? [] : [`${what}: ${got.join(', ') || 'none'}`]
+  const reasons = [
+    ...differs('options', o.options, d.frame?.options.map((x) => x.label) ?? []), ...differs('criteria', o.criteria, d.frame?.criteria.map((x) => x.label) ?? []),
+    ...(d.instances.some((i) => i.module === 'comparison') ? [] : ['no comparison opened']),
+    ...d.turns.at(-1)!.proposals.filter((p) => p.status === 'refused').map((p) => p.reason),
+  ]
+  return { ...base, answer: d.turns.at(-1)!.prose, verdict: reasons.length ? 'fail' : 'pass', reasons }
+}
+
+const ROWS = [['why', 'Why, right after'], ['earlier', 'Why, one turn later'], ['unrelated', 'Unrelated, board left alone'], ['opening', 'Own question opens the right board']] as const
 /** Passed of asked. Reviews are counted apart: a person decides those. */
 export const table = (label: string, results: ReadonlyArray<Result>): string => {
   const cell = (kind: string, lang: string) => {
@@ -94,5 +117,6 @@ export const table = (label: string, results: ReadonlyArray<Result>): string => 
     const review = rs.filter((r) => r.verdict === 'review').length
     return rs.length ? `${rs.filter((r) => r.verdict === 'pass').length} of ${rs.length}${review ? ` (${review} to read)` : ''}` : '–'
   }
-  return [`| ${label} | English | German |`, '|---|---|---|', ...ROWS.map(([k, name]) => `| ${name} | ${cell(k, 'en')} | ${cell(k, 'de')} |`)].join('\n')
+  const asked = ROWS.filter(([k]) => results.some((r) => r.kind === k))
+  return [`| ${label} | English | German |`, '|---|---|---|', ...asked.map(([k, name]) => `| ${name} | ${cell(k, 'en')} | ${cell(k, 'de')} |`)].join('\n')
 }
