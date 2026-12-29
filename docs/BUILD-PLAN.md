@@ -12,7 +12,7 @@
 - Choice, ratings and weights survive a reload.
 
 **Only simulated**
-- The live route. Browser, proxy and Mistral adapter work together against a fake local server. I found no record of a real call through this adapter.
+- The live route. Browser, proxy and Mistral adapter work together against a fake local server. I found no real call through this adapter.
 - The pilot's answers come from fixed rules, not a model. They met 15 of 170 goals on unseen conversations.
 
 **Missing**
@@ -58,7 +58,7 @@ S is under 100 changed lines, M is 100–300. Paths start at `pilot/teenage-wast
 - **Files:** `proxy/open-prompt.md`: reply in the person's language, name the change, state no motive. Only if needed, `ui/src/modules/conversation/Conversation.ts`.
 - **Proof:** all 12 "why" cases are correct, with no invented motive.
 - **Depends on:** step 2.
-- **Stop:** after three prompt attempts or 60 calls. Then show the board's own calculated explanation beside the reply, labelled as such.
+- **Stop:** after three prompt attempts or 60 calls. Then show the board's own explanation beside the reply, labelled.
 
 ### 4 · Quiet when unrelated, usable in German · M
 - **You see:** a birthday card request gets a card, and the board stays put. German comparisons work.
@@ -104,6 +104,6 @@ At the listed price I expect about $1–2 for all 150 calls; reasoning tokens ar
 
 - Firebringer jobs, new instruments, new styles
 - Projects, several chats, profiles, sync, Weavr
-- Comparing models, local models
+- Other models
 - Improving the rules or chasing the 170-goal score: 13 of its 16 conversations open as a choice between options
 - Merging or deploying
