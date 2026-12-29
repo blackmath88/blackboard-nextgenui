@@ -1,5 +1,7 @@
 # Claude Code · Blackboard
 
+**29 December · 42 integration orders paused.** Follow the [two-lane trial](docs/surround/TRIAL.md) first. The current proof uses the existing Effect UI pilot from main. Previous dispatch and expansion instructions below are historical until owner review.
+
 Read the product vision and repository instructions before planning.
 
 @VISION.md
