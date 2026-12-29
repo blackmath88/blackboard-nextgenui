@@ -175,7 +175,7 @@ body { background: transparent; color: var(--ink); }
 .ws .inst.is-figure { animation: none; }
 .is-figure .inst-what { margin: 0; letter-spacing: 0; }
 .is-figure .inst-what:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
-.is-figure .inst-bar { height: auto; min-height: 34px; flex-wrap: wrap; padding: 4px 8px 4px 14px; }
+.is-figure .inst-bar { height: auto; min-height: 34px; flex-wrap: wrap; gap: 2px 10px; padding: 6px 8px 6px 14px; }
 .inst-tools button.is-on { color: var(--navy); font-weight: 700; }
 .cv-figure { display: grid; gap: 10px; margin: 6px 0; min-width: 0; }
 .ws .cv-figure .inst.is-figure { box-shadow: 0 0 0 1px var(--plate-3); }
@@ -201,3 +201,4 @@ body { background: transparent; color: var(--ink); }
 @media (pointer: coarse) { .inst-tools button, .cv-link button { min-height: 44px; min-width: 40px; } }
 ::view-transition-group(*) { animation-duration: var(--t-emerge); animation-timing-function: var(--ease); }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media (max-width: 720px) { .is-figure > section { padding: 12px 10px; } .is-figure .cmp-table th, .is-figure .cmp-table td { padding-left: 3px; padding-right: 3px; } }
