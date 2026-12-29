@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blackboard — instruments for thinking aloud</title>
+<meta name="description" content="A scripted conversation with ten touchable instruments. Works offline.">
+<style>
+:root{
+  --field:#1b1d20; --field2:#23262a; --seam:rgba(255,255,255,.10); --seamd:rgba(27,35,51,.14);
+  --paper:#f6f3ec; --paper2:#fbfaf6; --card:#f2f1ec; --ink:#1b2333; --ink2:#4a5263; --muted:#7a7f89;
+  --navy:#22365e; --navy2:#5a6f94; --navy3:#c9d1df; --ochre:#b5801f; --ochre2:#e9d7b2; --bad:#9a3b25;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;
+  --mono: ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --center: 640px; --left: 300px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='1' cy='1' r='.9' fill='%23ffffff' fill-opacity='.09'/%3E%3C/svg%3E");color:var(--ink);font:14px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.top{height:46px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--seam);color:#d9dbe0}
+.mark{font-family:var(--mono);font-size:12px;letter-spacing:.28em;color:#f1efe8}
+.mark b{display:inline-block;width:8px;height:8px;background:var(--ochre);margin-right:9px;vertical-align:1px}
+.badge{border:1px solid var(--seam);padding:3px 7px;border-radius:2px;color:#b9bcc4}
+.top .sp{flex:1}
+.tbtn{background:none;border:1px solid var(--seam);color:#e6e7ea;padding:5px 10px;border-radius:3px;font-size:12px;min-height:32px}
+.tbtn:hover{border-color:rgba(255,255,255,.3)}
+.tbtn[disabled]{opacity:.38;cursor:default}
+.tbtn .k{color:#9ea3ad;margin-left:6px;font-family:var(--mono);font-size:10px}
+#boardBtn{display:none}
+
+/* ---------- three columns ---------- */
+.app{display:grid;grid-template-columns:var(--left) var(--center) minmax(0,1fr);height:calc(100dvh - 46px)}
+.left{border-right:1px solid var(--seam);overflow:auto;padding:22px 20px 40px;color:#dfe1e5}
+.center{background:var(--paper);display:flex;flex-direction:column;min-height:0;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.right{overflow:auto;padding:22px 22px 40px;position:relative}
+
+/* left: established */
+.left h2{margin:0 0 4px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#a6abb5}
+.left .intro{font:13px/1.5 var(--serif);color:#9da2ac;margin:0 0 22px}
+.sec{border-top:1px solid var(--seam);padding:14px 0 16px}
+.sec h3{margin:0 0 10px;display:flex;justify-content:space-between;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#e4c88f}
+.sec h3 span{color:#80858f}
+.est{list-style:none;margin:0;padding:0}
+.est li{position:relative;padding:8px 26px 9px 10px;margin:0 0 6px;border-left:2px solid var(--ochre);background:rgba(255,255,255,.035);font:14px/1.4 var(--serif);color:#eceae4}
+.est.q li{border-left-color:var(--navy2)}
+.est.e li{border-left-color:#8fa58f}
+.est .from{display:block;margin-top:4px;font:10px/1.3 var(--mono);letter-spacing:.06em;color:#8d929c;background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.2);text-underline-offset:3px}
+.est .x{position:absolute;right:4px;top:5px;border:0;background:none;color:#8d929c;width:24px;height:24px;font-size:15px}
+.empty-note{font:13px/1.45 var(--serif);color:#80858f;margin:0}
+.shelf{display:flex;flex-wrap:wrap;gap:6px}
+.shelf button{background:none;border:1px dashed rgba(255,255,255,.22);color:#c9ccd3;padding:5px 8px;border-radius:3px;font-size:12px}
+
+/* ---------- centre: conversation ---------- */
+.stream{flex:1;overflow:auto;padding:34px 48px 20px;scroll-behavior:smooth}
+.msg{margin:0 0 22px;max-width:100%}
+.msg .who{display:flex;gap:8px;align-items:center;margin-bottom:5px;color:var(--muted)}
+.msg .who .t{color:#a3a7ae}
+.msg .body{font:17px/1.58 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.msg.user .body{color:#11161f}
+.msg.user .who{color:var(--ink2)}
+.msg.bot .who{color:var(--navy)}
+.msg.bot .body{color:#2a3550}
+.msg.act{border-left:1px solid var(--ochre);padding:2px 0 2px 14px}
+.msg.act .who{color:var(--ochre)}
+.msg.act .body{font:14px/1.5 var(--sans);color:var(--ink2)}
+.msg.note .body{font:14px/1.5 var(--sans);color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-top:9px;border:1px solid var(--seamd);background:var(--paper2);padding:6px 10px 6px 8px;border-radius:3px;font-size:12.5px;color:var(--navy);min-height:34px}
+.chip i{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.08em;background:var(--navy);color:#fff;padding:2px 5px;border-radius:2px}
+.chip.ghost{color:var(--muted)}
+.msgacts{display:flex;flex-wrap:wrap;gap:6px}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:var(--ochre2)}100%{background:transparent}}
+
+.starter{border:1px solid var(--seamd);padding:18px 20px;margin-bottom:26px;background:var(--paper2)}
+.starter p{margin:0 0 12px;font:16px/1.55 var(--serif);color:var(--ink2)}
+.starter .sugg{display:flex;flex-wrap:wrap;gap:6px}
+.starter button{border:1px solid var(--seamd);background:#fff;padding:6px 10px;border-radius:999px;font-size:13px;color:var(--ink);min-height:34px}
+
+.composer{border-top:1px solid var(--seamd);padding:14px 48px 18px;background:var(--paper)}
+.composer form{display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;resize:none;border:1px solid var(--seamd);background:#fff;border-radius:3px;padding:10px 12px;font:16px/1.45 var(--serif);min-height:46px;max-height:140px}
+.composer textarea:focus{outline:2px solid var(--navy);outline-offset:-1px}
+.send{background:var(--navy);color:#fff;border:0;border-radius:3px;padding:0 16px;height:46px;font-size:13px}
+.composer .hint{margin-top:7px;color:var(--muted)}
+
+/* ---------- right: instrument ---------- */
+.rhead{display:flex;align-items:center;gap:8px;color:#a6abb5;margin-bottom:12px;min-height:28px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:none;border:1px solid var(--seam);color:#d7d9de;border-radius:3px;padding:4px 8px;font-size:12px;min-height:30px}
+.tabs button[aria-current=true]{border-color:var(--ochre);color:#fff}
+.tabs button .pin{color:var(--ochre)}
+.void{border:1px dashed rgba(255,255,255,.16);padding:28px 24px;color:#9da2ac;font:15px/1.55 var(--serif);max-width:440px}
+.void .mono{display:block;color:#6f747d;margin-bottom:8px}
+.back{display:none}
+
+.inst{background:var(--card);border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.4),0 18px 40px -20px rgba(0,0,0,.6);max-width:620px;color:var(--ink)}
+.inst.arrive{transition:transform .7s cubic-bezier(.2,.7,.15,1),opacity .5s ease}
+.ih{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--seamd)}
+.ih .no{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#fff;background:var(--navy);padding:3px 6px;border-radius:2px}
+.ih .tt{flex:1;min-width:0}
+.ih .tt b{display:block;font:600 13px/1.2 var(--sans);letter-spacing:.01em}
+.ih .tt span{display:block;font:13px/1.3 var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{border:1px solid var(--seamd);background:var(--paper2);border-radius:3px;min-width:34px;height:32px;padding:0 8px;font-size:12px;color:var(--ink2)}
+.ibtn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.seg{display:inline-flex;border:1px solid var(--seamd);border-radius:3px;overflow:hidden}
+.seg button{border:0;background:var(--paper2);padding:0 9px;height:30px;font-size:11.5px;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.pic{padding:12px 14px 6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pic svg{display:block;width:100%;height:auto;overflow:visible}
+.txt{margin:0;padding:12px 16px 10px 34px;font:14px/1.6 var(--serif);color:var(--ink)}
+.txt li{margin-bottom:3px}
+.ctl{padding:8px 14px 12px;border-top:1px solid var(--seamd)}
+.ctl .lab{color:var(--muted);margin:8px 0 6px;display:block}
+.if{display:flex;gap:10px;align-items:flex-start;padding:10px 14px 12px;border-top:1px solid var(--seamd);background:var(--paper2)}
+.if .hl{flex:1;font:14.5px/1.45 var(--serif);color:var(--navy)}
+.acc{background:var(--ochre);border:0;color:#fff;border-radius:3px;padding:0 12px;height:34px;font-size:12.5px;font-weight:600}
+.lnk{background:none;border:0;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;font-size:12px;padding:6px 2px}
+
+/* shared form bits */
+.row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(27,35,51,.07)}
+.row:last-child{border-bottom:0}
+.row input[type=text],.row input[type=number],.add input,.add select,.ctl input[type=date],.ctl select{border:1px solid var(--seamd);background:#fff;border-radius:3px;padding:5px 7px;min-height:32px;min-width:0}
+.row input[type=text]{flex:1}
+.row input[type=number]{width:62px}
+input[type=range]{accent-color:var(--navy);min-width:0}
+.step{display:inline-flex;align-items:center;border:1px solid var(--seamd);border-radius:3px;background:#fff}
+.step button{border:0;background:none;width:30px;height:30px;color:var(--ink2);font-size:15px}
+.step output{min-width:22px;text-align:center;font:12px var(--mono)}
+.sm{border:1px solid var(--seamd);background:#fff;border-radius:3px;min-width:30px;height:30px;font-size:12px;color:var(--ink2);padding:0 6px}
+.sm.x{color:var(--muted)}
+.add{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.add input[type=text]{flex:1;min-width:120px}
+.plus{border:1px dashed rgba(27,35,51,.3);background:none;border-radius:3px;padding:0 10px;height:32px;font-size:12px;color:var(--ink2)}
+.tiny{font:10px var(--mono);letter-spacing:.06em;color:var(--muted)}
+
+/* compare */
+.cmx{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.cmx th{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:4px 2px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.cmx th:first-child{text-align:left;width:34%}
+.cmx td{padding:3px 2px;border-top:1px solid rgba(27,35,51,.08);text-align:center}
+.cmx td:first-child{text-align:left}
+.cmx td:last-child,.cmx th:last-child{width:30px}
+.cmx input{width:100%;border:1px solid transparent;background:none;padding:4px;border-radius:3px}
+.cmx input:hover,.cmx input:focus{border-color:var(--seamd);background:#fff}
+.dots{border:1px solid transparent;background:none;border-radius:3px;height:30px;width:100%;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.dots:hover{border-color:var(--seamd);background:#fff}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--navy3)}
+.dots i.on{background:var(--navy)}
+.wrow{display:grid;grid-template-columns:1fr 1.3fr 22px 30px;gap:8px;align-items:center;padding:3px 0}
+.wrow input[type=text]{border:1px solid transparent;background:none;padding:4px;border-radius:3px;min-width:0}
+.wrow input[type=text]:focus{border-color:var(--seamd);background:#fff}
+.wrow output{font:12px var(--mono);text-align:right}
+
+/* evidence */
+.claims{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.claims button{border:1px solid var(--seamd);background:#fff;border-radius:3px;padding:5px 9px;font:13px/1.3 var(--serif);text-align:left;max-width:100%}
+.claims button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 3px 0 0 var(--navy)}
+.ev2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ev2 h4{margin:6px 0 4px;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.src{border:1px solid var(--seamd);background:#fff;border-radius:3px;padding:6px;margin-bottom:6px}
+.src.doubt{background:repeating-linear-gradient(135deg,#fff 0 6px,#f4f1e8 6px 7px)}
+.src{min-width:0}
+.src p{margin:0 0 6px;font:13px/1.35 var(--serif)}
+.src .bar{display:flex;gap:4px;align-items:center}
+.src .step button{width:24px;height:28px}
+.src .step output{min-width:16px}
+.src label{gap:2px!important}
+.src .sm{min-width:28px;height:28px;padding:0 4px}
+.src label{font-size:11.5px;color:var(--ink2);display:inline-flex;gap:4px;align-items:center;min-height:30px}
+
+/* phone & narrower */
+@media (max-width:1359px){
+  .app{grid-template-columns:var(--center) minmax(0,1fr)}
+  .left{position:fixed;z-index:30;top:46px;bottom:0;left:0;width:min(340px,92vw);background:var(--field2);transform:translateX(-102%);transition:transform .25s;box-shadow:20px 0 40px rgba(0,0,0,.4)}
+  .left.open{transform:none}
+  #boardBtn{display:inline-block}
+}
+@media (max-width:1079px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .center{max-width:var(--center);width:100%;margin:0 auto}
+  .right{position:fixed;inset:46px 0 0 0;z-index:25;background:var(--field);display:none;padding:12px 12px 40px}
+  .right.focus{display:block}
+  .back{display:inline-flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:0;border-radius:3px;padding:0 12px;height:36px;font-size:13px;font-weight:600}
+  .stream{padding:22px 18px 14px}
+  .composer{padding:10px 12px 12px}
+  .composer .hint{display:none}
+  .msg .body{font-size:16.5px}
+  .inst{max-width:none}
+  .top{padding:0 10px;gap:6px}
+  .badge{display:none}
+  .ih .tt b .tiny{display:none!important}
+}
+@media (max-width:420px){
+  .tbtn .k{display:none}
+  .ev2{grid-template-columns:1fr}
+  .wrow{grid-template-columns:1fr 1fr 22px 30px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="tbtn" id="boardBtn" aria-controls="left">Board</button>
+  <span class="mark"><b></b>BLACKBOARD</span>
+  <span class="badge mono" title="No AI: a local rule engine matches your words and does the arithmetic">Scripted · no AI</span>
+  <span class="sp"></span>
+  <button class="tbtn" id="undoBtn" disabled>Undo<span class="k" id="undoLabel"></span></button>
+  <button class="tbtn" id="newBtn">New</button>
+</header>
+<main class="app">
+  <aside class="left" id="left" aria-label="Established"></aside>
+  <section class="center" aria-label="Conversation">
+    <div class="stream" id="stream" aria-live="polite"></div>
+    <div class="composer">
+      <form id="composer"><label class="sr" for="say">Message</label><textarea id="say" rows="1" placeholder="Think aloud…" autocomplete="off"></textarea><button class="send" type="submit">Send</button></form>
+      <div class="hint mono">Enter sends · try “why?” or “what changed?” after moving something · Ctrl/⌘ Z undoes</div>
+    </div>
+  </section>
+  <aside class="right" id="right" aria-label="Instrument"></aside>
+</main>
+<script id="core">
+/* BLACKBOARD CORE — pure logic, no DOM. Embedded verbatim in index.html and loaded by test.js. */
+var Core = (function () {
+  'use strict';
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var round = function (n, d) { var f = Math.pow(10, d || 0); return Math.round(n * f) / f; };
+  var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009'); };
+  var sum = function (a) { return a.reduce(function (s, x) { return s + x; }, 0); };
+  var byId = function (arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; };
+  var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  var signed = function (n) { return (n > 0 ? '+' : n < 0 ? '\u2212' : '\u00b1') + Math.abs(round(n, 1)); };
+
+  /* ---------- dates (UTC day numbers) ---------- */
+  var DAY = 86400000;
+  var dayNum = function (iso) { var p = iso.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / DAY); };
+  var isoOf = function (n) { var d = new Date(n * DAY); return d.toISOString().slice(0, 10); };
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var nice = function (n) { var d = new Date(n * DAY); return DOW[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
+  var todayOverride = null;
+  var today = function () {
+    if (todayOverride) return dayNum(todayOverride);
+    var d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
+  };
+
+  /* ---------- seeded random ---------- */
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function triangular(u, l, m, h) {
+    if (h <= l) return l;
+    var c = (m - l) / (h - l);
+    return u < c ? l + Math.sqrt(u * (h - l) * (m - l)) : h - Math.sqrt((1 - u) * (h - l) * (h - m));
+  }
+
+  var I = {};
+
+  /* =====================================================================
+     1 COMPARE — weighted criteria matrix
+     ===================================================================== */
+  I.compare = {
+    no: '01', title: 'Compare', label: 'weighted criteria',
+    seed: function () {
+      return {
+        topic: 'Which studio to rent',
+        options: [{ id: 'o1', name: 'Kleinbasel loft' }, { id: 'o2', name: 'Gundeli flat' }, { id: 'o3', name: 'Riehen room' }],
+        criteria: [{ id: 'c1', name: 'Rent', w: 4 }, { id: 'c2', name: 'Light', w: 3 }, { id: 'c3', name: 'Commute', w: 3 }, { id: 'c4', name: 'Quiet', w: 2 }],
+        s: { o1: { c1: 2, c2: 5, c3: 4, c4: 2 }, o2: { c1: 4, c2: 3, c3: 4, c4: 3 }, o3: { c1: 5, c2: 3, c3: 2, c4: 5 } }
+      };
+    },
+    calc: function (d) {
+      var wsum = sum(d.criteria.map(function (c) { return c.w; })) || 1;
+      var rows = d.options.map(function (o) {
+        var parts = d.criteria.map(function (c) { var v = (d.s[o.id] && d.s[o.id][c.id]) || 0; return { id: c.id, name: c.name, score: v, pts: c.w * v }; });
+        var pts = sum(parts.map(function (p) { return p.pts; }));
+        return { id: o.id, name: o.name, pts: pts, max: wsum * 5, pct: round(pts / (wsum * 5) * 100), parts: parts };
+      });
+      var ranked = rows.slice().sort(function (a, b) { return b.pts - a.pts || a.name.localeCompare(b.name); });
+      return { rows: rows, ranked: ranked, max: wsum * 5 };
+    },
+    headline: function (d) {
+      var r = this.calc(d).ranked; if (!r.length) return 'No options yet.';
+      if (r.length === 1) return r[0].name + ' is the only option (' + r[0].pct + '%).';
+      if (r[0].pts === r[1].pts) return r[0].name + ' and ' + r[1].name + ' are tied at ' + r[0].pct + '%.';
+      return r[0].name + ' leads with ' + r[0].pct + '%, ' + (r[0].pct - r[1].pct) + ' points ahead of ' + r[1].name + '.';
+    },
+    changed: function (b, a) {
+      var out = [];
+      a.criteria.forEach(function (c) { var o = byId(b.criteria, c.id); if (o && o.w !== c.w) out.push(c.name + ' weight ' + o.w + ' \u2192 ' + c.w); if (!o) out.push('added criterion ' + c.name); if (o && o.name !== c.name) out.push('renamed ' + o.name + ' to ' + c.name); });
+      b.criteria.forEach(function (c) { if (!byId(a.criteria, c.id)) out.push('removed criterion ' + c.name); });
+      a.options.forEach(function (o) {
+        var ob = byId(b.options, o.id); if (!ob) { out.push('added option ' + o.name); return; }
+        if (ob.name !== o.name) out.push('renamed ' + ob.name + ' to ' + o.name);
+        a.criteria.forEach(function (c) { var x = b.s[o.id] && b.s[o.id][c.id], y = a.s[o.id] && a.s[o.id][c.id]; if (x !== undefined && x !== y) out.push(o.name + ' on ' + c.name + ' ' + x + ' \u2192 ' + y); });
+      });
+      b.options.forEach(function (o) { if (!byId(a.options, o.id)) out.push('removed option ' + o.name); });
+      var rb = this.calc(b).ranked[0], ra = this.calc(a).ranked[0];
+      var lead = !rb || !ra ? '' : rb.id === ra.id ? ' The leader is still ' + ra.name + ' (' + rb.pct + '% \u2192 ' + ra.pct + '%).' : ' The leader changed from ' + rb.name + ' (' + rb.pct + '%) to ' + ra.name + ' (' + ra.pct + '%).';
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing measurable changed.') + lead;
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a);
+      if (ca.ranked.length < 2) return 'With fewer than two options there is nothing to rank.';
+      var A = ca.ranked[0], B = cb.ranked[0] && cb.ranked[0].id !== A.id && byId(a.options, cb.ranked[0].id) ? byId(ca.rows, cb.ranked[0].id) : ca.ranked[1];
+      // contribution of each criterion to the gap A-B, before and after
+      var best = null;
+      a.criteria.forEach(function (c) {
+        var cbOld = byId(b.criteria, c.id); var wOld = cbOld ? cbOld.w : 0;
+        var sA0 = (b.s[A.id] || {})[c.id] || 0, sB0 = (b.s[B.id] || {})[c.id] || 0, sA1 = (a.s[A.id] || {})[c.id] || 0, sB1 = (a.s[B.id] || {})[c.id] || 0;
+        var g0 = wOld * (sA0 - sB0), g1 = c.w * (sA1 - sB1);
+        var delta = g1 - g0; if (!best || Math.abs(delta) > Math.abs(best.delta)) best = { c: c, wOld: wOld, g0: g0, g1: g1, delta: delta, sA1: sA1, sB1: sB1 };
+      });
+      var gap = A.pts - B.pts;
+      var head = A.name + ' scores ' + A.pts + ' of ' + A.max + ' points against ' + B.name + "'s " + B.pts + ' (gap ' + signed(gap) + ').';
+      if (!best || best.delta === 0) return head + ' No single criterion shifted the gap between these two; the change affected other options.';
+      return head + ' The biggest shift came from ' + best.c.name + ': weight ' + best.c.w + ' \u00d7 score difference (' + best.sA1 + ' vs ' + best.sB1 + ') = ' + signed(best.g1) + ' points for ' + A.name + ', where it was ' + signed(best.g0) + ' before.';
+    },
+    decision: function (d) { var r = this.calc(d).ranked[0]; return r ? d.topic + ': ' + r.name + ' (' + r.pct + '%)' : d.topic; },
+    text: function (d) {
+      var c = this.calc(d);
+      var lines = ['Weights: ' + d.criteria.map(function (x) { return x.name + ' ' + x.w; }).join(', ') + '.'];
+      c.ranked.forEach(function (r, i) { lines.push((i + 1) + '. ' + r.name + ' \u2014 ' + r.pct + '% (' + r.pts + '/' + r.max + '): ' + r.parts.map(function (p) { return p.name + ' ' + p.score; }).join(', ')); });
+      return lines;
+    }
+  };
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* =====================================================================
+     2 RELATIONS — people and links
+     ===================================================================== */
+  I.relations = {
+    no: '02', title: 'Relations', label: 'people and links',
+    kinds: ['works with', 'reports to', 'knows'],
+    seed: function () {
+      return {
+        topic: 'The festival crew',
+        nodes: [
+          { id: 'n1', name: 'Lina', x: 200, y: 70 }, { id: 'n2', name: 'Tomás', x: 80, y: 140 }, { id: 'n3', name: 'Mei', x: 320, y: 140 },
+          { id: 'n4', name: 'Jonas', x: 120, y: 250 }, { id: 'n5', name: 'Aylin', x: 290, y: 250 }, { id: 'n6', name: 'Ruedi', x: 200, y: 185 }, { id: 'n7', name: 'Sara', x: 360, y: 40 }
+        ],
+        links: [{ a: 'n2', b: 'n1', kind: 'reports to' }, { a: 'n3', b: 'n1', kind: 'reports to' }, { a: 'n2', b: 'n4', kind: 'works with' }, { a: 'n3', b: 'n5', kind: 'works with' }, { a: 'n6', b: 'n1', kind: 'knows' }, { a: 'n4', b: 'n6', kind: 'works with' }]
+      };
+    },
+    degree: function (d) { var g = {}; d.nodes.forEach(function (n) { g[n.id] = 0; }); d.links.forEach(function (l) { g[l.a]++; g[l.b]++; }); return g; },
+    path: function (d, from, to) {
+      var adj = {}; d.nodes.forEach(function (n) { adj[n.id] = []; });
+      d.links.forEach(function (l) { adj[l.a].push(l.b); adj[l.b].push(l.a); });
+      var prev = {}, q = [from], seen = {}; seen[from] = 1;
+      while (q.length) { var x = q.shift(); if (x === to) break; adj[x].forEach(function (y) { if (!seen[y]) { seen[y] = 1; prev[y] = x; q.push(y); } }); }
+      if (!seen[to]) return null; var p = [to]; while (p[0] !== from) p.unshift(prev[p[0]]); return p;
+    },
+    components: function (d) {
+      var seen = {}, self = this, n = 0;
+      d.nodes.forEach(function (a) { if (seen[a.id]) return; n++; d.nodes.forEach(function (b) { if (!seen[b.id] && self.path(d, a.id, b.id)) seen[b.id] = 1; }); });
+      return n;
+    },
+    calc: function (d) {
+      var g = this.degree(d), ns = d.nodes.slice().sort(function (a, b) { return g[b.id] - g[a.id] || a.name.localeCompare(b.name); });
+      return { degree: g, central: ns[0], isolated: d.nodes.filter(function (n) { return g[n.id] === 0; }), components: this.components(d) };
+    },
+    name: function (d, id) { var n = byId(d.nodes, id); return n ? n.name : '?'; },
+    headline: function (d) {
+      var c = this.calc(d);
+      var s = c.central.name + ' is the most connected (' + plural(c.degree[c.central.id], 'link') + ').';
+      if (c.isolated.length) s += ' Not connected yet: ' + c.isolated.map(function (n) { return n.name; }).join(', ') + '.';
+      else if (c.components === 1) s += ' Everyone is reachable from everyone.';
+      return s;
+    },
+    changed: function (b, a) {
+      var self = this, key = function (l) { return [l.a, l.b].sort().join('|'); }, out = [];
+      var kb = {}, ka = {}; b.links.forEach(function (l) { kb[key(l)] = l; }); a.links.forEach(function (l) { ka[key(l)] = l; });
+      Object.keys(ka).forEach(function (k) { var l = ka[k]; if (!kb[k]) out.push('linked ' + self.name(a, l.a) + ' and ' + self.name(a, l.b) + ' (' + l.kind + ')'); else if (kb[k].kind !== l.kind) out.push(self.name(a, l.a) + '\u2013' + self.name(a, l.b) + ' is now \u201c' + l.kind + '\u201d'); });
+      Object.keys(kb).forEach(function (k) { if (!ka[k]) out.push('removed the link ' + self.name(b, kb[k].a) + '\u2013' + self.name(b, kb[k].b)); });
+      a.nodes.forEach(function (n) { if (!byId(b.nodes, n.id)) out.push('added ' + n.name); });
+      b.nodes.forEach(function (n) { if (!byId(a.nodes, n.id)) out.push('removed ' + n.name); });
+      var moved = a.nodes.filter(function (n) { var o = byId(b.nodes, n.id); return o && (o.x !== n.x || o.y !== n.y); });
+      if (moved.length) out.push('moved ' + moved.map(function (n) { return n.name; }).join(', ') + ' (position only, no meaning)');
+      var cb = this.calc(b), ca = this.calc(a);
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' Most connected: ' + cb.central.name + ' (' + cb.degree[cb.central.id] + ') \u2192 ' + ca.central.name + ' (' + ca.degree[ca.central.id] + ').';
+    },
+    why: function (b, a) {
+      var gb = this.degree(b), ga = this.degree(a), self = this;
+      var ch = a.nodes.filter(function (n) { return gb[n.id] !== ga[n.id]; }).map(function (n) { return n.name + ' ' + (gb[n.id] === undefined ? 'absent' : gb[n.id]) + ' \u2192 ' + ga[n.id]; });
+      b.nodes.forEach(function (n) { if (!byId(a.nodes, n.id)) ch.push(n.name + ' ' + gb[n.id] + ' → absent'); });
+      var ca = this.calc(a), cb = this.calc(b);
+      if (!ch.length) return 'Link counts did not change (' + ca.central.name + ' still has ' + ga[ca.central.id] + '). Dragging a person only changes the picture, not the network.';
+      return 'Connectedness is counted as links per person. Counts that moved: ' + ch.join(', ') + '. Groups that cannot reach each other: ' + cb.components + ' \u2192 ' + ca.components + '.';
+    },
+    decision: function (d) { var c = this.calc(d); return d.topic + ': route through ' + c.central.name + (c.isolated.length ? '; bring in ' + c.isolated.map(function (n) { return n.name; }).join(', ') : ''); },
+    text: function (d) {
+      var self = this, g = this.degree(d);
+      return d.nodes.map(function (n) {
+        var ls = d.links.filter(function (l) { return l.a === n.id || l.b === n.id; }).map(function (l) { return l.a === n.id ? l.kind + ' ' + self.name(d, l.b) : (l.kind === 'reports to' ? 'is reported to by ' : l.kind + ' ') + self.name(d, l.a); });
+        return n.name + ' (' + g[n.id] + '): ' + (ls.length ? ls.join('; ') : 'no links');
+      });
+    }
+  };
+
+  /* =====================================================================
+     3 TIME — plan backwards from a deadline
+     ===================================================================== */
+  I.time = {
+    no: '03', title: 'Time', label: 'backwards from a deadline',
+    seed: function () {
+      return {
+        topic: 'Exhibition catalogue', deadline: isoOf(today() + 45), buffer: 4,
+        tasks: [{ id: 't1', name: 'Brief', days: 3 }, { id: 't2', name: 'Write texts', days: 12 }, { id: 't3', name: 'Photos', days: 6 }, { id: 't4', name: 'Layout', days: 8 }, { id: 't5', name: 'Proof & print', days: 7 }]
+      };
+    },
+    calc: function (d, now) {
+      now = now === undefined ? today() : now;
+      var end = dayNum(d.deadline) - d.buffer, rows = [];
+      for (var i = d.tasks.length - 1; i >= 0; i--) { var t = d.tasks[i]; rows.unshift({ id: t.id, name: t.name, days: t.days, start: end - t.days, end: end }); end -= t.days; }
+      var startBy = rows.length ? rows[0].start : dayNum(d.deadline) - d.buffer;
+      return { rows: rows, startBy: startBy, deadline: dayNum(d.deadline), slack: startBy - now, total: sum(d.tasks.map(function (t) { return t.days; })) + d.buffer, now: now };
+    },
+    headline: function (d) {
+      var c = this.calc(d);
+      return c.slack >= 0 ? 'Start by ' + nice(c.startBy) + ' to finish by ' + nice(c.deadline) + '; that leaves ' + plural(c.slack, 'day') + ' before you must begin.'
+        : 'You are ' + plural(-c.slack, 'day') + ' late: the work needed to start on ' + nice(c.startBy) + '.';
+    },
+    changed: function (b, a) {
+      var out = [], cb = this.calc(b), ca = this.calc(a);
+      if (b.deadline !== a.deadline) out.push('deadline ' + nice(dayNum(b.deadline)) + ' \u2192 ' + nice(dayNum(a.deadline)));
+      if (b.buffer !== a.buffer) out.push('buffer ' + b.buffer + ' \u2192 ' + a.buffer + ' days');
+      a.tasks.forEach(function (t) { var o = byId(b.tasks, t.id); if (!o) out.push('added ' + t.name); else if (o.days !== t.days) out.push(t.name + ' ' + o.days + ' \u2192 ' + t.days + ' days'); });
+      b.tasks.forEach(function (t) { if (!byId(a.tasks, t.id)) out.push('removed ' + t.name); });
+      if (b.tasks.map(function (t) { return t.id; }).join() !== a.tasks.map(function (t) { return t.id; }).join() && out.length === 0) out.push('reordered the tasks');
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' Latest start ' + nice(cb.startBy) + ' \u2192 ' + nice(ca.startBy) + '.';
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a), dd = ca.deadline - cb.deadline, dt = (ca.total) - (cb.total), shift = ca.startBy - cb.startBy;
+      if (shift === 0) return 'The latest start stayed on ' + nice(ca.startBy) + (dd || dt ? ': the deadline moved ' + signed(dd) + ' days and the work ' + signed(dt) + ' days, which cancel out.' : ' because the total of ' + ca.total + ' days did not change; order alone does not move the start.');
+      return 'Planning backwards, the latest start = deadline \u2212 buffer \u2212 all task days. The deadline moved ' + signed(dd) + ' days and the work plus buffer went from ' + cb.total + ' to ' + ca.total + ' days (' + signed(dt) + '), so the start moved ' + signed(shift) + ' days to ' + nice(ca.startBy) + '. Slack from today: ' + cb.slack + ' \u2192 ' + ca.slack + ' days.';
+    },
+    decision: function (d) { var c = this.calc(d); return d.topic + ': start by ' + nice(c.startBy) + ' for ' + nice(c.deadline); },
+    text: function (d) {
+      var c = this.calc(d);
+      var l = c.rows.map(function (r) { return nice(r.start) + ' \u2192 ' + nice(r.end) + '  ' + r.name + ' (' + plural(r.days, 'day') + ')'; });
+      l.push('Buffer ' + plural(d.buffer, 'day') + ', deadline ' + nice(c.deadline) + '. Today is ' + nice(c.now) + ', slack ' + c.slack + ' days.');
+      return l;
+    }
+  };
+
+  /* =====================================================================
+     4 HIERARCHY — outline tree with roll-up
+     ===================================================================== */
+  var H = {
+    end: function (it, i) { var j = i + 1; while (j < it.length && it[j].depth > it[i].depth) j++; return j; },
+    prevSibling: function (it, i) { for (var k = i - 1; k >= 0; k--) { if (it[k].depth < it[i].depth) return -1; if (it[k].depth === it[i].depth) return k; } return -1; },
+    moveUp: function (it, i) {
+      it = clone(it); var p = H.prevSibling(it, i); if (p < 0) return it;
+      var e = H.end(it, i), block = it.slice(i, e), prev = it.slice(p, i);
+      return it.slice(0, p).concat(block, prev, it.slice(e));
+    },
+    moveDown: function (it, i) {
+      it = clone(it); var e = H.end(it, i); if (e >= it.length || it[e].depth !== it[i].depth) return it;
+      var e2 = H.end(it, e); return it.slice(0, i).concat(it.slice(e, e2), it.slice(i, e), it.slice(e2));
+    },
+    indent: function (it, i) { it = clone(it); if (H.prevSibling(it, i) < 0) return it; var e = H.end(it, i); for (var k = i; k < e; k++) it[k].depth++; return it; },
+    outdent: function (it, i) {
+      it = clone(it); if (it[i].depth <= 1) return it;
+      var p = i - 1; while (it[p].depth >= it[i].depth) p--;
+      var e = H.end(it, i), pe = H.end(it, p), block = it.slice(i, e);
+      block.forEach(function (x) { x.depth--; });
+      var rest = it.slice(0, i).concat(it.slice(e)); var at = pe - block.length;
+      return rest.slice(0, at).concat(block, rest.slice(at));
+    },
+    rollup: function (it) {
+      var tot = new Array(it.length).fill(0);
+      for (var i = it.length - 1; i >= 0; i--) { var e = H.end(it, i); if (e === i + 1) tot[i] = it[i].est || 0; else { var s = 0; for (var k = i + 1; k < e; k++) if (it[k].depth === it[i].depth + 1) s += tot[k]; tot[i] = s; } }
+      return tot;
+    },
+    isLeaf: function (it, i) { return H.end(it, i) === i + 1; }
+  };
+  I.hierarchy = {
+    no: '04', title: 'Hierarchy', label: 'goal into parts', ops: H,
+    seed: function () {
+      var L = function (id, label, depth, est) { return { id: id, label: label, depth: depth, est: est || 0 }; };
+      return {
+        topic: 'Neighbourhood repair café', items: [
+          L('h0', 'Run a repair café in March', 0),
+          L('h1', 'Venue', 1), L('h2', 'Book the hall', 2, 3), L('h3', 'Check insurance', 2, 2),
+          L('h4', 'Fixers', 1), L('h5', 'Recruit 8 volunteers', 2, 6), L('h6', 'Safety briefing', 2, 3),
+          L('h7', 'Publicity', 1), L('h8', 'Poster', 2, 4), L('h9', 'Newsletter note', 2, 1),
+          L('h10', 'The day', 1), L('h11', 'Set up tables', 2, 3), L('h12', 'Run the session', 2, 6), L('h13', 'Tidy up', 2, 2)
+        ]
+      };
+    },
+    calc: function (d) {
+      var t = H.rollup(d.items), it = d.items;
+      var branches = []; it.forEach(function (x, i) { if (x.depth === 1) branches.push({ id: x.id, label: x.label, total: t[i] }); });
+      var leaves = it.filter(function (x, i) { return H.isLeaf(it, i) && x.depth > 0; });
+      var big = branches.slice().sort(function (a, b) { return b.total - a.total; })[0];
+      return { totals: t, total: t[0] || 0, branches: branches, leaves: leaves.length, biggest: big, first: leaves[0] };
+    },
+    headline: function (d) {
+      var c = this.calc(d); if (!d.items.length) return 'Empty.';
+      return '\u201c' + d.items[0].label + '\u201d adds up to ' + c.total + ' h in ' + plural(c.leaves, 'concrete step') + '. Largest part: ' + (c.biggest ? c.biggest.label + ' (' + c.biggest.total + ' h)' : '\u2014') + '. First step: ' + (c.first ? c.first.label : '\u2014') + '.';
+    },
+    path: function (it, i) { var p = [it[i].label], dep = it[i].depth; for (var k = i - 1; k >= 0 && dep > 0; k--) if (it[k].depth < dep) { p.unshift(it[k].label); dep = it[k].depth; } return p; },
+    changed: function (b, a) {
+      var out = [], self = this;
+      a.items.forEach(function (x, i) {
+        var j = -1; b.items.forEach(function (y, k) { if (y.id === x.id) j = k; });
+        if (j < 0) { out.push('added \u201c' + x.label + '\u201d'); return; }
+        var y = b.items[j];
+        if (y.label !== x.label) out.push('renamed \u201c' + y.label + '\u201d to \u201c' + x.label + '\u201d');
+        if (y.est !== x.est && H.isLeaf(a.items, i)) out.push(x.label + ' ' + y.est + ' \u2192 ' + x.est + ' h');
+        if (y.depth !== x.depth || self.path(b.items, j).slice(0, -1).join('/') !== self.path(a.items, i).slice(0, -1).join('/')) out.push(x.label + ' now sits under \u201c' + self.path(a.items, i).slice(-2, -1)[0] + '\u201d');
+      });
+      b.items.forEach(function (y) { if (!a.items.some(function (x) { return x.id === y.id; })) out.push('removed \u201c' + y.label + '\u201d'); });
+      if (!out.length && b.items.map(function (x) { return x.id; }).join() !== a.items.map(function (x) { return x.id; }).join()) out.push('changed the order: ' + this.calc(a).branches.map(function (x) { return x.label; }).join(' \u2192 '));
+      var tb = this.calc(b).total, ta = this.calc(a).total;
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' Total ' + tb + ' \u2192 ' + ta + ' h.';
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a);
+      var moves = ca.branches.map(function (x) { var o = byId(cb.branches, x.id); return o && o.total !== x.total ? x.label + ' ' + o.total + ' \u2192 ' + x.total + ' h' : null; }).filter(Boolean);
+      if (cb.total === ca.total && !moves.length) return 'The total stayed at ' + ca.total + ' h because reordering or regrouping moves work around without adding any. What changed is sequence: the first concrete step is now \u201c' + (ca.first ? ca.first.label : '\u2014') + '\u201d.';
+      return 'Each part is the sum of the steps beneath it. ' + (moves.length ? 'Parts that changed: ' + moves.join(', ') + '. ' : '') + 'So the goal went from ' + cb.total + ' to ' + ca.total + ' h (' + signed(ca.total - cb.total) + ').';
+    },
+    decision: function (d) { var c = this.calc(d); return d.topic + ': ' + c.branches.map(function (x) { return x.label; }).join(' \u2192 ') + ' (' + c.total + ' h)'; },
+    text: function (d) { var t = H.rollup(d.items); return d.items.map(function (x, i) { return new Array(x.depth + 1).join('    ') + '\u2022 ' + x.label + ' \u2014 ' + t[i] + ' h'; }); }
+  };
+
+  /* =====================================================================
+     5 SPACE — room plan with conflicts
+     ===================================================================== */
+  I.space = {
+    no: '05', title: 'Space', label: 'room plan',
+    seed: function () {
+      return {
+        topic: 'Living room and study', room: { w: 520, h: 400 }, door: { x: 60, w: 90, depth: 90 }, window: { x: 250, w: 180 },
+        items: [
+          { id: 's1', name: 'Sofa', x: 30, y: 30, w: 210, h: 90 }, { id: 's2', name: 'Desk', x: 330, y: 40, w: 150, h: 70 },
+          { id: 's3', name: 'Shelf', x: 480, y: 150, w: 40, h: 160 }, { id: 's4', name: 'Armchair', x: 90, y: 260, w: 80, h: 80 },
+          { id: 's5', name: 'Table', x: 230, y: 180, w: 120, h: 80 }, { id: 's6', name: 'Plant', x: 440, y: 340, w: 50, h: 50 }
+        ]
+      };
+    },
+    overlap: function (p, q) { return p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h; },
+    calc: function (d) {
+      var self = this, R = d.room, conf = [];
+      var doorZone = { x: d.door.x, y: R.h - d.door.depth, w: d.door.w, h: d.door.depth };
+      for (var i = 0; i < d.items.length; i++) for (var j = i + 1; j < d.items.length; j++) if (self.overlap(d.items[i], d.items[j])) conf.push({ kind: 'overlap', a: d.items[i].name, b: d.items[j].name, text: d.items[i].name + ' overlaps ' + d.items[j].name });
+      d.items.forEach(function (it) {
+        if (it.x < 0 || it.y < 0 || it.x + it.w > R.w || it.y + it.h > R.h) conf.push({ kind: 'outside', a: it.name, text: it.name + ' sticks out of the room' });
+        if (self.overlap(it, doorZone)) conf.push({ kind: 'door', a: it.name, text: it.name + ' blocks the door swing' });
+      });
+      var used = sum(d.items.map(function (it) { return it.w * it.h; }));
+      var deskLight = (function () { var k = d.items.filter(function (x) { return x.name === 'Desk'; })[0]; return k ? (k.y < 60 && k.x + k.w > d.window.x && k.x < d.window.x + d.window.w) : null; })();
+      return { conflicts: conf, free: round((1 - used / (R.w * R.h)) * 100), doorZone: doorZone, deskLight: deskLight };
+    },
+    headline: function (d) {
+      var c = this.calc(d);
+      return (c.conflicts.length ? plural(c.conflicts.length, 'conflict') + ': ' + c.conflicts.map(function (x) { return x.text; }).join('; ') + '.' : 'Everything fits without conflicts.') + ' ' + c.free + '% of the floor is free' + (c.deskLight === true ? '; the desk gets window light.' : c.deskLight === false ? '; the desk is away from the window.' : '.');
+    },
+    changed: function (b, a) {
+      var out = [];
+      a.items.forEach(function (x) { var o = byId(b.items, x.id); if (!o) { out.push('added ' + x.name); return; } if (o.w !== x.w) out.push('turned ' + x.name); else if (o.x !== x.x || o.y !== x.y) out.push('moved ' + x.name + ' from (' + o.x + ', ' + o.y + ') to (' + x.x + ', ' + x.y + ') cm'); });
+      b.items.forEach(function (x) { if (!byId(a.items, x.id)) out.push('removed ' + x.name); });
+      var cb = this.calc(b).conflicts.length, ca = this.calc(a).conflicts.length;
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' Conflicts ' + cb + ' \u2192 ' + ca + '.';
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a);
+      var tb = cb.conflicts.map(function (x) { return x.text; }), ta = ca.conflicts.map(function (x) { return x.text; });
+      var gone = tb.filter(function (t) { return ta.indexOf(t) < 0; }), fresh = ta.filter(function (t) { return tb.indexOf(t) < 0; });
+      var s = [];
+      if (gone.length) s.push('resolved: ' + gone.join('; '));
+      if (fresh.length) s.push('new: ' + fresh.join('; '));
+      if (!s.length) s.push('the same ' + plural(ta.length, 'conflict') + ' as before');
+      return 'Conflicts are checked as overlapping footprints, the 90 cm door swing at x ' + a.door.x + '\u2013' + (a.door.x + a.door.w) + ' cm, and the walls. ' + cap(s.join('. ')) + '. Free floor ' + cb.free + '% \u2192 ' + ca.free + '%.';
+    },
+    decision: function (d) { return d.topic + ': layout with ' + plural(this.calc(d).conflicts.length, 'conflict'); },
+    text: function (d) {
+      var c = this.calc(d);
+      var l = ['Room ' + d.room.w + ' \u00d7 ' + d.room.h + ' cm. Door on the bottom wall at ' + d.door.x + ' cm, window on the top wall at ' + d.window.x + '\u2013' + (d.window.x + d.window.w) + ' cm.'];
+      d.items.forEach(function (x) { l.push(x.name + ': ' + x.w + ' \u00d7 ' + x.h + ' cm at (' + x.x + ', ' + x.y + ')'); });
+      l.push(c.conflicts.length ? 'Conflicts: ' + c.conflicts.map(function (x) { return x.text; }).join('; ') : 'No conflicts.');
+      return l;
+    }
+  };
+
+  /* =====================================================================
+     6 PROCESS — stations, people, bottleneck
+     ===================================================================== */
+  I.process = {
+    no: '06', title: 'Process', label: 'flow and bottleneck',
+    seed: function () {
+      return {
+        topic: 'Bakery order flow', demand: 14, bench: 1,
+        stations: [{ id: 'p1', name: 'Take order', rate: 24, people: 1 }, { id: 'p2', name: 'Prepare', rate: 5, people: 3 }, { id: 'p3', name: 'Bake', rate: 18, people: 1 }, { id: 'p4', name: 'Pack', rate: 10, people: 1 }, { id: 'p5', name: 'Deliver', rate: 8, people: 2 }]
+      };
+    },
+    calc: function (d) {
+      var st = d.stations.map(function (s) { return { id: s.id, name: s.name, rate: s.rate, people: s.people, cap: s.rate * s.people }; });
+      var thr = st.length ? Math.min.apply(null, st.map(function (s) { return s.cap; })) : 0;
+      var bn = st.filter(function (s) { return s.cap === thr; });
+      st.forEach(function (s) { s.util = s.cap ? round(Math.min(thr, d.demand) / s.cap * 100) : 0; });
+      return { stations: st, throughput: thr, bottleneck: bn[0], ties: bn.length, queue: round(d.demand - thr, 1), people: sum(d.stations.map(function (s) { return s.people; })) + d.bench };
+    },
+    headline: function (d) {
+      var c = this.calc(d); if (!c.bottleneck) return 'No steps.';
+      return c.bottleneck.name + ' is the bottleneck at ' + c.throughput + ' orders/h' + (c.ties > 1 ? ' (tied)' : '') + '. ' + (c.queue > 0 ? 'Demand is ' + d.demand + '/h, so ' + c.queue + ' orders pile up every hour.' : 'That covers the demand of ' + d.demand + '/h with ' + (-c.queue) + '/h to spare.');
+    },
+    changed: function (b, a) {
+      var out = [];
+      a.stations.forEach(function (s) { var o = byId(b.stations, s.id); if (o && o.people !== s.people) out.push(s.name + ' ' + o.people + ' \u2192 ' + s.people + ' people'); if (o && o.rate !== s.rate) out.push(s.name + ' rate ' + o.rate + ' \u2192 ' + s.rate + '/h per person'); });
+      if (b.demand !== a.demand) out.push('demand ' + b.demand + ' \u2192 ' + a.demand + '/h');
+      var cb = this.calc(b), ca = this.calc(a);
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' Throughput ' + cb.throughput + ' \u2192 ' + ca.throughput + '/h; bottleneck ' + cb.bottleneck.name + ' \u2192 ' + ca.bottleneck.name + '.';
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a);
+      var s = 'A chain runs only as fast as its slowest step. Capacity = rate per person \u00d7 people. ';
+      if (cb.bottleneck.id !== ca.bottleneck.id) {
+        var old = byId(ca.stations, cb.bottleneck.id);
+        s += cb.bottleneck.name + ' went from ' + cb.bottleneck.cap + ' to ' + (old ? old.cap : 0) + '/h, so it no longer limits; ' + ca.bottleneck.name + ' at ' + ca.bottleneck.cap + '/h is now the slowest.';
+      } else s += ca.bottleneck.name + ' is still the slowest at ' + ca.bottleneck.cap + '/h' + (cb.throughput === ca.throughput ? '; changes elsewhere cannot raise throughput.' : ' (was ' + cb.bottleneck.cap + '/h).');
+      return s + ' Throughput ' + cb.throughput + ' \u2192 ' + ca.throughput + '/h against demand ' + a.demand + '/h.';
+    },
+    decision: function (d) { var c = this.calc(d); return d.topic + ': staff as ' + d.stations.map(function (s) { return s.name + ' ' + s.people; }).join(', ') + ' (' + c.throughput + '/h)'; },
+    text: function (d) {
+      var c = this.calc(d);
+      var l = c.stations.map(function (s, i) { return (i + 1) + '. ' + s.name + ': ' + s.people + ' \u00d7 ' + s.rate + '/h = ' + s.cap + '/h, busy ' + s.util + '%' + (s.id === c.bottleneck.id ? '  \u2190 bottleneck' : ''); });
+      l.push('Unassigned: ' + d.bench + '. Demand ' + d.demand + '/h, throughput ' + c.throughput + '/h.');
+      return l;
+    }
+  };
+
+  /* =====================================================================
+     7 EVIDENCE — claim balance
+     ===================================================================== */
+  I.evidence = {
+    no: '07', title: 'Evidence', label: 'claims and sources',
+    seed: function () {
+      return {
+        topic: 'Four-day week', cur: 'k1', claims: [
+          { id: 'k1', text: 'A four-day week keeps output steady', sources: [
+            { id: 'e1', title: 'Pilot report, 61 firms (invented)', side: 1, strength: 3, doubt: false },
+            { id: 'e2', title: 'Staff survey, own company (invented)', side: 1, strength: 1, doubt: false },
+            { id: 'e3', title: 'Manufacturing case, output \u22128% (invented)', side: -1, strength: 2, doubt: false },
+            { id: 'e4', title: 'Consultancy blog post (invented)', side: 1, strength: 1, doubt: true }] },
+          { id: 'k2', text: 'Shorter weeks reduce sick days', sources: [
+            { id: 'e5', title: 'Health insurer data (invented)', side: 1, strength: 2, doubt: false },
+            { id: 'e6', title: 'Small trial, no control group (invented)', side: 1, strength: 1, doubt: true },
+            { id: 'e7', title: 'Re-analysis finds no effect (invented)', side: -1, strength: 2, doubt: false }] }
+        ]
+      };
+    },
+    weight: function (s) { return s.strength * (s.doubt ? 0.5 : 1); },
+    score: function (c) { var self = this; return sum(c.sources.map(function (s) { return s.side * self.weight(s); })); },
+    verdict: function (x) { return x >= 3 ? 'well supported' : x >= 1 ? 'leaning supported' : x > -1 ? 'contested' : x > -3 ? 'leaning against' : 'contradicted'; },
+    calc: function (d) {
+      var self = this, c = byId(d.claims, d.cur) || d.claims[0];
+      var pro = sum(c.sources.filter(function (s) { return s.side > 0; }).map(function (s) { return self.weight(s); }));
+      var con = sum(c.sources.filter(function (s) { return s.side < 0; }).map(function (s) { return self.weight(s); }));
+      return { claim: c, pro: pro, con: con, score: pro - con, verdict: this.verdict(pro - con) };
+    },
+    headline: function (d) { var c = this.calc(d); return '\u201c' + c.claim.text + '\u201d is ' + c.verdict + ': ' + c.pro + ' for, ' + c.con + ' against (balance ' + signed(c.score) + ').'; },
+    changed: function (b, a) {
+      var out = [], self = this;
+      if (b.cur !== a.cur) out.push('switched to \u201c' + byId(a.claims, a.cur).text + '\u201d');
+      a.claims.forEach(function (c) {
+        var o = byId(b.claims, c.id); if (!o) { out.push('added the claim \u201c' + c.text + '\u201d'); return; }
+        c.sources.forEach(function (s) {
+          var p = byId(o.sources, s.id); if (!p) { out.push('added ' + (s.side > 0 ? 'supporting' : 'opposing') + ' source \u201c' + s.title + '\u201d'); return; }
+          if (p.side !== s.side) out.push('\u201c' + s.title + '\u201d now counts ' + (s.side > 0 ? 'for' : 'against'));
+          if (p.strength !== s.strength) out.push('\u201c' + s.title + '\u201d strength ' + p.strength + ' \u2192 ' + s.strength);
+          if (p.doubt !== s.doubt) out.push('\u201c' + s.title + '\u201d ' + (s.doubt ? 'marked doubtful' : 'trusted again'));
+        });
+        o.sources.forEach(function (p) { if (!byId(c.sources, p.id)) out.push('removed \u201c' + p.title + '\u201d'); });
+      });
+      var cb = this.calc(b), ca = this.calc(a);
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' Balance ' + signed(cb.score) + ' \u2192 ' + signed(ca.score) + ' (' + ca.verdict + ').';
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a), self = this;
+      if (cb.claim.id !== ca.claim.id) return 'You switched claims, so the scale shows a different set of sources: ' + ca.pro + ' for and ' + ca.con + ' against.';
+      var lines = [];
+      ca.claim.sources.forEach(function (s) { var p = byId(cb.claim.sources, s.id); var w0 = p ? p.side * self.weight(p) : 0, w1 = s.side * self.weight(s); if (w0 !== w1) lines.push('\u201c' + s.title + '\u201d ' + signed(w0) + ' \u2192 ' + signed(w1)); });
+      cb.claim.sources.forEach(function (p) { if (!byId(ca.claim.sources, p.id)) lines.push('\u201c' + p.title + '\u201d ' + signed(p.side * self.weight(p)) + ' \u2192 0'); });
+      return 'Each source weighs its strength (1\u20133), halved if you doubt it; supporting weight minus opposing weight is the balance. ' + (lines.length ? 'Moved: ' + lines.join(', ') + '. ' : '') + 'Balance ' + signed(cb.score) + ' \u2192 ' + signed(ca.score) + ', which reads as ' + ca.verdict + '. This is your weighting, not a verdict on truth.';
+    },
+    decision: function (d) { var c = this.calc(d); return '\u201c' + c.claim.text + '\u201d \u2014 ' + c.verdict + ' (' + signed(c.score) + ')'; },
+    text: function (d) {
+      var c = this.calc(d), self = this;
+      var l = ['Claim: ' + c.claim.text + '. Verdict: ' + c.verdict + ' (' + signed(c.score) + ').'];
+      c.claim.sources.forEach(function (s) { l.push((s.side > 0 ? 'FOR     ' : 'AGAINST ') + s.title + ' \u2014 strength ' + s.strength + (s.doubt ? ', doubted (counts ' + self.weight(s) + ')' : '')); });
+      return l;
+    }
+  };
+
+  /* =====================================================================
+     8 PLAN — capacity and what no longer fits
+     ===================================================================== */
+  I.plan = {
+    no: '08', title: 'Plan', label: 'capacity and overflow',
+    seed: function () {
+      return {
+        topic: 'Next week', capacity: 30,
+        tasks: [{ id: 'w1', name: 'Grant report', h: 8, must: true }, { id: 'w2', name: 'Workshop prep', h: 6, must: false }, { id: 'w3', name: 'Team 1:1s', h: 4, must: true }, { id: 'w4', name: 'Website copy', h: 5, must: false },
+          { id: 'w5', name: 'Budget review', h: 3, must: false }, { id: 'w6', name: 'Read applications', h: 7, must: false }, { id: 'w7', name: 'Inbox zero', h: 2, must: false }]
+      };
+    },
+    calc: function (d) {
+      var order = d.tasks.filter(function (t) { return t.must; }).concat(d.tasks.filter(function (t) { return !t.must; }));
+      var used = 0, fit = [], out = [], overbooked = false;
+      order.forEach(function (t) { if (used + t.h <= d.capacity) { used += t.h; fit.push(t); } else if (t.must) { used += t.h; fit.push(t); overbooked = true; } else out.push(t); });
+      return { order: order, fit: fit, out: out, used: used, free: d.capacity - used, overbooked: overbooked, demand: sum(d.tasks.map(function (t) { return t.h; })) };
+    },
+    headline: function (d) {
+      var c = this.calc(d);
+      if (c.overbooked) return 'Must-do tasks alone need ' + c.used + ' h but you have ' + d.capacity + ' h. Something fixed has to move.';
+      return plural(c.fit.length, 'task') + ' fit in ' + d.capacity + ' h (' + c.used + ' h used)' + (c.out.length ? '; no longer fits: ' + c.out.map(function (t) { return t.name + ' (' + t.h + ' h)'; }).join(', ') + '.' : '; everything fits with ' + c.free + ' h spare.');
+    },
+    changed: function (b, a) {
+      var out = [];
+      if (b.capacity !== a.capacity) out.push('capacity ' + b.capacity + ' \u2192 ' + a.capacity + ' h');
+      a.tasks.forEach(function (t) { var o = byId(b.tasks, t.id); if (!o) { out.push('added ' + t.name); return; } if (o.h !== t.h) out.push(t.name + ' ' + o.h + ' \u2192 ' + t.h + ' h'); if (o.must !== t.must) out.push(t.name + (t.must ? ' is now a must' : ' is optional again')); });
+      b.tasks.forEach(function (t) { if (!byId(a.tasks, t.id)) out.push('removed ' + t.name); });
+      if (!out.length && b.tasks.map(function (t) { return t.id; }).join() !== a.tasks.map(function (t) { return t.id; }).join()) out.push('reprioritised: ' + a.tasks.map(function (t) { return t.name; }).join(', '));
+      var nb = this.calc(b).out.map(function (t) { return t.name; }), na = this.calc(a).out.map(function (t) { return t.name; });
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' No longer fits: ' + (nb.join(', ') || 'nothing') + ' \u2192 ' + (na.join(', ') || 'nothing') + '.';
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a), s = 'Tasks are placed in priority order, must-dos first; each one fits only if the hours used so far plus its own stay within capacity. ';
+      var nowOut = ca.out.filter(function (t) { return !cb.out.some(function (x) { return x.id === t.id; }); });
+      var nowIn = ca.fit.filter(function (t) { return cb.out.some(function (x) { return x.id === t.id; }); });
+      nowOut.forEach(function (t) { var before = 0; for (var i = 0; i < ca.order.length && ca.order[i].id !== t.id; i++) if (ca.fit.indexOf(ca.order[i]) >= 0) before += ca.order[i].h; s += t.name + ' needs ' + t.h + ' h but only ' + (a.capacity - before) + (a.capacity - before === 1 ? ' h was' : ' h were') + ' left when it came up. '; });
+      nowIn.forEach(function (t) { s += t.name + ' (' + t.h + ' h) fits now. '; });
+      return s + 'Used ' + cb.used + '/' + b.capacity + ' \u2192 ' + ca.used + '/' + a.capacity + ' h.';
+    },
+    decision: function (d) { var c = this.calc(d); return d.topic + ': drop ' + (c.out.map(function (t) { return t.name; }).join(', ') || 'nothing') + ' (' + c.used + '/' + d.capacity + ' h)'; },
+    text: function (d) {
+      var c = this.calc(d), l = ['Capacity ' + d.capacity + ' h, demand ' + c.demand + ' h.'];
+      c.order.forEach(function (t, i) { l.push((i + 1) + '. ' + t.name + ' ' + t.h + ' h' + (t.must ? ' (must)' : '') + (c.out.indexOf(t) >= 0 ? '  \u2014 does not fit' : '')); });
+      return l;
+    }
+  };
+
+  /* =====================================================================
+     9 UNCERTAINTY — ranges and their combined effect
+     ===================================================================== */
+  I.uncertainty = {
+    no: '09', title: 'Uncertainty', label: 'ranges, combined',
+    seed: function () {
+      return {
+        topic: 'Flat renovation', budget: 26000, unit: 'CHF', items: [
+          { id: 'u1', name: 'Kitchen', low: 8000, mode: 11000, high: 18000 }, { id: 'u2', name: 'Painting', low: 2000, mode: 2500, high: 4000 },
+          { id: 'u3', name: 'Floor', low: 3000, mode: 4500, high: 7000 }, { id: 'u4', name: 'Electrics', low: 1500, mode: 2500, high: 6000 }]
+      };
+    },
+    N: 4000,
+    simulate: function (d, n, seed) {
+      n = n || this.N; var r = rng(seed || 7), tot = new Array(n);
+      for (var i = 0; i < n; i++) { var s = 0; for (var k = 0; k < d.items.length; k++) { var it = d.items[k]; s += triangular(r(), it.low, it.mode, it.high); } tot[i] = s; }
+      return tot.sort(function (a, b) { return a - b; });
+    },
+    calc: function (d) {
+      var t = this.simulate(d), q = function (p) { return t[Math.min(t.length - 1, Math.floor(p * t.length))]; };
+      var under = 0; for (var i = 0; i < t.length; i++) if (t[i] <= d.budget) under++;
+      return {
+        sims: t, p10: round(q(0.1), -2), p50: round(q(0.5), -2), p90: round(q(0.9), -2), mean: round(sum(t) / t.length, -2),
+        likelySum: sum(d.items.map(function (x) { return x.mode; })), lowSum: sum(d.items.map(function (x) { return x.low; })), highSum: sum(d.items.map(function (x) { return x.high; })),
+        pBudget: round(under / t.length * 100), widest: d.items.slice().sort(function (a, b) { return (b.high - b.low) - (a.high - a.low); })[0]
+      };
+    },
+    headline: function (d) {
+      var c = this.calc(d);
+      return 'Median total ' + fmt(c.p50) + ' ' + d.unit + '; 8 in 10 outcomes fall between ' + fmt(c.p10) + ' and ' + fmt(c.p90) + '. Chance of staying within ' + fmt(d.budget) + ': ' + c.pBudget + '%.';
+    },
+    changed: function (b, a) {
+      var out = [];
+      a.items.forEach(function (x) { var o = byId(b.items, x.id); if (!o) { out.push('added ' + x.name); return; } ['low', 'mode', 'high'].forEach(function (k) { if (o[k] !== x[k]) out.push(x.name + ' ' + (k === 'mode' ? 'likely' : k) + ' ' + fmt(o[k]) + ' \u2192 ' + fmt(x[k])); }); });
+      b.items.forEach(function (x) { if (!byId(a.items, x.id)) out.push('removed ' + x.name); });
+      if (b.budget !== a.budget) out.push('budget ' + fmt(b.budget) + ' \u2192 ' + fmt(a.budget));
+      var cb = this.calc(b), ca = this.calc(a);
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' P10\u2013P90 ' + fmt(cb.p10) + '\u2013' + fmt(cb.p90) + ' \u2192 ' + fmt(ca.p10) + '\u2013' + fmt(ca.p90) + '; within budget ' + cb.pBudget + '% \u2192 ' + ca.pBudget + '%.';
+    },
+    why: function (b, a) {
+      var cb = this.calc(b), ca = this.calc(a), parts = [];
+      a.items.forEach(function (x) { var o = byId(b.items, x.id); if (!o) { parts.push(x.name + ' was added (' + fmt(x.low) + '\u2013' + fmt(x.high) + ')'); return; } var w0 = o.high - o.low, w1 = x.high - x.low; if (o.low !== x.low || o.mode !== x.mode || o.high !== x.high) parts.push(x.name + ': width ' + fmt(w0) + ' \u2192 ' + fmt(w1) + ', average ' + fmt((o.low + o.mode + o.high) / 3) + ' \u2192 ' + fmt((x.low + x.mode + x.high) / 3)); });
+      b.items.forEach(function (o) { if (!byId(a.items, o.id)) parts.push(o.name + ' was removed'); });
+      var s = 'I combine ' + this.N + ' draws from the ranges (fixed seed, so the same inputs always give the same result). ';
+      if (parts.length) s += 'What you moved: ' + parts.join('; ') + '. A wider range spreads the total; a higher average shifts it. ';
+      if (b.budget !== a.budget) s += 'The budget line moved ' + fmt(b.budget) + ' \u2192 ' + fmt(a.budget) + ', which changes only the chance, not the totals. ';
+      s += 'Result: median ' + fmt(cb.p50) + ' \u2192 ' + fmt(ca.p50) + ', P90 ' + fmt(cb.p90) + ' \u2192 ' + fmt(ca.p90) + ', within budget ' + cb.pBudget + '% \u2192 ' + ca.pBudget + '%.';
+      if (ca.p50 > ca.likelySum) s += ' The median sits above the sum of likely values (' + fmt(ca.likelySum) + ') because the ranges stretch further up than down.';
+      return s;
+    },
+    decision: function (d) { var c = this.calc(d); return d.topic + ': plan for ' + fmt(c.p90) + ' ' + d.unit + ' (P90), expect ' + fmt(c.p50); },
+    text: function (d) {
+      var c = this.calc(d), l = d.items.map(function (x) { return x.name + ': ' + fmt(x.low) + ' / ' + fmt(x.mode) + ' / ' + fmt(x.high) + ' ' + d.unit + ' (low / likely / high)'; });
+      l.push('Combined: P10 ' + fmt(c.p10) + ', P50 ' + fmt(c.p50) + ', P90 ' + fmt(c.p90) + '. Sum of likely values ' + fmt(c.likelySum) + '. Budget ' + fmt(d.budget) + ' is met in ' + c.pBudget + '% of outcomes.');
+      return l;
+    }
+  };
+
+  /* =====================================================================
+     10 MECHANISM — bicycle gears
+     ===================================================================== */
+  I.mechanism = {
+    no: '10', title: 'Mechanism', label: 'bicycle gears',
+    seed: function () { return { topic: 'Road bike gearing', front: [50, 34], rear: [11, 12, 13, 15, 17, 19, 21, 24, 27, 30, 34], f: 0, r: 4, cadence: 80, wheel: 2.105 }; },
+    gear: function (d, f, r) {
+      var ratio = d.front[f] / d.rear[r], dev = ratio * d.wheel;
+      return { f: f, r: r, front: d.front[f], rear: d.rear[r], ratio: round(ratio, 2), dev: round(dev, 2), speed: round(dev * d.cadence * 60 / 1000, 1), cross: (f === 0 && r >= d.rear.length - 2) || (f === d.front.length - 1 && r <= 1) };
+    },
+    calc: function (d) {
+      var all = [], self = this; d.front.forEach(function (_, f) { d.rear.forEach(function (_, r) { all.push(self.gear(d, f, r)); }); });
+      return { g: this.gear(d, d.f, d.r), all: all.sort(function (a, b) { return a.ratio - b.ratio; }) };
+    },
+    headline: function (d) { var g = this.calc(d).g; return g.front + '\u00d7' + g.rear + ' gives a ratio of ' + g.ratio + ': one pedal turn moves you ' + g.dev + ' m, so ' + d.cadence + ' rpm means ' + g.speed + ' km/h.' + (g.cross ? ' The chain runs at a steep angle here (cross-chaining).' : ''); },
+    changed: function (b, a) {
+      var gb = this.gear(b, b.f, b.r), ga = this.gear(a, a.f, a.r), out = [];
+      if (b.f !== a.f) out.push('front ring ' + gb.front + ' \u2192 ' + ga.front + ' teeth');
+      if (b.r !== a.r) out.push('rear cog ' + gb.rear + ' \u2192 ' + ga.rear + ' teeth');
+      if (b.cadence !== a.cadence) out.push('cadence ' + b.cadence + ' \u2192 ' + a.cadence + ' rpm');
+      return (out.length ? cap(out.join('; ')) + '.' : 'Nothing changed.') + ' Ratio ' + gb.ratio + ' \u2192 ' + ga.ratio + ', ' + gb.speed + ' \u2192 ' + ga.speed + ' km/h.';
+    },
+    why: function (b, a) {
+      var gb = this.gear(b, b.f, b.r), ga = this.gear(a, a.f, a.r);
+      var s = 'The chain moves the same number of teeth on both sprockets, so the wheel turns front \u00f7 rear times per pedal turn: ' + gb.front + '/' + gb.rear + ' = ' + gb.ratio + ' became ' + ga.front + '/' + ga.rear + ' = ' + ga.ratio + '. ';
+      if (ga.ratio < gb.ratio) s += 'A lower ratio means each pedal turn covers less road (' + gb.dev + ' \u2192 ' + ga.dev + ' m), so it takes about ' + round((1 - ga.ratio / gb.ratio) * 100) + '% less force at the pedal for the same climb, but you go slower at the same cadence.';
+      else if (ga.ratio > gb.ratio) s += 'A higher ratio covers more road per turn (' + gb.dev + ' \u2192 ' + ga.dev + ' m): faster at the same cadence, about ' + round((ga.ratio / gb.ratio - 1) * 100) + '% more force per turn.';
+      else s += 'The ratio is unchanged, so only cadence changed the speed.';
+      return s + ' Speed = metres per turn \u00d7 cadence \u00d7 60 / 1000: ' + gb.speed + ' \u2192 ' + ga.speed + ' km/h.';
+    },
+    decision: function (d) { var g = this.calc(d).g; return 'For this ride: ' + g.front + '\u00d7' + g.rear + ' (' + g.speed + ' km/h at ' + d.cadence + ' rpm)'; },
+    text: function (d) {
+      var c = this.calc(d), g = c.g;
+      return ['Front rings ' + d.front.join(' / ') + ', rear cogs ' + d.rear.join('-') + ', wheel ' + d.wheel + ' m around.', 'Current: ' + g.front + '\u00d7' + g.rear + ', ratio ' + g.ratio + ', ' + g.dev + ' m per pedal turn, ' + g.speed + ' km/h at ' + d.cadence + ' rpm' + (g.cross ? ', cross-chained.' : '.'),
+        'Easiest gear ' + c.all[0].front + '\u00d7' + c.all[0].rear + ' (' + c.all[0].ratio + '), hardest ' + c.all[c.all.length - 1].front + '\u00d7' + c.all[c.all.length - 1].rear + ' (' + c.all[c.all.length - 1].ratio + ').'];
+    }
+  };
+
+  /* =====================================================================
+     INTENT MATCHING — scripted, honest
+     ===================================================================== */
+  var LEX = {
+    compare: { s: ['compare', 'comparing', 'comparison', 'versus', 'vs', 'weigh up', 'weigh the', 'trade-off', 'trade off', 'tradeoff', 'pros and cons', 'which is better', 'which one is better', 'which should i', 'choose between', 'decide between', 'pick between', 'which option', 'options', 'criteria', 'better choice'], w: ['better', 'choose', 'pick', 'option', 'decide', 'or'], re: [/\bshould i (take|choose|pick|go with|rent|buy)\b.*\bor\b/] },
+    relations: { s: ['who knows', 'who knows whom', 'relationship', 'relationships', 'relations', 'connected', 'connections', 'network', 'stakeholder', 'stakeholders', 'who works with', 'who reports to', 'how are these people', 'org chart', 'influence', 'social map', 'between the people'], w: ['people', 'team', 'connect', 'crew', 'whom', 'together', 'colleagues'] },
+    time: { s: ['deadline', 'plan backwards', 'plan backward', 'work backwards', 'work back', 'backwards from', 'due date', 'by when', 'when should i start', 'when do i have to start', 'when do i need to start', 'when must i start', 'how much time do i have', 'countdown', 'latest start', 'launch date', 'is due'], w: ['due', 'start', 'weeks', 'days', 'schedule', 'until', 'opens'] },
+    hierarchy: { s: ['break down', 'break it down', 'break this', 'breakdown', 'into parts', 'into pieces', 'sub-goals', 'subgoals', 'sub goals', 'decompose', 'split the project', 'split this', 'structure my goal', 'structure the goal', 'work breakdown', 'parts of the goal', 'outline'], w: ['goal', 'parts', 'pieces', 'structure', 'split', 'tree'] },
+    space: { s: ['floor plan', 'living room', 'bedroom', 'my room', 'the room', 'furniture', 'where do i put', 'where should i put', 'where to put', 'lay out the', 'layout of', 'room layout', 'seating plan', 'arrange the furniture', 'fit the sofa', 'the desk', 'studio layout'], w: ['arrange', 'room', 'place', 'space', 'sofa', 'desk', 'layout', 'map'] },
+    process: { s: ['bottleneck', 'workflow', 'throughput', 'slowest step', 'pipeline', 'process so slow', 'process is slow', 'process slow', 'order process', 'gets stuck', 'keeps getting stuck', 'piling up', 'pile up', 'assembly line', 'flow of work', 'production line'], w: ['process', 'steps', 'slow', 'stuck', 'queue', 'flow', 'faster'] },
+    evidence: { s: ['evidence', 'is it true', 'true that', 'claim', 'claims', 'sources', 'proof', 'prove', 'fact check', 'fact-check', 'for and against', 'does the research', 'studies show', 'is there data', 'myth'], w: ['study', 'studies', 'research', 'really', 'believe', 'true'] },
+    plan: { s: ['capacity', 'too many tasks', 'too much to do', 'fit in my week', 'fits in my week', 'workload', 'what fits', 'overloaded', 'overbooked', 'sprint', 'what can i drop', 'what should i drop', 'backlog', 'prioritise', 'prioritize', 'no longer fits', 'my week', 'to-do list', 'todo list'], w: ['tasks', 'hours', 'week', 'busy', 'drop', 'todo'] },
+    uncertainty: { s: ['give me a range', 'a range', 'ranges', 'uncertain', 'uncertainty', 'unsure about', 'estimate', 'how much will', 'might cost', 'could cost', 'worst case', 'best case', 'probability', 'budget', 'how likely', 'margin of error', 'confidence'], w: ['cost', 'roughly', 'about', 'range', 'risk', 'likely', 'chance', 'renovation'] },
+    mechanism: { s: ['gear', 'gears', 'gearing', 'derailleur', 'chainring', 'chain ring', 'cog', 'cogs', 'cassette', 'cadence', 'gear ratio', 'shifting gears', 'shift gears'], w: ['bike', 'bicycle', 'pedal', 'pedalling', 'pedaling', 'cycling', 'easier', 'explain', 'how does', 'how do', 'chain'] }
+  };
+  var THRESH = 3;
+  function norm(t) { return ' ' + String(t || '').toLowerCase().replace(/[\u2019`]/g, "'").replace(/[^a-z0-9'\- ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' '; }
+  function scoreAll(text) {
+    var h = norm(text), res = {};
+    Object.keys(LEX).forEach(function (id) {
+      var L = LEX[id], sc = 0, hits = [];
+      L.s.forEach(function (p) { if (h.indexOf(' ' + p + ' ') >= 0) { sc += 3; hits.push(p); } });
+      L.w.forEach(function (p) { if (h.indexOf(' ' + p + ' ') >= 0) { sc += 1; hits.push(p); } });
+      (L.re || []).forEach(function (r) { if (r.test(h)) { sc += 3; hits.push('pattern'); } });
+      res[id] = { score: sc, hits: hits };
+    });
+    return res;
+  }
+  function bestIntent(text, available) {
+    var s = scoreAll(text), best = null;
+    Object.keys(s).forEach(function (id) { if (available && available.indexOf(id) < 0) return; if (s[id].score >= THRESH && (!best || s[id].score > s[best].score)) best = id; });
+    return best ? { id: best, score: s[best].score, hits: s[best].hits } : null;
+  }
+
+  var SIMPLE = [
+    { re: /^\s*(hi|hello|hey|hoi|grüezi|gruezi|good (morning|afternoon|evening))\b[\s!.,]*$/i, a: function () { return 'Hello. Think aloud; when something is easier to touch than to describe, I will put an instrument beside the conversation.'; } },
+    { re: /^\s*(thanks|thank you|merci|cheers|danke)\b/i, a: function () { return 'You are welcome.'; } },
+    { re: /\bhow are you\b/i, a: function () { return 'I am a set of scripted rules, so I am exactly as fine as I was a minute ago. What are you thinking about?'; } },
+    { re: /\bwhat time is it\b|\bwhat'?s the time\b/i, a: function () { var d = new Date(); return 'It is ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' on this device.'; } },
+    { re: /\bwhat (day|date) is (it|today)\b|\btoday'?s date\b/i, a: function () { return 'Today is ' + nice(today()) + '.'; } },
+    { re: /\b(who|what) are you\b|\bwhat is this\b|\bare you (an? )?(ai|bot|real)\b/i, a: function () { return 'This is Blackboard with a scripted rule engine. There is no AI: I match what you write against ten kinds of question and do arithmetic on the instruments. When I cannot match, I say so.'; } },
+    { re: /^\s*(help|\?)\s*$|\bwhat can you do\b|\bwhich instruments\b|\blist (the )?instruments\b/i, a: function () { return 'I have ten instruments: compare options, map relations, plan backwards from a deadline, break a goal down, arrange a room, find a bottleneck, weigh evidence, fit tasks into capacity, combine uncertain ranges, and explain bicycle gears. Ask about any of these in your own words.'; } },
+    { re: /^\s*(ok|okay|fine|sure|yes|no|great|good|nice|cool)[\s.!]*$/i, a: function () { return 'Noted.'; } },
+    { re: /\bhow many days (are )?in a week\b/i, a: function () { return 'Seven.'; } }
+  ];
+
+  /* route(): decide what a message means. ctx = { active, last, available, dismissed } */
+  function route(text, ctx) {
+    ctx = ctx || {}; var h = norm(text), words = h.trim().split(' ').filter(Boolean).length;
+    if (!h.trim()) return { type: 'empty' };
+    if (/^ (undo|undo that|take that back|revert)( that| it)? $/.test(h)) return { type: 'undo' };
+    if (/^ (accept|accept (this|that|it)|i accept|i'll take (it|this)|decide|lock (it|this) in) $/.test(h)) return { type: 'accept' };
+    if (/^ (pin|pin (it|this|that)|keep (it|this) (open|here)) $/.test(h)) return { type: 'pin' };
+    if (/^ (close|close (it|this|that|the instrument)|dismiss( it| this)?|hide (it|this)|put (it|this) away|go away) $/.test(h)) return { type: 'close' };
+    var isChanged = /\bwhat (has |have )?(changed|did i change|did that change|is different|did that do|did i just do)\b|\bwhat'?s different\b|\bwhat moved\b|\bsummari[sz]e (the |my )?change/.test(h);
+    var isWhy = /^ (why|how come|why so|why is that|why did (it|that|this) (change|happen|move)|explain (that|this|why)|why\??)\b/.test(h);
+    if (isChanged || (isWhy && (words <= 7 || / (that|this|it|now|change|changed|moved) /.test(h)))) {
+      var intentInside = bestIntent(text, ctx.available);
+      if (!(isWhy && !isChanged && intentInside && (!ctx.last || intentInside.id !== ctx.last.id))) {
+        if (!ctx.last) return { type: 'nochange' };
+        return { type: isChanged ? 'changed' : 'why' };
+      }
+    }
+    for (var i = 0; i < SIMPLE.length; i++) if (SIMPLE[i].re.test(text)) return { type: 'simple', answer: SIMPLE[i].a() };
+    var explicit = /\b(re-?open|bring back|show (me )?the|open the|open)\b/.test(h);
+    var nameHit = null;
+    Object.keys(I).forEach(function (id) { if (h.indexOf(' ' + I[id].title.toLowerCase() + ' ') >= 0 && explicit) nameHit = id; });
+    if (nameHit && (!ctx.available || ctx.available.indexOf(nameHit) >= 0)) return { type: 'open', id: nameHit, explicit: true };
+    var b = bestIntent(text, ctx.available);
+    if (b) return { type: 'open', id: b.id, explicit: explicit, hits: b.hits };
+    return { type: 'unknown' };
+  }
+
+  var INTRO = {
+    compare: 'Easier to weigh than to argue. I put three invented studios on a matrix; drag the weights or tap a score.',
+    relations: 'Here is an invented crew as a network. Drag people around, or link two of them, and I will count who holds it together.',
+    time: 'Planning backwards: the deadline is fixed on the right, tasks stack to the left. Stretch a task or move the deadline.',
+    hierarchy: 'I broke an invented goal into parts. Reorder, indent or re-estimate a step; the parts add up as you go.',
+    space: 'A simple room plan, 1 square = 20 cm. Drag furniture; I check overlaps, walls and the door swing.',
+    process: 'Your flow as stations. Move people between steps and watch where the bottleneck goes.',
+    evidence: 'One claim, sources on both sides of a scale. Change how much you trust each one.',
+    plan: 'Your week as a container. Tasks fill it in priority order; what spills over no longer fits.',
+    uncertainty: 'Instead of one number, each part gets a range. Drag the ends; I combine them into a spread of totals.',
+    mechanism: 'A bicycle drivetrain. Shift the front ring or rear cog and feel the difference in numbers.'
+  };
+
+  function explain(kind, last) {
+    if (!last) return 'Nothing has changed yet, so there is nothing to explain.';
+    var X = I[last.id];
+    return kind === 'why' ? X.why(last.before, last.after) : X.changed(last.before, last.after);
+  }
+
+  return { I: I, H: H, route: route, scoreAll: scoreAll, bestIntent: bestIntent, explain: explain, INTRO: INTRO, LEX: LEX, norm: norm, clone: clone, fmt: fmt, nice: nice, dayNum: dayNum, isoOf: isoOf, today: today, setToday: function (iso) { todayOverride = iso; }, rng: rng, triangular: triangular, signed: signed, round: round };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+
+</script>
+<script>
+/* BLACKBOARD APP — DOM, state, instruments. Depends on Core. */
+(function () {
+  'use strict';
+  var KEY = 'blackboard.v1';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var clone = Core.clone, I = Core.I;
+  var reduced = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  var phone = function () { return window.innerWidth < 1080; };
+  var uid = function (p) { return p + Math.random().toString(36).slice(2, 7); };
+  var UI = {};
+  window.BB_UI = UI;
+
+  /* ---------------- state ---------------- */
+  function fresh() { return { v: 1, msgs: [], turn: 0, data: {}, active: null, pinned: [], dismissed: [], recent: [], est: { decisions: [], evidence: [], questions: [] }, last: null, undo: [], mode: {}, opened: {} }; }
+  var S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); if (S.v !== 1) S = fresh(); } catch (e) { S = fresh(); }
+  var focus = false; // phone focus view (not persisted)
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  function snap() { return JSON.stringify({ data: S.data, active: S.active, pinned: S.pinned, dismissed: S.dismissed, recent: S.recent, est: S.est, last: S.last, opened: S.opened }); }
+  function pushUndo(label, sn) { S.undo.push({ label: label, snap: sn || snap() }); if (S.undo.length > 80) S.undo.shift(); }
+  function available() { return Object.keys(UI); }
+
+  function addMsg(role, text, extra) {
+    if (role === 'user' || role === 'act') S.turn++;
+    var m = { role: role, text: text, turn: S.turn, n: S.msgs.length };
+    if (extra) for (var k in extra) m[k] = extra[k];
+    S.msgs.push(m); return m;
+  }
+
+  /* ---------------- instrument lifecycle ---------------- */
+  function openInstrument(id, fromIdx, quiet) {
+    pushUndo('open ' + I[id].title);
+    var prev = S.active;
+    if (prev && prev !== id && S.pinned.indexOf(prev) < 0) { S.recent = S.recent.filter(function (x) { return x !== prev; }); S.recent.unshift(prev); }
+    if (!S.data[id]) S.data[id] = I[id].seed();
+    S.dismissed = S.dismissed.filter(function (x) { return x !== id; });
+    S.recent = S.recent.filter(function (x) { return x !== id; });
+    S.active = id;
+    var swapped = prev && prev !== id ? (S.pinned.indexOf(prev) >= 0 ? ' ' + I[prev].title + ' stays pinned.' : ' ' + I[prev].title + ' recedes; it is on the shelf, unchanged.') : '';
+    var m = addMsg('bot', Core.INTRO[id] + swapped, { inst: id });
+    S.opened[id] = m.n;
+    return m;
+  }
+  function closeInstrument(id) {
+    if (!id) return;
+    pushUndo('close ' + I[id].title);
+    S.pinned = S.pinned.filter(function (x) { return x !== id; });
+    if (S.dismissed.indexOf(id) < 0) S.dismissed.push(id);
+    S.recent = S.recent.filter(function (x) { return x !== id; });
+    if (S.active === id) S.active = S.pinned.length ? S.pinned[S.pinned.length - 1] : null;
+    addMsg('note', I[id].title + ' closed. Its values are kept; it will not come back unless you reopen it.');
+  }
+  function reopen(id) {
+    var m = openInstrument(id);
+    m.text = 'Reopened ' + I[id].title + ' with your values as you left them.';
+  }
+  function togglePin(id) {
+    pushUndo((S.pinned.indexOf(id) >= 0 ? 'unpin ' : 'pin ') + I[id].title);
+    if (S.pinned.indexOf(id) >= 0) S.pinned = S.pinned.filter(function (x) { return x !== id; }); else S.pinned.push(id);
+  }
+  function accept(id, kind) {
+    var X = I[id], d = S.data[id];
+    pushUndo('accept from ' + X.title);
+    var item = { id: uid('a'), text: kind === 'questions' ? 'Open: ' + X.headline(d) : X.decision(d), from: id, turn: S.turn, at: S.msgs.length };
+    S.est[kind].push(item);
+    addMsg('act', (kind === 'questions' ? 'Kept as an open question: ' : kind === 'evidence' ? 'Accepted as evidence: ' : 'Accepted: ') + item.text, { inst: id });
+    item.at = S.msgs.length - 1; item.turn = S.turn;
+  }
+
+  /* ---------------- conversation ---------------- */
+  function send(text) {
+    text = String(text || '').trim(); if (!text) return;
+    var um = addMsg('user', text);
+    var r = Core.route(text, { active: S.active, last: S.last, available: available(), dismissed: S.dismissed });
+    switch (r.type) {
+      case 'simple': addMsg('bot', r.answer); break;
+      case 'unknown': addMsg('bot', 'I have no instrument for that, and I will not pretend to answer it. You can keep it on the board as an open question.', { acts: [{ a: 'keepq', q: text }] }); break;
+      case 'nochange': addMsg('bot', 'Nothing has been changed yet, so there is no before and after to explain. Move something in an instrument first.'); break;
+      case 'why': case 'changed': addMsg('bot', Core.explain(r.type, S.last), { inst: S.last.id, explain: true }); break;
+      case 'undo': doUndo(); return;
+      case 'accept': if (S.active) accept(S.active, S.active === 'evidence' ? 'evidence' : 'decisions'); else addMsg('bot', 'There is nothing on the table to accept.'); break;
+      case 'pin': if (S.active) { togglePin(S.active); addMsg('note', I[S.active].title + (S.pinned.indexOf(S.active) >= 0 ? ' is pinned; it stays when the subject changes.' : ' is unpinned.')); } else addMsg('bot', 'There is nothing to pin.'); break;
+      case 'close': if (S.active) closeInstrument(S.active); else addMsg('bot', 'Nothing is open.'); break;
+      case 'open':
+        if (S.dismissed.indexOf(r.id) >= 0 && !r.explicit) { addMsg('bot', 'That sounds like ' + I[r.id].title + ', which you closed earlier. I will not bring it back on my own.', { acts: [{ a: 'reopen', id: r.id }] }); break; }
+        if (S.active === r.id) { addMsg('bot', I[r.id].title + ' is already open. ' + I[r.id].headline(S.data[r.id]), { inst: r.id }); break; }
+        if (S.dismissed.indexOf(r.id) >= 0) { reopen(r.id); break; }
+        openInstrument(r.id, um.n); render(); arrive(r.id); save(); return;
+    }
+    render(); save(); scrollEnd();
+  }
+
+  function doUndo() {
+    var u = S.undo.pop();
+    if (!u) { addMsg('note', 'Nothing to undo.'); render(); save(); return; }
+    var o = JSON.parse(u.snap);
+    for (var k in o) S[k] = o[k];
+    addMsg('note', 'Undone: ' + u.label + '.');
+    render(); save(); scrollEnd();
+  }
+
+  /* ---------------- instrument context: preview / commit ---------------- */
+  var pend = null;
+  function ctxFor(id) {
+    return {
+      id: id,
+      get d() { return S.data[id]; },
+      begin: function () { if (!pend || pend.id !== id) pend = { id: id, before: clone(S.data[id]), sn: snap() }; },
+      preview: function (fn) { this.begin(); fn(S.data[id]); paint(id); },
+      commit: function (key) { commit(id, key); },
+      change: function (fn, key) { this.begin(); fn(S.data[id]); commit(id, key || 'x'); }
+    };
+  }
+  function commit(id, key) {
+    if (!pend || pend.id !== id) return;
+    var before = pend.before, after = clone(S.data[id]), sn = pend.sn; pend = null;
+    if (JSON.stringify(before) === JSON.stringify(after)) { render(); return; }
+    var X = I[id], L = S.last, n = S.msgs.length;
+    var merge = L && L.id === id && L.key === key && Date.now() - L.t < 2500 && n >= 2 && S.msgs[n - 2].role === 'act' && S.msgs[n - 2].change && S.msgs[n - 1].role === 'bot';
+    if (merge) {
+      L.after = after; L.t = Date.now();
+      S.msgs[n - 2].text = actText(X.changed(L.before, after));
+      S.msgs[n - 1].text = X.headline(after);
+    } else {
+      pushUndo(X.title + ': ' + actText(X.changed(before, after)).replace(/\.$/, ''), sn);
+      S.last = { id: id, key: key, before: before, after: after, t: Date.now() };
+      addMsg('act', actText(X.changed(before, after)), { inst: id, change: true });
+      addMsg('bot', X.headline(after) + ' Ask \u201cwhy?\u201d or \u201cwhat changed?\u201d any time.', { inst: id });
+    }
+    render(); save(); if (!phone()) scrollEnd();
+  }
+  function actText(s) { var i = s.search(/\.\s(The leader|Latest start|Total|Conflicts|Throughput|Balance|No longer fits|P10|Ratio|Most connected)/); return i > 0 ? s.slice(0, i + 1) : s; }
+
+  /* ---------------- rendering ---------------- */
+  function render() { renderLeft(); renderStream(); renderRight(); renderTop(); }
+  function renderTop() {
+    var u = S.undo[S.undo.length - 1], b = $('#undoBtn');
+    b.disabled = !u; b.title = u ? 'Undo: ' + u.label : 'Nothing to undo';
+    $('#undoLabel').textContent = u ? u.label.slice(0, 38) + (u.label.length > 38 ? '\u2026' : '') : '';
+  }
+  function renderLeft() {
+    var e = S.est;
+    var list = function (arr, cls, kind) {
+      if (!arr.length) return '<p class="empty-note">' + (kind === 'decisions' ? 'Nothing accepted yet. Only you can accept a decision.' : kind === 'evidence' ? 'No evidence accepted yet.' : 'No open questions.') + '</p>';
+      return '<ul class="est ' + cls + '">' + arr.map(function (x) {
+        return '<li>' + esc(x.text) + (x.from ? '<button class="from" data-goto="' + x.at + '">from ' + esc(I[x.from].title) + ' \u00b7 turn ' + x.turn + '</button>' : '<button class="from" data-goto="' + x.at + '">asked in turn ' + x.turn + '</button>') + '<button class="x" aria-label="Remove" data-rm="' + kind + ':' + x.id + '">\u00d7</button></li>';
+      }).join('') + '</ul>';
+    };
+    var shelf = S.recent.concat(S.dismissed).filter(function (x, i, a) { return a.indexOf(x) === i && x !== S.active && UI[x]; });
+    $('#left').innerHTML = '<h2>Established</h2><p class="intro">What you have settled. Items arrive here only when you accept them.</p>' +
+      '<div class="sec"><h3>Decisions <span>' + e.decisions.length + '</span></h3>' + list(e.decisions, '', 'decisions') + '</div>' +
+      '<div class="sec"><h3>Evidence <span>' + e.evidence.length + '</span></h3>' + list(e.evidence, 'e', 'evidence') + '</div>' +
+      '<div class="sec"><h3>Open questions <span>' + e.questions.length + '</span></h3>' + list(e.questions, 'q', 'questions') + '</div>' +
+      '<div class="sec"><h3>Shelf <span>' + shelf.length + '</span></h3>' + (shelf.length ? '<div class="shelf">' + shelf.map(function (x) { return '<button data-reopen="' + x + '">' + I[x].no + ' ' + I[x].title + (S.dismissed.indexOf(x) >= 0 ? ' \u00b7 closed' : '') + '</button>'; }).join('') + '</div>' : '<p class="empty-note">Instruments you set aside wait here with their values.</p>') + '</div>';
+  }
+  var STARTERS = ['Should I rent the loft or the flat?', 'The catalogue deadline is in six weeks, when should I start?', 'Is it true that a four-day week keeps output steady?', 'Who knows whom in the festival crew?', 'Break this goal into parts', 'Where should I put the desk in my living room?', 'Where is the bottleneck in our order process?', 'I have too many tasks this week', 'How much will the renovation cost, roughly?', 'How do bicycle gears work?'];
+  function renderStream() {
+    var h = '';
+    if (!S.msgs.length) h += '<div class="starter"><p>Think aloud. When a question is easier to answer by touching something, an instrument appears on the right. Every move you make there becomes a turn here.</p><div class="sugg">' + STARTERS.filter(function (s) { var r = Core.route(s, { available: available() }); return r.type === 'open'; }).map(function (s) { return '<button data-say="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div></div>';
+    S.msgs.forEach(function (m) {
+      var who = m.role === 'user' ? 'You' : m.role === 'bot' ? 'Scripted' : m.role === 'act' ? 'Moved' : 'Note';
+      h += '<div class="msg ' + m.role + '" data-n="' + m.n + '" data-turn="' + m.turn + '"><div class="who mono"><span>' + who + '</span><span class="t">' + (m.role === 'user' || m.role === 'act' ? 'turn ' + m.turn : '') + (m.inst && m.role === 'act' ? ' \u00b7 ' + I[m.inst].title : '') + '</span></div><div class="body">' + esc(m.text) + '</div>';
+      if (m.role === 'bot' && m.inst && S.opened[m.inst] === m.n) h += '<button class="chip' + (S.active === m.inst ? '' : ' ghost') + '" data-show="' + m.inst + '"><i>' + I[m.inst].no + '</i>' + I[m.inst].title + (S.active === m.inst ? (phone() ? ' \u2014 open' : ' \u2014 on the right') : S.dismissed.indexOf(m.inst) >= 0 ? ' \u2014 closed' : ' \u2014 set aside') + '</button>';
+      if (m.acts) h += '<div class="msgacts">' + m.acts.map(function (a, i) { return a.done ? '<span class="chip ghost">Done</span>' : '<button class="chip" data-mact="' + m.n + ':' + i + '">' + (a.a === 'reopen' ? 'Reopen ' + I[a.id].title : 'Keep as open question') + '</button>'; }).join('') + '</div>';
+      h += '</div>';
+    });
+    $('#stream').innerHTML = h;
+  }
+  function renderRight() {
+    var R = $('#right'), id = S.active;
+    var tabs = S.pinned.concat(id && S.pinned.indexOf(id) < 0 ? [id] : []);
+    var head = '<div class="rhead"><button class="back" id="backBtn">\u2190 Back to turn ' + (id && S.opened[id] !== undefined && S.msgs[S.opened[id]] ? S.msgs[S.opened[id]].turn : S.turn) + '</button><span class="mono">' + (id ? 'Instrument' : 'Table') + '</span>' +
+      (tabs.length > 1 ? '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-tab="' + t + '" aria-current="' + (t === id) + '">' + (S.pinned.indexOf(t) >= 0 ? '<span class="pin">\u25cf</span> ' : '') + I[t].title + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    if (!id) { R.innerHTML = head + '<div class="void"><span class="mono">Empty table</span>Nothing is needed right now. An instrument appears here when a question is easier to touch than to describe.</div>'; R.classList.toggle('focus', false); return; }
+    var X = I[id], d = S.data[id], mode = S.mode[id] || 'pic', pinned = S.pinned.indexOf(id) >= 0;
+    R.innerHTML = head + '<section class="inst" id="inst" data-id="' + id + '" aria-label="' + X.title + ' instrument">' +
+      '<div class="ih"><span class="no">' + X.no + '</span><div class="tt"><b>' + X.title + ' <span class="tiny" style="display:inline">\u00b7 ' + X.label + '</span></b><span>' + esc(d.topic) + '</span></div>' +
+      '<div class="seg" role="group" aria-label="View"><button data-mode="pic" aria-pressed="' + (mode === 'pic') + '">Picture</button><button data-mode="txt" aria-pressed="' + (mode === 'txt') + '">Text</button></div>' +
+      '<button class="ibtn" data-pin aria-pressed="' + pinned + '" title="Pin: stays when the subject changes">' + (pinned ? 'Pinned' : 'Pin') + '</button><button class="ibtn" data-close title="Close (values are kept)" aria-label="Close instrument">\u00d7</button></div>' +
+      '<div id="view">' + viewHtml(id) + '</div>' +
+      '<div class="ctl" id="ctl">' + UI[id].controls(d) + '</div>' +
+      '<div class="if"><div class="hl" id="hl" aria-live="polite">' + esc(X.headline(d)) + '</div><div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end"><button class="acc" data-accept>' + (id === 'evidence' ? 'Accept as evidence' : 'Accept') + '</button><button class="lnk" data-keepq>Keep as open question</button></div></div></section>';
+    R.classList.toggle('focus', phone() && focus);
+  }
+  function viewHtml(id) {
+    var d = S.data[id];
+    if ((S.mode[id] || 'pic') === 'txt') return '<ol class="txt">' + I[id].text(d).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>';
+    return '<div class="pic" id="pic">' + UI[id].picture(d) + '</div>';
+  }
+  function paint(id) { // live preview: picture/text + headline, controls untouched
+    if (S.active !== id) return;
+    var v = $('#view'); if (v) v.innerHTML = viewHtml(id);
+    var h = $('#hl'); if (h) h.textContent = I[id].headline(S.data[id]);
+    if (UI[id].sync) UI[id].sync($('#ctl'), S.data[id]);
+  }
+  function scrollEnd() { var s = $('#stream'); requestAnimationFrame(function () { s.scrollTop = s.scrollHeight; }); }
+  function gotoMsg(n) {
+    var el = $('.msg[data-n="' + n + '"]'); if (!el) return;
+    focus = false; renderRight(); $('#left').classList.remove('open');
+    el.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+
+  /* instrument appears at the message that caused it, then moves right */
+  function arrive(id) {
+    scrollEnd();
+    if (phone()) { focus = true; renderRight(); var r = $('#right'); r.scrollTop = 0; var b = $('#backBtn'); if (b) b.focus(); return; }
+    if (reduced()) return;
+    requestAnimationFrame(function () {
+      var card = $('#inst'), msg = $('.msg[data-n="' + S.opened[id] + '"]'); if (!card || !msg) return;
+      var c = card.getBoundingClientRect(), m = msg.getBoundingClientRect();
+      var sc = Math.min(1, (m.width * 0.6) / c.width);
+      card.style.transformOrigin = '0 0';
+      card.style.transform = 'translate(' + (m.left - c.left) + 'px,' + (m.bottom - c.top - 20) + 'px) scale(' + sc + ')';
+      card.style.opacity = '0.2';
+      void card.offsetWidth;
+      setTimeout(function () { card.classList.add('arrive'); card.style.transform = ''; card.style.opacity = ''; }, 280);
+      setTimeout(function () { card.classList.remove('arrive'); }, 1100);
+    });
+  }
+
+  /* ---------------- events ---------------- */
+  function onDoc(ev) {
+    var t = ev.target, el;
+    if ((el = t.closest('[data-say]'))) { send(el.getAttribute('data-say')); return; }
+    if ((el = t.closest('[data-goto]'))) { gotoMsg(+el.getAttribute('data-goto')); return; }
+    if ((el = t.closest('[data-rm]'))) { var p = el.getAttribute('data-rm').split(':'); pushUndo('remove an established item'); S.est[p[0]] = S.est[p[0]].filter(function (x) { return x.id !== p[1]; }); render(); save(); return; }
+    if ((el = t.closest('[data-reopen]'))) { var rid = el.getAttribute('data-reopen'); addMsg('user', 'Reopen ' + I[rid].title); reopen(rid); $('#left').classList.remove('open'); render(); arrive(rid); save(); return; }
+    if ((el = t.closest('[data-show]'))) { var sid = el.getAttribute('data-show'); if (S.active === sid) { if (phone()) { focus = true; renderRight(); } else { var c = $('#inst'); c && c.classList.remove('flash'); void (c && c.offsetWidth); c && c.classList.add('flash'); } } else if (S.data[sid]) { addMsg('user', 'Show ' + I[sid].title + ' again'); if (S.dismissed.indexOf(sid) >= 0) reopen(sid); else openInstrument(sid); render(); arrive(sid); save(); } return; }
+    if ((el = t.closest('[data-mact]'))) {
+      var q = el.getAttribute('data-mact').split(':'), m = S.msgs[+q[0]], a = m.acts[+q[1]];
+      if (a.a === 'reopen') { addMsg('user', 'Reopen ' + I[a.id].title); a.done = true; reopen(a.id); render(); arrive(a.id); save(); return; }
+      if (a.a === 'keepq') { pushUndo('keep an open question'); a.done = true; S.est.questions.push({ id: uid('q'), text: a.q, turn: m.turn, at: m.n - 1 }); render(); save(); return; }
+    }
+    if ((el = t.closest('[data-tab]'))) { pushUndo('switch instrument'); S.active = el.getAttribute('data-tab'); render(); save(); return; }
+    if (t.closest('#backBtn')) { var oid = S.active; focus = false; renderRight(); if (oid && S.opened[oid] !== undefined) gotoMsg(S.opened[oid]); return; }
+    if (t.closest('#boardBtn')) { $('#left').classList.toggle('open'); return; }
+    if (t.closest('#undoBtn')) { doUndo(); return; }
+    if (t.closest('#newBtn')) { if (confirm('Start a new conversation? Everything on this page is cleared.')) { S = fresh(); render(); save(); } return; }
+    var inst = t.closest('#inst'); if (!inst) return;
+    var id = inst.getAttribute('data-id');
+    if ((el = t.closest('[data-mode]'))) { S.mode[id] = el.getAttribute('data-mode'); paint(id); $$('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b === el); }); save(); return; }
+    if (t.closest('[data-pin]')) { togglePin(id); addMsg('note', I[id].title + (S.pinned.indexOf(id) >= 0 ? ' pinned. It stays when the subject changes.' : ' unpinned.')); render(); save(); scrollEnd(); return; }
+    if (t.closest('[data-close]')) { closeInstrument(id); focus = false; render(); save(); scrollEnd(); return; }
+    if (t.closest('[data-accept]')) { accept(id, id === 'evidence' ? 'evidence' : 'decisions'); render(); save(); scrollEnd(); return; }
+    if (t.closest('[data-keepq]')) { accept(id, 'questions'); render(); save(); scrollEnd(); return; }
+    if (UI[id].click) UI[id].click(t, ctxFor(id), ev);
+  }
+  document.addEventListener('click', onDoc);
+  document.addEventListener('input', function (ev) { var inst = ev.target.closest && ev.target.closest('#inst'); if (inst && UI[inst.dataset.id].input) UI[inst.dataset.id].input(ev.target, ctxFor(inst.dataset.id), ev); });
+  document.addEventListener('change', function (ev) { var inst = ev.target.closest && ev.target.closest('#inst'); if (inst && UI[inst.dataset.id].change) UI[inst.dataset.id].change(ev.target, ctxFor(inst.dataset.id), ev); });
+  document.addEventListener('keydown', function (ev) {
+    var t = ev.target, inTxt = /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName);
+    if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && !inTxt) { ev.preventDefault(); doUndo(); return; }
+    if (ev.key === 'Escape') { if (focus) { focus = false; renderRight(); } $('#left').classList.remove('open'); return; }
+    var inst = t.closest && t.closest('#inst');
+    if (inst && UI[inst.dataset.id].key) UI[inst.dataset.id].key(t, ctxFor(inst.dataset.id), ev);
+  });
+  /* generic pointer drag on [data-drag] inside the picture */
+  var drag = null;
+  document.addEventListener('pointerdown', function (ev) {
+    var el = ev.target.closest && ev.target.closest('[data-drag]'), inst = ev.target.closest && ev.target.closest('#inst');
+    if (!el || !inst) return; var id = inst.dataset.id; if (!UI[id].drag) return;
+    var pic = $('#pic'); ev.preventDefault();
+    try { pic.setPointerCapture(ev.pointerId); } catch (e) { }
+    var ctx = ctxFor(id); ctx.begin();
+    drag = { id: id, ctx: ctx, kind: el.getAttribute('data-drag'), ref: el.getAttribute('data-ref'), start: svgPt(ev), base: clone(S.data[id]), moved: false };
+  });
+  document.addEventListener('pointermove', function (ev) {
+    if (!drag) return; var p = svgPt(ev); if (!p) return;
+    var dx = p.x - drag.start.x, dy = p.y - drag.start.y; if (Math.abs(dx) + Math.abs(dy) > 1) drag.moved = true;
+    var dr = drag; dr.ctx.preview(function (d) { UI[dr.id].drag(dr, d, dx, dy); });
+  });
+  var endDrag = function () { if (!drag) return; var dr = drag; drag = null; if (dr.moved && UI[dr.id].dragEnd) dr.ctx.preview(function (d) { UI[dr.id].dragEnd(dr, d); }); if (dr.moved) dr.ctx.commit('drag-' + dr.kind + '-' + dr.ref); else { pend = null; if (UI[dr.id].tap) UI[dr.id].tap(dr, ctxFor(dr.id)); } };
+  document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
+  function svgPt(ev) { var svg = $('#pic svg'); if (!svg) return null; var m = svg.getScreenCTM(); if (!m) return null; var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(m.inverse()); }
+
+  /* composer */
+  function initComposer() {
+    var f = $('#composer'), ta = $('#say');
+    f.addEventListener('submit', function (e) { e.preventDefault(); var v = ta.value; ta.value = ''; ta.style.height = ''; send(v); });
+    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit')); } });
+    ta.addEventListener('input', function () { ta.style.height = ''; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
+  }
+  window.addEventListener('resize', function () { if (!phone() && focus) { focus = false; } renderRight(); });
+
+  /* ======================= shared UI helpers ======================= */
+  var H = {
+    step: function (act, ref, val, label) { return '<span class="step" role="group" aria-label="' + esc(label) + '"><button data-a="' + act + '-" data-ref="' + ref + '" aria-label="Less ' + esc(label) + '">\u2212</button><output>' + val + '</output><button data-a="' + act + '+" data-ref="' + ref + '" aria-label="More ' + esc(label) + '">+</button></span>'; },
+    act: function (t) { var e = t.closest('[data-a]'); return e ? { a: e.getAttribute('data-a'), ref: e.getAttribute('data-ref'), el: e } : null; },
+    find: function (arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; },
+    idx: function (arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return i; return -1; },
+    swap: function (arr, i, j) { if (j < 0 || j >= arr.length) return; var x = arr[i]; arr[i] = arr[j]; arr[j] = x; },
+    clamp: function (v, a, b) { return Math.max(a, Math.min(b, v)); },
+    PAL: ['#22365e', '#b5801f', '#5a6f94', '#7d8a6a', '#8f6a4a', '#9aa3b2']
+  };
+  window.BB_H = H; window.BB_esc = esc; window.BB_uid = uid; window.BB_sel = function (s) { return $(s); };
+
+  /* ======================= 1 COMPARE ======================= */
+  UI.compare = {
+    picture: function (d) {
+      var c = I.compare.calc(d), W = 460, rowH = 46, top = 26, Hh = top + c.ranked.length * rowH + 30;
+      var s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Weighted totals">';
+      s += '<text x="0" y="12" class="tiny" font-family="ui-monospace,monospace" font-size="9.5" fill="#7a7f89" letter-spacing="1">WEIGHTED TOTAL, % OF ' + c.max + ' POINTS</text>';
+      [0, 25, 50, 75, 100].forEach(function (p) { var x = 130 + p / 100 * 300; s += '<line x1="' + x + '" x2="' + x + '" y1="' + (top - 4) + '" y2="' + (Hh - 22) + '" stroke="rgba(27,35,51,.12)"/><text x="' + x + '" y="' + (Hh - 8) + '" font-size="9" text-anchor="middle" fill="#7a7f89" font-family="ui-monospace,monospace">' + p + '</text>'; });
+      c.ranked.forEach(function (r, i) {
+        var y = top + i * rowH, x = 130;
+        s += '<text x="0" y="' + (y + 18) + '" font-size="13" fill="#1b2333" font-family="Georgia,serif">' + esc(r.name.length > 18 ? r.name.slice(0, 17) + '\u2026' : r.name) + '</text>';
+        r.parts.forEach(function (p, k) { var w = p.pts / c.max * 300; if (w > 0) s += '<rect x="' + x + '" y="' + (y + 6) + '" width="' + w + '" height="18" fill="' + H.PAL[k % 6] + '" stroke="#f2f1ec" stroke-width="1"><title>' + esc(p.name) + ': ' + p.pts + ' points</title></rect>'; x += w; });
+        s += '<text x="' + (x + 6) + '" y="' + (y + 19) + '" font-size="11" fill="#1b2333" font-family="ui-monospace,monospace">' + r.pct + '%' + (i === 0 ? ' \u2190' : '') + '</text>';
+      });
+      s += '</svg><div style="display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 4px">' + d.criteria.map(function (cr, k) { return '<span class="tiny" style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;background:' + H.PAL[k % 6] + ';display:inline-block"></i>' + esc(cr.name) + ' \u00d7' + cr.w + '</span>'; }).join('') + '</div>';
+      return s;
+    },
+    controls: function (d) {
+      var h = '<span class="lab mono">Weights \u2014 how much each criterion matters</span>';
+      d.criteria.forEach(function (c) { h += '<div class="wrow"><input type="text" value="' + esc(c.name) + '" data-a="cname" data-ref="' + c.id + '" aria-label="Criterion name"><input type="range" min="0" max="5" step="1" value="' + c.w + '" data-a="w" data-ref="' + c.id + '" aria-label="Weight of ' + esc(c.name) + '"><output data-wo="' + c.id + '">' + c.w + '</output><button class="sm x" data-a="crm" data-ref="' + c.id + '" aria-label="Remove ' + esc(c.name) + '">\u00d7</button></div>'; });
+      h += '<div class="add"><button class="plus" data-a="cadd">+ criterion</button></div>';
+      h += '<span class="lab mono">Scores 1\u20135 \u2014 tap to raise, arrows or digits on keyboard</span><table class="cmx"><thead><tr><th>Option</th>' + d.criteria.map(function (c) { return '<th title="' + esc(c.name) + '">' + esc(c.name) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
+      d.options.forEach(function (o) {
+        h += '<tr><td><input type="text" value="' + esc(o.name) + '" data-a="oname" data-ref="' + o.id + '" aria-label="Option name"></td>';
+        d.criteria.forEach(function (c) { var v = (d.s[o.id] || {})[c.id] || 0; h += '<td><button class="dots" data-a="cell" data-ref="' + o.id + '|' + c.id + '" aria-label="' + esc(o.name) + ', ' + esc(c.name) + ': ' + v + ' of 5">' + [1, 2, 3, 4, 5].map(function (k) { return '<i class="' + (k <= v ? 'on' : '') + '"></i>'; }).join('') + '</button></td>'; });
+        h += '<td><button class="sm x" data-a="orm" data-ref="' + o.id + '" aria-label="Remove ' + esc(o.name) + '">\u00d7</button></td></tr>';
+      });
+      return h + '</tbody></table><div class="add"><button class="plus" data-a="oadd">+ option</button></div>';
+    },
+    sync: function (ctl, d) { d.criteria.forEach(function (c) { var o = ctl.querySelector('[data-wo="' + c.id + '"]'); if (o) o.textContent = c.w; }); },
+    input: function (t, ctx) { var a = H.act(t); if (a && a.a === 'w') ctx.preview(function (d) { H.find(d.criteria, a.ref).w = +t.value; }); },
+    change: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'w') ctx.commit('w-' + a.ref);
+      if (a.a === 'cname') ctx.change(function (d) { H.find(d.criteria, a.ref).name = t.value.trim() || 'Criterion'; }, 'cname');
+      if (a.a === 'oname') ctx.change(function (d) { H.find(d.options, a.ref).name = t.value.trim() || 'Option'; }, 'oname');
+    },
+    setCell: function (ctx, ref, fn) { var p = ref.split('|'); ctx.change(function (d) { d.s[p[0]] = d.s[p[0]] || {}; d.s[p[0]][p[1]] = fn(d.s[p[0]][p[1]] || 0); }, 'cell-' + ref); refocus('[data-ref="' + ref + '"]'); },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'cell') this.setCell(ctx, a.ref, function (v) { return v >= 5 ? 1 : v + 1; });
+      if (a.a === 'crm') ctx.change(function (d) { if (d.criteria.length > 1) d.criteria = d.criteria.filter(function (c) { return c.id !== a.ref; }); });
+      if (a.a === 'orm') ctx.change(function (d) { if (d.options.length > 1) d.options = d.options.filter(function (c) { return c.id !== a.ref; }); });
+      if (a.a === 'cadd') ctx.change(function (d) { var id = uid('c'); d.criteria.push({ id: id, name: 'New criterion', w: 2 }); d.options.forEach(function (o) { d.s[o.id] = d.s[o.id] || {}; d.s[o.id][id] = 3; }); });
+      if (a.a === 'oadd') ctx.change(function (d) { var id = uid('o'); d.options.push({ id: id, name: 'Option ' + (d.options.length + 1) }); d.s[id] = {}; d.criteria.forEach(function (c) { d.s[id][c.id] = 3; }); });
+    },
+    key: function (t, ctx, ev) {
+      var a = H.act(t); if (!a || a.a !== 'cell') return;
+      var k = ev.key, f = null;
+      if (k === 'ArrowUp' || k === 'ArrowRight' || k === '+') f = function (v) { return Math.min(5, v + 1); };
+      if (k === 'ArrowDown' || k === 'ArrowLeft' || k === '-') f = function (v) { return Math.max(1, v - 1); };
+      if (/^[1-5]$/.test(k)) f = function () { return +k; };
+      if (f) { ev.preventDefault(); this.setCell(ctx, a.ref, f); }
+    }
+  };
+  function refocus(sel) { requestAnimationFrame(function () { var e = $('#inst ' + sel); if (e) e.focus(); }); }
+  window.BB_refocus = refocus;
+
+  /* ======================= 3 TIME ======================= */
+  UI.time = {
+    geo: function (d) {
+      var c = I.time.calc(d), lo = Math.min(c.now, c.startBy) - 3, hi = c.deadline + 3;
+      var X0 = 92, X1 = 450, k = (X1 - X0) / (hi - lo);
+      return { c: c, lo: lo, hi: hi, k: k, X0: X0, x: function (n) { return X0 + (n - lo) * k; } };
+    },
+    picture: function (d) {
+      var g = this.geo(d), c = g.c, n = c.rows.length, rowH = 28, top = 34, Hh = top + n * rowH + 40, x = g.x;
+      var s = '<svg viewBox="0 0 460 ' + Hh + '" role="img" aria-label="Backwards plan">';
+      s += '<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#b5801f" stroke-width="1.4"/></pattern></defs>';
+      // week ticks (Mondays)
+      for (var dn = g.lo; dn <= g.hi; dn++) { var wd = new Date(dn * 86400000).getUTCDay(); if (wd === 1) { s += '<line x1="' + x(dn) + '" x2="' + x(dn) + '" y1="' + (top - 6) + '" y2="' + (Hh - 26) + '" stroke="rgba(27,35,51,.08)"/>'; } }
+      if (c.startBy < c.now) s += '<rect x="' + x(c.startBy) + '" y="' + (top - 6) + '" width="' + (x(c.now) - x(c.startBy)) + '" height="' + (n * rowH + 6) + '" fill="url(#hatch)" opacity=".5"/><text x="' + x(c.startBy) + '" y="' + (Hh - 12) + '" font-size="9.5" fill="#9a3b25" font-family="ui-monospace,monospace">LATE ' + (c.now - c.startBy) + 'D</text>';
+      c.rows.forEach(function (r, i) {
+        var y = top + i * rowH;
+        s += '<text x="0" y="' + (y + 15) + '" font-size="12" fill="#1b2333" font-family="Georgia,serif">' + esc(r.name.length > 13 ? r.name.slice(0, 12) + '\u2026' : r.name) + '</text>';
+        s += '<rect x="' + x(r.start) + '" y="' + (y + 3) + '" width="' + Math.max(2, x(r.end) - x(r.start)) + '" height="17" fill="' + (r.start < c.now ? '#9a3b25' : '#22365e') + '" rx="1"/>';
+        s += '<text x="' + (x(r.end) - 4) + '" y="' + (y + 15) + '" font-size="9.5" fill="#fff" text-anchor="end" font-family="ui-monospace,monospace">' + r.days + 'D</text>';
+        s += '<rect data-drag="task" data-ref="' + r.id + '" tabindex="0" role="slider" aria-label="' + esc(r.name) + ' duration" aria-valuenow="' + r.days + '" x="' + (x(r.start) - 5) + '" y="' + (y + 1) + '" width="10" height="21" fill="#b5801f" opacity=".9" style="cursor:ew-resize" rx="2"/>';
+      });
+      var by = top + n * rowH;
+      s += '<rect x="' + x(c.deadline - d.buffer) + '" y="' + (top - 4) + '" width="' + (x(c.deadline) - x(c.deadline - d.buffer)) + '" height="' + (n * rowH) + '" fill="url(#hatch)" opacity=".35"/>';
+      s += '<text x="' + x(c.deadline - d.buffer / 2) + '" y="' + (top - 10) + '" font-size="9" text-anchor="middle" fill="#b5801f" font-family="ui-monospace,monospace">BUFFER</text>';
+      s += '<line x1="' + x(c.now) + '" x2="' + x(c.now) + '" y1="' + (top - 16) + '" y2="' + (by + 4) + '" stroke="#22365e" stroke-dasharray="3 3"/><text x="' + x(c.now) + '" y="' + (top - 20) + '" font-size="9.5" text-anchor="middle" fill="#22365e" font-family="ui-monospace,monospace">TODAY</text>';
+      s += '<g data-drag="deadline" data-ref="dl" tabindex="0" role="slider" aria-label="Deadline" aria-valuetext="' + Core.nice(c.deadline) + '" style="cursor:ew-resize"><line x1="' + x(c.deadline) + '" x2="' + x(c.deadline) + '" y1="' + (top - 20) + '" y2="' + (by + 6) + '" stroke="#b5801f" stroke-width="2"/><path d="M' + x(c.deadline) + ' ' + (top - 22) + 'h-30v13h30z" fill="#b5801f"/><text x="' + (x(c.deadline) - 15) + '" y="' + (top - 12) + '" font-size="8.5" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace">DUE</text><rect x="' + (x(c.deadline) - 12) + '" y="' + (top - 22) + '" width="24" height="' + (by - top + 30) + '" fill="transparent"/></g>';
+      s += '<text x="' + x(c.startBy) + '" y="' + (by + 18) + '" font-size="10" fill="#1b2333" font-family="ui-monospace,monospace" text-anchor="' + (x(c.startBy) > 300 ? 'end' : 'start') + '">START BY ' + Core.nice(c.startBy).toUpperCase() + '</text>';
+      s += '<text x="' + x(c.deadline) + '" y="' + (by + 18) + '" font-size="10" fill="#b5801f" font-family="ui-monospace,monospace" text-anchor="end">' + Core.nice(c.deadline).toUpperCase() + '</text>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var h = '<div class="row"><label class="tiny" for="tdl">DEADLINE</label><input id="tdl" type="date" value="' + d.deadline + '" data-a="dl"><span style="flex:1"></span><span class="tiny">BUFFER</span>' + H.step('buf', 'b', d.buffer, 'buffer days') + '</div>';
+      h += '<span class="lab mono">Tasks in order \u2014 drag the ochre handle, or type days</span>';
+      d.tasks.forEach(function (t, i) { h += '<div class="row"><input type="text" value="' + esc(t.name) + '" data-a="tname" data-ref="' + t.id + '" aria-label="Task name"><input type="number" min="1" max="120" value="' + t.days + '" data-a="tdays" data-ref="' + t.id + '" aria-label="Days for ' + esc(t.name) + '"><span class="tiny">D</span><button class="sm" data-a="up" data-ref="' + t.id + '" aria-label="Earlier"' + (i ? '' : ' disabled') + '>\u2191</button><button class="sm" data-a="down" data-ref="' + t.id + '" aria-label="Later"' + (i < d.tasks.length - 1 ? '' : ' disabled') + '>\u2193</button><button class="sm x" data-a="rm" data-ref="' + t.id + '" aria-label="Remove ' + esc(t.name) + '">\u00d7</button></div>'; });
+      return h + '<div class="add"><button class="plus" data-a="add">+ task</button></div>';
+    },
+    drag: function (dr, d, dx) {
+      var g = this.geo(dr.base), days = Math.round(dx / g.k);
+      if (dr.kind === 'deadline') d.deadline = Core.isoOf(Core.dayNum(dr.base.deadline) + days);
+      if (dr.kind === 'task') { var t = H.find(d.tasks, dr.ref), b = H.find(dr.base.tasks, dr.ref); t.days = H.clamp(b.days - days, 1, 120); }
+    },
+    key: function (t, ctx, ev) {
+      var dr = t.closest('[data-drag]'); if (!dr) return; var k = ev.key, dlt = k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : k === 'ArrowRight' || k === 'ArrowUp' ? 1 : 0; if (!dlt) return; ev.preventDefault();
+      var kind = dr.getAttribute('data-drag'), ref = dr.getAttribute('data-ref');
+      ctx.change(function (d) { if (kind === 'deadline') d.deadline = Core.isoOf(Core.dayNum(d.deadline) + dlt); else { var x = H.find(d.tasks, ref); x.days = H.clamp(x.days - dlt, 1, 120); } }, 'key-' + ref);
+      refocus('[data-drag="' + kind + '"][data-ref="' + ref + '"]');
+    },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return; var r = a.ref;
+      if (a.a === 'buf-' || a.a === 'buf+') ctx.change(function (d) { d.buffer = H.clamp(d.buffer + (a.a === 'buf+' ? 1 : -1), 0, 60); }, 'buf');
+      if (a.a === 'up' || a.a === 'down') ctx.change(function (d) { var i = H.idx(d.tasks, r); H.swap(d.tasks, i, a.a === 'up' ? i - 1 : i + 1); }, 'order');
+      if (a.a === 'rm') ctx.change(function (d) { if (d.tasks.length > 1) d.tasks = d.tasks.filter(function (x) { return x.id !== r; }); });
+      if (a.a === 'add') ctx.change(function (d) { d.tasks.push({ id: uid('t'), name: 'New task', days: 3 }); });
+      if (a.a === 'buf-' || a.a === 'buf+') refocus('[data-a="' + a.a + '"]');
+    },
+    change: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'dl' && t.value) ctx.change(function (d) { d.deadline = t.value; }, 'dl');
+      if (a.a === 'tdays') ctx.change(function (d) { H.find(d.tasks, a.ref).days = H.clamp(Math.round(+t.value) || 1, 1, 120); }, 'days-' + a.ref);
+      if (a.a === 'tname') ctx.change(function (d) { H.find(d.tasks, a.ref).name = t.value.trim() || 'Task'; }, 'tname');
+    }
+  };
+
+  /* ======================= 7 EVIDENCE ======================= */
+  UI.evidence = {
+    picture: function (d) {
+      var X = I.evidence, c = X.calc(d), ang = H.clamp(c.score * 4, -16, 16);
+      var s = '<svg viewBox="0 0 460 230" role="img" aria-label="Balance of sources">';
+      s += '<path d="M230 196 l-16 26 h32 z" fill="#1b2333"/><line x1="150" x2="310" y1="222" y2="222" stroke="#1b2333"/>';
+      s += '<g transform="rotate(' + (-ang) + ' 230 70)"><line x1="70" x2="390" y1="70" y2="70" stroke="#1b2333" stroke-width="3"/><circle cx="230" cy="70" r="5" fill="#b5801f"/>';
+      var pan = function (cx, side, label, tot) {
+        var o = '<g transform="rotate(' + ang + ' ' + cx + ' 70)"><line x1="' + cx + '" y1="70" x2="' + (cx - 56) + '" y2="150" stroke="#7a7f89"/><line x1="' + cx + '" y1="70" x2="' + (cx + 56) + '" y2="150" stroke="#7a7f89"/><line x1="' + (cx - 58) + '" x2="' + (cx + 58) + '" y1="150" y2="150" stroke="#1b2333" stroke-width="2"/>';
+        var y = 150; c.claim.sources.filter(function (x) { return x.side === side; }).forEach(function (src, i) {
+          var hgt = X.weight(src) * 11;
+          o += '<rect x="' + (cx - 44 + (i % 2) * 6) + '" y="' + (y - hgt) + '" width="80" height="' + (hgt - 1) + '" fill="' + (src.doubt ? '#f2f1ec' : side > 0 ? '#22365e' : '#b5801f') + '" stroke="' + (side > 0 ? '#22365e' : '#b5801f') + '" stroke-dasharray="' + (src.doubt ? '3 2' : '0') + '"><title>' + esc(src.title) + '</title></rect>';
+          y -= hgt;
+        });
+        o += '<text x="' + cx + '" y="168" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="#1b2333">' + label + ' ' + tot + '</text></g>';
+        return o;
+      };
+      s += pan(90, 1, 'FOR', c.pro) + pan(370, -1, 'AGAINST', c.con) + '</g>';
+      s += '<text x="230" y="18" text-anchor="middle" font-size="13" font-family="Georgia,serif" fill="#1b2333">' + esc(c.verdict.toUpperCase()) + ' \u00b7 ' + Core.signed(c.score) + '</text>';
+      s += '<text x="230" y="34" text-anchor="middle" font-size="9" font-family="ui-monospace,monospace" fill="#7a7f89">BLOCK HEIGHT = STRENGTH; DASHED = DOUBTED (HALF WEIGHT)</text>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var c = I.evidence.calc(d);
+      var h = '<span class="lab mono">Claim</span><div class="claims">' + d.claims.map(function (k) { return '<button data-a="claim" data-ref="' + k.id + '" aria-pressed="' + (k.id === c.claim.id) + '">' + esc(k.text) + '</button>'; }).join('') + '</div>';
+      h += '<div class="add"><input type="text" id="newClaim" placeholder="Another claim to weigh" aria-label="New claim"><button class="plus" data-a="cadd">+ claim</button></div>';
+      var col = function (side, title) {
+        return '<div><h4 style="color:' + (side > 0 ? '#22365e' : '#b5801f') + '">' + title + '</h4>' + c.claim.sources.filter(function (s) { return s.side === side; }).map(function (s) {
+          return '<div class="src' + (s.doubt ? ' doubt' : '') + '"><p>' + esc(s.title) + '</p><div class="bar">' + H.step('str', s.id, s.strength, 'strength of ' + s.title) + '<label title="Doubted sources count half"><input type="checkbox" data-a="doubt" data-ref="' + s.id + '"' + (s.doubt ? ' checked' : '') + '>doubt</label><span style="flex:1"></span><button class="sm" data-a="flip" data-ref="' + s.id + '" title="Count on the other side" aria-label="Move to the other side">\u21c4</button><button class="sm x" data-a="rm" data-ref="' + s.id + '" aria-label="Remove source">\u00d7</button></div></div>';
+        }).join('') + '</div>';
+      };
+      h += '<div class="ev2">' + col(1, 'For') + col(-1, 'Against') + '</div>';
+      h += '<span class="lab mono">Add a source (invented)</span><div class="add"><input type="text" id="srcT" placeholder="Title of the source" aria-label="Source title"><select id="srcS" aria-label="Side"><option value="1">for</option><option value="-1">against</option></select><select id="srcW" aria-label="Strength"><option value="1">weak</option><option value="2" selected>medium</option><option value="3">strong</option></select><button class="plus" data-a="sadd">Add</button></div>';
+      return h;
+    },
+    cur: function (d) { return H.find(d.claims, d.cur) || d.claims[0]; },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return; var self = this, r = a.ref;
+      if (a.a === 'claim') ctx.change(function (d) { d.cur = r; }, 'claim');
+      if (a.a === 'str-' || a.a === 'str+') { ctx.change(function (d) { var s = H.find(self.cur(d).sources, r); s.strength = H.clamp(s.strength + (a.a === 'str+' ? 1 : -1), 1, 3); }, 'str-' + r); refocus('[data-a="' + a.a + '"][data-ref="' + r + '"]'); }
+      if (a.a === 'flip') ctx.change(function (d) { var s = H.find(self.cur(d).sources, r); s.side = -s.side; }, 'flip-' + r);
+      if (a.a === 'rm') ctx.change(function (d) { var k = self.cur(d); k.sources = k.sources.filter(function (s) { return s.id !== r; }); });
+      if (a.a === 'sadd') { var tt = $('#srcT').value.trim(); if (!tt) { $('#srcT').focus(); return; } var sd = +$('#srcS').value, w = +$('#srcW').value; ctx.change(function (d) { self.cur(d).sources.push({ id: uid('e'), title: tt, side: sd, strength: w, doubt: false }); }); }
+      if (a.a === 'cadd') { var ct = $('#newClaim').value.trim(); if (!ct) { $('#newClaim').focus(); return; } ctx.change(function (d) { var id = uid('k'); d.claims.push({ id: id, text: ct, sources: [] }); d.cur = id; }); }
+    },
+    change: function (t, ctx) { var a = H.act(t); if (a && a.a === 'doubt') { var self = this; ctx.change(function (d) { H.find(self.cur(d).sources, a.ref).doubt = t.checked; }, 'doubt-' + a.ref); } }
+  };
+
+  window.BB = { send: send, state: function () { return S; }, undo: doUndo, ctx: ctxFor, render: render, reset: function () { S = fresh(); render(); save(); } };
+  window.BB_boot = function () { initComposer(); render(); scrollEnd(); };
+})();
+
+</script>
+<script>
+/* BLACKBOARD — instruments 2, 4, 5, 6, 8, 9, 10 */
+(function () {
+  'use strict';
+  var UI = window.BB_UI, H = window.BB_H, esc = window.BB_esc, uid = window.BB_uid, I = Core.I, refocus = window.BB_refocus, $ = window.BB_sel;
+  var MONO = 'font-family="ui-monospace,monospace"', SERIF = 'font-family="Georgia,serif"';
+  var keyDelta = function (ev) { var k = ev.key; return { x: k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0, y: k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0 }; };
+
+  /* ======================= 2 RELATIONS ======================= */
+  var relSel = null, relKind = 'works with';
+  UI.relations = {
+    picture: function (d) {
+      var X = I.relations, g = X.degree(d), c = X.calc(d);
+      var s = '<svg viewBox="0 0 420 300" role="img" aria-label="Network of people"><defs><marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b5801f"/></marker></defs>';
+      d.links.forEach(function (l) {
+        var a = H.find(d.nodes, l.a), b = H.find(d.nodes, l.b); if (!a || !b) return;
+        var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, r = 21;
+        var x1 = a.x + dx / len * r, y1 = a.y + dy / len * r, x2 = b.x - dx / len * r, y2 = b.y - dy / len * r;
+        var st = l.kind === 'reports to' ? 'stroke="#b5801f" stroke-width="1.6" marker-end="url(#arr)"' : l.kind === 'knows' ? 'stroke="#7a7f89" stroke-dasharray="4 4"' : 'stroke="#22365e" stroke-width="2"';
+        s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" ' + st + '/>';
+      });
+      d.nodes.forEach(function (n) {
+        var deg = g[n.id], sel = relSel === n.id, cen = c.central && c.central.id === n.id;
+        s += '<g data-drag="node" data-ref="' + n.id + '" tabindex="0" role="button" aria-label="' + esc(n.name) + ', ' + deg + ' links' + (sel ? ', selected' : '') + '" style="cursor:grab">';
+        s += '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (16 + deg * 1.5) + '" fill="' + (deg === 0 ? '#f2f1ec' : cen ? '#22365e' : '#fbfaf6') + '" stroke="' + (sel ? '#b5801f' : '#22365e') + '" stroke-width="' + (sel ? 3 : 1.2) + '" stroke-dasharray="' + (deg === 0 ? '3 3' : '0') + '"/>';
+        s += '<text x="' + n.x + '" y="' + (n.y + 4) + '" text-anchor="middle" font-size="11.5" ' + SERIF + ' fill="' + (cen ? '#fff' : '#1b2333') + '">' + esc(n.name) + '</text>';
+        s += '<text x="' + n.x + '" y="' + (n.y + 30 + deg * 1.5) + '" text-anchor="middle" font-size="8.5" ' + MONO + ' fill="#7a7f89">' + deg + '</text></g>';
+      });
+      s += '</svg><div class="tiny" style="display:flex;gap:14px;flex-wrap:wrap"><span>\u2014 works with</span><span style="color:#b5801f">\u2192 reports to</span><span>- - knows</span><span>' + (relSel ? 'SELECTED ' + esc(I.relations.name(d, relSel)).toUpperCase() + ' \u2014 TAP ANOTHER PERSON TO LINK OR UNLINK' : 'TAP TWO PEOPLE TO LINK THEM \u00b7 DRAG TO TIDY') + '</span></div>';
+      return s;
+    },
+    controls: function (d) {
+      var opts = function (sel) { return d.nodes.map(function (n) { return '<option value="' + n.id + '"' + (n.id === sel ? ' selected' : '') + '>' + esc(n.name) + '</option>'; }).join(''); };
+      var a = this.pa || d.nodes[0].id, b = this.pb || d.nodes[d.nodes.length - 1].id, p = I.relations.path(d, a, b);
+      var h = '<span class="lab mono">Link by keyboard</span><div class="add"><select id="rA" data-a="pa" aria-label="First person">' + opts(a) + '</select><select id="rK" data-a="kind" aria-label="Kind of link">' + I.relations.kinds.map(function (k) { return '<option' + (k === relKind ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select><select id="rB" data-a="pb" aria-label="Second person">' + opts(b) + '</select><button class="plus" data-a="link">Link</button><button class="plus" data-a="unlink">Unlink</button></div>';
+      h += '<p class="tiny" style="margin:8px 0 0">PATH ' + esc(I.relations.name(d, a)).toUpperCase() + ' \u2192 ' + esc(I.relations.name(d, b)).toUpperCase() + ': ' + (a === b ? 'SAME PERSON' : p ? p.map(function (x) { return esc(I.relations.name(d, x)); }).join(' \u2192 ') + ' (' + (p.length - 1) + ' STEP' + (p.length > 2 ? 'S' : '') + ')' : 'NO CONNECTION') + '</p>';
+      h += '<span class="lab mono">People</span><div class="add"><input type="text" id="rNew" placeholder="Add a person or topic" aria-label="New person"><button class="plus" data-a="add">+ add</button>' + (relSel ? '<button class="plus" data-a="rm">Remove ' + esc(I.relations.name(d, relSel)) + '</button>' : '') + '</div>';
+      return h;
+    },
+    toggle: function (ctx, a, b, kind) {
+      if (a === b) return;
+      ctx.change(function (d) {
+        var i = -1; d.links.forEach(function (l, k) { if ((l.a === a && l.b === b) || (l.a === b && l.b === a)) i = k; });
+        if (i >= 0 && d.links[i].kind === kind) d.links.splice(i, 1); else if (i >= 0) d.links[i].kind = kind; else d.links.push({ a: a, b: b, kind: kind });
+      }, 'link');
+    },
+    tap: function (dr, ctx) {
+      if (!relSel) { relSel = dr.ref; window.BB.render(); return; }
+      if (relSel === dr.ref) { relSel = null; window.BB.render(); return; }
+      var a = relSel; relSel = null; this.toggle(ctx, a, dr.ref, relKind);
+    },
+    drag: function (dr, d, dx, dy) { var n = H.find(d.nodes, dr.ref), b = H.find(dr.base.nodes, dr.ref); n.x = Math.round(H.clamp(b.x + dx, 24, 396)); n.y = Math.round(H.clamp(b.y + dy, 24, 276)); },
+    key: function (t, ctx, ev) {
+      var g = t.closest('[data-drag="node"]'); if (!g) return; var r = g.getAttribute('data-ref');
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.tap({ ref: r }, ctx); refocus('[data-ref="' + r + '"]'); return; }
+      var k = keyDelta(ev); if (!k.x && !k.y) return; ev.preventDefault();
+      ctx.change(function (d) { var n = H.find(d.nodes, r); n.x = H.clamp(n.x + k.x * 12, 24, 396); n.y = H.clamp(n.y + k.y * 12, 24, 276); }, 'move-' + r); refocus('[data-ref="' + r + '"]');
+    },
+    change: function (t) { var a = H.act(t); if (!a) return; if (a.a === 'pa') this.pa = t.value; if (a.a === 'pb') this.pb = t.value; if (a.a === 'kind') relKind = t.value; if (a.a !== 'kind') window.BB.render(); },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'link') { relKind = $('#rK').value; this.toggleTo(ctx, $('#rA').value, $('#rB').value, relKind, true); }
+      if (a.a === 'unlink') this.toggleTo(ctx, $('#rA').value, $('#rB').value, null, false);
+      if (a.a === 'add') { var nm = $('#rNew').value.trim(); if (!nm) { $('#rNew').focus(); return; } ctx.change(function (d) { d.nodes.push({ id: uid('n'), name: nm.slice(0, 14), x: 40 + Math.round(Math.random() * 340), y: 40 + Math.round(Math.random() * 220) }); }); }
+      if (a.a === 'rm' && relSel) { var r = relSel; relSel = null; ctx.change(function (d) { d.nodes = d.nodes.filter(function (n) { return n.id !== r; }); d.links = d.links.filter(function (l) { return l.a !== r && l.b !== r; }); }); }
+    },
+    toggleTo: function (ctx, a, b, kind, on) {
+      if (a === b) return;
+      ctx.change(function (d) {
+        d.links = d.links.filter(function (l) { return !((l.a === a && l.b === b) || (l.a === b && l.b === a)); });
+        if (on) d.links.push({ a: a, b: b, kind: kind });
+      }, 'link');
+    }
+  };
+
+  /* ======================= 4 HIERARCHY ======================= */
+  var hSel = null;
+  UI.hierarchy = {
+    picture: function (d) {
+      var it = d.items, tot = Core.H.rollup(it), W = 460, rowH = 34, maxD = 0;
+      it.forEach(function (x) { maxD = Math.max(maxD, x.depth); });
+      rowH = 50; var Hh = (maxD + 1) * rowH + 18, s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Parts by size">';
+      var lay = function (i, x0, w) {
+        var x = it[i], dep = x.depth, y = dep * rowH, sel = hSel === x.id, leaf = Core.H.isLeaf(it, i);
+        var fill = dep === 0 ? '#1b2333' : dep === 1 ? H.PAL[(branchNo(i)) % 6] : '#fbfaf6';
+        s += '<g data-drag="pick" data-ref="' + x.id + '" style="cursor:pointer"><rect x="' + (x0 + 0.5) + '" y="' + (y + 1) + '" width="' + Math.max(0, w - 1) + '" height="' + (rowH - 3) + '" fill="' + fill + '" stroke="' + (sel ? '#b5801f' : dep > 1 ? '#c9d1df' : 'none') + '" stroke-width="' + (sel ? 2.5 : 1) + '"><title>' + esc(x.label) + ': ' + tot[i] + ' h</title></rect>';
+        if (w > 30) s += '<text x="' + (x0 + 6) + '" y="' + (y + 20) + '" font-size="' + (w > 90 ? 12.5 : 10.5) + '" ' + SERIF + ' fill="' + (dep < 2 ? '#fff' : '#1b2333') + '">' + esc(clip(x.label, Math.floor(w / (w > 90 ? 6.8 : 5.8)))) + '</text><text x="' + (x0 + 6) + '" y="' + (y + 36) + '" font-size="9.5" ' + MONO + ' fill="' + (dep < 2 ? 'rgba(255,255,255,.75)' : '#7a7f89') + '">' + (leaf && dep > 1 ? '#' + leafNo(i) + ' \u00b7 ' : '') + tot[i] + ' H' + '</text>';
+        s += '</g>';
+        var e = Core.H.end(it, i), cx = x0;
+        for (var k = i + 1; k < e; k++) if (it[k].depth === dep + 1) { var cw = tot[i] ? w * tot[k] / tot[i] : 0; lay(k, cx, cw); cx += cw; }
+      };
+      function leafNo(i) { var n = 0; for (var k = 0; k <= i; k++) if (Core.H.isLeaf(it, k) && it[k].depth > 0) n++; return n; }
+      function branchNo(i) { var n = -1; for (var k = 0; k <= i; k++) if (it[k].depth === 1) n++; return n; }
+      if (it.length) lay(0, 0, W);
+      s += '<text x="0" y="' + (Hh - 3) + '" font-size="8.5" ' + MONO + ' fill="#7a7f89">WIDTH = HOURS \u00b7 #N = ORDER OF STEPS \u00b7 TAP A BLOCK TO SELECT IT</text>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var it = d.items, tot = Core.H.rollup(it);
+      var h = '<span class="lab mono">Outline \u2014 select a row, then move it. Alt + arrows on keyboard</span><div role="tree" aria-label="Goal outline">';
+      it.forEach(function (x, i) {
+        var leaf = Core.H.isLeaf(it, i), sel = hSel === x.id;
+        h += '<div class="row" role="treeitem" aria-level="' + (x.depth + 1) + '" aria-selected="' + sel + '" style="padding-left:' + (x.depth * 16) + 'px;' + (sel ? 'background:rgba(181,128,31,.10);' : '') + '"><button class="sm" data-a="sel" data-ref="' + x.id + '" aria-label="Select ' + esc(x.label) + '" style="width:30px">' + (sel ? '\u25c9' : x.depth ? '\u2022' : '\u25ce') + '</button><input type="text" value="' + esc(x.label) + '" data-a="label" data-ref="' + x.id + '" aria-label="Label"' + (x.depth === 0 ? ' style="font-weight:600"' : '') + '>' +
+          (leaf && x.depth > 0 ? '<input type="number" min="0" max="500" value="' + x.est + '" data-a="est" data-ref="' + x.id + '" aria-label="Hours for ' + esc(x.label) + '" style="width:56px">' : '<span class="tiny" style="width:68px;text-align:right">' + tot[i] + ' H</span>') + (leaf && x.depth > 0 ? '<span class="tiny">H</span>' : '') + '</div>';
+      });
+      h += '</div>';
+      var i = H.idx(it, hSel), dis = function (ok) { return ok ? '' : ' disabled'; };
+      var ok = i > 0;
+      h += '<div class="add" role="toolbar" aria-label="Move selected"><button class="sm" data-a="up"' + dis(ok) + ' aria-label="Move up">\u2191 up</button><button class="sm" data-a="down"' + dis(ok) + ' aria-label="Move down">\u2193 down</button><button class="sm" data-a="out"' + dis(ok && it[i].depth > 1) + ' aria-label="Outdent">\u2190 out</button><button class="sm" data-a="in"' + dis(ok && Core.H.prevSibling(it, i) >= 0) + ' aria-label="Indent">\u2192 in</button><button class="sm" data-a="child"' + dis(i >= 0) + '>+ step</button><button class="sm x" data-a="rm"' + dis(ok) + '>remove</button></div>';
+      return h;
+    },
+    op: function (ctx, name) {
+      var id = hSel; if (!id) return;
+      ctx.change(function (d) {
+        var i = H.idx(d.items, id); if (i < 0) return;
+        if (name === 'up') d.items = Core.H.moveUp(d.items, i);
+        if (name === 'down') d.items = Core.H.moveDown(d.items, i);
+        if (name === 'in') d.items = Core.H.indent(d.items, i);
+        if (name === 'out') d.items = Core.H.outdent(d.items, i);
+        if (name === 'rm') { var e = Core.H.end(d.items, i); d.items.splice(i, e - i); hSel = null; }
+        if (name === 'child') { var e2 = Core.H.end(d.items, i), nid = uid('h'); d.items.splice(e2, 0, { id: nid, label: 'New step', depth: d.items[i].depth + 1, est: 2 }); hSel = nid; }
+      }, 'op-' + name + '-' + id);
+    },
+    tap: function (dr) { hSel = hSel === dr.ref ? null : dr.ref; window.BB.render(); },
+    drag: function () { },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'sel') { hSel = hSel === a.ref ? null : a.ref; window.BB.render(); refocus('[data-a="sel"][data-ref="' + a.ref + '"]'); return; }
+      if (['up', 'down', 'in', 'out', 'rm', 'child'].indexOf(a.a) >= 0) { this.op(ctx, a.a); if (hSel) refocus('[data-a="' + a.a + '"]'); }
+    },
+    key: function (t, ctx, ev) {
+      if (!ev.altKey || !hSel) return; var m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'out', ArrowRight: 'in' }[ev.key]; if (!m) return;
+      ev.preventDefault(); this.op(ctx, m); refocus('[data-a="sel"][data-ref="' + hSel + '"]');
+    },
+    change: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'est') ctx.change(function (d) { H.find(d.items, a.ref).est = H.clamp(Math.round(+t.value) || 0, 0, 500); }, 'est-' + a.ref);
+      if (a.a === 'label') ctx.change(function (d) { H.find(d.items, a.ref).label = t.value.trim() || 'Step'; d.topic = d.topic; }, 'label');
+    }
+  };
+  function clip(s, n) { return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '\u2026' : s; }
+
+  /* ======================= 5 SPACE ======================= */
+  var spSel = null;
+  UI.space = {
+    S: 0.85, // svg units per cm
+    picture: function (d) {
+      var k = this.S, R = d.room, c = I.space.calc(d), pad = 14, W = R.w * k + pad * 2, Hh = R.h * k + pad * 2 + 16;
+      var bad = {}; c.conflicts.forEach(function (x) { bad[x.a] = 1; if (x.b) bad[x.b] = 1; });
+      var s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Room plan"><defs><pattern id="g20" width="' + 20 * k + '" height="' + 20 * k + '" patternUnits="userSpaceOnUse" x="' + pad + '" y="' + pad + '"><path d="M' + 20 * k + ' 0H0V' + 20 * k + '" fill="none" stroke="rgba(27,35,51,.07)"/></pattern><pattern id="hx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#9a3b25" stroke-width="1"/></pattern></defs>';
+      s += '<g transform="translate(' + pad + ' ' + pad + ')"><rect width="' + R.w * k + '" height="' + R.h * k + '" fill="#fbfaf6"/><rect width="' + R.w * k + '" height="' + R.h * k + '" fill="url(#g20)"/>';
+      s += '<rect width="' + R.w * k + '" height="' + R.h * k + '" fill="none" stroke="#1b2333" stroke-width="5"/>';
+      s += '<line x1="' + d.window.x * k + '" x2="' + (d.window.x + d.window.w) * k + '" y1="0" y2="0" stroke="#9fc0d8" stroke-width="5"/><text x="' + (d.window.x + d.window.w / 2) * k + '" y="-5" text-anchor="middle" font-size="8.5" ' + MONO + ' fill="#5a6f94">WINDOW</text>';
+      var dx = d.door.x * k, dw = d.door.w * k, by = R.h * k;
+      s += '<line x1="' + dx + '" x2="' + (dx + dw) + '" y1="' + by + '" y2="' + by + '" stroke="#fbfaf6" stroke-width="6"/><path d="M' + dx + ' ' + by + ' L' + dx + ' ' + (by - dw) + ' A' + dw + ' ' + dw + ' 0 0 1 ' + (dx + dw) + ' ' + by + '" fill="rgba(181,128,31,.10)" stroke="#b5801f" stroke-dasharray="3 3"/><text x="' + (dx + dw / 2) + '" y="' + (by + 12) + '" text-anchor="middle" font-size="8.5" ' + MONO + ' fill="#b5801f">DOOR</text>';
+      d.items.forEach(function (it) {
+        var sel = spSel === it.id, isBad = bad[it.name];
+        s += '<g data-drag="item" data-ref="' + it.id + '" tabindex="0" role="button" aria-label="' + esc(it.name) + ' at ' + it.x + ', ' + it.y + ' cm' + (isBad ? ', in conflict' : '') + '" style="cursor:move">';
+        s += '<rect x="' + it.x * k + '" y="' + it.y * k + '" width="' + it.w * k + '" height="' + it.h * k + '" fill="' + (isBad ? 'url(#hx)' : sel ? '#e9d7b2' : '#dfe3ea') + '" stroke="' + (isBad ? '#9a3b25' : sel ? '#b5801f' : '#22365e') + '" stroke-width="' + (sel ? 2.2 : 1.2) + '"/>';
+        if (isBad) s += '<rect x="' + it.x * k + '" y="' + it.y * k + '" width="' + it.w * k + '" height="' + it.h * k + '" fill="rgba(251,250,246,.55)"/>';
+        s += '<text x="' + (it.x + it.w / 2) * k + '" y="' + ((it.y + it.h / 2) * k + 4) + '" text-anchor="middle" font-size="' + (it.w * k < 50 || it.h * k < 30 ? 8.5 : 11) + '" ' + SERIF + ' fill="#1b2333">' + esc(it.name) + '</text></g>';
+      });
+      s += '</g><text x="' + pad + '" y="' + (Hh - 2) + '" font-size="8.5" ' + MONO + ' fill="#7a7f89">GRID 20 CM \u00b7 ROOM ' + R.w + '\u00d7' + R.h + ' CM \u00b7 HATCHED = CONFLICT</text>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var h = '<span class="lab mono">Select a piece \u2014 then drag it, or use arrows (10 cm) and R to turn</span><div class="add">' + d.items.map(function (it) { return '<button class="sm" data-a="pick" data-ref="' + it.id + '" aria-pressed="' + (spSel === it.id) + '" style="' + (spSel === it.id ? 'border-color:#b5801f;background:#e9d7b2' : '') + '">' + esc(it.name) + '</button>'; }).join('') + '</div>';
+      var it = spSel && H.find(d.items, spSel);
+      if (it) h += '<div class="row"><span class="tiny" style="flex:1">' + esc(it.name).toUpperCase() + ' \u00b7 ' + it.w + '\u00d7' + it.h + ' CM AT ' + it.x + ', ' + it.y + '</span><button class="sm" data-a="nudge" data-ref="-1,0" aria-label="Left">\u2190</button><button class="sm" data-a="nudge" data-ref="0,-1" aria-label="Up">\u2191</button><button class="sm" data-a="nudge" data-ref="0,1" aria-label="Down">\u2193</button><button class="sm" data-a="nudge" data-ref="1,0" aria-label="Right">\u2192</button><button class="sm" data-a="rot">turn</button><button class="sm x" data-a="rm">remove</button></div>';
+      h += '<span class="lab mono">Add a piece (cm)</span><div class="add"><input type="text" id="spN" placeholder="Name" aria-label="Name"><input type="number" id="spW" value="80" min="10" max="400" aria-label="Width cm" style="width:64px"><input type="number" id="spH" value="60" min="10" max="400" aria-label="Depth cm" style="width:64px"><button class="plus" data-a="add">+ add</button></div>';
+      return h;
+    },
+    move: function (ctx, id, ddx, ddy, key) { ctx.change(function (d) { var it = H.find(d.items, id); it.x = H.clamp(it.x + ddx, -40, d.room.w); it.y = H.clamp(it.y + ddy, -40, d.room.h); }, key || 'nudge-' + id); },
+    rot: function (ctx, id) { ctx.change(function (d) { var it = H.find(d.items, id), cx = it.x + it.w / 2, cy = it.y + it.h / 2, w = it.w; it.w = it.h; it.h = w; it.x = Math.round((cx - it.w / 2) / 10) * 10; it.y = Math.round((cy - it.h / 2) / 10) * 10; }, 'rot-' + id); },
+    tap: function (dr) { spSel = dr.ref; window.BB.render(); },
+    drag: function (dr, d, dx, dy) { spSel = dr.ref; var it = H.find(d.items, dr.ref), b = H.find(dr.base.items, dr.ref), k = this.S; it.x = Math.round((b.x + dx / k) / 10) * 10; it.y = Math.round((b.y + dy / k) / 10) * 10; it.x = H.clamp(it.x, -40, d.room.w); it.y = H.clamp(it.y, -40, d.room.h); },
+    key: function (t, ctx, ev) {
+      var g = t.closest('[data-drag="item"]'); if (!g) return; var r = g.getAttribute('data-ref'); spSel = r;
+      if (ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); this.rot(ctx, r); refocus('[data-drag="item"][data-ref="' + r + '"]'); return; }
+      var k = keyDelta(ev); if (!k.x && !k.y) return; ev.preventDefault(); this.move(ctx, r, k.x * 10, k.y * 10, 'key-' + r); refocus('[data-drag="item"][data-ref="' + r + '"]');
+    },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'pick') { spSel = spSel === a.ref ? null : a.ref; window.BB.render(); return; }
+      if (a.a === 'nudge' && spSel) { var p = a.ref.split(','); this.move(ctx, spSel, +p[0] * 10, +p[1] * 10); refocus('[data-a="nudge"][data-ref="' + a.ref + '"]'); }
+      if (a.a === 'rot' && spSel) { this.rot(ctx, spSel); refocus('[data-a="rot"]'); }
+      if (a.a === 'rm' && spSel) { var r = spSel; spSel = null; ctx.change(function (d) { d.items = d.items.filter(function (x) { return x.id !== r; }); }); }
+      if (a.a === 'add') { var n = $('#spN').value.trim() || 'Piece', w = H.clamp(+$('#spW').value || 80, 10, 400), hh = H.clamp(+$('#spH').value || 60, 10, 400), nid = uid('s'); spSel = nid; ctx.change(function (d) { d.items.push({ id: nid, name: n.slice(0, 14), x: Math.round((d.room.w - w) / 20) * 10, y: Math.round((d.room.h - hh) / 20) * 10, w: w, h: hh }); }); }
+    }
+  };
+
+  /* ======================= 6 PROCESS ======================= */
+  var ghost = null;
+  UI.process = {
+    geo: function (d) { var n = d.stations.length, W = 460, gap = 10, bw = (W - gap * (n - 1)) / n; return { bw: bw, gap: gap, x: function (i) { return i * (bw + gap); } }; },
+    picture: function (d) {
+      var c = I.process.calc(d), g = this.geo(d), maxC = Math.max.apply(null, c.stations.map(function (s) { return s.cap; }).concat([d.demand * 1.3])), base = 200, top = 46, k = (base - top) / maxC;
+      var s = '<svg viewBox="0 -4 460 290" role="img" aria-label="Process stations">';
+      s += '<text x="0" y="6" font-size="9" ' + MONO + ' fill="#7a7f89">ORDERS PER HOUR EACH STEP CAN HANDLE</text>';
+      c.stations.forEach(function (st, i) {
+        var x = g.x(i), bn = st.id === c.bottleneck.id, hgt = st.cap * k;
+        s += '<rect x="' + x + '" y="' + top + '" width="' + g.bw + '" height="' + (base - top) + '" fill="#fbfaf6" stroke="rgba(27,35,51,.15)"/>';
+        s += '<rect x="' + x + '" y="' + (base - hgt) + '" width="' + g.bw + '" height="' + hgt + '" fill="' + (bn ? '#b5801f' : '#c9d1df') + '"/>';
+        s += '<text x="' + (x + g.bw / 2) + '" y="' + (base - hgt - 5) + '" text-anchor="middle" font-size="11" ' + MONO + ' fill="#1b2333">' + st.cap + '</text>';
+        if (bn) s += '<text x="' + (x + g.bw / 2) + '" y="' + (top + 12) + '" text-anchor="middle" font-size="8" ' + MONO + ' fill="#b5801f" letter-spacing=".5">BOTTLENECK</text>';
+        if (i < c.stations.length - 1) s += '<path d="M' + (x + g.bw + 1) + ' 120 l' + (g.gap - 2) + ' 0" stroke="#1b2333" stroke-width="1.2" marker-end="url(#pa)"/>';
+        s += '<text x="' + (x + g.bw / 2) + '" y="' + (base + 16) + '" text-anchor="middle" font-size="11" ' + SERIF + ' fill="#1b2333">' + esc(clip(st.name, Math.floor(g.bw / 6.2))) + '</text>';
+        s += '<text x="' + (x + g.bw / 2) + '" y="' + (base + 28) + '" text-anchor="middle" font-size="8.5" ' + MONO + ' fill="#7a7f89">' + st.rate + '/H \u00d7 ' + st.people + '</text>';
+        for (var p = 0; p < st.people; p++) { var px = x + 10 + (p % 4) * 14, py = base + 44 + Math.floor(p / 4) * 14; if (ghost && ghost.from === st.id && p === st.people - 1) continue; s += '<circle data-drag="person" data-ref="' + st.id + '" cx="' + px + '" cy="' + py + '" r="5.5" fill="#22365e" style="cursor:grab"><title>Drag to another step</title></circle>'; }
+      });
+      s += '<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b2333"/></marker></defs>';
+      var dy = base - d.demand * k, ty = base - c.throughput * k;
+      s += '<line x1="0" x2="460" y1="' + dy + '" y2="' + dy + '" stroke="#9a3b25" stroke-dasharray="5 3"/><text x="460" y="' + (dy - 3) + '" text-anchor="end" font-size="8.5" ' + MONO + ' fill="#9a3b25">DEMAND ' + d.demand + '</text>';
+      s += '<line x1="0" x2="460" y1="' + ty + '" y2="' + ty + '" stroke="#22365e"/><text x="0" y="' + (ty - 3) + '" font-size="8.5" ' + MONO + ' fill="#22365e">THROUGHPUT ' + c.throughput + '</text>';
+      s += '<text x="0" y="' + (base + 44 + 30) + '" font-size="8.5" ' + MONO + ' fill="#7a7f89">\u25cf = ONE PERSON \u00b7 DRAG A PERSON TO ANOTHER STEP</text>';
+      if (ghost) s += '<circle cx="' + ghost.x + '" cy="' + ghost.y + '" r="7" fill="#b5801f" opacity=".9"/>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var h = '<span class="lab mono">People per step \u2014 unassigned: ' + d.bench + '</span>';
+      d.stations.forEach(function (st) { h += '<div class="row"><span style="flex:1;font:14px Georgia,serif">' + esc(st.name) + '</span><span class="tiny">RATE</span><input type="number" min="1" max="99" value="' + st.rate + '" data-a="rate" data-ref="' + st.id + '" aria-label="Rate per person at ' + esc(st.name) + '"><span class="tiny">PEOPLE</span>' + H.step('ppl', st.id, st.people, 'people at ' + st.name) + '</div>'; });
+      h += '<div class="row"><span class="tiny" style="flex:1">DEMAND, ORDERS PER HOUR</span><input type="range" min="2" max="40" value="' + d.demand + '" data-a="dem" aria-label="Demand per hour" style="flex:1.4"><output id="demO" class="tiny">' + d.demand + '</output></div>';
+      return h;
+    },
+    sync: function (ctl, d) { var o = ctl.querySelector('#demO'); if (o) o.textContent = d.demand; },
+    drag: function (dr, d, dx, dy) { ghost = { from: dr.ref, x: dr.start.x + dx, y: dr.start.y + dy }; },
+    dragEnd: function (dr, d) {
+      var g = this.geo(d), x = ghost ? ghost.x : -1, to = null; ghost = null;
+      d.stations.forEach(function (st, i) { if (x >= g.x(i) - g.gap / 2 && x < g.x(i) + g.bw + g.gap / 2) to = st.id; });
+      var from = H.find(d.stations, dr.ref);
+      if (to && to !== dr.ref && from.people > 0) { from.people--; H.find(d.stations, to).people++; }
+    },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'ppl+' || a.a === 'ppl-') {
+        ctx.change(function (d) { var st = H.find(d.stations, a.ref); if (a.a === 'ppl+' && d.bench > 0) { st.people++; d.bench--; } else if (a.a === 'ppl-' && st.people > 0) { st.people--; d.bench++; } }, 'ppl-' + a.ref);
+        refocus('[data-a="' + a.a + '"][data-ref="' + a.ref + '"]');
+      }
+    },
+    input: function (t, ctx) { var a = H.act(t); if (a && a.a === 'dem') ctx.preview(function (d) { d.demand = +t.value; }); },
+    change: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'dem') ctx.commit('dem');
+      if (a.a === 'rate') ctx.change(function (d) { H.find(d.stations, a.ref).rate = H.clamp(Math.round(+t.value) || 1, 1, 99); }, 'rate-' + a.ref);
+    }
+  };
+
+  /* ======================= 8 PLAN ======================= */
+  UI.plan = {
+    picture: function (d) {
+      var c = I.plan.calc(d), maxH = Math.max(d.capacity, c.used) + 2, top = 26, base = 286, k = (base - top) / Math.max(maxH, 40), bx = 70, bw = 170;
+      var s = '<svg viewBox="0 0 460 300" role="img" aria-label="Capacity container"><defs><pattern id="ph" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b5801f" stroke-width="1.3"/></pattern></defs>';
+      var capY = base - d.capacity * k;
+      s += '<path d="M' + bx + ' ' + capY + ' V' + base + ' H' + (bx + bw) + ' V' + capY + '" fill="#fbfaf6" stroke="#1b2333" stroke-width="2"/>';
+      var y = base;
+      c.fit.forEach(function (t) {
+        var hgt = t.h * k, over = y - hgt < capY - 0.5;
+        s += '<rect x="' + (bx + 4) + '" y="' + (y - hgt + 1) + '" width="' + (bw - 8) + '" height="' + (hgt - 2) + '" fill="' + (over ? '#9a3b25' : t.must ? '#22365e' : '#c9d1df') + '"/>';
+        if (hgt > 11) s += '<text x="' + (bx + 10) + '" y="' + (y - hgt / 2 + 4) + '" font-size="' + (hgt > 15 ? 11 : 9) + '" ' + SERIF + ' fill="' + (t.must || over ? '#fff' : '#1b2333') + '">' + esc(clip(t.name, 20)) + '</text><text x="' + (bx + bw - 10) + '" y="' + (y - hgt / 2 + 4) + '" text-anchor="end" font-size="9" ' + MONO + ' fill="' + (t.must || over ? '#fff' : '#1b2333') + '">' + t.h + 'H</text>';
+        y -= hgt;
+      });
+      s += '<g data-drag="cap" data-ref="cap" tabindex="0" role="slider" aria-label="Capacity in hours" aria-valuenow="' + d.capacity + '" style="cursor:ns-resize"><rect x="' + (bx - 60) + '" y="' + (capY - 10) + '" width="' + (bw + 70) + '" height="20" fill="transparent"/><line x1="' + (bx - 14) + '" x2="' + (bx + bw + 8) + '" y1="' + capY + '" y2="' + capY + '" stroke="#b5801f" stroke-width="2.5"/><circle cx="' + (bx - 14) + '" cy="' + capY + '" r="6" fill="#b5801f"/><text x="' + (bx - 24) + '" y="' + (capY + 4) + '" text-anchor="end" font-size="10" ' + MONO + ' fill="#b5801f">' + d.capacity + 'H</text></g>';
+      // overflow stack
+      var ox = 290, ow = 160, oy = base;
+      s += '<text x="' + ox + '" y="' + (top - 8) + '" font-size="9" ' + MONO + ' fill="#9a3b25">NO LONGER FITS \u00b7 ' + Core.I.plan.calc(d).out.reduce(function (a, t) { return a + t.h; }, 0) + 'H</text>';
+      s += '<line x1="' + ox + '" x2="' + (ox + ow) + '" y1="' + base + '" y2="' + base + '" stroke="rgba(27,35,51,.25)" stroke-dasharray="3 3"/>';
+      c.out.forEach(function (t) { var hgt = t.h * k; s += '<rect x="' + ox + '" y="' + (oy - hgt + 1) + '" width="' + ow + '" height="' + (hgt - 2) + '" fill="url(#ph)" stroke="#b5801f"/><rect x="' + (ox + 6) + '" y="' + (oy - hgt / 2 - 7) + '" width="' + (ow - 12) + '" height="14" fill="#f2f1ec"/><text x="' + (ox + 10) + '" y="' + (oy - hgt / 2 + 4) + '" font-size="10.5" ' + SERIF + ' fill="#1b2333">' + esc(clip(t.name, 18)) + ' \u00b7 ' + t.h + 'h</text>'; oy -= hgt; });
+      if (!c.out.length) s += '<text x="' + ox + '" y="' + (base - 8) + '" font-size="12" ' + SERIF + ' fill="#7a7f89">Nothing \u2014 ' + c.free + ' h spare</text>';
+      s += '<text x="' + bx + '" y="' + (top - 8) + '" font-size="9" ' + MONO + ' fill="#7a7f89">FITS \u00b7 ' + c.used + '/' + d.capacity + 'H \u00b7 DRAG THE OCHRE LINE</text>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var c = I.plan.calc(d);
+      var h = '<div class="row"><span class="tiny">CAPACITY</span>' + H.step('cap', 'c', d.capacity, 'capacity hours') + '<span class="tiny" style="flex:1">HOURS \u00b7 DEMAND ' + c.demand + ' H</span></div><span class="lab mono">Priority order \u2014 top first; musts always go first</span>';
+      d.tasks.forEach(function (t, i) {
+        var out = c.out.indexOf(t) >= 0;
+        h += '<div class="row" style="' + (out ? 'opacity:.62' : '') + '"><span class="tiny" style="width:16px">' + (i + 1) + '</span><input type="text" value="' + esc(t.name) + '" data-a="name" data-ref="' + t.id + '" aria-label="Task">' + H.step('h', t.id, t.h, 'hours for ' + t.name) + '<label class="tiny" style="display:inline-flex;gap:3px;align-items:center;min-height:30px"><input type="checkbox" data-a="must" data-ref="' + t.id + '"' + (t.must ? ' checked' : '') + '>MUST</label><button class="sm" data-a="up" data-ref="' + t.id + '"' + (i ? '' : ' disabled') + ' aria-label="Higher priority">\u2191</button><button class="sm x" data-a="rm" data-ref="' + t.id + '" aria-label="Remove">\u00d7</button></div>';
+      });
+      return h + '<div class="add"><input type="text" id="plN" placeholder="New task" aria-label="New task"><button class="plus" data-a="add">+ task</button></div>';
+    },
+    drag: function (dr, d, dx, dy) { var c = I.plan.calc(dr.base), k = (286 - 26) / Math.max(Math.max(dr.base.capacity, c.used) + 2, 40); d.capacity = H.clamp(Math.round(dr.base.capacity - dy / k), 1, 120); },
+    key: function (t, ctx, ev) { if (!t.closest('[data-drag="cap"]')) return; var k = keyDelta(ev), v = -k.y || k.x; if (!v) return; ev.preventDefault(); ctx.change(function (d) { d.capacity = H.clamp(d.capacity + v, 1, 120); }, 'cap'); refocus('[data-drag="cap"]'); },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return; var r = a.ref;
+      if (a.a === 'cap+' || a.a === 'cap-') { ctx.change(function (d) { d.capacity = H.clamp(d.capacity + (a.a === 'cap+' ? 1 : -1), 1, 120); }, 'cap'); refocus('[data-a="' + a.a + '"]'); }
+      if (a.a === 'h+' || a.a === 'h-') { ctx.change(function (d) { var x = H.find(d.tasks, r); x.h = H.clamp(x.h + (a.a === 'h+' ? 1 : -1), 1, 80); }, 'h-' + r); refocus('[data-a="' + a.a + '"][data-ref="' + r + '"]'); }
+      if (a.a === 'up') ctx.change(function (d) { var i = H.idx(d.tasks, r); H.swap(d.tasks, i, i - 1); }, 'order');
+      if (a.a === 'rm') ctx.change(function (d) { d.tasks = d.tasks.filter(function (x) { return x.id !== r; }); });
+      if (a.a === 'add') { var n = $('#plN').value.trim(); if (!n) { $('#plN').focus(); return; } ctx.change(function (d) { d.tasks.push({ id: uid('w'), name: n, h: 3, must: false }); }); }
+    },
+    change: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'must') ctx.change(function (d) { H.find(d.tasks, a.ref).must = t.checked; }, 'must-' + a.ref);
+      if (a.a === 'name') ctx.change(function (d) { H.find(d.tasks, a.ref).name = t.value.trim() || 'Task'; }, 'name');
+    }
+  };
+
+  /* ======================= 9 UNCERTAINTY ======================= */
+  UI.uncertainty = {
+    geo: function (d) { var mx = Math.max.apply(null, d.items.map(function (x) { return x.high; })) * 1.08; return { X0: 92, X1: 450, mx: mx, x: function (v) { return 92 + v / mx * 358; }, inv: function (px) { return px / 358 * mx; } }; },
+    picture: function (d) {
+      var g = this.geo(d), c = I.uncertainty.calc(d), rowH = 38, n = d.items.length, s, y0 = 22;
+      var Hh = y0 + n * rowH + 170;
+      s = '<svg viewBox="0 0 460 ' + Hh + '" role="img" aria-label="Ranges and combined total">';
+      s += '<text x="0" y="10" font-size="9" ' + MONO + ' fill="#7a7f89">EACH PART: LOW \u00b7 LIKELY \u00b7 HIGH (' + esc(d.unit) + ') \u2014 DRAG THE MARKS</text>';
+      d.items.forEach(function (it, i) {
+        var y = y0 + i * rowH + 20, xl = g.x(it.low), xm = g.x(it.mode), xh = g.x(it.high);
+        s += '<text x="0" y="' + (y + 4) + '" font-size="12" ' + SERIF + ' fill="#1b2333">' + esc(clip(it.name, 12)) + '</text>';
+        s += '<path d="M' + xl + ' ' + y + ' L' + xm + ' ' + (y - 9) + ' L' + xh + ' ' + y + ' Z" fill="rgba(34,54,94,.16)"/><line x1="' + xl + '" x2="' + xh + '" y1="' + y + '" y2="' + y + '" stroke="#22365e" stroke-width="2"/>';
+        [['low', xl], ['mode', xm], ['high', xh]].forEach(function (p) {
+          s += '<g data-drag="' + p[0] + '" data-ref="' + it.id + '" tabindex="0" role="slider" aria-label="' + esc(it.name) + ' ' + (p[0] === 'mode' ? 'likely' : p[0]) + '" aria-valuenow="' + it[p[0]] + '" style="cursor:ew-resize"><rect x="' + (p[1] - 9) + '" y="' + (y - 13) + '" width="18" height="22" fill="transparent"/>' + (p[0] === 'mode' ? '<circle cx="' + p[1] + '" cy="' + (y - 9) + '" r="4.5" fill="#b5801f"/>' : '<rect x="' + (p[1] - 2) + '" y="' + (y - 7) + '" width="4" height="14" fill="#22365e"/>') + '</g>';
+        });
+        s += '<text x="' + (xh + 7) + '" y="' + (y + 3) + '" font-size="8.5" ' + MONO + ' fill="#7a7f89">' + Math.round(it.low / 1000) + '\u2013' + Math.round(it.high / 1000) + 'K</text>';
+      });
+      // histogram of totals
+      var hy = y0 + n * rowH + 44, hh = 100, sims = c.sims, lo = sims[0], hi = sims[sims.length - 1], lo2 = Math.min(lo, d.budget) * 0.97, hi2 = Math.max(hi, d.budget) * 1.02, bins = 40, cnt = new Array(bins).fill(0);
+      sims.forEach(function (v) { cnt[Math.min(bins - 1, Math.floor((v - lo2) / (hi2 - lo2) * bins))]++; });
+      var mxc = Math.max.apply(null, cnt), hx = function (v) { return (v - lo2) / (hi2 - lo2) * 460; };
+      s += '<text x="0" y="' + (hy - 20) + '" font-size="9" ' + MONO + ' fill="#7a7f89">COMBINED TOTAL \u2014 ' + I.uncertainty.N + ' DRAWS</text>';
+      s += '<rect x="' + hx(c.p10) + '" y="' + hy + '" width="' + (hx(c.p90) - hx(c.p10)) + '" height="' + hh + '" fill="rgba(181,128,31,.10)"/>';
+      cnt.forEach(function (v, i) { var bh = v / mxc * (hh - 6), bx = i / bins * 460, mid = lo2 + (i + 0.5) / bins * (hi2 - lo2); s += '<rect x="' + (bx + 0.5) + '" y="' + (hy + hh - bh) + '" width="' + (460 / bins - 1) + '" height="' + bh + '" fill="' + (mid > d.budget ? '#9aa3b2' : '#22365e') + '"/>'; });
+      [['P10', c.p10], ['P50', c.p50], ['P90', c.p90]].forEach(function (p) { s += '<line x1="' + hx(p[1]) + '" x2="' + hx(p[1]) + '" y1="' + hy + '" y2="' + (hy + hh) + '" stroke="#b5801f" stroke-width="' + (p[0] === 'P50' ? 1.6 : 1) + '"/><text x="' + hx(p[1]) + '" y="' + (hy + hh + 12) + '" text-anchor="middle" font-size="8.5" ' + MONO + ' fill="#b5801f">' + p[0] + ' ' + Core.fmt(p[1]) + '</text>'; });
+      var bxp = hx(d.budget);
+      s += '<g data-drag="budget" data-ref="b" tabindex="0" role="slider" aria-label="Budget" aria-valuenow="' + d.budget + '" style="cursor:ew-resize"><rect x="' + (bxp - 10) + '" y="' + (hy - 4) + '" width="20" height="' + (hh + 40) + '" fill="transparent"/><line x1="' + bxp + '" x2="' + bxp + '" y1="' + (hy - 2) + '" y2="' + (hy + hh) + '" stroke="#9a3b25" stroke-width="2" stroke-dasharray="4 2"/><text x="' + bxp + '" y="' + (hy + hh + 30) + '" text-anchor="' + (bxp > 380 ? 'end' : bxp < 80 ? 'start' : 'middle') + '" font-size="9" ' + MONO + ' fill="#9a3b25">BUDGET ' + Core.fmt(d.budget) + ' \u00b7 ' + c.pBudget + '% WITHIN</text></g>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var h = '<span class="lab mono">Numbers \u2014 low / likely / high, ' + esc(d.unit) + '</span>';
+      d.items.forEach(function (it) { h += '<div class="row"><input type="text" value="' + esc(it.name) + '" data-a="name" data-ref="' + it.id + '" aria-label="Part name" style="flex:1;min-width:70px">' + ['low', 'mode', 'high'].map(function (k) { return '<input type="number" step="100" min="0" value="' + it[k] + '" data-a="' + k + '" data-ref="' + it.id + '" aria-label="' + esc(it.name) + ' ' + (k === 'mode' ? 'likely' : k) + '" style="width:74px">'; }).join('') + '<button class="sm x" data-a="rm" data-ref="' + it.id + '" aria-label="Remove">\u00d7</button></div>'; });
+      h += '<div class="add"><button class="plus" data-a="add">+ part</button><span style="flex:1"></span><span class="tiny" style="align-self:center">BUDGET</span><input type="number" step="500" min="0" value="' + d.budget + '" data-a="budget" aria-label="Budget" style="width:90px"></div>';
+      return h;
+    },
+    fix: function (it, k) { // keep low <= mode <= high
+      it.low = Math.max(0, it.low); if (k === 'low') { it.mode = Math.max(it.mode, it.low); it.high = Math.max(it.high, it.mode); } if (k === 'high') { it.mode = Math.min(it.mode, it.high); it.low = Math.min(it.low, it.mode); } if (k === 'mode') { it.low = Math.min(it.low, it.mode); it.high = Math.max(it.high, it.mode); }
+    },
+    drag: function (dr, d, dx) {
+      var g = this.geo(dr.base), dv = g.inv(dx);
+      if (dr.kind === 'budget') { var c = I.uncertainty.calc(dr.base), lo = Math.min(c.sims[0], dr.base.budget) * 0.97, hi = Math.max(c.sims[c.sims.length - 1], dr.base.budget) * 1.02; d.budget = Math.max(0, Math.round((dr.base.budget + dx / 460 * (hi - lo)) / 500) * 500); return; }
+      var it = H.find(d.items, dr.ref), b = H.find(dr.base.items, dr.ref); it.low = b.low; it.mode = b.mode; it.high = b.high;
+      it[dr.kind] = Math.max(0, Math.round((b[dr.kind] + dv) / 100) * 100); this.fix(it, dr.kind);
+    },
+    key: function (t, ctx, ev) {
+      var gEl = t.closest('[data-drag]'); if (!gEl) return; var k = keyDelta(ev), v = k.x || -k.y; if (!v) return; ev.preventDefault();
+      var kind = gEl.getAttribute('data-drag'), ref = gEl.getAttribute('data-ref'), self = this, stepv = ev.shiftKey ? 1000 : kind === 'budget' ? 500 : 100;
+      ctx.change(function (d) { if (kind === 'budget') d.budget = Math.max(0, d.budget + v * stepv); else { var it = H.find(d.items, ref); it[kind] = Math.max(0, it[kind] + v * stepv); self.fix(it, kind); } }, 'key-' + kind + ref);
+      refocus('[data-drag="' + kind + '"][data-ref="' + ref + '"]');
+    },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'rm') ctx.change(function (d) { if (d.items.length > 1) d.items = d.items.filter(function (x) { return x.id !== a.ref; }); });
+      if (a.a === 'add') ctx.change(function (d) { d.items.push({ id: uid('u'), name: 'New part', low: 500, mode: 1000, high: 2500 }); });
+    },
+    change: function (t, ctx) {
+      var a = H.act(t); if (!a) return; var self = this;
+      if (a.a === 'budget') ctx.change(function (d) { d.budget = Math.max(0, Math.round(+t.value) || 0); }, 'budget');
+      if (a.a === 'name') ctx.change(function (d) { H.find(d.items, a.ref).name = t.value.trim() || 'Part'; }, 'name');
+      if (['low', 'mode', 'high'].indexOf(a.a) >= 0) ctx.change(function (d) { var it = H.find(d.items, a.ref); it[a.a] = Math.max(0, Math.round(+t.value) || 0); self.fix(it, a.a); }, a.a + a.ref);
+    }
+  };
+
+  /* ======================= 10 MECHANISM ======================= */
+  UI.mechanism = {
+    picture: function (d) {
+      var c = I.mechanism.calc(d), g = c.g, mot = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var R = function (t) { return t * 1.25; }, fx = 130, cx = 350, cy = 118, rf = R(g.front), rr = R(g.rear), wheelR = 112;
+      var crankT = 60 / d.cadence, cogT = crankT / (g.front / g.rear);
+      var spin = function (x, y, T) { return mot ? ' style="transform-origin:' + x + 'px ' + y + 'px;animation:bbspin ' + T.toFixed(3) + 's linear infinite"' : ''; };
+      var s = '<svg viewBox="0 0 460 290" role="img" aria-label="Drivetrain ' + g.front + ' by ' + g.rear + '"><style>@keyframes bbspin{to{transform:rotate(360deg)}}</style>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + wheelR + '" fill="none" stroke="#c9d1df" stroke-width="8"/>';
+      s += '<g' + spin(cx, cy, cogT) + '>'; for (var sp = 0; sp < 12; sp++) { var an = sp / 12 * Math.PI * 2; s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(an) * (wheelR - 4)) + '" y2="' + (cy + Math.sin(an) * (wheelR - 4)) + '" stroke="#dfe3ea" stroke-width="1"/>'; } s += '<circle cx="' + (cx + wheelR - 4) + '" cy="' + cy + '" r="4" fill="#b5801f"/></g>';
+      // chain: outer tangents approximated by top/bottom lines
+      s += '<path d="M' + fx + ' ' + (cy - rf) + ' L' + cx + ' ' + (cy - rr) + ' M' + fx + ' ' + (cy + rf) + ' L' + cx + ' ' + (cy + rr) + '" stroke="' + (g.cross ? '#9a3b25' : '#1b2333') + '" stroke-width="3" stroke-dasharray="4 2"/>';
+      // other rings / cogs as ghosts
+      d.front.forEach(function (t, i) { if (i !== d.f) s += '<circle cx="' + fx + '" cy="' + cy + '" r="' + R(t) + '" fill="none" stroke="#c9d1df" stroke-dasharray="2 3"/>'; });
+      s += '<g' + spin(fx, cy, crankT) + '><circle cx="' + fx + '" cy="' + cy + '" r="' + rf + '" fill="#fbfaf6" stroke="#22365e" stroke-width="5" stroke-dasharray="2.2 2.2"/><line x1="' + fx + '" y1="' + cy + '" x2="' + fx + '" y2="' + (cy + rf + 26) + '" stroke="#1b2333" stroke-width="7" stroke-linecap="round"/><rect x="' + (fx - 13) + '" y="' + (cy + rf + 22) + '" width="26" height="8" fill="#b5801f"/></g>';
+      s += '<g' + spin(cx, cy, cogT) + '><circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '" fill="#fbfaf6" stroke="#22365e" stroke-width="4" stroke-dasharray="2 2"/><line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + rr - 4) + '" y2="' + cy + '" stroke="#22365e" stroke-width="2"/></g>';
+      s += '<circle cx="' + fx + '" cy="' + cy + '" r="4" fill="#1b2333"/><circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#1b2333"/>';
+      s += '<text x="' + fx + '" y="16" text-anchor="middle" font-size="10" ' + MONO + ' fill="#22365e">FRONT ' + g.front + 'T \u00b7 ' + d.cadence + ' RPM</text><text x="' + cx + '" y="12" text-anchor="middle" font-size="10" ' + MONO + ' fill="#22365e">REAR ' + g.rear + 'T \u00b7 ' + Math.round(d.cadence * g.ratio) + ' RPM</text>';
+      // ratio ladder
+      var ly = 262, lx = function (r) { return 20 + (r - c.all[0].ratio) / (c.all[c.all.length - 1].ratio - c.all[0].ratio) * 420; };
+      s += '<line x1="20" x2="440" y1="' + ly + '" y2="' + ly + '" stroke="rgba(27,35,51,.25)"/><text x="20" y="' + (ly + 22) + '" font-size="8.5" ' + MONO + ' fill="#7a7f89">EASIER ' + c.all[0].ratio + '</text><text x="440" y="' + (ly + 22) + '" text-anchor="end" font-size="8.5" ' + MONO + ' fill="#7a7f89">' + c.all[c.all.length - 1].ratio + ' HARDER</text>';
+      c.all.forEach(function (a) { var cur = a.f === d.f && a.r === d.r; s += '<line x1="' + lx(a.ratio) + '" x2="' + lx(a.ratio) + '" y1="' + (ly - (a.f === 0 ? 9 : 4)) + '" y2="' + (ly + (a.f === 1 ? 9 : 4)) + '" stroke="' + (cur ? '#b5801f' : a.cross ? '#c9a59a' : '#22365e') + '" stroke-width="' + (cur ? 3 : 1) + '"/>'; });
+      s += '<text x="' + lx(g.ratio) + '" y="' + (ly - 13) + '" text-anchor="middle" font-size="10" ' + MONO + ' fill="#b5801f">' + g.ratio + ' \u00b7 ' + g.speed + ' KM/H</text>';
+      s += '<text x="230" y="' + (ly - 30) + '" text-anchor="middle" font-size="12" ' + SERIF + ' fill="#1b2333">One pedal turn = ' + g.ratio + ' wheel turns = ' + g.dev + ' m' + (g.cross ? ' \u00b7 chain at a steep angle' : '') + '</text>';
+      return s + '</svg>';
+    },
+    controls: function (d) {
+      var h = '<span class="lab mono">Front ring</span><div class="seg" role="radiogroup" aria-label="Front chainring">' + d.front.map(function (t, i) { return '<button role="radio" data-a="f" data-ref="' + i + '" aria-pressed="' + (i === d.f) + '" aria-checked="' + (i === d.f) + '" style="height:34px;padding:0 14px">' + t + ' teeth</button>'; }).join('') + '</div>';
+      h += '<span class="lab mono">Rear cog \u2014 bigger cog, easier pedalling</span><div role="radiogroup" aria-label="Rear cog" style="display:flex;align-items:flex-end;gap:3px">' + d.rear.map(function (t, i) { var hh = 22 + t * 0.9; return '<button role="radio" data-a="r" data-ref="' + i + '" aria-checked="' + (i === d.r) + '" aria-label="' + t + ' teeth" style="width:27px;height:' + hh + 'px;border:1px solid ' + (i === d.r ? '#b5801f' : 'rgba(27,35,51,.2)') + ';background:' + (i === d.r ? '#e9d7b2' : '#fff') + ';border-radius:3px;font:10px ui-monospace,monospace;padding:0">' + t + '</button>'; }).join('') + '</div>';
+      h += '<div class="row" style="margin-top:8px"><span class="tiny">CADENCE</span><input type="range" min="40" max="120" step="5" value="' + d.cadence + '" data-a="cad" aria-label="Cadence rpm" style="flex:1"><output id="cadO" class="tiny">' + d.cadence + ' RPM</output></div>';
+      h += '<div class="add"><button class="sm" data-a="easier">\u2190 easier gear</button><button class="sm" data-a="harder">harder gear \u2192</button></div>';
+      return h;
+    },
+    sync: function (ctl, d) { var o = ctl.querySelector('#cadO'); if (o) o.textContent = d.cadence + ' RPM'; },
+    drag: function () { },
+    click: function (t, ctx) {
+      var a = H.act(t); if (!a) return;
+      if (a.a === 'f') { ctx.change(function (d) { d.f = +a.ref; }, 'f'); refocus('[data-a="f"][data-ref="' + a.ref + '"]'); }
+      if (a.a === 'r') { ctx.change(function (d) { d.r = +a.ref; }, 'r'); refocus('[data-a="r"][data-ref="' + a.ref + '"]'); }
+      if (a.a === 'easier' || a.a === 'harder') { // step to the neighbouring ratio in the sorted ladder
+        ctx.change(function (d) { var all = I.mechanism.calc(d).all, i = -1; all.forEach(function (g, k) { if (g.f === d.f && g.r === d.r) i = k; }); var j = H.clamp(i + (a.a === 'harder' ? 1 : -1), 0, all.length - 1); d.f = all[j].f; d.r = all[j].r; }, 'shift');
+        refocus('[data-a="' + a.a + '"]');
+      }
+    },
+    key: function (t, ctx, ev) { var a = H.act(t); if (!a || (a.a !== 'r' && a.a !== 'f')) return; var k = keyDelta(ev), v = k.x || k.y; if (!v) return; ev.preventDefault(); var n = a.a === 'r' ? 'rear' : 'front'; ctx.change(function (d) { d[a.a] = H.clamp(d[a.a] + v, 0, d[n].length - 1); }, a.a); var self = ctx; refocus('[data-a="' + a.a + '"][data-ref="' + self.d[a.a] + '"]'); },
+    input: function (t, ctx) { var a = H.act(t); if (a && a.a === 'cad') ctx.preview(function (d) { d.cadence = +t.value; }); },
+    change: function (t, ctx) { var a = H.act(t); if (a && a.a === 'cad') ctx.commit('cad'); }
+  };
+})();
+
+</script>
+<script>BB_boot();</script>
+</body>
+</html>
