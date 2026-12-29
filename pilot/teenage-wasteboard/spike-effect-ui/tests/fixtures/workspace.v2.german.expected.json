@@ -1,0 +1,369 @@
+{
+ "turns": [
+  {
+   "requestId": "req-1",
+   "question": "Saal oder Garten, nach Größe und Spaß?",
+   "status": "applied",
+   "prose": "Beide liegen jetzt nebeneinander.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-1#w0",
+     "op": "frame",
+     "status": "applied"
+    },
+    {
+     "id": "rep-1#w1",
+     "op": "mount",
+     "status": "applied"
+    },
+    {
+     "id": "rep-1#w2",
+     "op": "mount",
+     "status": "applied"
+    }
+   ]
+  },
+  {
+   "requestId": "req-2",
+   "question": "Saal ist eine 4 bei Größe.",
+   "status": "applied",
+   "prose": "Gut.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-2#w0",
+     "op": "rate",
+     "status": "applied"
+    },
+    {
+     "id": "rep-2#w1",
+     "op": "rate",
+     "status": "refused"
+    }
+   ]
+  },
+  {
+   "requestId": "req-3",
+   "question": "Spaß zählt mehr.",
+   "status": "applied",
+   "prose": "Gut.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-3#w0",
+     "op": "weigh",
+     "status": "superseded"
+    }
+   ]
+  },
+  {
+   "requestId": "req-4",
+   "question": "Und nun?",
+   "status": "applied",
+   "prose": "Gut.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-4#w0",
+     "op": "choose",
+     "status": "dismissed"
+    }
+   ]
+  },
+  {
+   "requestId": "req-5",
+   "question": "Vielleicht doch.",
+   "status": "applied",
+   "prose": "Gut.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-5#w0",
+     "op": "choose",
+     "status": "superseded"
+    }
+   ]
+  },
+  {
+   "requestId": "req-6",
+   "question": "Aufbau drei Wochen, danach Probe eine Woche.",
+   "status": "applied",
+   "prose": "Gut.",
+   "detail": "",
+   "failure": "",
+   "proposals": [
+    {
+     "id": "rep-6#w0",
+     "op": "plan",
+     "status": "applied"
+    },
+    {
+     "id": "rep-6#w1",
+     "op": "mount",
+     "status": "applied"
+    }
+   ]
+  },
+  {
+   "requestId": "req-7",
+   "question": "Kaputt?",
+   "status": "refused",
+   "prose": "",
+   "detail": "the reply did not match the contract (unknown keys or operations)",
+   "failure": "",
+   "proposals": []
+  },
+  {
+   "requestId": "req-8",
+   "question": "Bist du da?",
+   "status": "rejected",
+   "prose": "",
+   "detail": "stale: you changed the board while it was answering, so nothing from that answer was applied.",
+   "failure": "",
+   "proposals": []
+  },
+  {
+   "requestId": "req-9",
+   "question": "Noch da?",
+   "status": "failed",
+   "prose": "",
+   "detail": "no answer in time.",
+   "failure": "timeout",
+   "proposals": []
+  },
+  {
+   "requestId": "req-10",
+   "question": "Egal.",
+   "status": "cancelled",
+   "prose": "",
+   "detail": "",
+   "failure": "",
+   "proposals": []
+  }
+ ],
+ "frame": {
+  "noun": "Ort",
+  "options": [
+   {
+    "key": "o-saal",
+    "label": "Saal"
+   },
+   {
+    "key": "o-garten",
+    "label": "Garten"
+   }
+  ],
+  "criteria": [
+   {
+    "key": "c-größe",
+    "label": "Größe"
+   },
+   {
+    "key": "c-spaß",
+    "label": "Spaß"
+   }
+  ]
+ },
+ "ratings": [
+  {
+   "option": "o-saal",
+   "criterion": "c-größe",
+   "value": 4,
+   "basis": "Saal ist eine 4 bei Größe"
+  },
+  {
+   "option": "o-saal",
+   "criterion": "c-spaß",
+   "value": 2,
+   "basis": "you"
+  },
+  {
+   "option": "o-garten",
+   "criterion": "c-größe",
+   "value": 3,
+   "basis": "you"
+  },
+  {
+   "option": "o-garten",
+   "criterion": "c-spaß",
+   "value": 5,
+   "basis": "you"
+  }
+ ],
+ "weights": [
+  [
+   "GRÖSSE",
+   2
+  ],
+  [
+   "SPASS",
+   2
+  ]
+ ],
+ "scores": [
+  [
+   "Garten",
+   80,
+   1
+  ],
+  [
+   "Saal",
+   60,
+   2
+  ]
+ ],
+ "chosen": "Garten",
+ "plan": {
+  "tasks": [
+   {
+    "key": "t-aufbau",
+    "label": "Aufbau",
+    "weeks": 3
+   },
+   {
+    "key": "t-probe",
+    "label": "Probe",
+    "weeks": 1
+   }
+  ],
+  "deadlineWeeks": null
+ },
+ "taskStatus": {},
+ "planShown": null,
+ "instances": [
+  {
+   "module": "comparison",
+   "mode": "compact",
+   "region": "inline",
+   "pinned": false
+  },
+  {
+   "module": "summary",
+   "mode": "full",
+   "region": "left",
+   "pinned": false
+  },
+  {
+   "module": "timeline",
+   "mode": "full",
+   "region": "right",
+   "pinned": false
+  }
+ ],
+ "withheld": [],
+ "decisions": [
+  {
+   "id": "1:e34",
+   "conversation": 1,
+   "at": "2026-12-28T30:00:00.000Z",
+   "noun": "Ort",
+   "option": "Garten",
+   "weights": [
+    {
+     "label": "Größe",
+     "value": 2
+    },
+    {
+     "label": "Spaß",
+     "value": 2
+    }
+   ],
+   "ratings": [
+    {
+     "option": "Saal",
+     "criterion": "Größe",
+     "value": 4
+    },
+    {
+     "option": "Saal",
+     "criterion": "Spaß",
+     "value": 2
+    },
+    {
+     "option": "Garten",
+     "criterion": "Größe",
+     "value": 3
+    },
+    {
+     "option": "Garten",
+     "criterion": "Spaß",
+     "value": 5
+    }
+   ],
+   "scores": [
+    {
+     "label": "Garten",
+     "score": 80
+    },
+    {
+     "label": "Saal",
+     "score": 60
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "ev-7",
+   "kind": "rating",
+   "subject": "Saal on Größe",
+   "before": null,
+   "after": "4"
+  },
+  {
+   "id": "ev-8",
+   "kind": "rating",
+   "subject": "Saal on Spaß",
+   "before": null,
+   "after": "2"
+  },
+  {
+   "id": "ev-9",
+   "kind": "rating",
+   "subject": "Garten on Größe",
+   "before": null,
+   "after": "3"
+  },
+  {
+   "id": "ev-10",
+   "kind": "rating",
+   "subject": "Garten on Spaß",
+   "before": null,
+   "after": "5"
+  },
+  {
+   "id": "ev-13",
+   "kind": "weight",
+   "subject": "GRÖSSE",
+   "before": "1",
+   "after": "2"
+  },
+  {
+   "id": "ev-22",
+   "kind": "planned",
+   "subject": "schedule",
+   "before": null,
+   "after": "Aufbau 3 wk, Probe 1 wk"
+  },
+  {
+   "id": "ev-26",
+   "kind": "weight",
+   "subject": "SPASS",
+   "before": "1",
+   "after": "2"
+  },
+  {
+   "id": "ev-33",
+   "kind": "choice",
+   "subject": "choice",
+   "before": null,
+   "after": "Garten"
+  }
+ ]
+}

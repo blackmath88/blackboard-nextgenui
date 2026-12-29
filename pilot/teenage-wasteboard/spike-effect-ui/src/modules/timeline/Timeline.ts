@@ -2,8 +2,9 @@
 // a move leaves as a request. It has no Model of its own at all.
 import { Schema } from 'effect'
 import { Html } from 'effect/ui/html'
-import { TimelineEvents, TimelineMessage, TimelineProps } from './schema.ts'
+import { type Plan, TimelineEvents, TimelineMessage, TimelineProps } from './schema.ts'
 
+const finish = (p: Plan) => [`${p.finishLabel ?? 'Go-live'} ${p.launch.label}`, p.marginText].filter(Boolean).join(' · ')
 const pct = (week: number, span: number) => `${Math.max(0, Math.min(100, (100 * week) / span))}%`
 
 export const Timeline = Html.component({
@@ -26,12 +27,12 @@ export const Timeline = Html.component({
       return h.section.class('tl tl-compact').attr('aria-label', 'Timeline, compact').children(
         h.span.class('tl-subject').children(p.subjectLabel.toUpperCase()),
         plan
-          ? h.span.class(plan.late ? 'tl-margin is-late' : 'tl-margin').attr('role', 'status').children(`Go-live ${plan.launch.label} · ${plan.marginText}`)
+          ? h.span.class(plan.late ? 'tl-margin is-late' : 'tl-margin').attr('role', 'status').children(finish(plan))
           : h.span.class('tl-empty').children(p.unavailable),
         plan
           ? h.span.class('tl-strip').attr('aria-hidden', 'true').children(
               ...plan.bars.map((b) => h.span.key(b.task).class(b.critical ? 'is-critical' : '').attr('style', `left:${pct(b.startWeek, p.spanWeeks)};width:${pct(b.endWeek - b.startWeek, p.spanWeeks)}`)),
-              h.span.class('tl-strip-deadline').attr('style', `left:${pct(plan.deadline.week, p.spanWeeks)}`),
+              plan.deadline ? h.span.class('tl-strip-deadline').attr('style', `left:${pct(plan.deadline.week, p.spanWeeks)}`) : null,
             )
           : null,
       )
@@ -40,7 +41,7 @@ export const Timeline = Html.component({
         h.span.class('tl-subject').children(p.subjectLabel.toUpperCase()),
         plan
           ? h.span.class(plan.late ? 'tl-margin is-late' : 'tl-margin').attr('role', 'status').children(
-              `Go-live ${plan.launch.label} · ${plan.marginText}`,
+              finish(plan),
             )
           : null,
       ),
@@ -64,7 +65,7 @@ export const Timeline = Html.component({
                 ),
               ),
             ),
-            h.div.class('tl-overlay').attr('aria-hidden', 'true').children(
+            plan.deadline === null ? null : h.div.class('tl-overlay').attr('aria-hidden', 'true').children(
               // Below the bars, so it never meets the month row; anchored leftwards in the right half so it stays inside.
               h.div
                 .class(plan.deadline.week / p.spanWeeks > 0.55 ? 'tl-deadline is-right' : 'tl-deadline')

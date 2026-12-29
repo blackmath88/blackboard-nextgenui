@@ -1,27 +1,459 @@
 {
   "type": "object",
-  "additionalProperties": false,
-  "required": ["say", "ops", "basis"],
   "properties": {
-    "say": { "type": "string", "maxLength": 2400 },
-    "basis": { "type": "object", "additionalProperties": false, "required": ["layout"], "properties": { "layout": { "type": "number" } } },
+    "say": {
+      "type": "string",
+      "maxLength": 2400
+    },
     "ops": {
       "type": "array",
-      "maxItems": 10,
       "items": {
         "anyOf": [
-          { "type": "object", "additionalProperties": false, "required": ["op", "options", "criteria"], "properties": { "op": { "const": "frame" }, "options": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }, "criteria": { "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 60 } } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "option", "criterion", "value", "quote"], "properties": { "op": { "const": "rate" }, "option": { "type": "string" }, "criterion": { "type": "string" }, "value": { "type": "integer", "minimum": 1, "maximum": 5 }, "quote": { "type": "string", "minLength": 2, "maxLength": 200 } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "criterion", "value"], "properties": { "op": { "const": "weigh" }, "criterion": { "type": "string" }, "value": { "type": "integer", "minimum": 0, "maximum": 3 } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "option"], "properties": { "op": { "const": "choose" }, "option": { "type": "string" } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "option"], "properties": { "op": { "const": "drop" }, "option": { "type": "string", "minLength": 1, "maxLength": 60 } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "tasks"], "properties": { "op": { "const": "plan" }, "tasks": { "type": "array", "maxItems": 12, "items": { "type": "object", "additionalProperties": false, "required": ["label", "weeks"], "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 60 }, "weeks": { "type": "integer", "minimum": 1, "maximum": 52 } } } }, "deadlineWeeks": { "type": "integer", "minimum": 1, "maximum": 104 } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "event"], "properties": { "op": { "const": "revert" }, "event": { "type": "string", "maxLength": 40 } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "module", "mode", "region"], "properties": { "op": { "const": "mount" }, "module": { "enum": ["comparison", "timeline", "tasks", "decisions", "evidence", "summary", "activity"] }, "mode": { "enum": ["full", "compact"] }, "region": { "enum": ["left", "right", "inline"] } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "instance"], "properties": { "op": { "const": "unmount" }, "instance": { "type": "string" } } },
-          { "type": "object", "additionalProperties": false, "required": ["op", "instance", "mode", "region"], "properties": { "op": { "const": "present" }, "instance": { "type": "string" }, "mode": { "enum": ["full", "compact"] }, "region": { "enum": ["left", "right", "inline"] } } }
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "frame"
+                ]
+              },
+              "figure": {
+                "type": "string",
+                "pattern": "^(?:new|f[1-9][0-9]*)$"
+              },
+              "noun": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "maxItems": 8
+              },
+              "criteria": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "op",
+              "figure",
+              "options",
+              "criteria"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "rate"
+                ]
+              },
+              "figure": {
+                "type": "string",
+                "pattern": "^(?:new|f[1-9][0-9]*)$"
+              },
+              "option": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "criterion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "op",
+              "figure",
+              "option",
+              "criterion",
+              "value",
+              "quote"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "weigh"
+                ]
+              },
+              "figure": {
+                "type": "string",
+                "pattern": "^(?:new|f[1-9][0-9]*)$"
+              },
+              "criterion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            },
+            "required": [
+              "op",
+              "figure",
+              "criterion",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "choose"
+                ]
+              },
+              "figure": {
+                "type": "string",
+                "pattern": "^(?:new|f[1-9][0-9]*)$"
+              },
+              "option": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "op",
+              "figure",
+              "option"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "drop"
+                ]
+              },
+              "figure": {
+                "type": "string",
+                "pattern": "^(?:new|f[1-9][0-9]*)$"
+              },
+              "option": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "op",
+              "figure",
+              "option"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "plan"
+                ]
+              },
+              "figure": {
+                "type": "string",
+                "pattern": "^(?:new|f[1-9][0-9]*)$"
+              },
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "length": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 730
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "day",
+                        "week"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "length",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 12
+              },
+              "start": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "deadline": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "length": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 730
+                      },
+                      "unit": {
+                        "type": "string",
+                        "enum": [
+                          "day",
+                          "week"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "length",
+                      "unit"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                      }
+                    },
+                    "required": [
+                      "date"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "for": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "op",
+              "figure",
+              "tasks"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "revert"
+                ]
+              },
+              "event": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "op",
+              "event"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "retract"
+                ]
+              },
+              "figure": {
+                "type": "string",
+                "pattern": "^(?:new|f[1-9][0-9]*)$"
+              }
+            },
+            "required": [
+              "op",
+              "figure"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "mount"
+                ]
+              },
+              "module": {
+                "type": "string",
+                "enum": [
+                  "tasks",
+                  "decisions",
+                  "evidence",
+                  "summary",
+                  "activity"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "compact"
+                ]
+              },
+              "region": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "inline"
+                ]
+              }
+            },
+            "required": [
+              "op",
+              "module",
+              "mode",
+              "region"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "unmount"
+                ]
+              },
+              "instance": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "instance"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "present"
+                ]
+              },
+              "instance": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "compact"
+                ]
+              },
+              "region": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "inline"
+                ]
+              }
+            },
+            "required": [
+              "op",
+              "instance",
+              "mode",
+              "region"
+            ],
+            "additionalProperties": false
+          }
         ]
-      }
+      },
+      "maxItems": 10
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "layout": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "Infinity",
+                "-Infinity",
+                "NaN"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "layout"
+      ],
+      "additionalProperties": false
     }
-  }
+  },
+  "required": [
+    "say",
+    "ops",
+    "basis"
+  ],
+  "additionalProperties": false
 }

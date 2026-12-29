@@ -73,10 +73,10 @@ def journey(runtime, width):
         # A second tab is refused, says so, and the first tab's record stands.
         other = opened(context)
         page.get_by_role("slider", name="Weight for PRICE").press("End")
-        record = page.evaluate("localStorage.getItem('wasteboard.workspace.v2.open')")
+        record = page.evaluate("localStorage.getItem('wasteboard.workspace.v3.open')")
         other.get_by_role("slider", name="Weight for PRICE").press("Home")
         expect(other.get_by_role("alert")).to_contain_text("another tab")
-        assert page.evaluate("localStorage.getItem('wasteboard.workspace.v2.open')") == record
+        assert page.evaluate("localStorage.getItem('wasteboard.workspace.v3.open')") == record
         capture(other, f"{width}-other-tab")
         other.close()
 

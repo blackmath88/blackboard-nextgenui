@@ -79,6 +79,10 @@ body { background: transparent; color: var(--ink); }
 .inst-title { letter-spacing: .18em; }
 .inst-title::after { content: " ·"; color: var(--ink-3); }
 .ws-left .inst-id, .ws-right .inst-id { display: none; }
+/* What a figure is about, in the person's words: with two comparisons this is what tells them apart. */
+.inst-what { font: 600 12px var(--sans, inherit); color: var(--ink); min-width: 0; flex: 1 1 8em; overflow-wrap: anywhere; }
+.est .est-figure { margin: 0; padding: 14px 16px 0; font: 600 13px var(--sans); letter-spacing: 0; color: var(--ink); }
+.est .est-figure + .est-list { padding-top: 8px; }
 .ws .inst-tools button { padding: 5px 6px; white-space: nowrap; }
 .ws-right .cmp-table th, .ws-right .cmp-table td { padding-left: 4px; padding-right: 4px; }
 .inst-pin.is-on { color: var(--ochre) !important; font-weight: 700; }
@@ -147,9 +151,9 @@ body { background: transparent; color: var(--ink); }
 
 /* 01D · undo list and remove control: quiet until needed, same plate vocabulary. */
 .est-changes { padding: 0 16px 12px; }
-.est-changes ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.est-changes ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .est-changes li { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--ink-2, #3a3f45); }
-.est-changes li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.est-changes li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .est-changes button, .cmp-remove button { font: 10px var(--mono); letter-spacing: .08em; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--plate-3); background: var(--cap); color: var(--navy); cursor: pointer; }
 .cmp-remove { width: 1%; text-align: right; }
 .cmp-remove button { padding: 2px 6px; opacity: .45; transition: opacity .15s; }
@@ -161,6 +165,7 @@ body { background: transparent; color: var(--ink); }
 /* decisions kept as they were made */
 .kept details { padding: 10px 16px; border-top: 1px solid var(--plate-3); font-size: 13px; }
 .kept summary { cursor: pointer; }
+.kept-from { margin-left: 8px; color: var(--ink-2); }
 .kept-when { margin-left: 8px; font: 11px var(--mono); color: var(--ink-3); }
 .kept details p { margin: 6px 0 0; color: var(--ink-3); }
 .kept .est-list { padding: 10px 0 0; }

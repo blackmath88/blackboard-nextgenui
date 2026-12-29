@@ -80,6 +80,7 @@ export const Comparison = Html.component({
         p.mandate.weigh ? null : h.p.class('cmp-note').children('Weights are set by the host for this experience.'),
       ),
       unranked ? h.p.class('cmp-note').children(`${unranked} not ranked yet: rate every criterion to score it.`) : null,
+      p.mandate.select && !p.rows.some((r) => r.selected) ? h.p.class('cmp-note').children('Press a name to choose it.') : null,
       h.table.class('cmp-table').children(
         h.thead.children(
           h.tr.children(

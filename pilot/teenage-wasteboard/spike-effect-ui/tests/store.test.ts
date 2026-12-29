@@ -17,7 +17,7 @@ test('round trip: serialize → parse gives the same journal and the same worksp
 
 test('garbage, a foreign shape, extra keys or another experience: start fresh, say so', () => {
   assert.match(parse(x.id, '{nope').notice, /could not be read/)
-  assert.match(parse(x.id, JSON.stringify({ version: 2, experience: x.id, journal: [] })).notice, /format/)
+  assert.match(parse(x.id, JSON.stringify({ version: 3, experience: x.id, journal: [] })).notice, /format/)
   assert.match(parse(x.id, JSON.stringify({ version: 1, experience: x.id, journal: [], grant: 'all' })).notice, /format/)
   assert.match(parse(x.id, serialize('event-planning', { journal: [], decisions: [], conversation: 1 })).notice, /another experience/)
 })

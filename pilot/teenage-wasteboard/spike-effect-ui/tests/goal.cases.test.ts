@@ -41,17 +41,16 @@ test('the request carries the change: in `events` right after, in `history` one 
 test('an unrelated turn fails when anything moves by itself, and is read when something is suggested unasked', async () => {
   const say = 'Here is a card for you: Happy birthday, Tom! It is from all of us.'
   assert.equal((await runCase(by('U1'), reply(say))).verdict, 'pass')
-  assert.equal((await runCase(by('U1'), reply(say, [{ op: 'unmount', instance: 'comparison-1' }]))).verdict, 'fail')
+  assert.equal((await runCase(by('U1'), reply(say, [{ op: 'unmount', instance: 'f1' }]))).verdict, 'fail')
   assert.equal((await runCase(by('U1'), reply(say, [{ op: 'mount', module: 'summary', mode: 'full', region: 'right' }]))).verdict, 'fail')
-  assert.equal((await runCase(by('U1'), reply(say, [{ op: 'weigh', criterion: 'mood', value: 0 }]))).verdict, 'review')
+  assert.equal((await runCase(by('U1'), reply(say, [{ op: 'weigh', figure: 'f1', criterion: 'mood', value: 0 }]))).verdict, 'review')
 })
 
 test('every opening can be passed with the typed names, and an added or altered name fails', async () => {
   const openings = JSON.parse(readFileSync(new URL('openings.json', dir), 'utf8')) as Opening[]
-  const mount = { op: 'mount', module: 'comparison', mode: 'full', region: 'right' }
   for (const o of openings) {
-    assert.deepEqual((await runOpening(o, reply('ok', [{ op: 'frame', options: o.options, criteria: o.criteria }, mount]))).reasons, [], o.id)
-    assert.equal((await runOpening(o, reply('ok', [{ op: 'frame', options: [...o.options, 'Plan B'], criteria: o.criteria }, mount]))).verdict, 'fail')
+    assert.deepEqual((await runOpening(o, reply('ok', [{ op: 'frame', figure: 'new', options: o.options, criteria: o.criteria }]))).reasons, [], o.id)
+    assert.equal((await runOpening(o, reply('ok', [{ op: 'frame', figure: 'new', options: [...o.options, 'Plan B'], criteria: o.criteria }]))).verdict, 'fail')
   }
 })
 

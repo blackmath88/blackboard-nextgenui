@@ -7,7 +7,8 @@ import { Clock, Context, Effect, Layer, Schema } from 'effect'
 import { Command } from 'effect/ui'
 import { derive } from './derive.ts'
 import { type ExperienceDefinition, experienceById } from './experiences.ts'
-import { clock, type Entry, KeptDecision, Snapshot, SnapshotV2 } from './journal.ts'
+import { clock, type Entry, KeptDecision, SnapshotV3 } from './journal.ts'
+import { SnapshotV1, SnapshotV2, upgrade, upgradeKept } from './journal-v2.ts'
 
 export interface Loaded {
   readonly journal: ReadonlyArray<Entry>
@@ -35,12 +36,11 @@ export interface StoreShape {
 }
 export class Store extends Context.Service<Store, StoreShape>()('wasteboard/Store') {}
 
-const KEY = (x: string) => `wasteboard.workspace.v2.${x}`
-/** Read when there is no version 2 record, never written: an earlier build still finds its own record. */
-const V1 = (x: string) => `wasteboard.workspace.v1.${x}`
+const KEY = (x: string) => `wasteboard.workspace.v3.${x}`
+/** Read, newest first, when there is no version 3 record; never written: an earlier build still finds its own record. */
+const EARLIER = [(x: string) => `wasteboard.workspace.v2.${x}`, (x: string) => `wasteboard.workspace.v1.${x}`]
 const ASIDE = (x: string, n: number) => `wasteboard.workspace.unreadable.${x}.${n}`
-const decodeV1 = Schema.decodeUnknownResult(Snapshot)
-const decodeV2 = Schema.decodeUnknownResult(SnapshotV2)
+const decode = Schema.decodeUnknownResult(Schema.Union([SnapshotV1, SnapshotV2, SnapshotV3]))
 
 /** Add the choices the journal holds and the list does not. What is already kept is never touched. */
 export const keep = (experience: string, r: Pick<Loaded, 'journal' | 'decisions' | 'conversation'>, at: string | null): ReadonlyArray<KeptDecision> => {
@@ -56,18 +56,19 @@ export const parse = (experience: string, text: string | null): Loaded & { reado
   if (text === null) return { ...EMPTY, notice: '', damaged: false }
   let json: unknown
   try { json = JSON.parse(text) } catch { return unreadable('The saved workspace could not be read.') }
-  const v1 = decodeV1(json, { onExcessProperty: 'error' })
-  const r = v1._tag === 'Success' ? v1 : decodeV2(json, { onExcessProperty: 'error' })
+  const r = decode(json, { onExcessProperty: 'error' })
   if (r._tag === 'Failure') return unreadable('The saved workspace did not match the record format.')
   const s = r.success
   if (s.experience !== experience) return unreadable('The saved workspace belongs to another experience.')
-  if (s.version === 2) return { journal: s.journal, decisions: s.decisions, conversation: s.conversation, notice: '', damaged: false }
-  const old = { ...EMPTY, journal: s.journal }
+  if (s.version === 3) return { journal: s.journal, decisions: s.decisions, conversation: s.conversation, notice: '', damaged: false }
+  const journal = upgrade(experience, s.journal)
+  if (s.version === 2) return { journal, decisions: upgradeKept(s.decisions), conversation: s.conversation, notice: '', damaged: false }
+  const old = { ...EMPTY, journal }
   return { ...old, decisions: keep(experience, old, null), notice: '', damaged: false }
 }
 
 export const serialize = (experience: string, r: Pick<Loaded, 'journal' | 'decisions' | 'conversation'>): string =>
-  JSON.stringify({ version: 2, experience, conversation: r.conversation, journal: r.journal, decisions: r.decisions } satisfies SnapshotV2)
+  JSON.stringify({ version: 3, experience, conversation: r.conversation, journal: r.journal, decisions: r.decisions } satisfies SnapshotV3)
 
 export type Disk = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
@@ -80,7 +81,7 @@ export const makeStore = (disk: () => Disk): StoreShape => {
     load: (x) => {
       try {
         const text = disk().getItem(KEY(x))
-        const { damaged: bad, ...r } = parse(x, text ?? disk().getItem(V1(x)))
+        const { damaged: bad, ...r } = parse(x, text ?? EARLIER.map((key) => disk().getItem(key(x))).find((t) => t !== null) ?? null)
         seen.set(x, text)
         if (bad && text !== null) damaged.add(x)
         return r
@@ -101,7 +102,7 @@ export const makeStore = (disk: () => Disk): StoreShape => {
         const text = serialize(x, { ...r, decisions })
         d.setItem(KEY(x), text)
         seen.set(x, text)
-        if (r.erase === 'everything' || (r.erase === 'conversation' && !parse(x, d.getItem(V1(x))).damaged)) d.removeItem(V1(x))
+        for (const key of EARLIER) if (r.erase === 'everything' || (r.erase === 'conversation' && !parse(x, d.getItem(key(x))).damaged)) d.removeItem(key(x))
         if (r.erase === 'everything') for (let n = 1; d.getItem(ASIDE(x, n)) !== null; n++) d.removeItem(ASIDE(x, n))
         return { status: 'saved', decisions }
       } catch { return { status: 'failed', decisions } /* quota or privacy mode: the session still works, and says so */ }

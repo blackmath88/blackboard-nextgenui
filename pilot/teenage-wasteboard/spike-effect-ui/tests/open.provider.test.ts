@@ -38,8 +38,7 @@ const withFault = async (fault: Parameters<typeof faultRespond>[0], j0: Readonly
   const r = A.ask(OPEN, j0, q)!
   let j: ReadonlyArray<Entry> = [...j0, r.entry]
   const out = await Effect.runPromise(Effect.result(faultRespond(fault, r.request as OpenRequest)))
-  j = out._tag === 'Success' ? [...j, A.reply(j, r.request.requestId, out.success)] : [...j, A.failed(j, r.request.requestId, out.failure.failure, out.failure.message)]
-  j = A.applyAll(j, A.autoApplicable(OPEN, j, r.request.requestId).map((id) => (jj: ReadonlyArray<Entry>) => A.acceptProposal(OPEN, jj, id)))
+  j = out._tag === 'Success' ? A.receive(OPEN, j, r.request.requestId, out.success) : [...j, A.failed(j, r.request.requestId, out.failure.failure, out.failure.message)]
   return derive(OPEN, j)
 }
 
