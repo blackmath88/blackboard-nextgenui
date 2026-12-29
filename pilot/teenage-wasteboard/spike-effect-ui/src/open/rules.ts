@@ -3,7 +3,7 @@
 // families of phrasing (lists of alternatives, "X matters more than Y", ratings in words, "why did that move",
 // "let's just talk", "bring back …"), not fixed sentences, and says plainly when something is beyond it.
 // Every number it states comes from the request, which carries the engine's own calculation.
-import { explainChange } from './board.ts'
+import { explainChange, explainSchedule } from './board.ts'
 import { norm } from './frame.ts'
 import { findLengths, type SaidLength } from './schedule.ts'
 import { statedCellRating } from './validate.ts'
@@ -188,7 +188,7 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     return say("I can't act outside this workspace: no booking, sending, reminders or paying. I can keep track of what you decide here, and you take it from there.")
 
   // 0b · History: undo, what it was before, the previous scenario. Revisions come from the host; nothing is guessed.
-  const undoable = (e: InteractionEvent) => (e.kind === 'weight' || e.kind === 'rating') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed'
+  const undoable = (e: InteractionEvent) => (e.kind === 'weight' || e.kind === 'rating' || e.kind === 'schedule') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed'
   const recent = [...req.history, ...req.events]
   const describe = (e: InteractionEvent) => e.kind === 'removed' ? `you removed ${e.subject}` : e.kind === 'choice' ? `you recorded ${e.after ?? 'no choice'}${e.before ? ` instead of ${e.before}` : ''}` : `you set ${e.subject} from ${e.before ?? 'unset'} to ${e.after}`
   if (has(lq, /\bundo\b|\brevert\b|go back to (?:what|how)|change (?:it|that) back|put (?:it|that) back|take (?:that|it) back/)) {
@@ -230,9 +230,12 @@ export const openRespond = (req: OpenRequest): OpenReply => {
   }
 
   // 1 · "Why did that move?" — from the events the person's own changes produced (the engine's numbers).
-  const asksWhy = has(lq, /\bwhy\b|what (?:changed|happened|did that do)|how come|explain (?:the|that|this)/)
+  const asksWhy = has(lq, /\bwhy\b|what (?:changed|happened|did (?:that|this|it) (?:do|change)|does (?:that|this|it) (?:change|do|mean))|how come|explain (?:the|that|this)/)
   if (req.omitted.withheldEvents && asksWhy)
     return say(`You withheld ${req.omitted.withheldEvents === 1 ? 'a change' : `${req.omitted.withheldEvents} changes`} from me, so I can't say what moved or why.`)
+  // The newest change of either kind: a plan's own explanation comes from the days it recorded.
+  const newest = [...req.history, ...req.events].filter((e) => e.ranking || e.schedule).at(-1)
+  if (asksWhy && newest?.schedule) return say(explainSchedule(newest))
   if (asksWhy && b) {
     // The latest hand change, even if an unrelated message came in between (history keeps it).
     const pendingBoard = req.events.filter((e) => e.ranking)

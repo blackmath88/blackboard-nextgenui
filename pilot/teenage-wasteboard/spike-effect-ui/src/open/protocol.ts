@@ -63,6 +63,14 @@ export const decodeOpenReply = (raw: unknown) => Schema.decodeUnknownResult(Open
 /** One ranked alternative, as the board's own calculation has it. `score` is null until every criterion is rated. */
 export interface RankedOption { readonly key: string; readonly label: string; readonly score: number | null; readonly rank: number | null }
 
+/** A plan at one moment, as the timeline showed it. `finishDay` and `startDay` count from day 1 of the plan. */
+export interface PlanMoment {
+  readonly days: number; readonly gapBefore: number
+  readonly finish: string; readonly finishDay: number
+  readonly margin: string | null; readonly marginDays: number | null
+  readonly starts: ReadonlyArray<{ readonly label: string; readonly start: string; readonly startDay: number }>
+}
+
 /** A deliberate interaction, committed once (not every drag tick), with what it changed. */
 export interface InteractionEvent {
   readonly id: string
@@ -77,6 +85,8 @@ export interface InteractionEvent {
   readonly after: string | null
   /** Board events only: the ranking just before and just after, from the same calculation the instrument shows. */
   readonly ranking?: { readonly before: ReadonlyArray<RankedOption>; readonly after: ReadonlyArray<RankedOption> }
+  /** Plan edits only: the changed step's length and gap, the end, the margin and every start, just before and after. */
+  readonly schedule?: { readonly before: PlanMoment; readonly after: PlanMoment }
   /** Board revision after the event. */
   readonly revision: number
 }

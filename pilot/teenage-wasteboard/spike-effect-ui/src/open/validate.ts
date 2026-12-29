@@ -119,7 +119,7 @@ export const validateOpen = (op: OpenOp, ctx: OpenContext): Verdict => {
       if (!ev) return no('no such change of yours (or you withheld it)')
       if (ev.kind === 'weight') return ev.before === null ? no('that change has nothing to go back to') : ok
       if (ev.kind === 'rating') return ev.before === null ? no('that rating was new: there is no earlier value to restore') : ok
-      if (ev.kind === 'choice' || ev.kind === 'removed') return ok
+      if (ev.kind === 'choice' || ev.kind === 'removed' || ev.kind === 'schedule') return ok
       return no(`a ${ev.kind} change cannot be undone from the conversation`)
     }
   }

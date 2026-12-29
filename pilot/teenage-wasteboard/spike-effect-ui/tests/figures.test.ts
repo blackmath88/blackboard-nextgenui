@@ -188,8 +188,8 @@ test('a plan in days appears without a deadline, a date or a choice; 3 days neve
     assert.equal(s.sayWith(q, op('day')).turn.proposals[0]!.status, 'applied', q)
     const f = s.d.figures[0]!
     assert.ok(f.kind === 'timeline' && f.schedule.finishDay === 7 && f.plan.start === null)
-    const p = P.openTimelineProps(OPEN, f as Extract<Figure, { kind: 'timeline' }>, 'full')
-    assert.deepEqual([p.unavailable, p.plan.bars.map((b) => `${b.startLabel}–${b.endLabel}`), p.plan.deadline, p.plan.marginText], ['', ['Day 1–Day 3', 'Day 4–Day 7'], null, ''])
+    const p = P.planProps(OPEN, s.d, f as Extract<Figure, { kind: 'timeline' }>, 'full')
+    assert.deepEqual([p.steps.map((b) => [b.startDay, b.endDay]), p.start, p.deadlineDay], [[[1, 3], [4, 7]], null, null])
   }
 })
 

@@ -76,3 +76,19 @@ export const explainChange = (e: InteractionEvent, board: BoardProjection | null
   const outcome = tiedNow ? ` Now all ${order.length} are tied at ${order[0]!.score}.` : lead ? ` ${lead.label} now leads with ${lead.score}.` : ''
   return `You changed ${what}.${tie} ${lines.join('; ')}.${why}${outcome}`
 }
+
+const later = (days: number) => `${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ${days > 0 ? 'later' : 'earlier'}`
+/** Explain what a change to a plan did, from its recorded before and after. Never a reason why. */
+export const explainSchedule = (e: InteractionEvent): string => {
+  if (!e.schedule) return ''
+  const { before, after } = e.schedule
+  const what = e.subject.startsWith('before ') && before.days === after.days ? `the free time ${e.subject} from ${e.before} to ${e.after}` : `${e.subject} from ${e.before} to ${e.after}`
+  const moved = after.starts.flatMap((s, i) => { const d = s.startDay - before.starts[i]!.startDay; return d ? [{ ...s, d }] : [] })
+  const end = after.finishDay - before.finishDay
+  return [
+    `You changed ${what}.`,
+    end ? `The plan now ends ${later(end)}, on ${after.finish}.` : `The plan still ends on ${after.finish}.`,
+    moved.length ? `${moved.map((s) => `${s.label} now starts on ${s.start}`).join(', ')}.` : '',
+    after.margin !== null && after.margin !== before.margin ? `Against the deadline: ${before.margin} before, ${after.margin} now.` : '',
+  ].filter(Boolean).join(' ')
+}

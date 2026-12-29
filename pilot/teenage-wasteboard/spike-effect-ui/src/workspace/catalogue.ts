@@ -75,8 +75,9 @@ export const CATALOGUE: Readonly<Record<ModuleId, ModuleContract>> = {
     survivesRemoval: 'The shift. The module holds no state of its own.',
     failure: 'Shows why there is no plan (in the host\'s words) instead of an empty chart.',
     domain: 'projection-shaped',
-    files: ['src/modules/timeline/Timeline.ts', 'src/modules/timeline/schema.ts'],
-    tests: ['tests/timeline.story.test.ts', 'tests/timeline.scene.test.ts'],
+    // Open conversations draw their plans in days with the plan module; the guided examples keep the week chart.
+    files: ['src/modules/timeline/Timeline.ts', 'src/modules/timeline/schema.ts', 'src/modules/plan/Plan.ts', 'src/modules/plan/schema.ts'],
+    tests: ['tests/timeline.story.test.ts', 'tests/timeline.scene.test.ts', 'tests/plan.module.test.ts'],
     singleton: false,
   },
   decisions: {

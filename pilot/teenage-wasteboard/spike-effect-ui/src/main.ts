@@ -19,6 +19,7 @@ import { memoryLayer, recover, Save, storageLayer, Store } from './workspace/sto
 import { Workspace } from './workspace/Workspace.ts'
 import './style.css'
 import './surround.css'
+import './modules/plan/plan.css'
 
 const q = new URLSearchParams(location.search)
 const el = document.getElementById('app')!

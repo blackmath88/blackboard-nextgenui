@@ -4,9 +4,9 @@
 import * as B from '../bridge/engine.ts'
 import { ranking } from '../open/board.ts'
 import { dropOption, EMPTY_FIXTURE, type FrameSpec, frameFixture, keyOf, mergeFrame, norm, type Rating, saidBy } from '../open/frame.ts'
-import { decodeOpenReply, type InteractionEvent, type OpenOp, type RankedOption } from '../open/protocol.ts'
+import { decodeOpenReply, type InteractionEvent, type OpenOp, type PlanMoment, type RankedOption } from '../open/protocol.ts'
 import { decodeOldReply, type OldLayoutOp, saidNumber } from '../open/protocol-v1.ts'
-import { dayLabel, type Deadline, type PlanSpec, type PlanTask, saidDate, saidLength, type Schedule, schedule } from '../open/schedule.ts'
+import { dayLabel, type Deadline, marginText, type PlanSpec, type PlanTask, saidDate, saidLength, type Schedule, schedule } from '../open/schedule.ts'
 import { type FigureFacts, resolve, validateOpen } from '../open/validate.ts'
 import { CATALOGUE } from './catalogue.ts'
 import { allowed, applyLayout, type BoardEvent, type Choice, describeDecision, describeOp, type Derived, type Layout, lengthText, type Proposal, type Receipt, type Turn } from './derived.ts'
@@ -53,6 +53,16 @@ export interface TimelineFigure extends Base {
 }
 export type Figure = ComparisonFigure | TimelineFigure
 
+/** The longest step or gap, two years. */
+export const MAX_DAYS = 730
+
+/** "Made for Cabin. You have since chosen Loft." Null while the plan fits the choice, or nothing is chosen now. */
+export const outdated = (figures: ReadonlyArray<Figure>, f: TimelineFigure) => {
+  const c = f.about && comparison(figures, f.about.figure), id = c && B.selected(c.state)
+  const chosen = c && id ? B.labelOf(c.state, id) : null
+  return f.about && chosen && chosen !== f.about.option ? { madeFor: f.about.option, chosen } : null
+}
+
 const BOOT = '2027-01-04T09:00:00.000Z'
 export const isShown = (f: Pick<Figure, 'place' | 'ready'>) => f.ready && f.place !== 'dormant' && f.place !== 'removed'
 
@@ -82,6 +92,16 @@ const planText = (p: PlanSpec) =>
   `${p.tasks.map((t) => `${t.label} ${taskLength(t)}`).join(', ')}${p.start ? `; from ${dayLabel(1, p.start)}` : ''}${p.deadline ? `; due ${'date' in p.deadline ? dayLabel(1, p.deadline.date) : `by day ${p.deadline.days}`}` : ''}`
 /** A task's length in the unit the person used, as long as it still fits. */
 export const taskLength = (t: Pick<PlanTask, 'days' | 'unit'>) => (t.unit === 'week' && t.days % 7 === 0 ? lengthText(t.days / 7, 'week') : lengthText(t.days, 'day'))
+
+/** The plan as the timeline shows it, for the record of a change to one of its steps. */
+const moment = (p: PlanSpec, s: Schedule, task: string): PlanMoment => {
+  const t = p.tasks.find((v) => v.key === task)!
+  return {
+    days: t.days, gapBefore: t.gapBefore, finish: dayLabel(s.finishDay, p.start), finishDay: s.finishDay, margin: s.marginDays === null ? null : marginText(s.marginDays), marginDays: s.marginDays,
+    starts: s.bars.map((b) => ({ label: b.label, start: dayLabel(b.startDay, p.start), startDay: b.startDay })),
+  }
+}
+const gapText = (days: number) => (days === 0 ? 'no free days' : `${lengthText(days, 'day')} free`)
 
 type PlanEntry = Extract<Entry, { kind: 'plan' }>
 /** Add stated tasks to a plan: a known task (same label) takes the new length; new ones are appended in order. */
@@ -351,6 +371,30 @@ export const replayOpen = (x: ExperienceDefinition, journal: ReadonlyArray<Entry
     receipt({ at: e.at, actor: p ? 'host' : 'you', module: 'workspace', request: what, verdict: 'applied', reason: p ? 'from your words, applied by policy' : '' })
   }
 
+  const planEdit = (e: Extract<Entry, { kind: 'plan-edit' }>, index: number) => {
+    const f = figures.get(e.figure)
+    const t = f?.kind === 'timeline' ? f.plan.tasks.find((v) => v.key === e.task) : undefined
+    const p = behind(e.source)
+    const refuse = (reason: string) => { receipt({ at: e.at, actor: 'you', module: 'timeline', request: `change ${t?.label ?? e.task}`, verdict: 'refused', reason }) }
+    if (typeof p === 'string') return refuse(p)
+    if (f?.kind !== 'timeline' || !t || f.place === 'removed') return refuse('no such step')
+    if (!x.mandates.timeline.shift) return refuse('outside the module\'s mandate')
+    if (e.days > MAX_DAYS || e.gapBefore > MAX_DAYS) return refuse('longer than a plan can be')
+    if (e.days === t.days && e.gapBefore === t.gapBefore) return refuse('nothing changed')
+    const spec: PlanSpec = { ...f.plan, tasks: f.plan.tasks.map((v) => (v === t ? { ...v, days: e.days, gapBefore: e.gapBefore } : v)) }
+    const days = schedule(spec)
+    if (!days) return refuse('these days cannot be laid out')
+    change({ ...f, plan: spec, schedule: days }, index, p === null)
+    if (p) setProposal(p.id, { status: 'applied' })
+    const long = e.days !== t.days
+    event(index, e.at, {
+      origin: p ? 'conversation (accepted suggestion)' : 'timeline', figure: f.id, kind: 'schedule', subject: long ? t.label : `before ${t.label}`,
+      before: long ? lengthText(t.days, 'day') : gapText(t.gapBefore), after: long ? lengthText(e.days, 'day') : gapText(e.gapBefore),
+      schedule: { before: moment(f.plan, f.schedule, t.key), after: moment(spec, days, t.key) },
+    })
+    receipt({ at: e.at, actor: 'you', module: 'timeline', request: `change ${t.label} to ${lengthText(e.days, 'day')}, ${gapText(e.gapBefore)} before it`, verdict: 'applied', reason: p ? 'accepted assistant proposal' : '' })
+  }
+
   const place = (e: Extract<Entry, { kind: 'place' }>, index: number) => {
     const f = figures.get(e.figure)
     const p = behind(e.source)
@@ -438,8 +482,9 @@ export const replayOpen = (x: ExperienceDefinition, journal: ReadonlyArray<Entry
       case 'frame': frame(e, index); break
       case 'drop': drop(e, index); break
       case 'plan': plan(e, index); break
-      // Written by later builds; the format is fixed already.
-      case 'plan-edit': case 'refused': receipt({ at: e.at, actor: 'you', module: 'workspace', request: e.kind, verdict: 'refused', reason: 'not supported yet' }); break
+      case 'plan-edit': planEdit(e, index); break
+      // Written by a later build; the format is fixed already.
+      case 'refused': receipt({ at: e.at, actor: 'you', module: 'workspace', request: e.kind, verdict: 'refused', reason: 'not supported yet' }); break
       case 'dismissed': {
         const p = proposals.get(e.proposal)
         if (!p || p.status !== 'open') break

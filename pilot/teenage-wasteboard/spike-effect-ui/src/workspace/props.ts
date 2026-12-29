@@ -3,10 +3,11 @@
 import * as B from '../bridge/engine.ts'
 import { ranking } from '../open/board.ts'
 import type { ProposalView, TurnView } from '../modules/conversation/schema.ts'
+import type { PlanProps } from '../modules/plan/schema.ts'
 import { dayLabel, marginText } from '../open/schedule.ts'
 import type { Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
-import { byHand, comparison, type ComparisonFigure, current, type Figure, taskLength, type TimelineFigure } from './figures.ts'
+import { byHand, comparison, type ComparisonFigure, current, type Figure, outdated, taskLength, type TimelineFigure } from './figures.ts'
 export { taskLength }
 import type { KeptDecision, Mode } from './journal.ts'
 
@@ -47,7 +48,8 @@ export const inTitle = (d: Derived, figure: string | undefined) => {
   return f && d.figures.filter((v) => v.kind === 'comparison').length > 1 ? ` · ${f.title}` : ''
 }
 const eventLabel = (e: Derived['events'][number], d: Derived) =>
-  (e.kind === 'weight' ? `${e.subject} ×${e.before} → ×${e.after}`
+  (e.kind === 'schedule' ? `${e.subject}: ${e.before} → ${e.after}`
+    : e.kind === 'weight' ? `${e.subject} ×${e.before} → ×${e.after}`
     : e.kind === 'rating' ? `${e.subject}: ${e.before ?? '–'} → ${e.after}`
       : e.kind === 'choice' ? `chose ${e.after ?? 'nothing'}`
         : `${e.kind} ${e.subject}`) + (e.kind === 'weight' || e.kind === 'rating' || e.kind === 'choice' || e.kind === 'removed' ? inTitle(d, e.figure) : '')
@@ -78,23 +80,12 @@ export const movedText = (f: Figure, wide: boolean) => `${figureName(f)} ${
 /** "Day 7 · 2 days to spare" */
 export const planEnd = (f: TimelineFigure) => [dayLabel(f.schedule.finishDay, f.plan.start), marginText(f.schedule.marginDays)].filter(Boolean).join(' · ')
 
-/** A stated plan in days, drawn on the timeline's own scale (its unit is seven days). */
-export const openTimelineProps = (_x: ExperienceDefinition, f: TimelineFigure, mode: Mode) => {
-  const s = f.schedule, label = (day: number) => dayLabel(day, f.plan.start), at = (day: number) => day / 7
-  const last = Math.max(s.finishDay, s.deadlineDay ?? 0)
-  // At most four labels, on whole weeks once the plan is longer than one month.
-  const step = last <= 28 ? Math.ceil(last / 4) : Math.ceil(last / 28) * 7
-  return {
-    subjectLabel: f.about ? `for ${f.about.option}` : 'your plan', unavailable: '', spanWeeks: at(last), shift: null, mandate: { shift: false }, mode,
-    months: Array.from({ length: Math.ceil(last / step) }, (_, i) => ({ label: label(i * step + 1), week: at(i * step) })),
-    plan: {
-      bars: s.bars.map((b) => ({ task: b.key, label: b.label, startWeek: at(b.startDay - 1), endWeek: at(b.endDay), startLabel: label(b.startDay), endLabel: label(b.endDay), critical: false, flexible: false })),
-      launch: { week: at(s.finishDay), label: label(s.finishDay) },
-      deadline: s.deadlineDay === null || s.deadlineDay < 1 ? null : { week: at(s.deadlineDay), label: label(s.deadlineDay), name: 'Deadline' },
-      marginText: marginText(s.marginDays), late: s.late, finishLabel: 'Ends',
-    },
-  }
-}
+/** A stated plan in days. The module shows and previews; every number here is the schedule's own. */
+export const planProps = (x: ExperienceDefinition, d: Derived, f: TimelineFigure, mode: Mode): PlanProps => ({
+  subject: f.about ? `for ${f.about.option}` : 'your plan',
+  steps: f.schedule.bars.map((b) => ({ key: b.key, label: b.label, days: b.days, gapBefore: b.gapBefore, startDay: b.startDay, endDay: b.endDay })),
+  start: f.plan.start, deadlineDay: f.schedule.deadlineDay, outdated: outdated(d.figures, f), mandate: { edit: x.mandates.timeline.shift }, mode,
+})
 /** Tasks and evidence show the figure last worked on, and name it. */
 export const openTasksProps = (x: ExperienceDefinition, d: Derived, mode: Mode) => {
   const f = current(d.figures, 'timeline')

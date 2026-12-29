@@ -12,7 +12,7 @@ import * as B from '../bridge/engine.ts'
 import { CATALOGUE } from './catalogue.ts'
 import { derive, type Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
-import { byHand, comparison, type Figure, hiddenFigures, isLayoutEvent, type TimelineFigure } from './figures.ts'
+import { byHand, comparison, type Figure, outdated, hiddenFigures, isLayoutEvent, type TimelineFigure } from './figures.ts'
 import { clock, type Entry, type HumanDecision, type LayoutOp, type ModuleId, type Place } from './journal.ts'
 import { placeFigure } from './place.ts'
 
@@ -119,6 +119,22 @@ export const layout = (journal: ReadonlyArray<Entry>, op: LayoutOp, source = 'us
 /** Move a figure by hand, or for the host's own rules (`app`). */
 export const place = (journal: ReadonlyArray<Entry>, figure: string, to: Place, source = 'user'): Entry => ({ ...next(journal), kind: 'place', figure, place: to, pinned: null, source })
 export const pin = (journal: ReadonlyArray<Entry>, figure: string, pinned: boolean): Entry => ({ ...next(journal), kind: 'place', figure, place: null, pinned, source: 'user' })
+/** Change one step of a plan by hand: its length and the free days before it, as they are afterwards. */
+export const planEdit = (journal: ReadonlyArray<Entry>, figure: string, task: string, days: number, gapBefore: number, source = 'user'): Entry => ({ ...next(journal), kind: 'plan-edit', figure, task, days, gapBefore, source })
+/** The choice changed and the plan still fits: it is for the new choice now. */
+export const keepPlan = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, figure: string): Entry | null => {
+  const d = derive(x, journal), f = d.figures.find((v) => v.id === figure)
+  const old = f?.kind === 'timeline' ? outdated(d.figures, f) : null
+  return f?.kind === 'timeline' && f.about && old ? { ...next(journal), kind: 'plan', figure, tasks: [], start: null, deadline: null, about: { figure: f.about.figure, option: old.chosen }, source: 'user' } : null
+}
+/** What "Ask to update" asks, in the language of the conversation. */
+export const updateQuestion = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>, figure: string): string | null => {
+  const d = derive(x, journal), f = d.figures.find((v) => v.id === figure)
+  const old = f?.kind === 'timeline' ? outdated(d.figures, f) : null
+  if (!old) return null
+  return /(?<!\p{L})(?:der|die|das|und|ist|für|nach|wir|ich|oder|dann|am|im)(?!\p{L})/iu.test(d.said.join(' '))
+    ? `Der Plan ist für ${old.madeFor}, jetzt nehme ich ${old.chosen}. Was ändert sich am Plan?` : `The plan was made for ${old.madeFor}, and I have since chosen ${old.chosen}. What changes in the plan?`
+}
 /** Remove an alternative by hand (the comparison's remove control). */
 export const drop = (journal: ReadonlyArray<Entry>, figure: string, option: string, source = 'user'): Entry => ({ ...next(journal), kind: 'drop', figure, option, source })
 export const dismissed = (journal: ReadonlyArray<Entry>, proposal: string): Entry => ({ ...next(journal), kind: 'dismissed', proposal })
@@ -197,6 +213,13 @@ export const revertEntry = (x: ExperienceDefinition, journal: ReadonlyArray<Entr
   const d = derive(x, journal)
   const ev = d.events.find((e) => e.id === eventId)
   if (!ev || ev.before === null && ev.kind !== 'choice') return null
+  if (ev.kind === 'schedule') {
+    const plan = d.figures.find((v) => v.id === ev.figure)
+    const label = ev.subject.replace(/^before /, ''), was = ev.schedule!.before, then = ev.schedule!.after
+    const t = plan?.kind === 'timeline' ? plan.plan.tasks.find((v) => v.label === ev.subject) ?? plan.plan.tasks.find((v) => v.label === label) : undefined
+    // Only what that change changed goes back; a later change to the other number stays.
+    return t ? planEdit(journal, plan!.id, t.key, was.days !== then.days ? was.days : t.days, was.gapBefore !== then.gapBefore ? was.gapBefore : t.gapBefore, source) : null
+  }
   const f = comparison(d.figures, ev.figure)
   if (!f) return null
   switch (ev.kind) {

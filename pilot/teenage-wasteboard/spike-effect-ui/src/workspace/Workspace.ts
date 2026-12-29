@@ -12,6 +12,7 @@ import { Comparison } from '../modules/comparison/Comparison.ts'
 import { Composer } from '../modules/conversation/Composer.ts'
 import type { FigureLink } from '../modules/conversation/schema.ts'
 import { Turn } from '../modules/conversation/Turn.ts'
+import { Plan } from '../modules/plan/Plan.ts'
 import { Decisions } from '../modules/decisions/Decisions.ts'
 import { Evidence } from '../modules/evidence/Evidence.ts'
 import { Summary } from '../modules/summary/Summary.ts'
@@ -22,7 +23,7 @@ import * as A from './actions.ts'
 import { Ask, AskResult } from './Ask.ts'
 import { CATALOGUE } from './catalogue.ts'
 import { derive } from './derive.ts'
-import { comparison, type ComparisonFigure, current, type Figure, isShown, type TimelineFigure } from './figures.ts'
+import { comparison, type ComparisonFigure, current, type Figure, isShown } from './figures.ts'
 import { EXPERIENCES, experienceById } from './experiences.ts'
 import { Entry, HumanDecision, KeptDecision, LayoutOp, ModuleId, Place, type Region } from './journal.ts'
 import { GoTo, Refocus, transitionName } from './motion.ts'
@@ -53,6 +54,10 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   /** A rating cell pressed in an open session's comparison: engine ids, mapped to the frame here. */
   Rated: { figure: Schema.String, entity: Schema.String, criterion: Schema.String, value: Schema.Number },
   Removed: { figure: Schema.String, entity: Schema.String },
+  /** A step of a plan as it should be afterwards. */
+  PlanEdited: { figure: Schema.String, step: Schema.String, days: Schema.Number, gapBefore: Schema.Number },
+  KeptPlan: { figure: Schema.String },
+  AskedToUpdatePlan: { figure: Schema.String },
   Reverted: { event: Schema.String },
   ChangedLayout: { op: LayoutOp },
   /** A figure moved or pinned by hand. */
@@ -182,6 +187,15 @@ export const Workspace = Html.component({
       case 'ChangedWidth': return $.evolve({ wide: () => msg.wide })
       case 'Settled': return $.model
       case 'Pinned': return commit([...j, A.pin(j, msg.figure, msg.pinned)])
+      case 'PlanEdited': return commit([...j, A.planEdit(j, msg.figure, msg.step, msg.days, msg.gapBefore)])
+      case 'KeptPlan': {
+        const e = A.keepPlan(x, j, msg.figure)
+        return e ? commit([...j, e]) : $.model
+      }
+      case 'AskedToUpdatePlan': {
+        const q = A.updateQuestion(x, j, msg.figure)
+        return q ? sendQuestion(q, []) : $.model
+      }
       case 'Reverted': {
         const e = A.revertEntry(x, j, msg.event)
         return e ? commit([...j, e]) : $.model
@@ -240,9 +254,18 @@ export const Workspace = Html.component({
           RequestedRate: (e) => WorkspaceMessage.Rated({ figure: i.id, entity: e.entity, criterion: e.criterion, value: e.value }),
           RequestedRemove: (e) => WorkspaceMessage.Removed({ figure: i.id, entity: e.entity }),
         } })
-        case 'timeline': return Timeline(h, { ...common, props: open ? P.openTimelineProps(x, figure(i) as TimelineFigure, i.mode) : P.timelineProps(x, d, i.mode), onEmit: {
-          RequestedShift: (e) => decided('timeline')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
-        } })
+        case 'timeline': {
+          const f = figure(i)
+          return f?.kind === 'timeline'
+            ? Plan(h, { ...common, props: P.planProps(x, d, f, i.mode), onEmit: {
+                RequestedEdit: (e) => WorkspaceMessage.PlanEdited({ figure: f.id, step: e.step, days: e.days, gapBefore: e.gapBefore }),
+                RequestedKeep: () => WorkspaceMessage.KeptPlan({ figure: f.id }),
+                RequestedAskUpdate: () => WorkspaceMessage.AskedToUpdatePlan({ figure: f.id }),
+              } })
+            : Timeline(h, { ...common, props: P.timelineProps(x, d, i.mode), onEmit: {
+                RequestedShift: (e) => decided('timeline')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
+              } })
+        }
         case 'decisions': return Decisions(h, { ...common, props: open ? P.openDecisionsProps(x, d, i.mode) : P.decisionsProps(x, d, i.mode), onEmit: {
           RequestedDecision: (e) => decided('decisions')({ kind: 'decision', decision: e.decision, accept: e.accept }),
         } })
@@ -419,7 +442,7 @@ export const Workspace = Html.component({
       const putAway = d.away.filter((m) => !d.instances.some((i) => i.module === m))
       const dormant = figures.filter((f) => f.place === 'dormant')
       // The last few board changes that can be undone (newest first). Undo is a new change; history is never rewritten.
-      const recentChanges = d.events.filter((e) => (e.kind === 'weight' || e.kind === 'rating') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed').slice(-3).reverse()
+      const recentChanges = d.events.filter((e) => (e.kind === 'weight' || e.kind === 'rating' || e.kind === 'schedule') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed').slice(-3).reverse()
       return h.section.key('established').class('inst est').attr('aria-label', 'Established').children(
         h.div.class('inst-bar').children(h.span.class('inst-title').children('ESTABLISHED'), h.span.class('inst-id').children(`rev ${d.boardRevision}`)),
         ...figures.map((f) => h.div.key(f.id).attrs({ role: 'group', 'aria-label': f.title }).children(

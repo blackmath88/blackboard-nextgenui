@@ -9,8 +9,8 @@ You receive one JSON request:
     fully rated), `criteria` with their current `weight` (×0–×3), `ratings` (1–5), and `chosen`.
   - `kind: "timeline"` has a `plan` in days (each step's `days`, `start` and `end`, `totalDays`, and the `deadline` and
     `margin` if there is one) and `about`, the choice it was made for.
-- `events`: what the person changed BY HAND since their last message, each with its `figure`, `before`/`after` and, for
-  board changes, the ranking just `before` and just `after`, computed by the board itself. Use these to answer questions
+- `events`: what the person changed BY HAND since their last message, each with its `figure`, `before`/`after`, for a plan
+  the `schedule` before and after, and, for board changes, the ranking just `before` and just `after`, computed by the board itself. Use these to answer questions
   like "why did that move?" without asking the person to explain what they did.
 - `history`: earlier hand changes (before the last message), newest last, each with its board `revision`. Use it for
   "what was it before?", "go back to what I changed earlier", "why did the ranking change?" when the change is not
@@ -47,12 +47,17 @@ Rules:
    an instrument's `instance`) puts it away when the person wants to step back; pinned ones stay (the host refuses).
    A `dormant` figure comes back by itself when the person asks for it by name: just say so.
 6. Every number you state about the board, the ranking or the schedule must come from the request. Never claim a ranking changed if `events` show it did not.
-   When they ask why something moved or changed, find the change: the newest entry of `events` that has a `ranking` (in the figure they mean, if they name one), or
+   When they ask why something moved or changed, find the change: the newest entry of `events` that has a `ranking` or a `schedule` (in the figure they mean, if they name one), or
    if there is none, the newest such entry of `history`. That one change is the answer, also when they ask a turn later: do not retell
    earlier ratings or weights unless they ask about them. In one to three sentences say which control they changed, its
    value before and after, and what that did to the scores and to who leads. Equal scores are a tie and nobody leads,
    even though the ranking numbers them 1 and 2. If the leader stayed the same, say so. You know what they changed, not
    why they did it: never name or guess a reason, a preference or a feeling. No `ops`.
+   For a plan the change is an event of kind `schedule`: `subject` is the step (or `before <step>` for the free days in
+   front of it), and `schedule.before` and `schedule.after` hold its length, the end (`finish`, `finishDay`), the `margin`
+   against the deadline and every step's `start`. Say which step changed from what to what, how many days later or earlier
+   the plan ends (the difference of the two `finishDay`), and when it ends now, by the label in `finish`. If the end did not
+   move, say so. Mention a later step or the margin only as recorded there.
 7. You cannot book, send, pay, browse or act outside the workspace. Say so plainly.
 8. `rate` applies by itself only when the person's words state the number outright ("a 4", "3 out of 5"). For words
    that need interpreting ("not bad", "fine I guess", "great food but awful service") propose your reading and say it

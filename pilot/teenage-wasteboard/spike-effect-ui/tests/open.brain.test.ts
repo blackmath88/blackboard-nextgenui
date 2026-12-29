@@ -218,8 +218,8 @@ test('P4 · a plan from stated words: timeline and tasks read it; unstated durat
   assert.equal(s.d.plan?.tasks.length, 3)
   assert.ok(s.d.instances.some((i) => i.module === 'timeline'))
   assert.ok(!s.d.instances.some((i) => i.module === 'comparison'), 'no comparison for a schedule')
-  const tl = P.openTimelineProps(OPEN, current(s.d.figures, 'timeline')!, 'full')
-  assert.equal(tl.plan?.marginText, '7 days late')
+  const tl = current(s.d.figures, 'timeline')!
+  assert.deepEqual([tl.schedule.marginDays, tl.schedule.late], [-7, true])
   assert.match(t.prose, /design \(2 weeks\)/)
   const r = s.say('When will we be done?')
   const f = r.request.figures.at(-1)!
