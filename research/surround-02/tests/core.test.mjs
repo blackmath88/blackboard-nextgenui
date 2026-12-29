@@ -129,3 +129,16 @@ test('invalid records are not treated as an empty project', () => {
     assert.throws(() => revive(copy))
   }
 })
+
+test('incomplete turns and model answers without provenance cannot bypass withdrawal', () => {
+  const s = project()
+  const { reply } = send(s, s.active, 'Compare venues')
+  reply.model = 'simulated'
+  assert.ok(withdraw(s, s.ver).ok)
+  reply.text = 'stale evidence'
+  assert.doesNotMatch(revive(s).chats[0].msgs[1].text, /stale evidence/)
+  delete reply.rev
+  assert.throws(() => revive(s))
+  s.chats[0].msgs.pop()
+  assert.throws(() => revive(s))
+})

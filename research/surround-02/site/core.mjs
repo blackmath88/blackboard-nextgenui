@@ -354,6 +354,7 @@ export function revive(o) {
     check(
       c?.id === ch.id &&
         Array.isArray(c.msgs) &&
+        c.msgs.length % 2 === 0 &&
         str(c.draft, 2000) &&
         Number.isFinite(c.scroll) &&
         c.scroll >= 0,
@@ -372,6 +373,7 @@ export function revive(o) {
       seen.add(m.id)
       const rev = m.rev ?? null
       check(rev === null || s.revs.includes(rev))
+      if (m.model != null) check(m.role === 'assistant' && str(m.model, 120) && rev !== null)
       return {
         id: m.id,
         role: m.role,

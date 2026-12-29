@@ -4,15 +4,17 @@ Built for [#56](https://github.com/blackmath88/blackboard-nextgenui/issues/56). 
 
 ![The first chat accepted Old Mill on R1. The second chat sees Harbour Hall ahead on R2.](evidence/desktop.png)
 
+[Ask the on-device model](local/README.md) for an optional live run on supported Macs. On the tested machine it named Old Mill first and Harbour Hall after the applied priorities reversed. The deterministic comparison supplies the leader. After withdrawal the model pauses and the draft remains editable.
+
 ## Five minutes
 
 From this directory, serve only the static files on loopback. ES modules need an HTTP origin.
 
 ```sh
-python3 -m http.server --bind 127.0.0.1 --directory site 43864
+python3 -m http.server --bind 127.0.0.1 --directory site 43867
 ```
 
-Open [the venue study](http://127.0.0.1:43864/). Use synthetic data. This entry runs entirely scripted replies.
+Open [the venue study](http://127.0.0.1:43867/). Use synthetic data. This entry runs entirely scripted replies.
 
 1. **Ask.** Name the project. Choose the suggestion, then Send. Old Mill leads 80 to 60. Its price rating is 5 and quiet rating is 2. Higher is better. The right side shows both venues and exact weighted totals.
 2. **Challenge.** Set Price to 1, leaving Quiet at 1. A 70–70 tie disables acceptance. Increase Quiet to 2 and Apply. Close the comparison, ask “Why?” and read the new leader. Reopen it from the first answer. Undo restores 2 and 1. Expand “What would reverse the result?” and try a pair. Discard it.

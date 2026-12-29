@@ -437,6 +437,10 @@ async function doSend() {
   }
   let generated
   if (local) {
+    if (blocked || S.withdrawn[S.rev]) {
+      $('sendErr').textContent = blocked || 'Survey withdrawn. On-device answers paused. Draft kept.'
+      return
+    }
     if (!loopback || !question || question.length > 2000 || invalid) {
       $('sendErr').textContent = !loopback
         ? 'On-device mode requires the local launcher.'
