@@ -91,7 +91,7 @@ Test with free text, changed subjects, different manual edits, a rejected sugges
 
 Do not start these, even when an older document or issue describes them:
 
-- More instruments. If a real conversation needs one, ask the owner.
+- More instruments, unless a real conversation needs one. The PR must explain that need.
 - More visual styles, or a style picker.
 - Several conversations per project, and choosing what to carry between them.
 - The project overview.
