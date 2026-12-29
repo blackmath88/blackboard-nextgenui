@@ -144,5 +144,5 @@ test('5 · a late reply after a figure layout switch or with a stale basis canno
   const d2 = derive(OPEN, j2)
   assert.equal(d2.turns.at(-1)!.proposals[0]!.status, 'refused')
   assert.match(d2.turns.at(-1)!.proposals[0]!.reason, /stale/)
-  assert.equal(comparison(d2.figures, 'f2')!.place, 'beside')
+  assert.equal(comparison(d2.figures, 'f2')!.place, 'inline', 'still in its answer')
 })
