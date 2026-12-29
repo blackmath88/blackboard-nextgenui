@@ -1,5 +1,5 @@
 // Run with: node test.js   (plain Node, no dependencies)
-// Loads the exact core script embedded in index.html and checks calculations and intent matching.
+// Loads the exact core script embedded in index.html and checks calculations and the model boundary.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -14,41 +14,30 @@ function ok(cond, name) { if (cond) pass++; else { fail++; console.log('FAIL  ' 
 function eq(a, b, name) { ok(JSON.stringify(a) === JSON.stringify(b), name + '  (got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b) + ')'); }
 function near(a, b, tol, name) { ok(Math.abs(a - b) <= tol, name + '  (got ' + a + ', want ' + b + ' ±' + tol + ')'); }
 
-/* ---------------- intent matching ---------------- */
-const SHOULD = {
-  compare: ['Should I rent the loft or the flat?', 'Compare three laptops for me', 'Which is better, the train or the car?', 'Help me weigh up the options', 'pros and cons of moving to Bern', 'I need to decide between two job offers'],
-  relations: ['Who knows whom in the festival crew?', 'Map the stakeholders for me', 'How are these people connected?', 'Show me the relationships between the topics', 'who reports to whom in our team'],
-  time: ['The deadline is March 1, when do I have to start?', 'Plan backwards from the launch date', 'Work back from the due date', 'How much time do I have before the exhibition opens?', 'When should I start writing the report?'],
-  hierarchy: ['Break this goal into parts', 'Can you decompose my thesis?', 'What are the sub-goals of moving house?', 'Split the project into pieces', 'help me structure my goal'],
-  space: ['How should I arrange my living room?', 'Where should I put the desk?', 'Lay out the furniture in the studio', 'Draw a floor plan for the workshop', 'Will the sofa fit in the room'],
-  process: ['Where is the bottleneck?', 'Why is our order process so slow?', 'The workflow keeps getting stuck', 'How do we improve throughput in the kitchen?', 'Orders are piling up at packing'],
-  evidence: ['Is it true that coffee dehydrates you?', "What's the evidence for remote work productivity?", 'Check this claim for me', 'Sources for and against the four-day week', 'Is there data on this or is it a myth?'],
-  plan: ['I have too many tasks this week', 'What fits in my week?', "I'm overloaded, what can I drop?", 'Plan my capacity for the sprint', 'Prioritise my to-do list'],
-  uncertainty: ['How much will the renovation cost?', 'Give me a range for the budget', 'Best case and worst case for the trip', "I'm unsure about the estimate", 'How likely is it that we stay within budget?'],
-  mechanism: ['How do bicycle gears work?', 'Explain the gears on my bike', 'What does the derailleur do?', 'Why is pedalling easier in a low gear?', 'What cadence should I ride at?']
-};
-for (const id in SHOULD) SHOULD[id].forEach(t => { const r = Core.route(t, {}); eq(r.type === 'open' ? r.id : r.type, id, 'opens ' + id + ': "' + t + '"'); });
-ok(Object.values(SHOULD).every(a => a.length >= 4), 'at least four phrasings per instrument');
-
-// should NOT open an instrument
-const SIMPLE = ['hello', 'Thanks!', 'what time is it', 'What is this?', 'how are you', 'what can you do', 'what day is it today', 'ok'];
-SIMPLE.forEach(t => eq(Core.route(t, {}).type, 'simple', 'simple answer, no instrument: "' + t + '"'));
-const UNKNOWN = ["What's the weather tomorrow?", 'Tell me a joke', 'Who won the match last night?', 'The meeting is at 3', 'I compared notes with Anna yesterday', 'Can you arrange a meeting with Tom?', 'My bike is red', 'Is there room for dessert?', 'Process this file', 'The mountain range looks beautiful', "I'm short on time", 'Translate this into French'];
-UNKNOWN.forEach(t => eq(Core.route(t, {}).type, 'unknown', 'honest unknown, no instrument: "' + t + '"'));
-
-// meta questions
-const last = { id: 'compare', before: I.compare.seed(), after: I.compare.seed() };
-eq(Core.route('Why?', {}).type, 'nochange', '"Why?" with no change yet');
-eq(Core.route('Why?', { last }).type, 'why', '"Why?" after a change');
-eq(Core.route('why did that change', { last }).type, 'why', '"why did that change"');
-eq(Core.route('What changed?', { last }).type, 'changed', '"What changed?"');
-eq(Core.route("what's different now", { last }).type, 'changed', '"what\'s different now"');
-eq(Core.route('why is our order process so slow', { last }).id, 'process', 'a why-question about a new subject opens that subject');
-eq(Core.route('undo', {}).type, 'undo', 'undo command');
-eq(Core.route('close it', {}).type, 'close', 'close command');
-eq(Core.route('accept', {}).type, 'accept', 'accept command');
-eq(Core.route('reopen compare', {}).explicit, true, 'explicit reopen');
-eq(Core.route('compare these', { available: ['time'] }).type, 'unknown', 'respects available instruments');
+const turn = (instrument,items=[],criteria=[]) => ({instrument,reply:'A suggestion',data:{items,criteria,deadline:''}});
+const user='Meet Eva and Jo on 2027-04-06';
+for(const id of Object.keys(I)){
+  const d=Core.proposal(turn(id),user);
+  ok(I[id].headline(d).length>0 && I[id].text(d).length>0,id+' accepts missing inputs');
+}
+const people=Core.proposal(turn('relations',['Eva','Jo','Invented']),user);
+eq(people.nodes.map(n=>n.name),['Eva','Jo'],'only user names');
+eq(people.links,[],'no made up relationships');
+eq(Core.proposal(turn('time'),user).deadline,'2027-04-06','explicit date');
+eq(Core.proposal(turn('time'),'Tomorrow').needsDate,true,'do not guess a deadline');
+eq(Core.proposal(turn('evidence'),user).claims[0].sources,[],'no made up sources');
+eq(Core.proposal(turn('none'),user),null,'no panel');
+const compare=Core.proposal(turn('compare',['Zurich','Basel']),'Zurich or Basel?');
+compare.s.o1.c1=5;
+const update=Core.proposal(turn('compare',[],['last train','price']),'last train matters more than price',compare);
+eq(update.options,compare.options,'options preserved');
+ok(update.criteria[0].w>update.criteria[1].w,'priority order');
+for(const bad of [null,turn('accept'),turn('__proto__'),turn('time',[1]),turn('time',Array(8).fill('x')),
+  {...turn('none'),accept:true},{...turn('none'),reply:''},{...turn('plan'),data:{}}]){
+  let rejected=false;
+  try{ Core.proposal(bad,user); }catch{rejected=true;}
+  ok(rejected,'reject invalid or privileged suggestion');
+}
 
 /* ---------------- calculations ---------------- */
 // Compare

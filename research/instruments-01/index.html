@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blackboard — instruments for thinking aloud</title>
-<meta name="description" content="A scripted conversation with ten touchable instruments. Works offline.">
+<meta name="description" content="Ten instruments with an on-device Apple model.">
 <style>
 :root{
   --field:#1b1d20; --field2:#23262a; --seam:rgba(255,255,255,.10); --seamd:rgba(27,35,51,.14);
@@ -211,7 +211,7 @@ input[type=range]{accent-color:var(--navy);min-width:0}
 <header class="top">
   <button class="tbtn" id="boardBtn" aria-controls="left">Board</button>
   <span class="mark"><b></b>BLACKBOARD</span>
-  <span class="badge mono" title="No AI: a local rule engine matches your words and does the arithmetic">Scripted · no AI</span>
+  <span class="badge mono" title="On this Mac only. Messages, recent turns and current instrument go to Apple Foundation Models.">Apple · on device</span>
   <span class="sp"></span>
   <button class="tbtn" id="undoBtn" disabled>Undo<span class="k" id="undoLabel"></span></button>
   <button class="tbtn" id="newBtn">New</button>
@@ -664,7 +664,7 @@ var Core = (function () {
       var self = this, c = byId(d.claims, d.cur) || d.claims[0];
       var pro = sum(c.sources.filter(function (s) { return s.side > 0; }).map(function (s) { return self.weight(s); }));
       var con = sum(c.sources.filter(function (s) { return s.side < 0; }).map(function (s) { return self.weight(s); }));
-      return { claim: c, pro: pro, con: con, score: pro - con, verdict: this.verdict(pro - con) };
+      return { claim: c, pro: pro, con: con, score: pro - con, verdict: c.sources.length ? this.verdict(pro - con) : 'unassessed' };
     },
     headline: function (d) { var c = this.calc(d); return '\u201c' + c.claim.text + '\u201d is ' + c.verdict + ': ' + c.pro + ' for, ' + c.con + ' against (balance ' + signed(c.score) + ').'; },
     changed: function (b, a) {
@@ -844,91 +844,101 @@ var Core = (function () {
     }
   };
 
-  /* =====================================================================
-     INTENT MATCHING — scripted, honest
-     ===================================================================== */
-  var LEX = {
-    compare: { s: ['compare', 'comparing', 'comparison', 'versus', 'vs', 'weigh up', 'weigh the', 'trade-off', 'trade off', 'tradeoff', 'pros and cons', 'which is better', 'which one is better', 'which should i', 'choose between', 'decide between', 'pick between', 'which option', 'options', 'criteria', 'better choice'], w: ['better', 'choose', 'pick', 'option', 'decide', 'or'], re: [/\bshould i (take|choose|pick|go with|rent|buy)\b.*\bor\b/] },
-    relations: { s: ['who knows', 'who knows whom', 'relationship', 'relationships', 'relations', 'connected', 'connections', 'network', 'stakeholder', 'stakeholders', 'who works with', 'who reports to', 'how are these people', 'org chart', 'influence', 'social map', 'between the people'], w: ['people', 'team', 'connect', 'crew', 'whom', 'together', 'colleagues'] },
-    time: { s: ['deadline', 'plan backwards', 'plan backward', 'work backwards', 'work back', 'backwards from', 'due date', 'by when', 'when should i start', 'when do i have to start', 'when do i need to start', 'when must i start', 'how much time do i have', 'countdown', 'latest start', 'launch date', 'is due'], w: ['due', 'start', 'weeks', 'days', 'schedule', 'until', 'opens'] },
-    hierarchy: { s: ['break down', 'break it down', 'break this', 'breakdown', 'into parts', 'into pieces', 'sub-goals', 'subgoals', 'sub goals', 'decompose', 'split the project', 'split this', 'structure my goal', 'structure the goal', 'work breakdown', 'parts of the goal', 'outline'], w: ['goal', 'parts', 'pieces', 'structure', 'split', 'tree'] },
-    space: { s: ['floor plan', 'living room', 'bedroom', 'my room', 'the room', 'furniture', 'where do i put', 'where should i put', 'where to put', 'lay out the', 'layout of', 'room layout', 'seating plan', 'arrange the furniture', 'fit the sofa', 'the desk', 'studio layout'], w: ['arrange', 'room', 'place', 'space', 'sofa', 'desk', 'layout', 'map'] },
-    process: { s: ['bottleneck', 'workflow', 'throughput', 'slowest step', 'pipeline', 'process so slow', 'process is slow', 'process slow', 'order process', 'gets stuck', 'keeps getting stuck', 'piling up', 'pile up', 'assembly line', 'flow of work', 'production line'], w: ['process', 'steps', 'slow', 'stuck', 'queue', 'flow', 'faster'] },
-    evidence: { s: ['evidence', 'is it true', 'true that', 'claim', 'claims', 'sources', 'proof', 'prove', 'fact check', 'fact-check', 'for and against', 'does the research', 'studies show', 'is there data', 'myth'], w: ['study', 'studies', 'research', 'really', 'believe', 'true'] },
-    plan: { s: ['capacity', 'too many tasks', 'too much to do', 'fit in my week', 'fits in my week', 'workload', 'what fits', 'overloaded', 'overbooked', 'sprint', 'what can i drop', 'what should i drop', 'backlog', 'prioritise', 'prioritize', 'no longer fits', 'my week', 'to-do list', 'todo list'], w: ['tasks', 'hours', 'week', 'busy', 'drop', 'todo'] },
-    uncertainty: { s: ['give me a range', 'a range', 'ranges', 'uncertain', 'uncertainty', 'unsure about', 'estimate', 'how much will', 'might cost', 'could cost', 'worst case', 'best case', 'probability', 'budget', 'how likely', 'margin of error', 'confidence'], w: ['cost', 'roughly', 'about', 'range', 'risk', 'likely', 'chance', 'renovation'] },
-    mechanism: { s: ['gear', 'gears', 'gearing', 'derailleur', 'chainring', 'chain ring', 'cog', 'cogs', 'cassette', 'cadence', 'gear ratio', 'shifting gears', 'shift gears'], w: ['bike', 'bicycle', 'pedal', 'pedalling', 'pedaling', 'cycling', 'easier', 'explain', 'how does', 'how do', 'chain'] }
-  };
-  var THRESH = 3;
-  function norm(t) { return ' ' + String(t || '').toLowerCase().replace(/[\u2019`]/g, "'").replace(/[^a-z0-9'\- ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' '; }
-  function scoreAll(text) {
-    var h = norm(text), res = {};
-    Object.keys(LEX).forEach(function (id) {
-      var L = LEX[id], sc = 0, hits = [];
-      L.s.forEach(function (p) { if (h.indexOf(' ' + p + ' ') >= 0) { sc += 3; hits.push(p); } });
-      L.w.forEach(function (p) { if (h.indexOf(' ' + p + ' ') >= 0) { sc += 1; hits.push(p); } });
-      (L.re || []).forEach(function (r) { if (r.test(h)) { sc += 3; hits.push('pattern'); } });
-      res[id] = { score: sc, hits: hits };
-    });
-    return res;
-  }
-  function bestIntent(text, available) {
-    var s = scoreAll(text), best = null;
-    Object.keys(s).forEach(function (id) { if (available && available.indexOf(id) < 0) return; if (s[id].score >= THRESH && (!best || s[id].score > s[best].score)) best = id; });
-    return best ? { id: best, score: s[best].score, hits: s[best].hits } : null;
-  }
-
-  var SIMPLE = [
-    { re: /^\s*(hi|hello|hey|hoi|grüezi|gruezi|good (morning|afternoon|evening))\b[\s!.,]*$/i, a: function () { return 'Hello. Think aloud; when something is easier to touch than to describe, I will put an instrument beside the conversation.'; } },
-    { re: /^\s*(thanks|thank you|merci|cheers|danke)\b/i, a: function () { return 'You are welcome.'; } },
-    { re: /\bhow are you\b/i, a: function () { return 'I am a set of scripted rules, so I am exactly as fine as I was a minute ago. What are you thinking about?'; } },
-    { re: /\bwhat time is it\b|\bwhat'?s the time\b/i, a: function () { var d = new Date(); return 'It is ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' on this device.'; } },
-    { re: /\bwhat (day|date) is (it|today)\b|\btoday'?s date\b/i, a: function () { return 'Today is ' + nice(today()) + '.'; } },
-    { re: /\b(who|what) are you\b|\bwhat is this\b|\bare you (an? )?(ai|bot|real)\b/i, a: function () { return 'This is Blackboard with a scripted rule engine. There is no AI: I match what you write against ten kinds of question and do arithmetic on the instruments. When I cannot match, I say so.'; } },
-    { re: /^\s*(help|\?)\s*$|\bwhat can you do\b|\bwhich instruments\b|\blist (the )?instruments\b/i, a: function () { return 'I have ten instruments: compare options, map relations, plan backwards from a deadline, break a goal down, arrange a room, find a bottleneck, weigh evidence, fit tasks into capacity, combine uncertain ranges, and explain bicycle gears. Ask about any of these in your own words.'; } },
-    { re: /^\s*(ok|okay|fine|sure|yes|no|great|good|nice|cool)[\s.!]*$/i, a: function () { return 'Noted.'; } },
-    { re: /\bhow many days (are )?in a week\b/i, a: function () { return 'Seven.'; } }
-  ];
-
-  /* route(): decide what a message means. ctx = { active, last, available, dismissed } */
-  function route(text, ctx) {
-    ctx = ctx || {}; var h = norm(text), words = h.trim().split(' ').filter(Boolean).length;
-    if (!h.trim()) return { type: 'empty' };
-    if (/^ (undo|undo that|take that back|revert)( that| it)? $/.test(h)) return { type: 'undo' };
-    if (/^ (accept|accept (this|that|it)|i accept|i'll take (it|this)|decide|lock (it|this) in) $/.test(h)) return { type: 'accept' };
-    if (/^ (pin|pin (it|this|that)|keep (it|this) (open|here)) $/.test(h)) return { type: 'pin' };
-    if (/^ (close|close (it|this|that|the instrument)|dismiss( it| this)?|hide (it|this)|put (it|this) away|go away) $/.test(h)) return { type: 'close' };
-    var isChanged = /\bwhat (has |have )?(changed|did i change|did that change|is different|did that do|did i just do)\b|\bwhat'?s different\b|\bwhat moved\b|\bsummari[sz]e (the |my )?change/.test(h);
-    var isWhy = /^ (why|how come|why so|why is that|why did (it|that|this) (change|happen|move)|explain (that|this|why)|why\??)\b/.test(h);
-    if (isChanged || (isWhy && (words <= 7 || / (that|this|it|now|change|changed|moved) /.test(h)))) {
-      var intentInside = bestIntent(text, ctx.available);
-      if (!(isWhy && !isChanged && intentInside && (!ctx.last || intentInside.id !== ctx.last.id))) {
-        if (!ctx.last) return { type: 'nochange' };
-        return { type: isChanged ? 'changed' : 'why' };
+  // Model output is a proposal. No generated keys enter application state.
+  function proposal(r, message, current, history = []) {
+    function exact(obj, keys) {
+      return obj && typeof obj === 'object' && !Array.isArray(obj) &&
+        Object.keys(obj).sort().join('|') === keys;
+    }
+    function label(x) { return typeof x === 'string' && x.trim() && x.length <= 160 && !/[<>\x00-\x1f]/.test(x); }
+    function list(xs) { return Array.isArray(xs) && xs.length <= 6 && xs.every(label); }
+    if (!exact(r,'data|instrument|reply') || typeof r.instrument !== 'string' ||
+        !(r.instrument === 'none' || Object.hasOwn(I,r.instrument)) ||
+        typeof r.reply !== 'string' || !r.reply.trim() || r.reply.length > 900 ||
+        !exact(r.data,'criteria|deadline|items') || !list(r.data.items) || !list(r.data.criteria) ||
+        typeof r.data.deadline !== 'string' || r.data.deadline.length > 40) throw Error('Invalid suggestion');
+    const id = r.instrument;
+    if (id === 'none') return null;
+    const source = message.toLowerCase();
+    const quotes = xs => [...new Set(xs.map(x=>x.trim()).filter(x=>source.includes(x.toLowerCase())))];
+    let names = quotes(r.data.items), criteria = quotes(r.data.criteria);
+    const previous = history.filter(m=>m.role==='user').at(-1)?.text;
+    const continuation = id==='compare' && !current && criteria.length && !names.length && previous;
+    const topic = (continuation || message).slice(0,150);
+    const d = {topic};
+    const rows = (prefix, noun, min, fields) => {
+      const count = Math.max(min,names.length);
+      return Array.from({length:count},(_,i)=>({id:prefix+(i+1),name:names[i] || noun+' '+(i+1),...fields(i)}));
+    };
+    const dates = message.match(/\b\d{4}-\d{2}-\d{2}\b/g) || [];
+    const date = dates.includes(r.data.deadline) ? r.data.deadline : dates.length===1 ? dates[0] : null;
+    const validDate = date && Number.isFinite(Date.parse(date)) && isoOf(dayNum(date))===date;
+    if (current && !validDate && !criteria.length && (!names.length ||
+        names.every(x=>current.topic.toLowerCase().includes(x.toLowerCase())))) return current;
+    switch(id) {
+      case 'compare': {
+        if (current && criteria.length) {
+          const next = clone(current);
+          next.criteria = next.criteria.filter(c=>!/^Criterion \d+$/.test(c.name));
+          for (const name of criteria) {
+            const old = next.criteria.find(c=>c.name.toLowerCase()===name.toLowerCase());
+            const w = Math.max(1,4-criteria.indexOf(name)*2);
+            if (old) { old.w=w; continue; }
+            const key='priority'+next.criteria.length;
+            if(next.criteria.some(c=>c.id===key))continue;
+            next.criteria.push({id:key,name,w});
+            next.options.forEach(o=>next.s[o.id][key]=3);
+          }
+          return next;
+        }
+        names=names.filter(name=>!/^[$€£]?\d|^(?:one|two|three|four|five|six) (?:months?|years?)$/i.test(name));
+        const count = /\b(three|3)\b/i.test(topic) && names.length<2 ? 3 : 2;
+        if(names.length===1 && count===3) names=[];
+        d.options=rows('o','Option',count,()=>({}));
+        d.criteria=(criteria.length?criteria:['Criterion 1','Criterion 2']).map((name,i)=>({id:'c'+(i+1),name,w:criteria.length?Math.max(1,4-i*2):3}));
+        d.s=Object.fromEntries(d.options.map(o=>[o.id,Object.fromEntries(d.criteria.map(c=>[c.id,3]))]));
+        break;
+      }
+      case 'relations': {
+        // A comma-separated list can contain participants omitted by the model.
+        const list = message.match(/\b[\p{Lu}][\p{L}-]+(?:,\s*[\p{Lu}][\p{L}-]+)+,?\s+and\s+[\p{Lu}][\p{L}-]+\b/u);
+        if (list) names = [...new Set([...list[0].split(/,?\s+and\s+|,\s*/), ...names])].slice(0,6);
+        d.nodes=rows('n','Person',2,i=>({x:80+120*(i%3),y:65+130*Math.floor(i/3)}));d.links=[];break;
+      }
+      case 'time':
+        d.deadline=validDate?date:isoOf(today());d.buffer=0;
+        d.needsDate=!validDate;
+        names=names.filter(n=>n!==date && n.length>2 && n!==message);
+        d.tasks=rows('t','Step',1,()=>({days:1}));break;
+      case 'hierarchy':
+        d.items=[{id:'h0',label:topic,depth:0,est:0},...rows('h','Part',2,()=>({})).map(x=>({id:x.id,label:x.name,depth:1,est:1}))];break;
+      case 'space': {
+        const size=message.match(/(\d+)[- ](?:by|x)[- ](\d+)[- ](?:foot|feet|ft)/i);
+        d.room=size && size.slice(1).every(x=>x>=6&&x<=32)?{w:Math.round(size[1]*30.48),h:Math.round(size[2]*30.48)}:{w:400,h:350};
+        d.door={x:10,w:80,depth:80};d.window={x:60,w:100};
+        d.items=rows('s','Object',1,i=>({x:20+90*(i%3),y:20+85*Math.floor(i/3),w:60,h:60}));break;
+      }
+      case 'process':
+        d.demand=1;d.bench=1;d.stations=rows('p','Step',2,()=>({people:1,rate:1}));break;
+      case 'evidence':
+        d.cur='k1';d.claims=[{id:'k1',text:topic,sources:[]}];break;
+      case 'plan':
+        d.capacity=1;d.tasks=rows('w','Task',1,()=>({h:1,must:false}));break;
+      case 'uncertainty': {
+        const amounts=[...message.matchAll(/\$([\d,]+)/g)].map(m=>Number(m[1].replaceAll(',',''))).filter(n=>n>0&&n<1e7);
+        const [low,high,budget]=amounts.length>=2&&amounts[1]>amounts[0]?amounts:[0,100];
+        d.unit=amounts.length?'USD':'units';d.budget=budget||high;
+        d.items=[{id:'u1',name:names[0]||'Range',low,mode:Math.round((low+high)/2),high}];break;
+      }
+      case 'mechanism': {
+        const teeth=[...message.matchAll(/(\d+)[ -]tooth/gi)].map(m=>+m[1]).filter(n=>n>=9&&n<=60);
+        Object.assign(d,I.mechanism.seed(),{topic});
+        if(teeth.length){d.rear=[...new Set([...d.rear,...teeth])].sort((a,b)=>a-b);d.r=d.rear.indexOf(teeth[0]);}
+        break;
       }
     }
-    for (var i = 0; i < SIMPLE.length; i++) if (SIMPLE[i].re.test(text)) return { type: 'simple', answer: SIMPLE[i].a() };
-    var explicit = /\b(re-?open|bring back|show (me )?the|open the|open)\b/.test(h);
-    var nameHit = null;
-    Object.keys(I).forEach(function (id) { if (h.indexOf(' ' + I[id].title.toLowerCase() + ' ') >= 0 && explicit) nameHit = id; });
-    if (nameHit && (!ctx.available || ctx.available.indexOf(nameHit) >= 0)) return { type: 'open', id: nameHit, explicit: true };
-    var b = bestIntent(text, ctx.available);
-    if (b) return { type: 'open', id: b.id, explicit: explicit, hits: b.hits };
-    return { type: 'unknown' };
+    return d;
   }
-
-  var INTRO = {
-    compare: 'Easier to weigh than to argue. I put three invented studios on a matrix; drag the weights or tap a score.',
-    relations: 'Here is an invented crew as a network. Drag people around, or link two of them, and I will count who holds it together.',
-    time: 'Planning backwards: the deadline is fixed on the right, tasks stack to the left. Stretch a task or move the deadline.',
-    hierarchy: 'I broke an invented goal into parts. Reorder, indent or re-estimate a step; the parts add up as you go.',
-    space: 'A simple room plan, 1 square = 20 cm. Drag furniture; I check overlaps, walls and the door swing.',
-    process: 'Your flow as stations. Move people between steps and watch where the bottleneck goes.',
-    evidence: 'One claim, sources on both sides of a scale. Change how much you trust each one.',
-    plan: 'Your week as a container. Tasks fill it in priority order; what spills over no longer fits.',
-    uncertainty: 'Instead of one number, each part gets a range. Drag the ends; I combine them into a spread of totals.',
-    mechanism: 'A bicycle drivetrain. Shift the front ring or rear cog and feel the difference in numbers.'
-  };
 
   function explain(kind, last) {
     if (!last) return 'Nothing has changed yet, so there is nothing to explain.';
@@ -936,7 +946,7 @@ var Core = (function () {
     return kind === 'why' ? X.why(last.before, last.after) : X.changed(last.before, last.after);
   }
 
-  return { I: I, H: H, route: route, scoreAll: scoreAll, bestIntent: bestIntent, explain: explain, INTRO: INTRO, LEX: LEX, norm: norm, clone: clone, fmt: fmt, nice: nice, dayNum: dayNum, isoOf: isoOf, today: today, setToday: function (iso) { todayOverride = iso; }, rng: rng, triangular: triangular, signed: signed, round: round };
+  return { I: I, H: H, proposal: proposal, explain: explain, clone: clone, fmt: fmt, nice: nice, dayNum: dayNum, isoOf: isoOf, today: today, setToday: function (iso) { todayOverride = iso; }, rng: rng, triangular: triangular, signed: signed, round: round };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
 
@@ -945,7 +955,7 @@ if (typeof module !== 'undefined') module.exports = Core;
 /* BLACKBOARD APP — DOM, state, instruments. Depends on Core. */
 (function () {
   'use strict';
-  var KEY = 'blackboard.v1';
+  var KEY = 'blackboard.local.v2';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -974,16 +984,19 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
 
   /* ---------------- instrument lifecycle ---------------- */
-  function openInstrument(id, fromIdx, quiet) {
+  function openInstrument(id, fromIdx, quiet, data) {
     pushUndo('open ' + I[id].title);
     var prev = S.active;
     if (prev && prev !== id && S.pinned.indexOf(prev) < 0) { S.recent = S.recent.filter(function (x) { return x !== prev; }); S.recent.unshift(prev); }
-    if (!S.data[id]) S.data[id] = I[id].seed();
+    if (data) {
+      S.data[id] = data;
+      if (id==='relations') { UI.relations.pa=null; UI.relations.pb=null; }
+    }
     S.dismissed = S.dismissed.filter(function (x) { return x !== id; });
     S.recent = S.recent.filter(function (x) { return x !== id; });
     S.active = id;
     var swapped = prev && prev !== id ? (S.pinned.indexOf(prev) >= 0 ? ' ' + I[prev].title + ' stays pinned.' : ' ' + I[prev].title + ' recedes; it is on the shelf, unchanged.') : '';
-    var m = addMsg('bot', Core.INTRO[id] + swapped, { inst: id });
+    var m = addMsg('bot', I[id].title + ' is back on the board.' + swapped, { inst: id });
     S.opened[id] = m.n;
     return m;
   }
@@ -1014,26 +1027,57 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
 
   /* ---------------- conversation ---------------- */
-  function send(text) {
-    text = String(text || '').trim(); if (!text) return;
-    var um = addMsg('user', text);
-    var r = Core.route(text, { active: S.active, last: S.last, available: available(), dismissed: S.dismissed });
-    switch (r.type) {
-      case 'simple': addMsg('bot', r.answer); break;
-      case 'unknown': addMsg('bot', 'I have no instrument for that, and I will not pretend to answer it. You can keep it on the board as an open question.', { acts: [{ a: 'keepq', q: text }] }); break;
-      case 'nochange': addMsg('bot', 'Nothing has been changed yet, so there is no before and after to explain. Move something in an instrument first.'); break;
-      case 'why': case 'changed': addMsg('bot', Core.explain(r.type, S.last), { inst: S.last.id, explain: true }); break;
-      case 'undo': doUndo(); return;
-      case 'accept': if (S.active) accept(S.active, S.active === 'evidence' ? 'evidence' : 'decisions'); else addMsg('bot', 'There is nothing on the table to accept.'); break;
-      case 'pin': if (S.active) { togglePin(S.active); addMsg('note', I[S.active].title + (S.pinned.indexOf(S.active) >= 0 ? ' is pinned; it stays when the subject changes.' : ' is unpinned.')); } else addMsg('bot', 'There is nothing to pin.'); break;
-      case 'close': if (S.active) closeInstrument(S.active); else addMsg('bot', 'Nothing is open.'); break;
-      case 'open':
-        if (S.dismissed.indexOf(r.id) >= 0 && !r.explicit) { addMsg('bot', 'That sounds like ' + I[r.id].title + ', which you closed earlier. I will not bring it back on my own.', { acts: [{ a: 'reopen', id: r.id }] }); break; }
-        if (S.active === r.id) { addMsg('bot', I[r.id].title + ' is already open. ' + I[r.id].headline(S.data[r.id]), { inst: r.id }); break; }
-        if (S.dismissed.indexOf(r.id) >= 0) { reopen(r.id); break; }
-        openInstrument(r.id, um.n); render(); arrive(r.id); save(); return;
-    }
+  let waiting = false;
+  async function send(text) {
+    text = String(text || '').trim();
+    if (!text || waiting) return;
+    const history = S.msgs.slice(-6).map(m=>({role:m.role,text:m.text.slice(0,350)}));
+    const board = S.active ? {instrument:S.active, state:S.data[S.active], result:I[S.active].headline(S.data[S.active])} : null;
+    const request = addMsg('user',text);
+    const before = snap();
+    waiting = true;
+    $('#say').disabled = true;
+    $('.send').textContent = 'Thinking…';
     render(); save(); scrollEnd();
+    try {
+      const response = await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:text,history,board}),signal:AbortSignal.timeout(65000)});
+      if (!response.ok) throw Error('Model unavailable');
+      const r = await response.json();
+      if (!S.msgs.includes(request)) return;
+      if (before !== snap()) { addMsg('note','The board changed while the model was working. Ask again.'); return; }
+      const id=r.instrument;
+      const data=Core.proposal(r,text,id===S.active?S.data[id]:null,history);
+      if (!data) {
+        if (S.active && !S.pinned.includes(S.active)) {
+          pushUndo('set aside '+I[S.active].title);
+          S.recent.unshift(S.active); S.active=null;
+        }
+        addMsg('bot',r.reply,{model:true});
+      } else if (S.dismissed.includes(id)) {
+        addMsg('bot',r.reply,{model:true,acts:[{a:'reopen',id}]});
+      } else {
+        const m=openInstrument(id,request.n,false,data);
+        m.text=r.reply; m.model=true;
+        // Do not repeat guesses about people, dates or options absent from the input.
+        if (id==='relations' && data.links.length===0 && !r.reply.endsWith('?')) {
+          m.text=data.nodes.every(n=>/^Person [0-9]+$/.test(n.name)) ?
+            'Who is involved, and what do they each need to know?' : 'What does each person need from the others? Connect two people to show an existing link.'; m.model=false;
+        }
+        if (id==='time' && data.needsDate) {
+          m.text='This timeline counts whole days. What is the deadline and how much time should we allow?'; m.model=false;
+        }
+        if (id==='compare' && data.options.every(o=>/^Option [0-9]+$/.test(o.name))) {
+          m.text='What are the names of the '+data.options.length+' options? You can also enter them directly in the table.'; m.model=false;
+        }
+        render(); arrive(id);
+      }
+    } catch {
+      if (S.msgs.includes(request)) addMsg('note','Local model failed or returned invalid data. Check the Mac server and try again. No suggestion applied.');
+    } finally {
+      waiting=false; $('#say').disabled=false; $('.send').textContent='Send';
+      render(); save(); scrollEnd(); if(!phone()) $('#say').focus();
+    }
   }
 
   function doUndo() {
@@ -1102,9 +1146,9 @@ if (typeof module !== 'undefined') module.exports = Core;
   var STARTERS = ['Should I rent the loft or the flat?', 'The catalogue deadline is in six weeks, when should I start?', 'Is it true that a four-day week keeps output steady?', 'Who knows whom in the festival crew?', 'Break this goal into parts', 'Where should I put the desk in my living room?', 'Where is the bottleneck in our order process?', 'I have too many tasks this week', 'How much will the renovation cost, roughly?', 'How do bicycle gears work?'];
   function renderStream() {
     var h = '';
-    if (!S.msgs.length) h += '<div class="starter"><p>Think aloud. When a question is easier to answer by touching something, an instrument appears on the right. Every move you make there becomes a turn here.</p><div class="sugg">' + STARTERS.filter(function (s) { var r = Core.route(s, { available: available() }); return r.type === 'open'; }).map(function (s) { return '<button data-say="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div></div>';
+    if (!S.msgs.length) h += '<div class="starter"><p>Think aloud. When a question is easier to answer by touching something, an instrument appears on the right. Every move you make there becomes a turn here.</p><div class="sugg">' + STARTERS.map(function (s) { return '<button data-say="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div></div>';
     S.msgs.forEach(function (m) {
-      var who = m.role === 'user' ? 'You' : m.role === 'bot' ? 'Scripted' : m.role === 'act' ? 'Moved' : 'Note';
+      var who = m.role === 'user' ? 'You' : m.role === 'bot' ? (m.model ? 'Apple · suggestion · assumed unless verified' : 'Board') : m.role === 'act' ? 'Moved' : 'Note';
       h += '<div class="msg ' + m.role + '" data-n="' + m.n + '" data-turn="' + m.turn + '"><div class="who mono"><span>' + who + '</span><span class="t">' + (m.role === 'user' || m.role === 'act' ? 'turn ' + m.turn : '') + (m.inst && m.role === 'act' ? ' \u00b7 ' + I[m.inst].title : '') + '</span></div><div class="body">' + esc(m.text) + '</div>';
       if (m.role === 'bot' && m.inst && S.opened[m.inst] === m.n) h += '<button class="chip' + (S.active === m.inst ? '' : ' ghost') + '" data-show="' + m.inst + '"><i>' + I[m.inst].no + '</i>' + I[m.inst].title + (S.active === m.inst ? (phone() ? ' \u2014 open' : ' \u2014 on the right') : S.dismissed.indexOf(m.inst) >= 0 ? ' \u2014 closed' : ' \u2014 set aside') + '</button>';
       if (m.acts) h += '<div class="msgacts">' + m.acts.map(function (a, i) { return a.done ? '<span class="chip ghost">Done</span>' : '<button class="chip" data-mact="' + m.n + ':' + i + '">' + (a.a === 'reopen' ? 'Reopen ' + I[a.id].title : 'Keep as open question') + '</button>'; }).join('') + '</div>';
@@ -1123,6 +1167,7 @@ if (typeof module !== 'undefined') module.exports = Core;
       '<div class="ih"><span class="no">' + X.no + '</span><div class="tt"><b>' + X.title + ' <span class="tiny" style="display:inline">\u00b7 ' + X.label + '</span></b><span>' + esc(d.topic) + '</span></div>' +
       '<div class="seg" role="group" aria-label="View"><button data-mode="pic" aria-pressed="' + (mode === 'pic') + '">Picture</button><button data-mode="txt" aria-pressed="' + (mode === 'txt') + '">Text</button></div>' +
       '<button class="ibtn" data-pin aria-pressed="' + pinned + '" title="Pin: stays when the subject changes">' + (pinned ? 'Pinned' : 'Pin') + '</button><button class="ibtn" data-close title="Close (values are kept)" aria-label="Close instrument">\u00d7</button></div>' +
+      '<div style="font-size:12px;padding:8px 14px;color:#76521d">Assumed · all starting values, positions and labels you didn’t supply. Check before accepting.</div>' +
       '<div id="view">' + viewHtml(id) + '</div>' +
       '<div class="ctl" id="ctl">' + UI[id].controls(d) + '</div>' +
       '<div class="if"><div class="hl" id="hl" aria-live="polite">' + esc(X.headline(d)) + '</div><div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end"><button class="acc" data-accept>' + (id === 'evidence' ? 'Accept as evidence' : 'Accept') + '</button><button class="lnk" data-keepq>Keep as open question</button></div></div></section>';
@@ -1224,7 +1269,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   /* composer */
   function initComposer() {
     var f = $('#composer'), ta = $('#say');
-    f.addEventListener('submit', function (e) { e.preventDefault(); var v = ta.value; ta.value = ''; ta.style.height = ''; send(v); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (waiting) return; var v = ta.value; ta.value = ''; ta.style.height = ''; send(v); });
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit')); } });
     ta.addEventListener('input', function () { ta.style.height = ''; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
   }
@@ -1356,7 +1401,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     },
     change: function (t, ctx) {
       var a = H.act(t); if (!a) return;
-      if (a.a === 'dl' && t.value) ctx.change(function (d) { d.deadline = t.value; }, 'dl');
+      if (a.a === 'dl' && t.value) ctx.change(function (d) { d.needsDate = false; d.deadline = t.value; }, 'dl');
       if (a.a === 'tdays') ctx.change(function (d) { H.find(d.tasks, a.ref).days = H.clamp(Math.round(+t.value) || 1, 1, 120); }, 'days-' + a.ref);
       if (a.a === 'tname') ctx.change(function (d) { H.find(d.tasks, a.ref).name = t.value.trim() || 'Task'; }, 'tname');
     }
@@ -1394,7 +1439,7 @@ if (typeof module !== 'undefined') module.exports = Core;
         }).join('') + '</div>';
       };
       h += '<div class="ev2">' + col(1, 'For') + col(-1, 'Against') + '</div>';
-      h += '<span class="lab mono">Add a source (invented)</span><div class="add"><input type="text" id="srcT" placeholder="Title of the source" aria-label="Source title"><select id="srcS" aria-label="Side"><option value="1">for</option><option value="-1">against</option></select><select id="srcW" aria-label="Strength"><option value="1">weak</option><option value="2" selected>medium</option><option value="3">strong</option></select><button class="plus" data-a="sadd">Add</button></div>';
+      h += '<span class="lab mono">Add a source</span><div class="add"><input type="text" id="srcT" placeholder="Title of the source" aria-label="Source title"><select id="srcS" aria-label="Side"><option value="1">for</option><option value="-1">against</option></select><select id="srcW" aria-label="Strength"><option value="1">weak</option><option value="2" selected>medium</option><option value="3">strong</option></select><button class="plus" data-a="sadd">Add</button></div>';
       return h;
     },
     cur: function (d) { return H.find(d.claims, d.cur) || d.claims[0]; },

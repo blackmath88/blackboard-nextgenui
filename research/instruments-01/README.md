@@ -1,46 +1,25 @@
-# Blackboard
+# Blackboard with an on-device model
 
-A conversation in the centre, ten instruments that appear on the right when a question is easier to touch than to describe. One file, plain HTML/CSS/JS, no dependencies, works offline: open `index.html`.
+From this directory on a Mac where Apple Intelligence and Swift Foundation Models are available, run `node server.mjs` and open http://127.0.0.1:43864/. Tested with Node 25 and Swift 6.3. The first start compiles the Swift adapter in a private temporary directory. Ctrl+C stops the server. Opening the HTML directly cannot run the model.
 
-There is no AI. Replies come from a local rule engine, labelled "Scripted" in the interface.
+[Desktop conversation](local1440.png) · [Phone instrument](local390.png)
 
-## Files
-- `index.html` — the whole app. The pure logic (intents and all calculations) sits in `<script id="core">`.
-- `test.js` — `node test.js`. Loads that exact core script from `index.html` and runs 185 checks on calculations, intent matching (at least four phrasings per instrument) and phrasings that must not open an instrument.
-- `README.md` — this file.
+## Where the words go
 
-## How it behaves
-- Free text opens an instrument by intent. Phrases count 3 points and single words 1; an instrument opens at 3 or more. Simple questions ("what time is it", "hello") get a sentence. Anything else gets "I have no instrument for that", with an offer to keep it as an open question.
-- Every change in an instrument becomes a turn ("Moved") followed by a scripted reply. Changes in quick succession on the same control (arrow presses, one drag) merge into one turn.
-- "Why?" and "What changed?" answer from the stored before and after values of the last change.
-- A new subject swaps the instrument. The old one goes to the shelf unchanged. Pinned instruments stay as tabs. Closed instruments are kept but never return by themselves: a matching question offers a "Reopen" button, and "reopen compare" or the shelf brings them back.
-- Only the person accepts. "Accept" (or typing "accept") puts a decision on the left with its instrument and turn. Evidence goes under Evidence. "Keep as open question" works for instruments and unanswered questions.
-- Undo (button, Ctrl/⌘ Z outside text fields, or typing "undo") covers instrument changes, opening, closing, pinning, accepting and removing. The conversation itself is never rewritten; undo adds a note.
-- Everything is saved in `localStorage` and restored on reload. "New" clears it.
-- Each instrument has a Text view, keyboard controls (arrows on handles and nodes, Alt + arrows in Hierarchy, R to turn furniture) and touch targets of about 30 px or more.
-- At 1440 px: three columns, and the centre keeps a fixed 640 px width. Below 1360 px, the left column becomes a drawer. Below 1080 px, an instrument opens as a full focus view with "Back to turn N".
-- An instrument first appears at its message, then moves to the right. With reduced motion, it is simply placed there.
+The browser saves the workspace in localStorage for this origin. New clears this study's current conversation and board. Each send posts the message, the six most recent messages (350 characters each), and the current instrument's data and calculated headline to a loopback-only Node server. It makes one fresh Apple SystemLanguageModel.default call via standard input, adapted from the Surround 02 local adapter at ed6d483. No account, external provider, browser key, analytics, prompt file or server transcript is needed. Other local programs are inside the trust boundary. Do not expose the port.
 
-## The ten instruments (invented data)
-1. Compare — weight sliders, a 1–5 score matrix, stacked contribution bars.
-2. Relations — a draggable network: tap two people to link them, see shortest paths, find who is unconnected.
-3. Time — a backwards timeline from a draggable deadline, with stretchable tasks, a buffer and a "late" zone.
-4. Hierarchy — an outline with move, indent and outdent, roll-up hours and an icicle picture.
-5. Space — a 20 cm grid room plan with overlap, wall and door-swing checks.
-6. Process — capacity columns: drag people between steps to move the bottleneck, with demand and throughput lines.
-7. Evidence — a two-pan balance: strength, doubt (half weight), side swaps, several claims.
-8. Plan — a capacity container with a draggable line: must-do tasks go first, and an overflow stack shows what no longer fits.
-9. Uncertainty — low/likely/high handles, 4,000 seeded draws, a histogram with P10/P50/P90 and a draggable budget.
-10. Mechanism — an animated chainring, cog and wheel with a cassette selector, cadence and a ratio ladder showing cross-chaining.
+Apple generates structured data under a runtime schema. The browser checks the exact fields, instrument allowlist, lengths and types before use. It creates its own identifiers and discards names and criteria absent from the message. Numeric and date parsing happens after instrument selection. Compare can preserve earlier options when priorities change. For missing inputs the board can ask a clarification instead of displaying an unsupported suggestion. Only the Accept button records a decision or evidence. Invalid responses, busy or unavailable models and timeouts show an error. No keyword router or cloud retry runs.
 
-## Known limits
-- Intent matching uses keywords and phrases, not language understanding. It is English only, and a single message cannot carry instructions such as "set rent weight to 2". Use the instrument for that.
-- Some unusual phrasings will miss, and some sentences will wrongly match, for example "what is this claim worth" gets the general "what is this" answer.
-- "Why?" explains only the most recent change, not a whole history.
-- Time counts calendar days, not working days. Plan fills tasks greedily in priority order, with no optimal packing. Uncertainty uses triangular distributions and treats parts as independent. Mechanism draws the chain as straight top and bottom lines and assumes a 2.105 m wheel.
-- A drag updates the picture live. The conversation and the text view update when you let go.
-- The selection state inside Relations, Hierarchy and Space is not saved on reload. The data is.
-- Layout was checked in headless Chrome at 1440 and 390 px. It was not tested on real phones, Safari or Firefox, or with screen readers beyond the ARIA labels.
+## Limits
 
-## Local verification
-Offline Chromium at [1440 × 900](compare1440.png) and [390 × 844](mechanism390.png) showed no horizontal page overflow. At each width, ask the first question in each SHOULD list in test.js, edit a value, ask “Why?” and “What changed?”, undo, then close. All ten completed that sequence. A separate pass switched directly through all ten subjects without reloading. The phone pass used touch emulation. Replies are scripted throughout.
+- The model can choose the wrong tool, repeat the question or give a wrong answer. Treat model replies as unverified suggestions. Names are matched literally and multi-turn extraction is incomplete.
+- The editable baselines and neutral scores are assumed. The old example datasets remain calculation fixtures. Blank evidence has no sources. A computed result is conditional on the board inputs.
+- Time handles calendar days and explicit ISO deadlines. It cannot schedule by the hour. Uncertainty models an independent sum, not cash flow over several months. Space is a sketch, not a packing solver.
+- A different suggestion may replace the current instrument's inputs. Undo restores the earlier board. Closed instruments stay on the shelf. Pinned ones remain available as tabs.
+- Long contexts can exceed the local model limit. Changing the board mid-request discards the stale result. The app does not perform external research or verify facts.
+
+## Checks
+
+Run `node test.js` for deterministic calculations, model output rejection, quoted labels and default state checks. With the server running, `node live.mjs` sends the 17 questions in questions.txt and prints raw model proposals. The first three form a conversation. Others start independently. The browser applies additional clarification and display checks. Replies can vary by OS and model version.
+
+[Review the 17 live results and limitations](RESULTS.md).
