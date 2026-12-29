@@ -198,10 +198,11 @@ function send(S, chatId, text) {
   if (!t) return fail('Write a message before sending.')
   if (t.length > 2000) return fail('Messages are limited to 2000 characters.')
   ch.msgs.push({ id: 'm' + S.seq++, role: 'user', text: t })
-  const inst = /venue|book|compare|hall|mill|price|quiet|priorit|weight|score|revers|flip/i.test(t)
+  // Opening the comparison takes focus on a phone, so everyday words like book must not do it.
+  const inst = /\b(venues?|old mill|harbour|compar\w*|priorit\w*|weights?|scores?|revers\w*|flip)\b/i.test(t)
   const known = /decid|decision|objection|access|agreed/i.test(t)
   const related =
-    inst || (/why|change|which|how|ahead|lead|tie|what if/i.test(t) && ch.msgs.some((m) => m.inst))
+    inst || (/why|change|which|how|ahead|lead|tie|what if|price|quiet/i.test(t) && ch.msgs.some((m) => m.inst))
   const body = known
     ? knowledge(S)
     : related

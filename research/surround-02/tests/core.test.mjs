@@ -113,6 +113,19 @@ test('private messages stay out of handover and the decision', () => {
   assert.match(reply.text, /Old Mill.*R1.*Step-free/)
   assert.doesNotMatch(JSON.stringify([s.chats[1], s.decisions]), /PRIVATE/)
 })
+test('an unrelated prompt never opens the comparison, an explicit one does', () => {
+  const s = project()
+  const inst = (text) => send(s, 'c1', text).reply.inst
+  assert.ok(inst('Which venue should we book for the team offsite?'))
+  for (const text of [
+    'Write a birthday card for a book club',
+    'A quiet poem about a windmill, please',
+    'What is the price of a million stamps?',
+  ])
+    assert.equal(inst(text), false, text)
+  for (const text of ['Compare them again', 'What would flip the result?', 'Is Harbour Hall ahead?'])
+    assert.ok(inst(text), text)
+})
 test('invalid records are not treated as an empty project', () => {
   const s = project()
   accept(s, s.ver, 'c1')
