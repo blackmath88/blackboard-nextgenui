@@ -1,0 +1,64 @@
+{
+ "provider": "mistral/mistral-large-4",
+ "name": "prompt-1",
+ "unseen": true,
+ "at": "2026-12-29T16:35:44.037Z",
+ "usage": [
+  {
+   "input": 4090,
+   "output": 252
+  },
+  {
+   "input": 4862,
+   "output": 269
+  },
+  {
+   "input": 3539,
+   "output": 527
+  },
+  {
+   "input": 4872,
+   "output": 289
+  }
+ ],
+ "results": [
+  {
+   "id": "H1",
+   "kind": "why",
+   "lang": "en",
+   "ms": 3068,
+   "answer": "You raised the weight of quiet from 1 to 3. That moved Escape Room from 70 to 80 points and put it in first place, while Karaoke dropped from 80 to 60 and Bowling from 70 to 60, so Escape Room now leads.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "H2",
+   "kind": "why",
+   "lang": "en",
+   "ms": 3168,
+   "answer": "You lowered the weight on fee from 3 to 1. That lifted Private Tutor from 53 to 70 and moved it into second place, while Evening Class stayed at 60 and dropped to third; Online Course still leads at 80.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "H3",
+   "kind": "why",
+   "lang": "de",
+   "ms": 5650,
+   "answer": "Du hast das Gewicht von „Ruhe“ von 1 auf 2 geändert. Dadurch fiel der Wellensittich von 73 auf 70 und die Schildkröte stieg von 60 auf 70 – jetzt haben beide 70 Punkte, es steht also unentschieden und keiner führt mehr.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "H4",
+   "kind": "why",
+   "lang": "de",
+   "ms": 3876,
+   "answer": "Du hast das Gewicht von „Kosten“ von 3 auf 1 gesenkt. Dadurch ist Chor von 73 auf 60 gefallen und Töpfern von 67 auf 80 gestiegen, deshalb führt jetzt Töpfern vor Chor und Klettern, die beide bei 60 liegen.",
+   "verdict": "fail",
+   "reasons": [
+    "calls it a tie now: \"die beide bei 60 liegen\""
+   ]
+  }
+ ]
+}

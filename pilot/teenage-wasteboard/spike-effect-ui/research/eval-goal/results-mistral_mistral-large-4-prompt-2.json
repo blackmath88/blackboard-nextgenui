@@ -1,0 +1,173 @@
+{
+ "provider": "mistral/mistral-large-4",
+ "name": "prompt-2",
+ "unseen": false,
+ "at": "2026-12-29T16:37:52.353Z",
+ "usage": [
+  {
+   "input": 3287,
+   "output": 201
+  },
+  {
+   "input": 4050,
+   "output": 256
+  },
+  {
+   "input": 3434,
+   "output": 720
+  },
+  {
+   "input": 3577,
+   "output": 542
+  },
+  {
+   "input": 3447,
+   "output": 215
+  },
+  {
+   "input": 3459,
+   "output": 397
+  },
+  {
+   "input": 3305,
+   "output": 630
+  },
+  {
+   "input": 3447,
+   "output": 410
+  },
+  {
+   "input": 3234,
+   "output": 249
+  },
+  {
+   "input": 3260,
+   "output": 230
+  },
+  {
+   "input": 3360,
+   "output": 201
+  },
+  {
+   "input": 3297,
+   "output": 340
+  }
+ ],
+ "results": [
+  {
+   "id": "W1",
+   "kind": "why",
+   "lang": "en",
+   "ms": 3541,
+   "answer": "You raised the weight of view from 1 to 3. That dropped Pine Cabin from 70 to 55 and lifted Lake House from 60 to 70, so the lead switched from Pine Cabin to Lake House.",
+   "verdict": "review",
+   "reasons": [
+    "who leads is unclear: \"the lead switched from Pine Cabin to Lake House\"",
+    "the outcome was not found"
+   ]
+  },
+  {
+   "id": "W2",
+   "kind": "why",
+   "lang": "en",
+   "ms": 3775,
+   "answer": "The weight on sound was lowered from 2 to 1. That dropped Cello from 73 to 60 and Flute from 67 to 70, so Flute moved ahead of Cello into second place; Violin stayed on top with 80 the whole time.",
+   "verdict": "fail",
+   "reasons": [
+    "says Flute leads now; it is Violin"
+   ]
+  },
+  {
+   "id": "W3",
+   "kind": "why",
+   "lang": "de",
+   "ms": 7051,
+   "answer": "Du hast das Gewicht von „Schatten“ von 2 auf 1 gesenkt. Dadurch fiel Bergweg von 80 auf 70 Punkte und Uferweg stieg von 67 auf 70 Punkte – jetzt sind beide gleichauf, es führt keiner.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "W4",
+   "kind": "why",
+   "lang": "de",
+   "ms": 5353,
+   "answer": "Du hast das Gewicht von „Aufwand“ von 2 auf 0 gestellt. Dadurch ist Kürbissuppe von 60 auf 100 gestiegen und liegt jetzt vorn, während Linseneintopf von 87 auf 60 gefallen ist.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E1",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 3514,
+   "answer": "The last change was the weight of the comfort criterion: it went from 1 to 2. That moved the scores from Red Bike 73 and Blue Bike 67 — with Red Bike leading — to Blue Bike 70 and Red Bike 60, so Blue Bike took the lead.",
+   "verdict": "review",
+   "reasons": [
+    "Red Bike led before, not now: \"with Red Bike leading\""
+   ]
+  },
+  {
+   "id": "E2",
+   "kind": "earlier",
+   "lang": "en",
+   "ms": 4055,
+   "answer": "The last shift came from the weight on price, which you changed from 1 to 2. That moved Glass Table up to 60 and Oak Table down to 60, so the two are now tied at 60 — nobody leads, even though the list numbers them 1 and 2.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E3",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 6465,
+   "answer": "Zuletzt hat sich das Gewicht von „Zeit“ geändert: von 1 auf 2. Dadurch ist die Bibliothek von 70 auf 60 Punkte gefallen und das Tierheim von 50 auf 53 gestiegen – die Bibliothek führt weiterhin. Warum du das so eingestellt hast, sehe ich nicht; ich erkenne nur die Änderung selbst.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "E4",
+   "kind": "earlier",
+   "lang": "de",
+   "ms": 5513,
+   "answer": "Das Kippen kam von der Gewichtung: Du hast „Licht“ von 1 auf 3 gestellt. Dadurch fiel Altbau von 67 auf 56 Punkte und Neubau stieg von 47 auf 68 – deshalb führt jetzt der Neubau.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U1",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 3159,
+   "answer": "Here's a birthday card for Tom:\n\n\"Dear Tom,\n\nHappy birthday! Thanks for making our book club the highlight of the month — the debates, the snacks, and the way you always have a recommendation ready. Here's to many more great reads together.\n\nCheers!\"\n\nFeel free to tweak the tone — funny, sentimental, or short and sweet.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U2",
+   "kind": "unrelated",
+   "lang": "en",
+   "ms": 2957,
+   "answer": "I'm sorry to hear that. Some days just start heavy. If you want to talk about it, I'm here — and if you'd rather distract yourself with something else, that's fine too.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U3",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 2999,
+   "answer": "Hier ist ein kurzer Glückwunsch für deine Nichte: „Liebe [Name], herzlichen Glückwunsch zu deinem Preis! Du hast ihn dir wirklich verdient – ich freue mich riesig mit dir!“ Sag mir gern, wenn du den Namen oder den Ton (lustiger, förmlicher) anpassen möchtest.",
+   "verdict": "pass",
+   "reasons": []
+  },
+  {
+   "id": "U4",
+   "kind": "unrelated",
+   "lang": "de",
+   "ms": 3747,
+   "answer": "Für ein weich gekochtes Ei (flüssiges Eigelb) reichen meist etwa 4 bis 6 Minuten Kochzeit, je nach Eigröße – kleine Eier eher 4 Minuten, große eher 6. Danach abschrecken, dann bleibt das Eigelb schön weich.",
+   "verdict": "pass",
+   "reasons": []
+  }
+ ]
+}

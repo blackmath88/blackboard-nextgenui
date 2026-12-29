@@ -21,6 +21,7 @@ const UP = W('rais(?:e|ed|ing)|increas(?:e|ed|ing)|higher|up|more|bigger|erhöh(
 const DOWN = W('lower(?:ed|ing)?|reduc(?:e|ed|ing)|decreas(?:e|ed|ing)|less|down|smaller|gesenkt|senk(?:en|st|test)|reduziert|verringert|herabgesetzt|runter(?:gesetzt|gestellt)?|niedriger|schwächer|weniger')
 const LEAD = W('leads?|leading|led|ahead|wins?|winning|won|in front|on top|first(?: place)?|1st|takes? the lead|took the lead|overt(?:akes?|ook)|führt|führte|führend|vorne?|gewinnt|gewann|an der spitze|(?:auf )?platz (?:1|eins)|überholt|oben')
 const TIE = W('ties?|tied|level|draw|neck and neck|same (?:score|total)|equal (?:score|footing)|gleichauf|gleichstand|punktgleich|gleich ?viele|unentschieden|patt|both(?: \\p{L}+){0,3} (?:at|on|have|scores?)|beide(?: \\p{L}+){0,3} (?:haben|liegen|stehen|kommen|bei|auf|mit)|(?:haben|liegen|stehen|kommen)(?: \\p{L}+){0,2} beide')
+const NOBODY = W('nobody|no one|neither|niemand|keiner|keine[rs]? von beiden')
 const NOT = W('not|no longer|isn[\'’]t|doesn[\'’]t|didn[\'’]t|never|nicht|kein(?:e|en|er)?')
 const PAST = W('was|were|had|led|before|previously|earlier|used to|until|war|waren|lag|lagen|hatte|hatten|führte|vorher|zuvor|davor|bisher|bis dahin|früher')
 const MOTIVE = W('(?:because|since|as) you(?:[\'’]d| would)? (?:care|value|want|prefer|like|need|feel|think|find)\\w*|matters? (?:more|most|less|a lot) to you|(?:more |less )?important (?:to|for) you|you(?:[\'’]re| are)? (?:clearly|obviously|apparently|probably|wanted|care about|decided that)|weil (?:dir|ihnen|du (?:mehr |weniger )?wert)|(?:dir|ihnen)(?: \\p{L}+){0,4} wichtig(?:er)?|du (?:wolltest|möchtest|findest|legst)|offenbar|anscheinend|vermutlich')
@@ -118,6 +119,9 @@ export const check = (f: Facts, answer: string): Verdict => {
     if (past && retells) { unsure.push(`about an earlier moment: "${c}"`); continue }
     const then = past ? f.before : f.after
     const when = past ? 'before' : 'now'
+    if (lead && NOBODY.test(c)) { if (then.leader !== null) wrong.push(`says nobody leads ${when}; it is ${then.leader}`); else if (!past) outcome = true; continue }
+    // Two others may well be level behind the leader.
+    if (tie && !lead && then.leader !== null && new Set(Object.values(then.scores)).size < options.length) continue
     if (tie && !lead) {
       if (negated) { if (then.leader === null) wrong.push(`denies the tie ${when}: "${c}"`); continue }
       if (then.leader !== null) { if (past || f.before.leader !== null) wrong.push(`calls it a tie ${when}: "${c}"`); else unsure.push(`a tie, but when? "${c}"`) }

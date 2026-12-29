@@ -141,7 +141,7 @@ For Mistral, give the key to the proxy process only. From the parent directory:
 node --env-file="$HOME/.config/blackboard/mistral.env" proxy/server.mjs --max-calls 10
 ```
 
-Then open `/?assistant=live&provider=mistral&model=mistral-large-4`. This model always reasons. The proxy asks for `low` effort (`MISTRAL_REASONING_EFFORT=medium` or `high` changes it) and allows 90 seconds and 16,384 output tokens. [The goal test](research/eval-goal/README.md) measures whether its answers are right. No live result exists yet.
+Then open `/?assistant=live&provider=mistral&model=mistral-large-4`. This model always reasons. The proxy asks for `low` effort (`MISTRAL_REASONING_EFFORT=medium` or `high` changes it) and allows 90 seconds and 16,384 output tokens. [The goal test](research/eval-goal/README.md) records whether its answers are right, with every live answer in full.
 
 The Morrow tests use a fake loopback upstream. They exercise configuration, the governed request, policy refusals, synthetic-response refusal and provider failures. Real-model adaptation remains unverified. Use synthetic fixtures.
 

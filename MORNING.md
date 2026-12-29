@@ -1,81 +1,60 @@
 # Morning · 30 December 2026
 
-**No real model has answered yet.** `~/.config/blackboard/mistral.env` was not on the Mac mini (the folder is missing too). 0 of 150 approved calls were used. Step 5 and the offline parts of steps 1–4 are done.
+**The goal works with a real model, on invented data.** Mistral Large 4 explained all 12 test changes correctly, half of them in German, four of them never seen before tuning. The board stayed put on unrelated questions, and the decision survived a reload. Steps 1–5 are done. Step 6 is yours.
 
 Plan: [`docs/BUILD-PLAN.md`](https://github.com/blackmath88/blackboard-nextgenui/blob/docs/build-plan-72h/docs/BUILD-PLAN.md) · base `main` at `0e88297`
 
-## Try it (five minutes, no key)
+![German, live: the question opens the board, the change is explained, the card leaves the board alone](pilot/teenage-wasteboard/spike-effect-ui/shots/live-journey-de-1440.png)
+
+*Taken just after a reload, while the side panels fade in.*
+
+## Step 6 · try it
+
+From `pilot/teenage-wasteboard`, after `npm ci --ignore-scripts && npm --prefix spike-effect-ui ci --ignore-scripts`, in two terminals:
 
 ```sh
-cd pilot/teenage-wasteboard
-npm ci --ignore-scripts && npm --prefix spike-effect-ui ci --ignore-scripts
 npm --prefix spike-effect-ui run dev
+node --env-file="$HOME/.config/blackboard/mistral.env" proxy/server.mjs --max-calls 100
 ```
 
-Open <http://127.0.0.1:4342/>. Compare two things, rate them, choose one, then move a weight. **Decisions** on the left keeps the scores you decided on. Close the browser and reopen it.
+The second needs `MISTRAL_API_KEY=…` in that file, which is still missing on the Mac mini. Yesterday's key was typed into a private card and given only to the proxy.
 
-![After reopening: the decision keeps 70 and 60, the board has moved on](pilot/teenage-wasteboard/spike-effect-ui/shots/decision-reopened-1440.png)
+Open <http://127.0.0.1:4342/?assistant=live&provider=mistral&model=mistral-large-4>. Ask your own question, rate, choose, move a weight, ask why. Reopen it the next morning, then try a matching question in plain Mistral chat.
 
-## Where each step stands
+## Results
 
-| Step | Done offline | Still open |
-|---|---|---|
-| 1 · A real answer | Low effort, 90 s, 16,384 tokens, chunked replies, "cut off" as its own error, `--max-calls` | Up to 10 real calls |
-| 2 · Goal test | 16 frozen cases, checker, rules baseline | Live baseline |
-| 3 · Right about the change | Prompt drafted | Whether it works. This is attempt 1 of 3 |
-| 4 · Your own question | Prompt drafted, four openings, three German fixes | Live check |
-| 5 · There tomorrow | **Complete** | Your look at it |
-| 6 · You try it | – | Needs 3 and 4 |
+| Right answers, read by me | Rules | Mistral, old prompt | Mistral, now |
+|---|---|---|---|
+| Why, right after | 2 of 4 | 4 of 4 | 4 of 4 |
+| Why, one turn later | 0 of 4 | 1 of 4 clear | 4 of 4 |
+| Four unseen "why" cases, run once | – | – | 4 of 4 |
+| Unrelated, board left alone | 2 of 4 | 4 of 4 | 4 of 4 |
+| Own question opens the right board | 0 of 4 | – | 4 of 4 |
 
-| Rules, offline | English | German |
-|---|---|---|
-| Why, right after | 2 of 2 | 0 of 2 |
-| Why, one turn later | 0 of 2 | 0 of 2 |
-| Unrelated, board left alone | 2 of 2 | 0 of 2, answered in English |
-| Own question opens the right board | 0 of 2 | 0 of 2 |
-| **Mistral** | **not run** | **not run** |
+- **Speed:** mostly 3 to 6 seconds, the slowest 16.
+- **Use:** 53 of 150 calls, 192,489 tokens, about $0.17 at list price.
+- **An exact failure:** "That dropped Cello from 73 to 60 and Flute from 67 to 70." Flute rose. The numbers and the outcome are right, the verb is not.
+- **Fixed on the way:** the old prompt showed internal ids ("Event ev-11") and, one turn later, retold the whole history.
 
-An exact failure: after comfort went from 1 to 2, "Back to before that: what made the order change?" got "I'm the offline, rule-based assistant, so I can't follow that one."
-
-## Next: the live calls
-
-1. Put `MISTRAL_API_KEY=…` in `~/.config/blackboard/mistral.env` on this Mac and set a spending limit in the Mistral console.
-2. The baseline needs the old prompt. In a second terminal, from `pilot/teenage-wasteboard`:
-
-```sh
-git checkout d0cec6a -- proxy/open-prompt.md
-node --env-file="$HOME/.config/blackboard/mistral.env" proxy/server.mjs --max-calls 10
-```
-
-3. With the app still running, compare, change a weight and ask one "why" per language at <http://127.0.0.1:4342/?assistant=live&provider=mistral&model=mistral-large-4>. The proxy prints time and tokens per call.
-4. Restart the proxy with `--max-calls 50` and run the baseline, 12 calls:
-
-```sh
-cd spike-effect-ui && EVAL_MODEL=mistral-large-4 node research/eval-goal/run.ts live baseline
-```
-
-5. Restore the new prompt with `git checkout HEAD -- proxy/open-prompt.md`, restart with `--max-calls 110`, and run it again as `live prompt-1`. The [goal test README](pilot/teenage-wasteboard/spike-effect-ui/research/eval-goal/README.md) covers the unseen cases and the openings (`--max-calls 150`).
-
-The caps add up because the counter in `judge/budget.json` does. It belongs to this checkout: a fresh clone starts at 0.
+[Every answer and the limits of the test](pilot/teenage-wasteboard/spike-effect-ui/research/eval-goal/README.md)
 
 ## Checked
 
-- `npm --prefix spike-effect-ui run check`: 156 tests pass (101 before). `npm run check`: 214 pass (207 before).
-- Chromium at 1440 and 390 px: decide, edit, close, reopen, second tab refused, new conversation, failed save, old record. The earlier guided journey still passes.
-- The live path ran against a **fake** Mistral, with the cap stopping it after exactly 5 calls. That proves the plumbing, not the answers.
+- `npm --prefix spike-effect-ui run check` and `npm run check` pass.
+- Chromium at 1440 and 390 px: decide, edit, close, reopen, second tab refused, new conversation, failed save, old record.
+- One full German journey in the live app.
 - Not checked: Firefox, Safari, a screen reader, an accessibility scan. So this is *built*, not *verified*.
 
 ## Uncertain
 
-- **Speed.** 90 seconds is a ceiling, not a promise. If `low` is still slow, the plan's first risk is real.
-- **Mistral's docs** do not say whether strict JSON works together with reasoning, or whether reasoning counts toward the output limit. I assumed `finish_reason: length` means cut off. The model card calls the model `mistral-large-4-0`; the reasoning page accepts both names.
-- **The checker** reads clauses, not meaning. I wrote it and the 12 open cases. A separate agent wrote the four unseen ones and I have not read them.
-- **Two tabs** saving in the same instant could still collide; the browser offers no lock here.
-- Step 5 is larger than planned: 261 source lines added and 69 removed, plus tests.
+- **Small sample.** 20 cases, each run once or twice, with boards of two or three options. I wrote most of them and the checker, and I judged the answers.
+- **One opening was seen before it passed.** "how much walking there is" came back as a criterion, so I added a rule and ran it again.
+- **Typed endings stay.** "dem Alten Speicher" becomes "Alten Speicher" on the board, as the plan decided.
+- **Two tabs** saving in the same instant could still collide.
 
 ## For you to decide
 
-1. *New conversation* now offers "Delete, keep decisions" and "Delete everything". A single old decision cannot be deleted. Is that enough?
-2. May real questions go to Mistral, or invented data only? I assumed invented only.
+1. May real questions go to Mistral? So far only invented data has.
+2. *New conversation* offers "Delete, keep decisions" and "Delete everything". A single old decision cannot be deleted. Is that enough?
 
 Branch `claude/plan-72h-real-answers`, one worktree on the Mac mini. Merging and deploying are left to you.
