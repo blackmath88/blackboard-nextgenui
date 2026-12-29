@@ -96,14 +96,14 @@ At the listed price I expect about $1–2 for all 150 calls; reasoning tokens ar
 
 ## Biggest risks
 
-1. **Too slow to feel like a conversation.** An older pilot's Mistral calls took up to 18 seconds.
+1. **Too slow to feel like a conversation.** An older pilot saw up to 18 seconds.
 2. **Fluent but wrong.** A model can name the right winner but the wrong cause. Hence the frozen test and the board's own explanation.
 3. **Losing your decision while improving storage.** Hence the old-record test.
 
 ## Not now
 
 - Firebringer jobs, new instruments, new styles
-- Projects, several chats, profiles, sync, Weavr
+- Projects, several chats, sync, Weavr
 - Other models
 - Improving the rules or chasing the 170-goal score
 - Merging or deploying
