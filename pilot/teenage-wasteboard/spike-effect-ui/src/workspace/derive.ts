@@ -6,7 +6,7 @@ import { decodeAssistantReply, type WorkspaceOp } from '../assistant/contract.ts
 import * as B from '../bridge/engine.ts'
 import { CATALOGUE } from './catalogue.ts'
 import type { ExperienceDefinition } from './experiences.ts'
-import type { Entry, HumanDecision, LayoutOp, ModuleId } from './journal.ts'
+import type { Entry, HumanDecision, KeptDecision, LayoutOp, ModuleId } from './journal.ts'
 import { type Instance, validateOp } from './validate.ts'
 import { decodeOpenReply, type InteractionEvent, type OpenOp } from '../open/protocol.ts'
 import { dropOption, type FrameSpec, frameFixture, mergeFrame, mergePlan, type PlanSpec, type Rating, saidBy, saidNumber } from '../open/frame.ts'
@@ -71,7 +71,11 @@ export interface Derived {
   readonly plan: PlanSpec | null
   readonly taskStatus: Readonly<Record<string, 'todo' | 'doing' | 'done'>>
   readonly withheld: ReadonlyArray<string>
+  /** Open sessions: every time the choice changed, with the board as it was at that moment (store.ts keeps these). */
+  readonly choices: ReadonlyArray<Choice>
 }
+
+export type Choice = Omit<KeptDecision, 'id' | 'conversation' | 'at'> & { readonly entry: string }
 
 /** Which mandate a human decision needs, made through which module. */
 export const allowed = (x: ExperienceDefinition, by: ModuleId, d: HumanDecision): boolean => {
@@ -160,6 +164,20 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
   const withheldEver = new Set<string>()
   let plan = null as PlanSpec | null
   let taskStatus: Record<string, 'todo' | 'doing' | 'done'> = {}
+  const choices: Choice[] = []
+  const noteChoice = (entry: string) => {
+    const chosen = B.selected(state)
+    const option = chosen === null ? null : B.labelOf(state, chosen)
+    if (option === (choices.at(-1)?.option ?? null) || !frame) return
+    const f = frame
+    const label = (list: FrameSpec['options'], key: string) => list.find((n) => n.key === key)?.label ?? key
+    choices.push({
+      entry, noun: f.noun, option,
+      weights: f.criteria.map((c) => ({ label: c.label, value: B.comparisonData(state).weights.find((w) => w.label === c.label.toUpperCase())?.value ?? 1 })),
+      ratings: ratings.map((r) => ({ option: label(f.options, r.option), criterion: label(f.criteria, r.criterion), value: r.value })),
+      scores: ranking(state, f).map((r) => ({ label: r.label, score: r.score })),
+    })
+  }
   const rebuild = (at: string) => {
     if (!frame && !plan) return
     state = B.boot(frameFixture(frame ?? { noun: 'option', options: [], criteria: [] }, ratings, plan), '2027-01-04T09:00:00.000Z')
@@ -464,6 +482,7 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
         break
       }
     }
+    if (open) noteChoice(e.id)
   }
   function frameEntry(e: Extract<Entry, { kind: 'frame' }>) {
     const what = `lay out ${[...e.options].join(', ')}${e.criteria.length ? ` by ${e.criteria.join(', ')}` : ''}`
@@ -482,6 +501,6 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
   const all: Turn[] = [...turns.values()].map((t) => ({ ...t, proposals: t.proposals.flatMap((id) => proposals.get(id) ?? []) }))
   return {
     state, turns: all, instances, layoutRevision, receipts, pending: all.find((t) => t.status === 'pending') ?? null, review,
-    frame, ratings, events, declined: [...declined], away: [...away], boardRevision, said, plan, taskStatus, withheld: [...withheldEver],
+    frame, ratings, events, declined: [...declined], away: [...away], boardRevision, said, plan, taskStatus, withheld: [...withheldEver], choices,
   }
 }

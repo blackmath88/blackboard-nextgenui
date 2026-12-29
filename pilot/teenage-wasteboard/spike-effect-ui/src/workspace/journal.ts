@@ -87,7 +87,35 @@ export const Snapshot = Schema.Struct({
 })
 export type Snapshot = typeof Snapshot.Type
 
-/** A logical clock: entry n happens at BASE + n minutes. Replay-safe; nothing reads wall time. */
+/**
+ * A choice as it was made: the weights, ratings and scores behind it, by label, and the real date. Written once and
+ * never recalculated, so later edits, a new conversation or a new version of the replay cannot change it.
+ */
+export const KeptDecision = Schema.Struct({
+  /** `<conversation>:<entry id>`: entry ids start again with every conversation. */
+  id: Schema.String, conversation: Schema.Number,
+  /** Wall time. Null when the choice comes from a version 1 record, which had no real dates. */
+  at: Schema.NullOr(Schema.String),
+  noun: Schema.String,
+  /** Null: the choice standing before this was withdrawn (or its alternative removed). */
+  option: Schema.NullOr(Schema.String),
+  weights: Schema.Array(Schema.Struct({ label: Schema.String, value: Schema.Number })),
+  ratings: Schema.Array(Schema.Struct({ option: Schema.String, criterion: Schema.String, value: Schema.Number })),
+  scores: Schema.Array(Schema.Struct({ label: Schema.String, score: Schema.NullOr(Schema.Number) })),
+})
+export type KeptDecision = typeof KeptDecision.Type
+
+/** Version 2 of what is persisted: the journal of the current conversation and every decision made so far. */
+export const SnapshotV2 = Schema.Struct({
+  version: Schema.Literal(2),
+  experience: Schema.String,
+  conversation: Schema.Number,
+  journal: Schema.Array(Entry),
+  decisions: Schema.Array(KeptDecision),
+})
+export type SnapshotV2 = typeof SnapshotV2.Type
+
+/** A logical clock: entry n happens at BASE + n minutes. Replay-safe; only a KeptDecision carries wall time. */
 const BASE = Date.parse('2027-01-04T09:00:00.000Z')
 export const clock = (n: number): string => new Date(BASE + n * 60_000).toISOString()
 
