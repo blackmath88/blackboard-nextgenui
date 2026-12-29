@@ -1,5 +1,7 @@
 # Blackboard · Surround across activities
 
+**29 December · 42 integration orders paused.** Follow the [two-lane trial](TRIAL.md) first. The current proof uses the existing Effect UI pilot from main. Previous dispatch and expansion instructions below are historical until owner review.
+
 **Continue [#56](https://github.com/blackmath88/blackboard-nextgenui/issues/56) in the existing Firebringer lane.** [Intent](INTENT.md) · [Claude sparring brief](SPARRING.md) · [Programme coordination](https://github.com/blackmath88/alchemy-firebringer/issues/14) · [Catalogue](packets.mjs)
 
 ## Start here · 29 December 2026
