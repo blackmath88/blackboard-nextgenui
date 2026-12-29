@@ -1,4 +1,4 @@
-// Local research host. Only the caller's explicit question and permitted board facts cross stdin.
+// Local research host. Only the caller's question, the permitted board facts and the turns shown in the inspector cross stdin.
 import {fileURLToPath} from 'node:url'
 import {execFile} from 'node:child_process'
 import {readFile} from 'node:fs/promises'
@@ -13,6 +13,9 @@ const files = new Map(['index.html','app.mjs','core.mjs','field.mjs','crossover.
   .map(name => ['/' + name, name]))
 files.set('/', 'index.html')
 let busy = false
+const turn = (t) => t && Object.keys(t).sort().join(',') === 'answer,question' &&
+  typeof t.question === 'string' && t.question.length <= 300 &&
+  typeof t.answer === 'string' && t.answer.length <= 500
 async function study(req, res) {
   const json = (status, result) => {
     if (res.destroyed || res.writableEnded) return
@@ -42,15 +45,17 @@ async function study(req, res) {
     const chunks = []
     for await (const chunk of req) {
       size += chunk.length
-      if (size > 16384) return json(413, {error:'Turn too large'})
+      if (size > 32768) return json(413, {error:'Turn too large'})
       chunks.push(chunk)
     }
     input = JSON.parse(Buffer.concat(chunks))
-    if (!input || Object.keys(input).sort().join(',') !== 'context,question' ||
+    if (!input || Object.keys(input).sort().join(',') !== 'context,history,question' ||
         typeof input.question !== 'string' || !input.question.trim() || input.question.length > 2000 ||
-        typeof input.context !== 'string' || input.context.length > 3000)
+        typeof input.context !== 'string' || input.context.length > 3000 ||
+        !Array.isArray(input.history) || input.history.length > 6 || !input.history.every(turn) ||
+        input.history.reduce((n, t) => n + t.question.length + t.answer.length, 0) > 2400)
       throw Error()
-  } catch { return json(400, {error:'Expected one question and short board context'}) }
+  } catch { return json(400, {error:'Expected one question, short board context and at most six earlier turns'}) }
   if (busy) return json(409, {error:'Local model busy. Send again when ready.'})
   if (res.destroyed) return
   busy = true

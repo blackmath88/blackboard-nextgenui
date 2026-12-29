@@ -764,11 +764,138 @@ summary {
   border-left: 3px solid #437758;
   background: #edf6eb;
 }
-@media (min-width: 960px) and (max-width: 1120px) {
+@media (min-width: 960px) and (max-width: 1199px) {
   .body:not(.starting) {
-    grid-template-columns: 12rem minmax(0, 1fr) 21rem;
-    gap: 9px;
-    padding: 0 9px;
+    grid-template-columns: minmax(0, 44rem);
+    justify-content: center;
+  }
+  .body.inst:not(.starting) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+  #right {
+    grid-column: 2;
+  }
+  .narrow {
+    display: inline-flex;
+  }
+  #left {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 23rem;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    z-index: 20;
+    visibility: hidden;
+    transform: translateX(-105%);
+    transition:
+      transform 0.2s ease,
+      visibility 0.2s;
+  }
+  #left.open {
+    transform: none;
+    visibility: visible;
+  }
+  .backdrop.on {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(32, 35, 39, 0.25);
+    z-index: 15;
+  }
+}
+/* What the model receives sits next to the question it belongs to. */
+.memory {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem;
+  color: var(--mut);
+}
+.memory p {
+  margin: 0;
+  flex: 1 1 14rem;
+}
+.btn.quiet {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  padding: 0.2rem 0;
+  min-height: 2rem;
+}
+.btn.quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#inputs {
+  font-size: 0.85rem;
+  margin-bottom: 0.6rem;
+}
+#inputs summary {
+  font-weight: 500;
+  padding: 0.25rem 0;
+}
+#inputList {
+  max-height: min(38vh, 22rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0 0.1rem 0.6rem;
+}
+#inputList h3 {
+  margin-top: 0.9rem;
+}
+#inputList p {
+  margin: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+#inputList li {
+  padding: 0.35rem 0;
+  font-size: inherit;
+}
+@media (max-width: 959px) {
+  .btn.quiet,
+  #inputs summary {
+    min-height: 44px;
+  }
+  #inputs summary {
+    padding: 0.7rem 0;
+  }
+}
+#inputList ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* On a phone the two controls share one row and the conversation stays visible. */
+@media (max-width: 420px) {
+  #memory {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+  .memory {
+    display: contents;
+  }
+  .memory p {
+    grid-column: 1 / -1;
+    color: var(--mut);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  #memoryBtn {
+    grid-area: 2 / 2;
+    z-index: 1;
+  }
+  #inputs {
+    grid-area: 2 / 1 / auto / -1;
+    margin-bottom: 0.2rem;
+  }
+  #inputList {
+    max-height: 26vh;
   }
 }
 @media (max-width: 420px) {

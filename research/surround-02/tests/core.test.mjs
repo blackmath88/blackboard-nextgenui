@@ -15,6 +15,10 @@ import {
   withdraw,
   revive,
   alternatives,
+  prepare,
+  setMemory,
+  leaveOut,
+  TURNS,
 } from '../site/core.mjs'
 import { venue } from './companion.mjs'
 
@@ -154,4 +158,139 @@ test('incomplete turns and model answers without provenance cannot bypass withdr
   assert.throws(() => revive(s))
   s.chats[0].msgs.pop()
   assert.throws(() => revive(s))
+})
+
+const ask = (s, text, answer) => {
+  const { request } = prepare(s, text)
+  const { reply } = send(s, s.active, text)
+  Object.assign(reply, { text: answer, model: 'simulated', rev: s.rev, turns: request.history.length })
+  return request
+}
+const saved = (s) => revive(JSON.parse(JSON.stringify(s)))
+
+test('a follow-up carries the earlier answers it refers to, oldest first', () => {
+  const s = project()
+  ask(s, 'Which venue leads?', 'Old Mill.')
+  ask(s, 'Is it quiet?', 'No, 2 of 5.')
+  assert.deepEqual(prepare(s, 'And the price of that one?').request.history, [
+    { question: 'Which venue leads?', answer: 'Old Mill.' },
+    { question: 'Is it quiet?', answer: 'No, 2 of 5.' },
+  ])
+})
+test('changed decisions name the previous option, the cause and a decision that no longer fits', () => {
+  const s = project()
+  assert.match(prepare(s, 'Why?').request.context, /No change to the priorities or the survey is recorded/)
+  accept(s, s.ver, 'c1')
+  setPreview(s, 1, 2)
+  assert.doesNotMatch(prepare(s, 'Why?').request.context, /quiet ×2/, 'a preview is not a change')
+  apply(s, s.ver)
+  let { context } = prepare(s, 'Why did we change our mind?').request
+  assert.match(context, /lead moved from Old Mill to Harbour Hall because the priorities changed to price ×1, quiet ×2 from/)
+  assert.match(context, /previous option is Old Mill and the current option is Harbour Hall/)
+  assert.match(context, /chose Old Mill, but Harbour Hall leads now/)
+  assert.match(context, /Unresolved objection\. Step-free/)
+  accept(s, s.ver, 'c1')
+  context = prepare(s, 'Why?').request.context
+  assert.match(context, /Earlier accepted decision D1 · Old Mill.*Latest accepted decision D2 · Harbour Hall/)
+  assert.doesNotMatch(context, /no longer matches/)
+  undo(s, s.ver)
+  assert.match(prepare(s, 'Why?').request.context, /Latest change\. The lead moved from Harbour Hall to Old Mill because an undo/)
+})
+test('switching conversations sends neither messages, drafts nor project names', () => {
+  const s = fresh()
+  createProject(s, 'SECRET-PROJECT')
+  ask(s, 'SECRET-QUESTION', 'SECRET-ANSWER')
+  s.chats[0].draft = 'SECRET-DRAFT'
+  s.active = 'c2'
+  assert.deepEqual(prepare(s, 'What did I ask?').request.history, [])
+  ask(s, 'What is open?', 'Step-free access.')
+  assert.doesNotMatch(JSON.stringify(prepare(s, 'And now?').request), /SECRET/)
+  s.active = 'c1'
+  assert.match(JSON.stringify(prepare(s, 'And now?').request), /SECRET-ANSWER/)
+  assert.doesNotMatch(JSON.stringify(prepare(s, 'And now?').request), /SECRET-(PROJECT|DRAFT)|Step-free access\."/)
+})
+test('a chat saved before continuity keeps its promise until history is enabled', () => {
+  const old = project()
+  ask(old, 'OLD-QUESTION', 'OLD-ANSWER')
+  const record = JSON.parse(JSON.stringify(old))
+  delete record.log
+  for (const c of record.chats) {
+    delete c.memory
+    for (const m of c.msgs) {
+      delete m.solo
+      delete m.turns
+    }
+  }
+  const s = saved(revive(record))
+  assert.equal(s.chats[0].memory, 'legacy')
+  ask(s, 'Next', 'Fine.')
+  assert.deepEqual(prepare(s, 'More').request.history, [])
+  assert.ok(setMemory(s, 'c1', true).ok)
+  assert.equal(saved(s).chats[1].memory, 'legacy', 'the other chat is not enabled')
+  assert.match(JSON.stringify(prepare(s, 'More').request.history), /OLD-ANSWER/)
+})
+test('an exchange without history never returns, also after a restart', () => {
+  const s = project()
+  ask(s, 'Kept', 'Yes.')
+  setMemory(s, 'c1', false)
+  assert.deepEqual(ask(s, 'PRIVATE-Q', 'PRIVATE-A').history, [])
+  let r = saved(s)
+  assert.equal(r.chats[0].memory, 'off', 'a restart must not silently resume history')
+  setMemory(r, 'c1', true)
+  assert.deepEqual(prepare(saved(r), 'PRIVATE-Q again?').request.history, [{ question: 'Kept', answer: 'Yes.' }])
+  r.chats[0].msgs[3].solo = false
+  r = saved(r)
+  assert.doesNotMatch(JSON.stringify(prepare(r, 'Again').request), /PRIVATE/, 'half a flag still excludes both')
+  assert.ok(leaveOut(r, 'c1', r.chats[0].msgs[0].id).ok)
+  assert.deepEqual(prepare(saved(r), 'Again').request.history, [])
+  assert.equal(leaveOut(r, 'c1', r.chats[0].msgs[1].id).ok, false)
+})
+test('context stays bounded, prefers related older turns and says when it is incomplete', () => {
+  const s = project()
+  ask(s, 'Where is the piano?', 'Backstage.')
+  for (let i = 0; i < 12; i++) ask(s, 'Topic ' + i, 'Reply ' + i)
+  let p = prepare(s, 'Tell me more on the piano')
+  assert.equal(p.request.history.length, TURNS)
+  assert.equal(p.older, 13 - TURNS)
+  assert.equal(p.request.history[0].answer, 'Backstage.')
+  assert.equal(p.request.history.at(-1).answer, 'Reply 11')
+  assert.match(p.request.context, /Some older turns of this chat are not shown/)
+  for (let i = 0; i < 8; i++) ask(s, 'q'.repeat(299) + '😀' + 'q'.repeat(1600), 'a'.repeat(11000))
+  p = prepare(s, 'x'.repeat(2000))
+  assert.ok(p.shortened > 0)
+  assert.ok(p.request.history.every((t) => t.question.length <= 300 && t.answer.length <= 500 && t.question.isWellFormed()))
+  assert.ok(p.request.history.reduce((n, t) => n + t.question.length + t.answer.length, 0) <= 2400)
+  for (let i = 0; i < 30; i++) {
+    setPreview(s, 1, i % 2 ? 2 : 3)
+    apply(s, s.ver)
+  }
+  assert.equal(s.log.length, 20)
+  assert.ok(prepare(s, 'x').request.context.length <= 3000)
+  assert.ok(saved(s))
+})
+test('withdrawn evidence leaves the history and the change log', () => {
+  const s = project()
+  ask(s, 'Which leads?', 'Old Mill 80 to 60.')
+  setPreview(s, 1, 2)
+  apply(s, s.ver)
+  accept(s, s.ver, 'c1')
+  withdraw(s, s.ver)
+  assert.ok(publishR2(s, s.ver).ok)
+  const { request, excluded } = prepare(saved(s), 'Why did we change?')
+  assert.equal(excluded, 1)
+  assert.deepEqual(request.history, [])
+  assert.match(request.context, /Survey R2 replaced R1\./)
+  assert.doesNotMatch(request.context, /80 to 60|from 2 to 4|lead moved/)
+})
+test('an unreadable change log or memory setting fails closed', () => {
+  for (const change of [
+    (t) => (t.log = [{ kind: 'priorities', rev: 'R2', from: [2, 1], to: [1, 2] }]),
+    (t) => (t.log = [{ kind: 'note', rev: 'R1', from: [2, 1], to: [1, 2] }]),
+    (t) => (t.log = Array(21).fill({ kind: 'undo', rev: 'R1', from: [2, 1], to: [1, 2] })),
+    (t) => (t.chats[0].memory = 'always'),
+  ]) {
+    const copy = structuredClone(project())
+    change(copy)
+    assert.throws(() => revive(copy))
+  }
 })

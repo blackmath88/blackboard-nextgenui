@@ -44,6 +44,7 @@ async function journey(width, height, reducedMotion) {
   const text = (id) => el(id).innerText()
   const focus = () => p.evaluate(() => document.activeElement.id)
   const small = width < 960
+  const folded = width < 1200
   const snap = async (stage) => {
     await p.evaluate(() =>
       Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))),
@@ -115,7 +116,7 @@ async function journey(width, height, reducedMotion) {
   await click('acceptBtn')
   assert(await el('acceptBtn').isDisabled())
   await click('closeBtn')
-  if (small) await click('leftBtn')
+  if (folded) await click('leftBtn')
   await click('chat-c2')
   assert.equal(await el('draft').inputValue(), '')
   await click('chip')
@@ -123,7 +124,7 @@ async function journey(width, height, reducedMotion) {
   assert.match(await text('log'), /accepted Old Mill.*Step-free/)
   assert.doesNotMatch(await text('log'), /PRIVATE/)
   await snap('handover')
-  if (small) await click('leftBtn')
+  if (folded) await click('leftBtn')
   await click('inspect')
   await click('pubBtn')
   assert.match(await text('res'), /87.*differs/)
@@ -136,7 +137,7 @@ async function journey(width, height, reducedMotion) {
   await snap('withdrawn')
   await p.keyboard.press('Escape')
   if (!small && (await el('right').isVisible())) await click('closeBtn')
-  if (small) await click('leftBtn')
+  if (folded) await click('leftBtn')
   await click('chat-c1')
   assert.equal(await el('draft').inputValue(), 'keep this draft')
   assert.match(await text('log'), /PRIVATE/)
@@ -186,6 +187,8 @@ async function recovery() {
   )
   await p.reload()
   assert.match(await p.locator('#left').innerText(), /Old Mill.*withdrawn/)
+  // The restored scroll position saves once more. Let that finish before the other tab writes.
+  await p.evaluate(() => new Promise((r) => setTimeout(r, 200)))
   await p.evaluate((k) => {
     const saved = JSON.parse(localStorage.getItem(k))
     saved.chats[0].draft = 'other tab'
@@ -243,7 +246,8 @@ async function transport() {
   assert.equal(bodies.length, 0)
   await ask('Compare venues, PRIVATE WORD')
   await p.locator('#w0').waitFor()
-  assert.deepEqual(Object.keys(bodies[0]).sort(), ['context', 'question'])
+  assert.deepEqual(Object.keys(bodies[0]).sort(), ['context', 'history', 'question'])
+  assert.deepEqual(bodies[0].history, [])
   assert.doesNotMatch(bodies[0].context, /PRIVATE/)
   assert.match(await p.locator('#log').innerText(), /On-device · simulated adapter/i)
   assert.equal(await p.locator('img').count(), 0)
@@ -269,6 +273,7 @@ async function transport() {
   await p.locator('.msg.assistant').waitFor()
   assert.doesNotMatch(JSON.stringify(bodies.at(-1)), /PRIVATE/)
   assert.match(bodies.at(-1).context, /No winner/)
+  assert.deepEqual(bodies.at(-1).history, [])
   await p.reload()
   assert.match(await p.locator('#log').innerText(), /On-device · simulated adapter/i)
   await ask('Compare venues')
@@ -284,6 +289,104 @@ async function transport() {
   await p.close()
   console.log(engine, 'simulated on-device request passed')
 }
+// What the inspector shows is what leaves the page, in every mode and across projects.
+async function continuity(width, height) {
+  const bodies = []
+  const { page: p, errors } = await open(width, height, 'reduce', async (route) => {
+    bodies.push(route.request().postDataJSON())
+    await route.fulfill({ json: { answer: 'ANSWER-' + bodies.length, model: 'simulated adapter' } })
+  })
+  const click = (id) => p.locator('#' + id).click()
+  const text = (id) => p.locator('#' + id).innerText()
+  const ask = async (q) => {
+    const n = await p.locator('.msg.assistant').count()
+    await p.locator('#draft').fill(q)
+    await click('sendBtn')
+    await p.locator('.msg.assistant').nth(n).waitFor()
+    return bodies.at(-1)
+  }
+  const notebook = async () => {
+    if (width < 1200) await click('leftBtn')
+  }
+  assert.match(await text('setup'), /recent turns from the same chat/)
+  await click('pcreate')
+  assert.match(await text('memoryNote'), /No earlier turns/)
+  assert.deepEqual((await ask('First question')).history, [])
+  await p.locator('#draft').fill('And that one?')
+  assert.match(await text('memoryNote'), /1 earlier turn from this chat/)
+  await p.locator('#inputs summary').click()
+  const shown = await text('inputList')
+  if (output) await p.screenshot({ path: output + '/' + engine + '-' + width + '-inputs.png' })
+  await p.evaluate(axe)
+  const issues = await p.evaluate(async () => (await window.axe.run(document)).violations)
+  assert.deepEqual(issues.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id), [])
+  const sent = await ask('And that one?')
+  assert.deepEqual(sent.history, [{ question: 'First question', answer: 'ANSWER-1' }])
+  for (const part of [sent.context, ...Object.values(sent.history[0])]) assert.ok(shown.includes(part), part)
+  assert.match(await text('log'), /used 1 earlier turn/i)
+
+  await click('memoryBtn')
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'memoryBtn')
+  assert.deepEqual((await ask('PRIVATE ASIDE')).history, [])
+  await p.reload()
+  assert.match(await text('memoryNote'), /^No history/)
+  await click('memoryBtn')
+  assert.doesNotMatch(JSON.stringify(await ask('Back again')), /ASIDE|ANSWER-3/)
+  await p.locator('#inputs summary').click()
+  await p.locator('[id^=omit-]').first().click()
+  assert.doesNotMatch(JSON.stringify(await ask('Once more')), /First question/)
+
+  await notebook()
+  await click('chat-c2')
+  assert.deepEqual((await ask('What did I ask?')).history, [])
+
+  await notebook()
+  await click('newProject')
+  await p.locator('#pname').fill('Second project')
+  await click('pcreate')
+  assert.match(p.url(), /#p2$/)
+  const other = await ask('What did we decide?')
+  assert.deepEqual(other.history, [])
+  assert.match(other.context, /No accepted decision/)
+  await p.reload()
+  assert.match(await text('title'), /Second project/)
+  await notebook()
+  await click('project-1')
+  assert.match(await text('title'), /Autumn/)
+  assert.match(await text('log'), /What did I ask/)
+  assert.doesNotMatch(await text('log'), /What did we decide/)
+  await p.goBack()
+  assert.match(await text('title'), /Second project/)
+  await click('resetBtn')
+  await p.locator('[value=reset]').click()
+  await p.locator('#pname').waitFor()
+  await click('project-1')
+  assert.match(await text('title'), /Autumn/)
+
+  // A chat stored by the earlier version stays without history until the person changes it.
+  await p.evaluate((k) => {
+    const saved = JSON.parse(localStorage.getItem(k))
+    delete saved.log
+    for (const c of saved.chats) {
+      delete c.memory
+      for (const m of c.msgs) delete m.solo
+    }
+    localStorage.setItem(k, JSON.stringify(saved))
+  }, key)
+  await p.reload()
+  assert.match(await text('memoryNote'), /started without history/)
+  assert.deepEqual((await ask('Old chat')).history, [])
+  assert.match(await text('memoryBtn'), /Include 2 earlier turns/)
+  await click('memoryBtn')
+  assert.equal((await ask('Now with history')).history.length, 2)
+  assert.deepEqual(
+    await p.evaluate(() => [document.documentElement, ...document.querySelectorAll('#center,#log,#inputList')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.id)),
+    [],
+  )
+  assert.deepEqual(errors, [])
+  await p.close()
+  console.log(engine, width, 'conversation continuity passed')
+}
 try {
   for (const [width, height] of [
     [1440, 900],
@@ -298,6 +401,12 @@ try {
   console.log(engine, browser.version())
   await recovery()
   await transport()
+  for (const [width, height] of [
+    [1440, 900],
+    [960, 800],
+    [375, 740],
+  ])
+    await continuity(width, height)
 } finally {
   await browser.close()
 }

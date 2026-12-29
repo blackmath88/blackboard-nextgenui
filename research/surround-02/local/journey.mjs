@@ -1,4 +1,4 @@
-// Explicitly sends two synthetic turns to the Mac. No provider account.
+// Explicitly sends five synthetic turns to the Mac. No provider account.
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH||'playwright')
@@ -28,7 +28,22 @@ try {
     assert.ok(turns[index].context.includes('Leader '+name+'.'))
     if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+'/live-'+index+'.png'})
   }
+  // The words only make sense with the earlier turns and the recorded change.
+  for(const [index,question,expected] of [
+    [2,'What is the quiet rating of that one?',/5/],
+    [3,'What price rating did the previous option have?',/Old Mill.*5|5.*Old Mill/s],
+    [4,'Why did we change our mind?',/priorit|quiet/i],
+  ]){
+    await page.fill('#draft',question)
+    await page.click('#sendBtn')
+    const msg=page.locator('.msg.assistant').nth(index)
+    await msg.waitFor({timeout:50000})
+    const text=await msg.locator('p').first().innerText()
+    console.log({question,turns:turns[index].history.length,text})
+    assert.equal(turns[index].history.length,index)
+    assert.match(text,expected)
+  }
   await page.reload()
-  await page.locator('.msg.assistant').nth(1).waitFor()
-  assert.equal(turns.length,2)
+  await page.locator('.msg.assistant').nth(4).waitFor()
+  assert.equal(turns.length,5)
 } finally {await browser.close()}

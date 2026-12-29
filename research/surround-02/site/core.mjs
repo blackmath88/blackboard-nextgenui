@@ -58,6 +58,7 @@ function fresh() {
       {
         id: 'c1',
         name: 'Venue planning',
+        memory: 'on',
         msgs: [],
         draft: '',
         scroll: 0,
@@ -66,6 +67,7 @@ function fresh() {
       {
         id: 'c2',
         name: 'Logistics',
+        memory: 'on',
         msgs: [],
         draft: '',
         scroll: 0,
@@ -78,6 +80,7 @@ function fresh() {
     applied: [2, 1],
     preview: null,
     hist: [],
+    log: [],
     ver: 1,
     decisions: [],
     objection: { id: 'O1', text: 'Step-free access at Old Mill is unconfirmed.', resolved: false },
@@ -120,6 +123,11 @@ function compare(rev, w) {
     top = rows.filter((r) => r.sum === max)
   const reason = sw === 0 ? 'zero' : top.length > 1 ? 'tie' : null
   return { rev, weights: w.slice(), rows, winner: reason ? null : top[0], reason }
+}
+// Applied changes only. Scores are derived when read, so a withdrawal hides them everywhere.
+function record(S, change) {
+  S.log.push(change)
+  if (S.log.length > 20) S.log.shift()
 }
 function wText(w) {
   return 'price ×' + w[0] + ', quiet ×' + w[1]
@@ -197,7 +205,8 @@ function send(S, chatId, text) {
   const t = String(text).trim()
   if (!t) return fail('Write a message before sending.')
   if (t.length > 2000) return fail('Messages are limited to 2000 characters.')
-  ch.msgs.push({ id: 'm' + S.seq++, role: 'user', text: t })
+  const solo = ch.memory === 'off'
+  ch.msgs.push({ id: 'm' + S.seq++, role: 'user', text: t, solo })
   // Opening the comparison takes focus on a phone, so everyday words like book must not do it.
   const inst = /\b(venues?|old mill|harbour|compar\w*|priorit\w*|weights?|scores?|revers\w*|flip)\b/i.test(t)
   const known = /decid|decision|objection|access|agreed/i.test(t)
@@ -214,6 +223,7 @@ function send(S, chatId, text) {
     text: body,
     inst,
     rev: related && !known ? S.rev : null,
+    solo,
   }
   ch.msgs.push(r)
   ch.draft = ''
@@ -239,6 +249,7 @@ function apply(S, tok) {
   if (tok !== S.ver) return fail(STALE)
   if (!S.preview) return fail('Nothing to apply.')
   S.hist.push(S.applied)
+  record(S, { kind: 'priorities', rev: S.rev, from: S.applied, to: S.preview })
   S.applied = S.preview
   S.preview = null
   S.ver++
@@ -247,7 +258,9 @@ function apply(S, tok) {
 function undo(S, tok) {
   if (tok !== S.ver) return fail(STALE)
   if (!S.hist.length) return fail('Nothing to undo.')
-  S.applied = S.hist.pop()
+  const to = S.hist.pop()
+  record(S, { kind: 'undo', rev: S.rev, from: S.applied, to })
+  S.applied = to
   S.preview = null
   S.ver++
   return ok('Restored ' + wText(S.applied) + '.')
@@ -297,6 +310,7 @@ function publishR2(S, tok) {
   if (tok !== S.ver) return fail(STALE)
   if (S.revs.includes('R2')) return fail('R2 is already published.')
   S.revs.push('R2')
+  record(S, { kind: 'survey', rev: 'R2', from: S.applied, to: S.applied })
   S.rev = 'R2'
   S.preview = null
   S.hist = []
@@ -362,6 +376,9 @@ export function revive(o) {
     )
     ch.scroll = c.scroll
     ch.draft = c.draft
+    // A chat saved before continuity existed was promised that no history is sent.
+    ch.memory = c.memory ?? 'legacy'
+    check(['on', 'off', 'legacy'].includes(ch.memory))
     ch.msgs = c.msgs.map((m, i) => {
       check(
         m?.role === (i % 2 ? 'assistant' : 'user') &&
@@ -384,9 +401,25 @@ export function revive(o) {
           : m.text,
         rev,
         inst: m.role === 'assistant' && m.inst === true,
+        solo: m.solo === true,
+        turns: Number.isInteger(m.turns) && m.turns >= 0 && m.turns <= TURNS ? m.turns : null,
       }
     })
+    // An exchange is left out as a whole, even if a damaged record marks only half of it.
+    for (let i = 0; i < ch.msgs.length; i += 2)
+      ch.msgs[i].solo = ch.msgs[i + 1].solo = ch.msgs[i].solo || ch.msgs[i + 1].solo
   }
+  const log = o.log ?? []
+  check(Array.isArray(log) && log.length <= 20)
+  s.log = log.map((c) => {
+    check(
+      ['priorities', 'undo', 'survey'].includes(c?.kind) &&
+        s.revs.includes(c.rev) &&
+        weights(c.from) &&
+        weights(c.to),
+    )
+    return { kind: c.kind, rev: c.rev, from: c.from.slice(), to: c.to.slice() }
+  })
   for (const d of o.decisions) {
     check(
       s.revs.includes(d?.rev) &&
@@ -417,12 +450,62 @@ export function revive(o) {
   for (const k of ['active', 'applied', 'preview', 'ver', 'hist', 'seq']) s[k] = o[k]
   return s
 }
-// Explicit on-device requests never include project labels, private chat
-// history, form drafts from other chats or any uncommitted weights.
+// Say who led before and after in words. Small models confuse a bare list of settings.
+function moved(before, after) {
+  const a = before.winner?.name,
+    b = after.winner?.name
+  if (a === b) return a ? a + ' stayed ahead' : 'There was still no winner'
+  if (!a) return b + ' took the lead'
+  return b ? 'The lead moved from ' + a + ' to ' + b : a + ' lost the lead and nobody leads'
+}
+function changes(s) {
+  const lines = [],
+    leaders = []
+  for (const c of s.log) {
+    if (s.withdrawn[c.rev]) continue
+    const old = c.kind === 'survey' ? 'R1' : c.rev
+    if (s.withdrawn[old]) {
+      lines.push('Survey R2 replaced R1.')
+      continue
+    }
+    const before = compare(old, c.from),
+      after = compare(c.rev, c.to)
+    lines.push(
+      moved(before, after) +
+        ' because ' +
+        (c.kind === 'survey'
+          ? 'survey R2 replaced R1. ' + SOURCES.R2.note
+          : (c.kind === 'undo' ? 'an undo restored the priorities to ' : 'the priorities changed to ') +
+            wText(c.to) +
+            ' from ' +
+            wText(c.from) +
+            '.'),
+    )
+    leaders.push(before.winner?.name, after.winner?.name)
+  }
+  const now = compare(s.rev, s.applied).winner?.name
+  const previous = leaders.filter((name) => name && name !== now).at(-1)
+  if (!lines.length) return ['No change to the priorities or the survey is recorded.']
+  return [
+    ...lines.slice(-4).map((line, i, all) => (i === all.length - 1 ? 'Latest change. ' : 'Earlier change. ') + line),
+    previous
+      ? 'The previous option is ' + previous + (now ? ' and the current option is ' + now : '') + '.'
+      : '',
+  ].filter(Boolean)
+}
+// Explicit on-device requests carry this board projection, never project labels,
+// other chats, drafts or uncommitted weights. Earlier turns travel separately.
 export function context(s) {
   const last = s.decisions.at(-1)
   const decision = last
-    ? 'Latest accepted decision ' + last.id + ' · ' + last.winner + ' (' + last.rev + ').'
+    ? s.decisions
+        .slice(-3)
+        .map(
+          (d) =>
+            (d === last ? 'Latest' : 'Earlier') +
+            ' accepted decision ' + d.id + ' · ' + d.winner + ' (' + d.rev + ').',
+        )
+        .join(' ')
     : 'No accepted decision.'
   if (s.withdrawn[s.rev]) return 'Survey withdrawn. Do not rank the venues. ' + decision
   const result = compare(s.rev, s.applied)
@@ -443,6 +526,80 @@ export function context(s) {
     ),
     result.winner ? 'Leader ' + result.winner.name + '.' : 'No winner (' + result.reason + ').',
     decision,
-    s.objection.text,
-  ].join(' ')
+    last && result.winner?.name !== last.winner
+      ? 'That decision no longer matches the board. It chose ' +
+        last.winner +
+        (result.winner ? ', but ' + result.winner.name + ' leads now.' : ', but nobody leads now.')
+      : '',
+    ...changes(s),
+    'Unresolved objection. ' + s.objection.text,
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+export const TURNS = 6
+const RECENT = 3,
+  BUDGET = 2400,
+  STOP = new Set('about again could does from have into that than them then there they this what when where which will with would your'.split(' '))
+const words = (t) =>
+  new Set((t.toLowerCase().match(/[\p{L}\d]{4,}/gu) || []).filter((w) => !STOP.has(w)))
+function clip(t, n) {
+  return t.length <= n ? t : t.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, '') + '…'
+}
+// The one place that decides what leaves the page. The inspector shows this same object.
+export function prepare(s, question) {
+  const ch = s.chats.find((c) => c.id === s.active),
+    pairs = []
+  for (let i = 0; i < ch.msgs.length; i += 2) pairs.push([ch.msgs[i], ch.msgs[i + 1]])
+  const eligible = pairs.filter(([q, a]) => !q.solo && !a.solo && !s.withdrawn[a.rev])
+  const topic = words(question),
+    picked = []
+  let size = 0,
+    shortened = 0
+  if (ch.memory === 'on') {
+    // The newest turns settle “that one”, then older ones on the same subject, then whatever still fits.
+    const newest = eligible.toReversed()
+    const related = ([q, a]) => [...words(q.text + ' ' + a.text)].some((w) => topic.has(w))
+    const old = newest.slice(RECENT)
+    for (const pair of [
+      ...newest.slice(0, RECENT),
+      ...old.filter(related),
+      ...old.filter((p) => !related(p)),
+    ]) {
+      const [q, a] = pair
+      const turn = { question: clip(q.text, 300), answer: clip(a.text, 500) }
+      const length = turn.question.length + turn.answer.length
+      if (picked.length === TURNS || size + length > BUDGET) continue
+      size += length
+      if (turn.question !== q.text || turn.answer !== a.text) shortened++
+      picked.push({ id: q.id, turn, at: pairs.indexOf(pair) })
+    }
+    picked.sort((x, y) => x.at - y.at)
+  }
+  const older = ch.memory === 'on' ? eligible.length - picked.length : 0
+  return {
+    request: {
+      question,
+      context: context(s) + (older ? ' Some older turns of this chat are not shown.' : ''),
+      history: picked.map((p) => p.turn),
+    },
+    ids: picked.map((p) => p.id),
+    total: pairs.length,
+    excluded: pairs.length - eligible.length,
+    older,
+    shortened,
+  }
+}
+export function setMemory(s, chatId, on) {
+  const ch = s.chats.find((c) => c.id === chatId)
+  if (!ch) return fail('Unknown chat.')
+  ch.memory = on ? 'on' : 'off'
+  return ok()
+}
+export function leaveOut(s, chatId, msgId) {
+  const msgs = s.chats.find((c) => c.id === chatId)?.msgs ?? []
+  const i = msgs.findIndex((m) => m.id === msgId && m.role === 'user')
+  if (i < 0) return fail('Unknown turn.')
+  msgs[i].solo = msgs[i + 1].solo = true
+  return ok()
 }

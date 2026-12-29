@@ -14,7 +14,9 @@ import {
   withdraw,
   SOURCES,
   wText,
-  context,
+  prepare,
+  setMemory,
+  leaveOut,
   revive,
   alternatives,
   vector,
@@ -23,7 +25,13 @@ import { drawPlot } from './crossover.mjs'
 const local = new URL(location.href).searchParams.get('local') === '1'
 const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 let request = null
-const KEY = 'ge03.neutral.v1'
+const BASE = 'ge03.neutral.v1'
+// Every project is its own record. Nothing is read from one while another is open.
+const keyOf = (hash) => {
+  const n = /^#p([2-9]|[1-9]\d)$/.exec(hash)
+  return n ? BASE + '.p' + n[1] : BASE
+}
+let KEY = keyOf(location.hash)
 let S,
   raw = null,
   memory = false,
@@ -78,6 +86,8 @@ function h(t, a, ...k) {
   return e
 }
 const mq = window.matchMedia('(max-width: 959px)')
+// Between phone and desktop the notebook folds first, so the conversation keeps its measure.
+const mid = window.matchMedia('(max-width: 1199px)')
 let opener = null,
   drawer = null,
   status = { msg: '', ok: true }
@@ -212,6 +222,79 @@ function renderLeft() {
         ),
       ),
     ),
+    h('h3', {}, 'Projects'),
+    projectList(),
+  )
+}
+function projects() {
+  const list = []
+  try {
+    for (let n = 1; n < 100; n++) {
+      const text = localStorage.getItem(n === 1 ? BASE : BASE + '.p' + n)
+      if (text === null) continue
+      let name = 'Unreadable project'
+      try {
+        name = String(JSON.parse(text).project?.name ?? 'Unnamed project')
+      } catch {}
+      list.push({ n, name })
+    }
+  } catch {}
+  return list
+}
+function goProject(n) {
+  const hash = n === 1 ? '' : '#p' + n
+  if (hash === location.hash) return
+  history.pushState(null, '', location.pathname + location.search + hash)
+  enterProject()
+}
+function enterProject() {
+  stopRequest()
+  KEY = keyOf(location.hash)
+  blocked = ''
+  invalid = false
+  opener = null
+  status = { msg: '', ok: true }
+  S = load()
+  $('left').classList.remove('open')
+  $('center').replaceChildren()
+  renderAll()
+  ;($('draft') || $('pname'))?.focus()
+}
+function projectList() {
+  const all = projects()
+  const free = Array.from({ length: 99 }, (_, i) => i + 1).find((n) => !all.some((p) => p.n === n))
+  if (memory) return h('p', { class: 'muted' }, 'One temporary project while storage is unavailable.')
+  return h(
+    'div',
+    { class: 'chats', role: 'list' },
+    all.map((p) =>
+      h(
+        'div',
+        { role: 'listitem' },
+        h(
+          'button',
+          {
+            class: 'btn',
+            type: 'button',
+            id: 'project-' + p.n,
+            'aria-current': keyOf(p.n === 1 ? '' : '#p' + p.n) === KEY ? 'true' : null,
+            onclick: () => goProject(p.n),
+          },
+          p.name,
+        ),
+      ),
+    ),
+    S.project && free
+      ? h(
+          'div',
+          { role: 'listitem' },
+          h(
+            'button',
+            { class: 'btn link', type: 'button', id: 'newProject', onclick: () => goProject(free) },
+            'New project',
+          ),
+        )
+      : null,
   )
 }
 function renderCenter(full) {
@@ -242,6 +325,13 @@ function renderCenter(full) {
           (local ? 'On-device answers' : 'Scripted replies') +
             ' · Synthetic survey · This browser only',
         ),
+        local
+          ? h(
+              'p',
+              { class: 'muted' },
+              'For follow-up questions, the model on this Mac also receives recent turns from the same chat. You can see them before you ask, and turn this off.',
+            )
+          : null,
         h(
           'form',
           {
@@ -260,6 +350,7 @@ function renderCenter(full) {
           h('p', { id: 'perr', class: 'status bad', role: 'alert' }),
           h('button', { class: 'btn primary', id: 'pcreate' }, 'Create project'),
         ),
+        projects().length ? [h('h3', {}, 'Open a project'), projectList()] : null,
       ),
     )
     return
@@ -277,6 +368,7 @@ function renderCenter(full) {
         chat().draft = e.target.value
         save()
         renderLeft()
+        fillInputs()
       },
     })
     ta.value = ch.draft
@@ -306,13 +398,7 @@ function renderCenter(full) {
         h(
           'div',
           { class: 'measure' },
-          local
-            ? h(
-                'p',
-                { class: 'muted' },
-                'Send this question, the applied comparison, latest decision and open objection to the on-device model. No chat history.',
-              )
-            : null,
+          local ? h('div', { id: 'memory' }) : null,
           h(
             'form',
             {
@@ -331,6 +417,116 @@ function renderCenter(full) {
     fillLog()
     log.scrollTop = ch.scroll || 0
   } else fillLog()
+  fillInputs()
+}
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's')
+function fillInputs() {
+  const box = $('memory')
+  if (!box) return
+  const ch = chat(),
+    p = prepare(S, $('draft').value.trim()),
+    sent = p.request.history,
+    expanded = $('inputs')?.open,
+    top = $('inputList')?.scrollTop ?? 0
+  const paused = S.withdrawn[S.rev]
+  const note = paused
+    ? 'Survey withdrawn. Nothing is sent.'
+    : ch.memory === 'on'
+      ? sent.length
+        ? 'Sends your question, the board and ' + plural(sent.length, 'earlier turn') + ' from this chat.'
+        : 'Sends your question and the board. No earlier turns to send yet.'
+      : ch.memory === 'off'
+        ? 'No history. Sends your question and the board. Later questions will not include this exchange.'
+        : 'This chat started without history. Sends only your question and the board.'
+  const change = (on) => () => {
+    run(() => setMemory(S, ch.id, on))
+    $('memoryBtn').focus()
+  }
+  const left = [
+    'Messages and drafts in ' + S.chats.filter((c) => c !== ch).map((c) => c.name).join(', '),
+    'Project names and other projects',
+    S.preview ? 'Priorities you have not applied' : null,
+    ch.memory !== 'on' && p.total ? plural(p.total, 'earlier turn') + ' in this chat' : null,
+    p.older ? plural(p.older, 'older turn') + ' that did not fit' : null,
+    ch.memory === 'on' && p.excluded
+      ? plural(p.excluded, 'turn') + ' asked without history, left out by you or based on withdrawn evidence'
+      : null,
+  ].filter(Boolean)
+  box.replaceChildren(
+    h(
+      'div',
+      { class: 'memory' },
+      h('p', { id: 'memoryNote', role: 'status' }, note),
+      h(
+        'button',
+        {
+          class: 'btn quiet',
+          type: 'button',
+          id: 'memoryBtn',
+          'aria-describedby': 'memoryNote',
+          onclick: change(ch.memory !== 'on'),
+        },
+        ch.memory === 'on'
+          ? 'Ask without history'
+          : ch.memory === 'off'
+            ? 'Use history again'
+            : p.total
+              ? 'Include ' + plural(p.total, 'earlier turn')
+              : 'Use history',
+      ),
+    ),
+    paused
+      ? ''
+      : h(
+          'details',
+          { id: 'inputs' },
+          h('summary', {}, 'What this Mac receives'),
+          h(
+            'div',
+            { id: 'inputList', tabindex: '0', role: 'region', 'aria-label': 'Model input' },
+            h('h3', {}, 'Earlier turns · ' + sent.length + ' of ' + p.total),
+            sent.length
+              ? h(
+                  'ol',
+                  { class: 'plain' },
+                  sent.map((t, i) =>
+                    h(
+                      'li',
+                      {},
+                      h('p', {}, h('strong', {}, 'You. '), t.question),
+                      h('p', {}, h('strong', {}, 'Answer. '), t.answer),
+                      h(
+                        'button',
+                        {
+                          class: 'btn link',
+                          type: 'button',
+                          id: 'omit-' + p.ids[i],
+                          'aria-label': 'Leave out the turn “' + t.question.slice(0, 60) + '”',
+                          onclick: () => {
+                            run(() => leaveOut(S, ch.id, p.ids[i]))
+                            $('inputs').querySelector('summary').focus()
+                          },
+                        },
+                        'Leave out',
+                      ),
+                    ),
+                  ),
+                )
+              : h('p', { class: 'muted' }, 'None.'),
+            p.shortened
+              ? h('p', { class: 'muted' }, plural(p.shortened, 'long turn') + ' shortened, marked with ….')
+              : null,
+            h('h3', {}, 'Board'),
+            h('p', { id: 'inputBoard' }, p.request.context),
+            h('h3', {}, 'Not sent'),
+            h('ul', { class: 'plain' }, left.map((t) => h('li', {}, t))),
+          ),
+        ),
+  )
+  if (expanded && $('inputs')) {
+    $('inputs').open = true
+    $('inputList').scrollTop = top
+  }
 }
 function fillLog() {
   const ch = chat(),
@@ -353,7 +549,9 @@ function fillLog() {
                   m.role === 'user'
                     ? 'You'
                     : m.model
-                      ? 'On-device · ' + m.model
+                      ? 'On-device · ' +
+                        m.model +
+                        (m.turns ? ' · used ' + plural(m.turns, 'earlier turn') : '')
                       : 'Assistant · scripted',
                 ),
                 h('p', {}, m.text),
@@ -414,6 +612,7 @@ function starter(ch) {
           ch.draft = ch.suggest
           save()
           renderLeft()
+          fillInputs()
         }
         t.focus()
       },
@@ -435,7 +634,7 @@ async function doSend() {
     stopRequest()
     return
   }
-  let generated
+  let generated, turns
   if (local) {
     if (blocked || S.withdrawn[S.rev]) {
       $('sendErr').textContent = blocked || 'Survey withdrawn. On-device answers paused. Draft kept.'
@@ -450,6 +649,8 @@ async function doSend() {
       return
     }
     const { active, ver } = S
+    const { request: input } = prepare(S, question)
+    turns = input.history.length
     const controller = new AbortController()
     request = controller
     const timeout = setTimeout(() => {
@@ -464,7 +665,7 @@ async function doSend() {
         redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify({ question, context: context(S) }),
+        body: JSON.stringify(input),
       })
       if (!response.ok) throw Error()
       const result = await response.json()
@@ -503,7 +704,12 @@ async function doSend() {
   }
   const r = send(S, S.active, question)
   if (r.ok && generated)
-    Object.assign(r.reply, { text: generated.answer, model: generated.model, rev: S.rev })
+    Object.assign(r.reply, {
+      text: generated.answer,
+      model: generated.model,
+      rev: S.rev,
+      turns,
+    })
 
   if (!r.ok) {
     $('sendErr').textContent = r.msg
@@ -537,7 +743,7 @@ function switchChat(id) {
   renderLeft()
   renderCenter(true)
   renderRight()
-  if (mq.matches) closeDrawer(true)
+  $('left').classList.remove('open')
   syncDrawers()
   $('draft').focus()
 }
@@ -940,15 +1146,15 @@ new ResizeObserver(() => {
 function syncDrawers() {
   const nar = mq.matches && !blocked,
     lo = $('left').classList.contains('open'),
+    folded = mid.matches && !blocked,
     ro = nar && S.ui.open && S.project
-  drawer = nar ? (lo ? 'left' : ro ? 'right' : null) : null
+  drawer = folded && lo ? 'left' : ro ? 'right' : null
   $('backdrop').classList.toggle('on', !!drawer)
   $('leftBtn').setAttribute('aria-expanded', String(lo))
   $('center').inert = !!drawer
   document.querySelector('.top').inert = !!drawer
-  $('left').inert = nar && !lo
-  if (nar && lo) $('right').inert = true
-  else $('right').inert = false
+  $('left').inert = folded && !lo
+  $('right').inert = folded && lo
 }
 function openLeft() {
   opener = 'leftBtn'
@@ -978,7 +1184,7 @@ document.addEventListener('keydown', (e) => {
     closeDrawer()
   }
 })
-mq.addEventListener('change', () => {
+for (const query of [mq, mid]) query.addEventListener('change', () => {
   $('left').classList.remove('open')
   syncDrawers()
   if (drawer === 'right') $('instTitle').focus()
@@ -1016,6 +1222,7 @@ $('resetDlg').addEventListener('close', () => {
     if (p) p.focus()
   } else $('resetBtn').focus()
 })
+window.addEventListener('popstate', enterProject)
 S = load()
 noteStore()
 renderAll()
