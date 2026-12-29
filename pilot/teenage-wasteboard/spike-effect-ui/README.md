@@ -29,7 +29,7 @@ Open [the workspace on loopback](http://127.0.0.1:4342/).
 npm --prefix spike-effect-ui run check
 ```
 
-`check` typechecks source and tests, runs the workspace test suite and builds for production. After the build, the guided browser regression runs from the parent directory with `python spike-effect-ui/tests/browser.py` in a dedicated Playwright environment.
+`check` typechecks source and tests, runs the workspace test suite and builds for production. After the build, the guided browser regression runs from the parent directory with `python spike-effect-ui/tests/browser.py` in a dedicated Playwright environment. `decision_browser.py` beside it decides, edits, closes the browser and reopens.
 
 | URL | What |
 |---|---|
@@ -43,7 +43,12 @@ npm --prefix spike-effect-ui run check
 | `&assistant=fault:<kind>` | A controlled failure (see below) |
 | `&scale=1..6` | Open a scale on an in-memory copy (your saved record is untouched) |
 
-The record is saved per experience in `localStorage`. **New conversation…** clears the open session after confirmation.
+The record is saved per experience in `localStorage`, in this browser only.
+
+- **A decision keeps its date, weights, ratings and scores.** Later edits and a new conversation do not change it. A choice from a record saved before this version shows "date not recorded".
+- **Nothing is overwritten unseen.** An unreadable record is set aside under `wasteboard.workspace.unreadable.…`. A tab whose record was changed elsewhere stops saving and says so. A failed save is shown.
+- **New conversation…** asks first. It deletes the conversation and keeps the decisions, unless you choose *Delete everything*.
+- Records are written under a version 2 key. The version 1 record is read once and stays as it was until you start a new conversation.
 
 ## Open conversation
 
@@ -64,7 +69,7 @@ these sentences):
 6. *Let's just talk for a moment.* Unpinned instruments recede. Established keeps the record and offers
    **Bring back comparison**. *Bring back the comparison* restores it with the same state. Pin it first, and it stays.
 7. Close an instrument yourself and it won't be re-placed on an unrelated turn, only when you ask for it.
-   **New conversation…** is the only delete, and it asks first.
+   **New conversation…** is the only delete. It asks first, and keeps your decisions unless you say otherwise.
 
 Live models use the same protocol through the proxy's `/open` route (see [Commissioning](#commissioning-a-live-model)).
 
@@ -129,6 +134,14 @@ the workspace header identifies the active adapter.
 #### Commissioning a live model
 
 The [proxy](../proxy/server.mjs) serves `/open` for open sessions and `/reply` for guided sessions. It binds to loopback and checks the request Host and Origin. An operator can configure `MORROW_URL` to an approved governed origin and provide `MORROW_SERVICE_TOKEN` in the proxy process environment. Start the proxy with `node proxy/server.mjs` from the parent directory. Its `/health` endpoint reports adapter readiness. The workspace selects it with `?assistant=live&provider=morrow&model=<model>`.
+
+For Mistral, give the key to the proxy process only. From the parent directory:
+
+```sh
+node --env-file="$HOME/.config/blackboard/mistral.env" proxy/server.mjs --max-calls 10
+```
+
+Then open `/?assistant=live&provider=mistral&model=mistral-large-4`. This model always reasons. The proxy asks for `low` effort (`MISTRAL_REASONING_EFFORT=medium` or `high` changes it) and allows 90 seconds and 16,384 output tokens. [The goal test](research/eval-goal/README.md) measures whether its answers are right. No live result exists yet.
 
 The Morrow tests use a fake loopback upstream. They exercise configuration, the governed request, policy refusals, synthetic-response refusal and provider failures. Real-model adaptation remains unverified. Use synthetic fixtures.
 
