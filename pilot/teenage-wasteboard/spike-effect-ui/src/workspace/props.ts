@@ -3,12 +3,18 @@
 import * as B from '../bridge/engine.ts'
 import { ranking } from '../open/board.ts'
 import type { ProposalView, TurnView } from '../modules/conversation/schema.ts'
+import type { MixerProps } from '../modules/mixer/schema.ts'
 import type { Derived } from './derive.ts'
 import type { ExperienceDefinition } from './experiences.ts'
 import type { Mode } from './journal.ts'
 
+const INSTRUMENT: Readonly<Record<string, string>> = { comparison: 'DECISION MIXER', timeline: 'TIMELINE', tasks: 'TASKS', decisions: 'DECISIONS', evidence: 'EVIDENCE', summary: 'SUMMARY', activity: 'ACTIVITY' }
+
 export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mode, assistantLabel: string) => {
-  const turns: TurnView[] = d.turns.map((t) => {
+  const turns: TurnView[] = d.turns.map((t, n) => {
+    const since = d.turns[n - 1]?.index ?? -1
+    const changes = d.events.filter((e) => e.kind !== 'planned' && e.index > since && e.index < t.index && !t.excluded.includes(e.id)).map(eventLabel)
+    const brought = t.proposals.flatMap((p) => (p.status === 'applied' && p.op.op === 'mount' ? [{ name: INSTRUMENT[p.op.module] ?? p.op.module, tone: p.op.module === 'comparison' ? 'navy' as const : 'ochre' as const, here: d.instances.some((i) => p.op.op === 'mount' && i.module === p.op.module) }] : []))
     const board: ProposalView[] = t.status === 'applied'
       ? B.mintedProposals(d.state, t.minted).map((m) => ({ id: m.id, label: m.label, kind: m.kind, status: m.status as ProposalView['status'], reason: 'on the board as a proposal: decide in the decision record or the evidence inspector' }))
       : []
@@ -17,7 +23,7 @@ export const conversationProps = (x: ExperienceDefinition, d: Derived, mode: Mod
       kind: p.op.op === 'adjust' || p.op.op === 'select' || p.op.op === 'review' || p.op.op === 'frame' || p.op.op === 'rate' || p.op.op === 'weigh' || p.op.op === 'choose' ? p.op.op : 'layout',
       status: p.status, reason: p.reason,
     }))
-    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, context: t.context, proposals: [...ws, ...board] }
+    return { requestId: t.requestId, question: t.question, status: t.status, prose: t.prose, detail: t.detail, failure: t.failure, context: t.context, proposals: [...ws, ...board], ...(x.kind === 'open' ? { ...(t.by ? { by: t.by } : {}), changes, brought } : {}) }
   })
   const last = d.turns.at(-1)
   // Open sessions: the context you control is what you changed by hand since your last message (each can be withheld).
@@ -39,7 +45,7 @@ export const pendingEvents = (d: Derived) => {
 const eventLabel = (e: Derived['events'][number]) =>
   e.kind === 'weight' ? `${e.subject} ×${e.before} → ×${e.after}`
     : e.kind === 'rating' ? `${e.subject}: ${e.before ?? '–'} → ${e.after}`
-      : e.kind === 'choice' ? `chose ${e.after ?? 'nothing'}`
+      : e.kind === 'choice' ? `${e.after ? `accepted ${e.after}` : `took back ${e.before}`}`
         : `${e.kind} ${e.subject}`
 
 /** The comparison in an open session: the frame's alternatives in ranking order, unranked ones listed without a score. */
@@ -123,4 +129,34 @@ export const summaryProps = (x: ExperienceDefinition, d: Derived, mode: Mode) =>
     ...B.evidenceData(s, null).proposedQuantities.map((q) => `Fact to judge: ${q.text}`),
   ]
   return { title: x.purpose, decided, open, mode }
+}
+
+/** The comparison as the Decision Mixer shows it. Only open sessions; the guided examples keep their own. */
+export const mixerProps = (x: ExperienceDefinition, d: Derived, pinned: boolean): MixerProps => {
+  const c = openComparisonProps(x, d, 'full')
+  const noun = d.frame?.noun ?? 'option'
+  return { subject: noun === 'option' ? '' : `${noun}s`, criteria: c.criteria, weights: c.weights.map((w) => ({ ...w, label: w.label.replace(/ weight$/i, '') })), rows: c.rows, accepted: B.selected(d.state), pinned }
+}
+
+/** Surround 16's living summary, from the record: what is established, and in which turn. */
+export interface SummaryLine { readonly key: string; readonly turn: number; readonly text: string; readonly strong?: boolean }
+export const livingSummary = (d: Derived): ReadonlyArray<SummaryLine> => {
+  const f = d.frame
+  if (!f) return []
+  const lines: SummaryLine[] = []
+  for (const [i, t] of d.turns.entries()) for (const p of t.proposals) {
+    if (p.status !== 'applied' || p.op.op !== 'frame') continue
+    const op = p.op, still = op.options.filter((o) => f.options.some((v) => v.label === o))
+    if (still.length) lines.push({ key: `${p.id}o`, turn: i + 1, text: `${i > 0 && lines.some((l) => l.key.endsWith('o')) ? 'Also' : 'Choosing between'}: ${still.join(' · ')}` })
+    if (op.criteria.length) lines.push({ key: `${p.id}c`, turn: i + 1, text: `What matters: ${op.criteria.join(' · ')}` })
+  }
+  /** The turn a change by hand belongs to: the one it followed. */
+  const after = (kind: string) => { const e = d.events.filter((v) => v.kind === kind).at(-1); return e ? Math.max(1, d.turns.filter((t) => t.index < e.index).length) : null }
+  const cells = f.options.length * f.criteria.length, rated = after('rating')
+  if (rated) lines.push({ key: 'rated', turn: rated, text: d.ratings.length === cells ? `All ${cells} ratings are yours` : `${d.ratings.length} of ${cells} ratings, all yours` })
+  const weights = B.comparisonData(d.state).weights.filter((w) => w.value !== 1), moved = after('weight')
+  if (weights.length && moved) lines.push({ key: 'weights', turn: moved, text: `Weights: ${weights.map((w) => `${w.label.replace(/ WEIGHT$/i, '').toLowerCase()} ×${w.value}`).join(' · ')}` })
+  const chosen = B.selected(d.state), when = after('choice')
+  if (chosen && when) lines.push({ key: 'accepted', turn: when, text: `Accepted: ${B.labelOf(d.state, chosen)}`, strong: true })
+  return lines
 }

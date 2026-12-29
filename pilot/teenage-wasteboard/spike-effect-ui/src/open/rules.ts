@@ -141,9 +141,13 @@ const why = (b: BoardProjection, label: string) => {
   return `${label} is ${place(o.rank)} with ${o.score}: ${parts.join(', ')} (rating × weight, averaged and scaled to 100).`
 }
 
-const mountComparison = (req: OpenRequest, asked = false): OpenOp[] =>
+export const mountComparison = (req: OpenRequest, asked = false): OpenOp[] =>
   req.workspace.mounted.some((m) => m.module === 'comparison') || !req.workspace.available.includes('comparison') || (!asked && req.workspace.declined.includes('comparison'))
     ? [] : [{ op: 'mount', module: 'comparison', mode: 'full', region: 'right' }]
+
+/** The rules could not follow the message: their own last resort, nothing else. */
+const BEYOND = "I'm the offline, rule-based assistant, so "
+export const beyondRules = (r: OpenReply): boolean => r.ops.length === 0 && r.say.startsWith(BEYOND)
 
 export const openRespond = (req: OpenRequest): OpenReply => {
   const say = (s: string, ops: OpenOp[] = []): OpenReply => ({ say: s, ops, basis: { layout: req.workspace.layout } })
@@ -345,7 +349,7 @@ export const openRespond = (req: OpenRequest): OpenReply => {
     return say(!b ? 'Hello. What are you thinking about?' : has(lq, /^(?:thanks|thank you|cheers)/) ? `Anytime. ${standing(b)}` : `Noted. ${standing(b)}`)
   return say(
     b
-      ? `I'm the offline, rule-based assistant, so I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.`
-      : `I'm the offline, rule-based assistant, so open-ended conversation is beyond me. If you're weighing alternatives, name them and say what matters, and I'll lay them out.`,
+      ? `${BEYOND}I can't follow that one. I can compare what's on the board, explain why it ranks as it does, take ratings from your words, or put the instruments away.`
+      : `${BEYOND}open-ended conversation is beyond me. If you're weighing alternatives, name them and say what matters, and I'll lay them out.`,
   )
 }

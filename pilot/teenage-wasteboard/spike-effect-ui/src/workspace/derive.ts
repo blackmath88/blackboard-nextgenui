@@ -28,6 +28,8 @@ export interface Turn {
   readonly question: string; readonly excluded: ReadonlyArray<string>; readonly recent: ReadonlyArray<{ readonly from: 'human' | 'model'; readonly text: string }>
   readonly at: string; readonly capturedLayout: number
   readonly status: TurnStatus
+  /** Open sessions: who answered, where that is known. */
+  readonly by?: 'rules' | 'device'
   readonly prose: string; readonly detail: string; readonly failure: string
   readonly suggestions: ReadonlyArray<string>
   readonly minted: ReadonlyArray<string>
@@ -315,7 +317,7 @@ const replay = (x: ExperienceDefinition, journal: ReadonlyArray<Entry>): Derived
             proposals.set(p.id, p)
             receipt({ at: e.at, actor: 'assistant', module: 'workspace', request: p.label, verdict: p.status === 'refused' ? 'refused' : 'proposed', reason: p.reason })
           }
-          setTurn(t.requestId, { status: 'applied', prose: reply.say, proposals: ps.map((p) => p.id) })
+          setTurn(t.requestId, { status: 'applied', ...(reply.by ? { by: reply.by } : {}), prose: reply.say, proposals: ps.map((p) => p.id) })
           receipt({ at: e.at, actor: 'assistant', module: 'conversation', request: `answer "${t.question}"`, verdict: 'applied', reason: '' })
           break
         }

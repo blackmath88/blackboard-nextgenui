@@ -27,6 +27,10 @@ export const TurnView = Schema.Struct({
   /** What the assistant could see for this question: board items sent, left out by the size limit, left out by you. */
   context: Schema.Struct({ sent: Schema.Number, omitted: Schema.Number, excluded: Schema.Number, summaryOnly: Schema.Boolean }),
   proposals: Schema.Array(ProposalView),
+  /** Surround look: who answered, what was changed by hand before asking, and which instruments this answer brought. */
+  by: Schema.optionalKey(Schema.Literals(['rules', 'device'])),
+  changes: Schema.optionalKey(Schema.Array(Schema.String)),
+  brought: Schema.optionalKey(Schema.Array(Schema.Struct({ name: Schema.String, tone: Schema.Literals(['navy', 'ochre', 'gray']), here: Schema.Boolean }))),
 })
 export type TurnView = typeof TurnView.Type
 
@@ -46,6 +50,8 @@ export const ConversationProps = Schema.Struct({
   starters: Schema.Array(Schema.String),
   /** Show context items as always-visible toggle chips above the composer (open sessions: what you changed by hand). */
   contextChips: Schema.optionalKey(Schema.Boolean),
+  /** Drawn as Surround 16's screen instead of the guided examples' log. `onBoard`: one mark for each thing on the board. */
+  surround: Schema.optionalKey(Schema.Struct({ title: Schema.String, onBoard: Schema.Array(Schema.Literals(['navy', 'ochre', 'gray'])) })),
 })
 export type ConversationProps = typeof ConversationProps.Type
 
@@ -55,10 +61,14 @@ export const ConversationMessage = UiSchema.TaggedEnum({
   PickedSuggestion: { text: Schema.String },
   ToggledContext: { id: Schema.String },
   ToggledContextPanel: {},
+  /** The board as a whole: send what was changed, or leave all of it out. */
+  ToggledBoard: {},
+  Settled: {},
   ClickedCancel: {},
   ClickedRetry: { question: Schema.String },
   ClickedProposal: { id: Schema.String, accept: Schema.Boolean },
   ClickedApplyAll: { requestId: Schema.String },
+  ClickedInstrument: {},
 })
 
 export const ConversationEvents = UiSchema.TaggedEnum({

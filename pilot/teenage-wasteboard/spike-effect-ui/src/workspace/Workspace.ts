@@ -11,8 +11,10 @@ import { Activity } from '../modules/activity/Activity.ts'
 import { Comparison } from '../modules/comparison/Comparison.ts'
 import { Conversation } from '../modules/conversation/Conversation.ts'
 import type { ConversationProps } from '../modules/conversation/schema.ts'
+import { GoTo } from '../look/goto.ts'
 import { Decisions } from '../modules/decisions/Decisions.ts'
 import { Evidence } from '../modules/evidence/Evidence.ts'
+import { Mixer } from '../modules/mixer/Mixer.ts'
 import { Summary } from '../modules/summary/Summary.ts'
 import { Tasks } from '../modules/tasks/Tasks.ts'
 import { Timeline } from '../modules/timeline/Timeline.ts'
@@ -44,6 +46,9 @@ export const WorkspaceMessage = UiSchema.TaggedEnum({
   /** A rating cell pressed in an open session's comparison: engine ids, mapped to the frame here. */
   Rated: { entity: Schema.String, criterion: Schema.String, value: Schema.Number },
   Removed: { entity: Schema.String },
+  ResetWeights: {},
+  ClickedTurn: { turn: Schema.Number },
+  Settled: {},
   Reverted: { event: Schema.String },
   ChangedLayout: { op: LayoutOp },
   PickedSubject: { instance: Schema.String, subject: Schema.String },
@@ -124,6 +129,10 @@ export const Workspace = Html.component({
         const o = d.frame?.options.find((f) => f.label === B.labelOf(d.state, msg.entity))
         return o ? commit([...j, A.drop(j, o.key)]) : $.model
       }
+      case 'ResetWeights':
+        return commit(A.applyAll(j, B.comparisonData(derive(x, j).state).weights.filter((w) => w.value !== 1).map((w) => (jj: ReadonlyArray<Entry>) => A.human(jj, 'comparison', { kind: 'assumption', assumption: w.assumption, value: 1 }))))
+      case 'ClickedTurn': return $.run(GoTo.make({ selector: `[data-turn="${msg.turn}"]` }).pipe(Command.map(() => WorkspaceMessage.Settled())))
+      case 'Settled': return $.model
       case 'Reverted': {
         const e = A.revertEntry(x, j, msg.event)
         return e ? commit([...j, e]) : $.model
@@ -295,6 +304,7 @@ export const Workspace = Html.component({
       )
     }
 
+    if (open) return surround()
     const lamp = h.props.assistantLabel.startsWith('live') ? 'is-live' : h.props.assistantLabel.startsWith('fault') ? 'is-fault' : 'is-offline'
     return h.div.class(`ws ${open ? 'ws-open' : 'ws-guided'} ${right.length ? 'has-right' : 'no-right'} ${left.length || established ? 'has-left' : 'no-left'}`).children(
       h.header.class('ws-bar').children(
@@ -342,5 +352,83 @@ export const Workspace = Html.component({
           : h.button.attrs({ type: 'button' }).class('is-quiet').on('click', WorkspaceMessage.ClickedReset()).children(open ? 'New conversation…' : 'Reset'),
       ),
     )
+
+    /** Open conversations: Surround 16's page. Chat in the centre, what is established on the left, instruments right. */
+    function surround() {
+      const lines = P.livingSummary(d)
+      const mixer = d.instances.find((i) => i.module === 'comparison')
+      const others = d.instances.filter((i) => i.module !== 'conversation' && i !== mixer)
+      const away = d.away.filter((m) => !d.instances.some((i) => i.module === m))
+      const changes = d.events.filter((e) => ((e.kind === 'weight' || e.kind === 'rating') ? e.before !== null : e.kind === 'choice' || e.kind === 'removed')).slice(-2).reverse()
+      const said = (e: (typeof changes)[number]) => (e.kind === 'removed' ? `Removed ${e.subject}` : e.kind === 'choice' ? (e.after ? `Accepted ${e.after}` : `Took back ${e.before}`) : `${e.subject.replace(/ on /, ' · ')} ${e.before} → ${e.after}`)
+      const answered = d.turns.filter((t) => t.by).at(-1)?.by ?? null
+      const pill = (who: 'rules' | 'device', name: string) => h.span.class(answered === who ? 'on cur' : d.turns.some((t) => t.by === who) ? 'on' : '').children(h.i.attr('aria-hidden', 'true'), name)
+      const summary = lines.length || away.length
+      const chat = conv ? Conversation(h, {
+        key: conv.id,
+        props: { ...convProps, surround: { title: d.turns[0]?.question ?? 'New conversation', onBoard: [...(summary ? ['gray' as const] : []), ...(mixer ? ['navy' as const] : []), ...others.map(() => 'ochre' as const)] } },
+        onEmit: {
+          RequestedSend: (e) => WorkspaceMessage.RequestedSend({ question: e.question, excluded: e.excluded }),
+          RequestedCancel: () => WorkspaceMessage.RequestedCancel(),
+          RequestedProposal: (e) => WorkspaceMessage.RequestedProposal({ id: e.id, accept: e.accept }),
+          RequestedProposals: (e) => WorkspaceMessage.RequestedProposals({ ids: e.ids }),
+        },
+        onFailure: () => WorkspaceMessage.FailedModule({ instance: conv.id }), fallback: fallback('Conversation'), slots: { attached: null },
+      }) : null
+      return h.div.class(`s16 ${mixer || others.length ? 'has-right' : ''}`).children(
+        h.header.class('bar').children(
+          h.h1.children(h.b.children('BLACKBOARD'), ' / SURROUND'),
+          h.span.class('ladder').attrs({ title: 'Who answers: rules first, then the model on this Mac' }).children(pill('rules', 'RULES'), pill('device', 'ON-DEVICE MODEL')),
+          h.span.class('ctl').children(
+            model.confirmReset
+              ? h.span.class('sure').children('DELETE THIS CONVERSATION?', h.button.class('btn sm orange').attrs({ type: 'button' }).on('click', WorkspaceMessage.ConfirmedReset({ confirm: true })).children(h.span.children('Delete')), h.button.class('btn sm').attrs({ type: 'button' }).on('click', WorkspaceMessage.ConfirmedReset({ confirm: false })).children(h.span.children('Keep')))
+              : h.button.class('btn sm').attrs({ type: 'button' }).on('click', WorkspaceMessage.ClickedReset()).children(h.span.children('Start over')),
+          ),
+        ),
+        h.props.notice ? h.p.class('notice').attr('role', 'status').children(h.props.notice) : null,
+        h.main.children(
+          h.div.class('chat').children(chat),
+          h.aside.class('side s16-left').attr('aria-label', 'Established').children(
+            summary
+              ? h.section.class('po').children(
+                  h.header.class('poh').children(h.i.class('dot').attr('aria-hidden', 'true'), h.h2.class('nm').children('LIVING SUMMARY')),
+                  h.div.class('pob sum').children(
+                    h.ul.children(...lines.map((l) => h.li.key(`${l.key} ${l.text}`).class(l.strong ? 'is-kept' : '').children(
+                      h.button.class('t').attrs({ type: 'button', 'aria-label': `Go to turn ${l.turn}` }).on('click', WorkspaceMessage.ClickedTurn({ turn: l.turn })).children(`#${String(l.turn).padStart(2, '0')}`), h.span.children(l.text),
+                    ))),
+                    changes.length || away.length
+                      ? h.div.class('props').children(
+                          ...away.map((m) => h.div.key(m).class('prop').children(h.span.children(CATALOGUE[m].title === 'Comparison' ? 'Decision Mixer' : CATALOGUE[m].title, h.small.children('put away · work kept')),
+                            h.button.class('btn sm dark').attrs({ type: 'button', 'aria-label': `Bring back ${CATALOGUE[m].title.toLowerCase()}` }).on('click', layout({ op: 'mount', module: m, mode: 'full', region: CATALOGUE[m].regions.includes('right') ? 'right' : CATALOGUE[m].regions[0]! })).children(h.span.children('Show')))),
+                          ...changes.map((e) => h.div.key(e.id).class('prop').children(h.span.children(said(e), h.small.children('changed by you')),
+                            h.button.class('btn sm').attrs({ type: 'button', 'aria-label': `Undo: ${said(e)}` }).on('click', WorkspaceMessage.Reverted({ event: e.id })).children(h.span.children('Undo')))),
+                        )
+                      : null,
+                  ),
+                )
+              : null,
+          ),
+          h.aside.class('side s16-right').attr('aria-label', 'Instruments').children(
+            mixer
+              ? Mixer(h, { key: mixer.id, props: P.mixerProps(x, d, mixer.pinned === true), onFailure: () => WorkspaceMessage.FailedModule({ instance: mixer.id }), fallback: fallback('The Decision Mixer'), onEmit: {
+                  RequestedWeight: (e) => decided('comparison')({ kind: 'assumption', assumption: e.assumption, value: e.value }),
+                  RequestedSelect: (e) => decided('comparison')({ kind: 'select', entity: e.entity }),
+                  RequestedRate: (e) => WorkspaceMessage.Rated({ entity: e.entity, criterion: e.criterion, value: e.value }),
+                  RequestedRemove: (e) => WorkspaceMessage.Removed({ entity: e.entity }),
+                  RequestedReset: () => WorkspaceMessage.ResetWeights(),
+                  RequestedPin: (e) => layout({ op: 'pin', instance: mixer.id, pinned: e.pinned }),
+                  RequestedPutAway: () => layout({ op: 'unmount', instance: mixer.id }),
+                } })
+              : null,
+            // Not redesigned yet: the other instruments keep their own inside, on a plain sheet.
+            ...others.map((i) => h.section.key(i.id).class('po').children(
+              h.header.class('poh').children(h.i.class('dot ochre').attr('aria-hidden', 'true'), h.h2.class('nm').children(CATALOGUE[i.module].title.toUpperCase()),
+                h.button.class('mini').attrs({ type: 'button', 'aria-label': `Put away ${CATALOGUE[i.module].title} (its work is kept)` }).on('click', layout({ op: 'unmount', instance: i.id })).children('×')),
+              h.div.class('pob').children(body(i)),
+            )),
+          ),
+        ),
+      )
+    }
   },
 })

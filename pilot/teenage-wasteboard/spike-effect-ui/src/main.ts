@@ -19,6 +19,7 @@ import { memoryLayer, recover, Save, storageLayer, Store } from './workspace/sto
 import { Workspace } from './workspace/Workspace.ts'
 import './style.css'
 import './surround.css'
+import './look/surround16.css'
 
 const q = new URLSearchParams(location.search)
 const el = document.getElementById('app')!
@@ -40,7 +41,8 @@ else if (q.get('view') === 'scales') launch(BrowserHost.mount(Scales, {}, el))
 else if (q.get('app') === 'comparison')
   launch(BrowserHost.mount(ComparisonApp.pipe(Component.provide(save)), { experience: x.id, initial: loaded.journal, persist: !scale }, el))
 else {
-  const assistant = choose(location.search)
+  // Served by device/serve.mjs the usual assistant is the rules with the model on this Mac behind them.
+  const assistant = choose(location.search, x.kind === 'open' && location.port === '4344' ? 'device' : 'replay')
   const services = Layer.mergeAll(Ask.layer.pipe(Layer.provide(assistant.layer)), save)
   launch(BrowserHost.mount(Workspace.pipe(Component.provide(services)), {
     experience: x.id, initial: recover(x, loaded.journal), notice: loaded.notice,
