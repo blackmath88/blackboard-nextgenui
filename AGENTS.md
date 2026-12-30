@@ -1,5 +1,7 @@
 # Agent notes · blackboard-nextgenui
 
+> **Paused since 30 December 2026.** Read [STATUS.md](STATUS.md) before anything else. Don't build, launch runs or merge until the owner lifts the pause. It overrides every "next step" in other documents and branches.
+
 Programme context: read https://github.com/blackmath88/grimoire-effect-foldkit-alchemy/blob/main/AGENT-BRIEF.md first.
 
 Role in the programme: interface research — human–AI interface explainers, the Surround 16 reference and the Teenage Wasteboard pilot.
