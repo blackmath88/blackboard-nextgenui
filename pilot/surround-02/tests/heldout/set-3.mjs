@@ -1,0 +1,36 @@
+// 60 conversations written by a model that never saw this code. node set-3.mjs [APPDIR] [-v]
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+const root = resolve(process.argv.slice(2).find((a) => !a.startsWith('-')) ?? '.'), verbose = process.argv.includes('-v')
+const load = (p) => import(pathToFileURL(resolve(root, 'src', p)))
+const { Store } = await load('core/store.ts'), { leihregal, empty } = await load('core/seed.ts'), { respond } = await load('brain/brain.ts'), { forecast } = await load('core/schedule.ts')
+const source = { name: 'Vereinsrunde', date: '2027-04-02' }
+const t = (id, name, who, start, days, after) => ({ id, name, who, start, days, after, scope: 'release', loss: null, source })
+const umzug = { ...empty('2027-04-05'), id: 'umzug', name: 'Umzug', plan: { milestone: { name: 'Umschalten', date: '2027-04-14', needs: ['u5'], source }, availability: [], tasks: [
+  t('u1', 'Inhalte sichten', 'Petra', '2027-04-05', 2, []), t('u2', 'Bilder verkleinern', 'Said', '2027-04-07', 3, ['u1']), t('u3', 'Formular nachbauen', 'Petra', '2027-04-07', 1, ['u1']),
+  t('u4', 'Newsletter anmelden', 'Said', '2027-04-05', 1, []), t('u5', 'Probelesen', 'Petra', '2027-04-12', 1, ['u2', 'u3'])] } }
+// Calendar check, written apart from the app.
+const wd = (d, n) => { const x = new Date(d + 'T00:00Z'); while (n) { x.setUTCDate(x.getUTCDate() + Math.sign(n)); if (x.getUTCDay() % 6) n -= Math.sign(n) } return x.toISOString().slice(0, 10) }
+const ends = (p) => { const e = {}; const go = (id) => { if (e[id]) return e[id]; const k = p.tasks.find((x) => x.id === id); let s = k.start; for (const a of k.after) { const n = wd(go(a), 1); if (n > s) s = n } return (e[id] = wd(s, k.days - 1)) }; return go }
+let good = 0, turns = 0, turnsOk = 0, figs = 0
+const cases = JSON.parse(readFileSync(new URL('./set-3.json', import.meta.url)))
+for (const c of cases) {
+  const mem = new Map(), s = new Store(c.project === 'umzug' ? umzug : leihregal, { get: (k) => mem.get(k) ?? null, set: (k, v) => mem.set(k, v) }, respond)
+  for (const op of c.before) s.edit(op, 'hand')
+  let all = true
+  for (const q of c.turns) {
+    await s.ask(q.q); turns++
+    const a = s.state.turns.at(-1).answer, raw = (a?.text ?? []).join(' ').replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1'), text = raw.toLowerCase(), why = []
+    const end = forecast(s.state.draft).end, last = c.project === 'umzug' ? 'u5' : 'check'
+    if (q.end && end !== q.end) why.push(`end ${end}, wanted ${q.end}`)
+    if (end !== ends(s.state.draft)(last)) why.push('calendar disagrees')
+    for (const g of q.says) if (!g.some((x) => text.includes(x))) why.push(`missing ${g[0]}`)
+    for (const n of q.never) if (text.includes(n)) why.push(`says ${n}`)
+    const kind = a?.figure?.kind ?? 'none'; if (q.figure.includes(kind)) figs++; else if (q.figure.join() === 'none') why.push(`opens ${kind}`)
+    if (!why.length) turnsOk++; else all = false
+    if (why.length || verbose) console.log(`${why.length ? 'FAIL' : 'ok  '} ${c.id}  ${q.q}\n      ${raw}\n      [${kind}] ${why.join('; ')}`)
+  }
+  if (all) good++
+}
+console.log(`${good}/${cases.length} conversations, ${turnsOk}/${turns} turns, view as expected ${figs}/${turns}`)

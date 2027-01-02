@@ -95,7 +95,7 @@ export const testResults = (s: State, i: Intent): Answer => {
   const linked = s.evidence.defects.find(x=>x.status==='open' && inRelease(x) &&
     (x===d || [x.before,x.after].some(id=>id===data.id)))
   const focus = [...data.cells].filter(c=>hasName(i.raw,c.device) && hasName(i.raw,c.network))[0] ?? failed[0] ?? unrun[0] ?? improved[0] ?? data.cells[0]
-  const opening = b && a && b!==a ? improved.length ? failed.length || unrun.length || notListed.length ? 'Der Fix hilft, aber nicht überall.' : 'Die vorher fehlgeschlagenen Fälle laufen jetzt besser.' : 'Bei den verglichenen Fällen ist keine Verbesserung belegt.' : ''
+  const opening = b && a && b!==a ? improved.length ? failed.length || unrun.length || notListed.length ? /\b(?:weg|behoben|gefixt|erledigt|gelost|los|verschwunden)\b/.test(fold(i.raw)) ? 'Nein, noch nicht überall.' : 'Der Fix hilft, aber nicht überall.' : 'Die vorher fehlgeschlagenen Fälle laufen jetzt besser.' : 'Bei den verglichenen Fällen ist keine Verbesserung belegt.' : ''
   return answer([[opening,...summaries].filter(Boolean).join(' '),parts.filter(Boolean).join(' '),
     linked ? `${defectLink(linked,linked.id)} ist offen und gehört über ${task(s.draft,linked.task!)} zu dieser Version.` : ''].filter(Boolean),
   figure(i,'tests',focus ? {cell:{run:data.id,device:focus.device,network:focus.network}} : {}))

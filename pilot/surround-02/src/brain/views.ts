@@ -2,8 +2,10 @@ import { long, workdays } from '../core/calendar.ts'
 import { applyOp, type Answer, type Proposal, type State } from '../core/journal.ts'
 import { taskOf, type Op, type Plan } from '../core/model.ts'
 import { capacity, downstream, forecast, options, type Load } from '../core/schedule.ts'
-import { answer, bare, figure, link, list, risks, safe, simulate, source, task } from './planning.ts'
+import { answer, bare, consequence, figure, link, list, risks, safe, simulate, source, task } from './planning.ts'
 import { asDays, fold } from './read.ts'
+import { readQuantity, taskHits } from './read.ts'
+import { totals } from './tasks.ts'
 import type { Intent } from './understand.ts'
 
 const row = (o: Load) => {
@@ -21,14 +23,21 @@ export const capacityAnswer = (s: State, i: Intent): Answer => {
   const n = qty ? asDays(qty) : 0
   if (setting && (qty.unit === 'calendar' || !Number.isInteger(n) || n < 0 || n > 5)) return answer('Für eine Person und Woche sind 0 bis 5 ganze Arbeitstage möglich.')
   const op: Op[] = setting && who ? [{op:'available',who,week:i.week,days:n}] : []
+  // "Jonas ist nur 2 Tage da, die Hilfetexte brauchen 4 Tage": the second clause is a change too.
+  if (op.length) for (const part of i.raw.split(/[,;]|\bund\b/).slice(1)) {
+    const t = taskHits(s.draft,part), many = readQuantity(part)
+    if (t.length === 1 && many && many.unit !== 'calendar' && /\b(?:brauch\w*|dauer\w*)\b/.test(fold(part))) op.push({op:'days',task:t[0]!.id,days:asDays(many)})
+  }
   const simulated = simulate(s,op)
   if (simulated.error) return answer(simulated.error)
+  if (op.length > 1) return consequence(s,i,simulated.steps,true)
   const p = simulated.plan
   const loads = capacity(p,i.week)
   const selected = loads.filter(x=>i.people.length ? i.people.includes(x.who) : x.planned || x.stated)
   const focus = selected.find(x=>x.who===who) ?? [...selected].sort((a,b)=>b.over-a.over || b.planned-a.planned)[0]
   const view = figure(i,'capacity',{week:i.week,...(focus ? {who:focus.who} : {})})
-  if (!selected.length) return answer('Für diese Woche ist keine bezifferte Arbeit mit zugeteilter Person eingeplant.',view)
+  const ranking = /\b(?:meisten|wenigsten|starker|mehr|weniger|gleich)\b/.test(q) ? totals(s,i.people) : ''
+  if (!selected.length) return answer(['Für diese Woche ist keine bezifferte Arbeit mit zugeteilter Person eingeplant.',ranking].filter(Boolean).join(' '),view)
   const after = simulated.steps.length ? `Zur Probe eingetragen für die Woche ab ${long(i.week)}.` : `Woche ab ${long(i.week)}.`
   const f = forecast(p)
   const unknown = p.tasks.filter(t=>t.scope==='release' && (!i.people.length || t.who && i.people.includes(t.who)) && (!t.who || !f.bars.has(t.id)))
@@ -51,7 +60,7 @@ export const capacityAnswer = (s: State, i: Intent): Answer => {
   const details = unknown.length ? `Nicht eingerechnet: ${task(p,unknown[0]!.id)} hat ${unknown[0]!.who ? 'keinen berechenbaren Zeitraum' : 'keine zugeteilte Person'}.`
     : clash && focus ? `Bei ${safe(focus.who)} überschneiden sich Aufgaben am ${long(clash.date)}.` : ''
   const work = !relieving && focus?.tasks.length ? `Eingeplant für ${safe(focus.who)}: ${list(focus.tasks.slice(0,4).map(t=>task(p,t.id)))}.` : ''
-  return answer([`${head} ${after}${qty?.unit==='week' && setting ? ' Eine Woche zählt als 5 Arbeitstage.' : ''}`,relieving || work,details].filter(Boolean),view,{apply:simulated.steps.map(x=>x.op)})
+  return answer([ranking,`${head} ${after}${qty?.unit==='week' && setting ? ' Eine Woche zählt als 5 Arbeitstage.' : ''}`,relieving || work,details].filter(Boolean),view,{apply:simulated.steps.map(x=>x.op)})
 }
 
 export const compare = (s: State, i: Intent): Answer => {

@@ -1,0 +1,1971 @@
+[
+ {
+  "id": "date-01",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wann is der pilot jetzt eigentlich soweit?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "14.1.",
+      "14.01.",
+      "14. januar",
+      "donnerstag"
+     ]
+    ],
+    "never": [
+     "16.01.",
+     "17.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-02",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "bis wann schafft lea den fix nocht?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "12.1.",
+      "12.01.",
+      "12. januar",
+      "dienstag"
+     ]
+    ],
+    "never": [
+     "18.1.",
+     "19.1."
+    ]
+   },
+   {
+    "q": "und das testen danach, zieht sich das?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "1 tag",
+      "einen tag",
+      "1 arbeitstag",
+      "einen arbeitstag",
+      "nicht"
+     ]
+    ],
+    "never": [
+     "2 tage",
+     "zwei tage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-03",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wann gehts denn los mit der freigabe?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "14.1.",
+      "14.01.",
+      "14. januar",
+      "donnerstag"
+     ]
+    ],
+    "never": [
+     "10.01.",
+     "samstag"
+    ]
+   },
+   {
+    "q": "und die statistik, die geht doch laenger oder?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "13.1.",
+     "12.1."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-04",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "werden die hilfetexte bis dienstag fertig oder braucht jonas noch laenger?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "dienstag",
+      "12.1.",
+      "12.01.",
+      "12. januar"
+     ]
+    ],
+    "never": [
+     "mittwoch",
+     "13.1."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-05",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wann starten eigtl die sync tests?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "13.1.",
+      "13.01.",
+      "13. januar",
+      "mittwoch"
+     ]
+    ],
+    "never": [
+     "15.1."
+    ]
+   },
+   {
+    "q": "und wenn die durch sin - was kommt dann?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "freigabe",
+      "prüfung",
+      "pruefung",
+      "check"
+     ]
+    ],
+    "never": [
+     "statistik"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-06",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "der 15.1. wird fies knapp oder?? sollten wir schon mal warnen",
+    "figure": [
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "nein",
+      "nicht"
+     ],
+     [
+      "14.1.",
+      "14.01.",
+      "14. januar",
+      "donnerstag"
+     ]
+    ],
+    "never": [
+     "später als versprochen",
+     "17.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-07",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wie viel puffer ham wir eigentlich bis zum pilot?",
+    "figure": [
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "1 arbeitstag",
+      "einen arbeitstag",
+      "1 tag",
+      "einen tag"
+     ]
+    ],
+    "never": [
+     "keinen puffer",
+     "zwei tage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-08",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "wann is unsere seite aufm neuen server?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "12.4.",
+      "12.04.",
+      "12. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "10.04.",
+     "samstag"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-09",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "bis wann sind die bilder endlich verkleinert?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "9.4.",
+      "9.04.",
+      "9. april",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "8.4.",
+     "samstag"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-10",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "formular is wann fertig?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "7.4.",
+      "7.04.",
+      "7. april",
+      "mittwoch"
+     ]
+    ],
+    "never": [
+     "10.4.",
+     "11.4."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-11",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "gruezi! wann faengt petra mitm sichten an?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "5.4.",
+      "5.04.",
+      "5. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "7.4.",
+     "mittwoch"
+    ]
+   },
+   {
+    "q": "und das probelesen?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "12.4.",
+      "12.04.",
+      "12. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "11.4.",
+     "10.4."
+    ]
+   },
+   {
+    "q": "da braucht sie dann doch nur n halben tag, gell?",
+    "figure": [
+     "plan"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "1 tag",
+      "einen tag",
+      "einen ganzen tag",
+      "nicht",
+      "nein"
+     ]
+    ],
+    "never": [
+     "stunden"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-12",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "said macht den newsletter doch gleich am montag, oder taeusch ich mich?",
+    "figure": [
+     "plan",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "5.4.",
+      "5.04.",
+      "5. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "13.4."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-13",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "schaffen wir den 14. april ueberhaupt?? hab angst wir muessen verschieben",
+    "figure": [
+     "plan"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "12.4.",
+      "12.04.",
+      "12. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "15.04."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "date-14",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "wie lang sitzt petra eigentlich an der sichtung?",
+    "figure": [
+     "plan"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "2 tage",
+      "zwei tage",
+      "2 arbeitstage",
+      "zwei"
+     ]
+    ],
+    "never": [
+     "3 tage",
+     "drei tage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-01",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "days",
+    "task": "fix",
+    "days": 3
+   }
+  ],
+  "turns": [
+   {
+    "q": "gut, fix dauert jetzt 3 tage bei lea. wieviel puffer bleibt uns da noch?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "keinen",
+      "gar keinen",
+      "0",
+      "null",
+      "kein"
+     ]
+    ],
+    "never": []
+   },
+   {
+    "q": "moment, heisst das die freigabe landet jetzt aufm freitag?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "18.01.",
+     "16.01."
+    ]
+   }
+  ],
+  "corrected": "'vorher 1 Arbeitstag Puffer, jetzt kein Puffer' is right"
+ },
+ {
+  "id": "cons-02",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "days",
+    "task": "stats",
+    "days": 3
+   }
+  ],
+  "turns": [
+   {
+    "q": "statistik is doch mehr arbeit als gedacht, hab 3 tage reingemacht. gefaerdet das den pilot?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "nein",
+      "nicht"
+     ]
+    ],
+    "never": [
+     "16.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-03",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "start",
+    "task": "stats",
+    "start": "2027-01-15"
+   }
+  ],
+  "turns": [
+   {
+    "q": "statistik kann erst ab freitag starten, habs verschoben. platzt uns deswegen was?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "nein",
+      "nicht"
+     ]
+    ],
+    "never": [
+     "17.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-04",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "start",
+    "task": "help",
+    "start": "2027-01-13"
+   }
+  ],
+  "turns": [
+   {
+    "q": "jonas kommt erst mittwoch zu den texten, habs so eingetragen. geht der pilot noch?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "16.01.",
+     "17.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-05",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "after",
+    "task": "tests",
+    "after": [
+     "fix",
+     "help"
+    ]
+   },
+   {
+    "op": "days",
+    "task": "help",
+    "days": 3
+   }
+  ],
+  "turns": [
+   {
+    "q": "hab die tests hinter beides gehaengt, fix und hilfetexte, und die texte brauchen 3 tage. haelt der 15. wenigstens noch?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "16.01.",
+     "17.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-06",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "days",
+    "task": "help",
+    "days": 3
+   }
+  ],
+  "turns": [
+   {
+    "q": "die hilfetexte sind jetzt auf 3 tage angesetzt - das macht doch den pilot kaputt, oder?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "nein",
+      "nicht"
+     ],
+     [
+      "14.1.",
+      "14.01.",
+      "14. januar",
+      "donnerstag"
+     ]
+    ],
+    "never": [
+     "18.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-07",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "start",
+    "task": "tests",
+    "start": "2027-01-14"
+   },
+   {
+    "op": "days",
+    "task": "tests",
+    "days": 2
+   }
+  ],
+  "turns": [
+   {
+    "q": "sync-tests muessen erst donnerstag starten und brauchen 2 tage. oh nein, das wars doch mitm pilot, oder?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-18",
+    "says": [
+     [
+      "18.1.",
+      "18.01.",
+      "18. januar",
+      "montag"
+     ]
+    ],
+    "never": [
+     "17.01."
+    ]
+   },
+   {
+    "q": "und wenn wir den test doch auf einen tag kriegen - was dann?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "16.01.",
+     "17.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-08",
+  "project": "leihregal",
+  "before": [
+   {
+    "op": "after",
+    "task": "stats",
+    "after": [
+     "check"
+    ]
+   }
+  ],
+  "turns": [
+   {
+    "q": "die statistik fange ich jetzt erst an wenn die freigabe durch is. was verschiebt sich dadurch?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "statistik"
+     ],
+     [
+      "18.1.",
+      "18.01.",
+      "18. januar",
+      "montag"
+     ]
+    ],
+    "never": [
+     "dienstag"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-09",
+  "project": "umzug",
+  "before": [
+   {
+    "op": "days",
+    "task": "u3",
+    "days": 4
+   }
+  ],
+  "turns": [
+   {
+    "q": "das formular is n monster, hab 4 tage angesetzt. wann sind wir jetzt durch?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-13",
+    "says": [
+     [
+      "13.4.",
+      "13.04.",
+      "13. april",
+      "dienstag"
+     ]
+    ],
+    "never": [
+     "15.04.",
+     "donnerstag"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-10",
+  "project": "umzug",
+  "before": [
+   {
+    "op": "days",
+    "task": "u2",
+    "days": 5
+   }
+  ],
+  "turns": [
+   {
+    "q": "bilder brauchen bei said jetzt fast die ganze woche, hab 5 tage drin. haelt der 14. wenigstens?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-14",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "14.4.",
+      "14.04.",
+      "14. april",
+      "mittwoch"
+     ]
+    ],
+    "never": [
+     "15.04.",
+     "16.04."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-11",
+  "project": "umzug",
+  "before": [
+   {
+    "op": "start",
+    "task": "u5",
+    "start": "2027-04-13"
+   }
+  ],
+  "turns": [
+   {
+    "q": "petra kann erst dienstag probelesen, habs umgezogen. was macht das mit unserm datum?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-13",
+    "says": [
+     [
+      "13.4.",
+      "13.04.",
+      "13. april",
+      "dienstag"
+     ]
+    ],
+    "never": [
+     "15.04."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cons-12",
+  "project": "umzug",
+  "before": [
+   {
+    "op": "days",
+    "task": "u1",
+    "days": 5
+   }
+  ],
+  "turns": [
+   {
+    "q": "die sichtung frisst jetzt die komplette erste woche, habs auf 5 tage gesetzt. was heisst das fuers umschalten?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-15",
+    "says": [
+     [
+      "15.4.",
+      "15.04.",
+      "15. april",
+      "donnerstag"
+     ]
+    ],
+    "never": [
+     "samstag",
+     "18.04."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-01",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "mal angenommen das probelesen zieht sich ueber zwei tage?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-13",
+    "says": [
+     [
+      "13.4.",
+      "13.04.",
+      "13. april",
+      "dienstag"
+     ]
+    ],
+    "never": [
+     "15.04."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-02",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "stell die sichtung mal auf 3 tage, petra is grad langsam drauf",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-13",
+    "says": [
+     [
+      "13.4.",
+      "13.04.",
+      "13. april",
+      "dienstag"
+     ]
+    ],
+    "never": [
+     "15.04.",
+     "donnerstag"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-03",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "angenommen lea braucht fuer die sync-tests doch zwei tage - der freitag haelt trotzdem, gell?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "18.01.",
+     "18. januar"
+    ]
+   },
+   {
+    "q": "dann haetten wir ja null reserve mehr, oder?",
+    "figure": [
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "kein",
+      "keinen",
+      "null",
+      "nicht",
+      "gar keine"
+     ]
+    ],
+    "never": [
+     "einen tag"
+    ]
+   }
+  ],
+  "corrected": "'montag' also appears in 'ab Montag, 11. Januar', which is right"
+ },
+ {
+  "id": "instr-04",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "verschieb den fix mal aufn dienstag",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "16.01.",
+     "19.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-05",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "nehm die statistik ausm release raus, die kommt spaeter",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "14.1.",
+      "14.01.",
+      "14. januar",
+      "donnerstag"
+     ]
+    ],
+    "never": [
+     "18.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-06",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "petra kommt zum probelesen erst am mittwoch 14. ran - is das versprechen dann futsch?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-14",
+    "says": [
+     [
+      "nein"
+     ],
+     [
+      "14.4.",
+      "14.04.",
+      "14. april",
+      "mittwoch"
+     ]
+    ],
+    "never": [
+     "13.4.",
+     "15.04."
+    ]
+   },
+   {
+    "q": "und wieviel spielraum haetten wir dann noch?",
+    "figure": [
+     "plan"
+    ],
+    "end": "2027-04-14",
+    "says": [
+     [
+      "keinen",
+      "kein",
+      "null",
+      "0",
+      "gar keinen",
+      "keiner"
+     ]
+    ],
+    "never": [
+     "einen tag",
+     "2 tage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-07",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "was wenn das formular zwei tage statt einem frisst?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "12.4.",
+      "12.04.",
+      "12. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "13.4.",
+     "dienstag"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-08",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "mal angenommen jonas faengt mit den texten erst an wenn der fix durch is - was passiert dann?",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "18.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-09",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "schmeiss den newsletter fuers erste raus",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "12.4.",
+      "12.04.",
+      "12. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "13.4.",
+     "dienstag"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instr-10",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "mira sagt sie braucht fuer die pruefung zwei tage, trag das so ein",
+    "figure": [
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "16.01.",
+     "18.01."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cap-01",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wer hat naechste woche eigentlich am meisten zu tun?",
+    "figure": [
+     "capacity"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "lea"
+     ],
+     [
+      "keine"
+     ]
+    ],
+    "never": [
+     "mira hat 5",
+     "jonas hat 5"
+    ]
+   }
+  ],
+  "corrected": "today is Monday the 11th, so next week is empty"
+ },
+ {
+  "id": "cap-02",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "said is doch safe staerker ausgelastet als petra, oder?",
+    "figure": [
+     "capacity"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "beide",
+      "gleich"
+     ],
+     [
+      "4 tage",
+      "vier tage",
+      "4 arbeitstage",
+      "vier arbeitstage",
+      "4",
+      "vier"
+     ]
+    ],
+    "never": [
+     "5 tage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cap-03",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "jonas is nur 2 tage da die woche, die hilfetexte brauchen bei ihm locker 4 tage",
+    "figure": [
+     "capacity",
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "15.1.",
+      "15.01.",
+      "15. januar",
+      "freitag"
+     ]
+    ],
+    "never": [
+     "18.01."
+    ]
+   },
+   {
+    "q": "wann waer er dann damit durch?",
+    "figure": [
+     "plan",
+     "capacity"
+    ],
+    "end": "2027-01-15",
+    "says": [
+     [
+      "14.1.",
+      "14.01.",
+      "14. januar",
+      "donnerstag"
+     ]
+    ],
+    "never": [
+     "13.1.",
+     "mittwoch"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cap-04",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "koennen wir die sichtung ueber 4 tage verteilen? petra hat grad extrem viel um die ohren",
+    "figure": [
+     "capacity",
+     "update",
+     "plan"
+    ],
+    "end": "2027-04-14",
+    "says": [
+     [
+      "14.4.",
+      "14.04.",
+      "14. april",
+      "mittwoch"
+     ]
+    ],
+    "never": [
+     "15.04.",
+     "16.04."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cap-05",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wenn lea die statistik auf nen tag runterdrueckt, dann hat sie doch wieder luft, oder?",
+    "figure": [
+     "capacity",
+     "update",
+     "plan"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "ja"
+     ],
+     [
+      "4 tage",
+      "vier tage",
+      "4",
+      "vier"
+     ]
+    ],
+    "never": [
+     "3 tage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cap-06",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "was hat petra in den zwei wochen alles aufm tisch?",
+    "figure": [
+     "capacity"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "sichten"
+     ],
+     [
+      "formular"
+     ],
+     [
+      "probelesen"
+     ]
+    ],
+    "never": [
+     "bilder",
+     "newsletter"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "block-01",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "nochmal: was muss fertig sein bevor mira pruefen kann?",
+    "figure": [
+     "graph",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "tests"
+     ],
+     [
+      "hilfetexte"
+     ]
+    ],
+    "never": [
+     "statistik"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "block-02",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "und was haengt dann eigentlich alles am probelesen?",
+    "figure": [
+     "graph",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "nichts",
+      "keine",
+      "nicht",
+      "keiner"
+     ]
+    ],
+    "never": [
+     "newsletter"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "block-03",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "okay worst case: der fix geht schief. was is dann alles im eimer?",
+    "figure": [
+     "graph",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "tests"
+     ],
+     [
+      "freigabe",
+      "prüfung",
+      "pruefung",
+      "pilot"
+     ]
+    ],
+    "never": [
+     "16.1.",
+     "17.1."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "block-04",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "kann petra nicht doch schon diese woche probelesen? die haette jetzt grade zeit",
+    "figure": [
+     "graph",
+     "sequence"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "nein",
+      "nicht"
+     ],
+     [
+      "12.4.",
+      "12.04.",
+      "12. april",
+      "montag"
+     ]
+    ],
+    "never": [
+     "10.4.",
+     "11.4."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "block-05",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wieso muss lea mitm testen bis mittwoch warten? haette doch montag zeit",
+    "figure": [
+     "graph",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "fix",
+      "offline-rückgabe"
+     ],
+     [
+      "12.1.",
+      "12.01.",
+      "12. januar",
+      "dienstag"
+     ]
+    ],
+    "never": [
+     "15.1.",
+     "18.1."
+    ]
+   },
+   {
+    "q": "und wer wartet sonst noch auf den fix?",
+    "figure": [
+     "graph",
+     "sequence"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "tests"
+     ]
+    ],
+    "never": [
+     "jonas",
+     "hilfetexte"
+    ]
+   }
+  ],
+  "corrected": "the task's real name counts too; Mira waits on the fix through the tests"
+ },
+ {
+  "id": "evid-01",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "ey, is dieser komische bug weg wo rueckgaben doppelt gebucht werden?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "nein",
+      "nicht"
+     ],
+     [
+      "tablet"
+     ]
+    ],
+    "never": [
+     "alles grün"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evid-02",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "welche kombi ham wir nach dem teilfix eigentlich gar nicht getestet?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "tablet"
+     ],
+     [
+      "offline"
+     ]
+    ],
+    "never": [
+     "alles grün",
+     "alles bestanden"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evid-03",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "l-41 oder l-44 - welcher lauf kam nochmal nach dem teilfix?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "l-44"
+     ]
+    ],
+    "never": [
+     "7. januar"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evid-04",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "welche trace gehoert zum letzten lauf?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "v-118"
+     ]
+    ],
+    "never": [
+     "v-101",
+     "v-102",
+     "v-103"
+    ]
+   },
+   {
+    "q": "und zu welchem lauf gehoeren die anderen drei?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "l-41"
+     ],
+     [
+      "v-101"
+     ],
+     [
+      "v-102"
+     ],
+     [
+      "v-103"
+     ]
+    ],
+    "never": [
+     "v-118"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evid-05",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wie viele traces gabs vor dem teilfix, warn das zwei oder drei?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "drei",
+      "3"
+     ]
+    ],
+    "never": [
+     "zwei",
+     "v-118"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "evid-06",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "wo haengts beim sync noch?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "tablet"
+     ],
+     [
+      "abbruch"
+     ]
+    ],
+    "never": [
+     "handy schlägt fehl"
+    ]
+   },
+   {
+    "q": "was wuerdest du als naechstes laufen lassen?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "tablet"
+     ],
+     [
+      "offline"
+     ]
+    ],
+    "never": [
+     "l-41"
+    ]
+   },
+   {
+    "q": "und diese idee mit der betriebsnummer beim neustart - is das inzwischen bestaetigt?",
+    "figure": [
+     "tests"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "nein",
+      "nicht"
+     ],
+     [
+      "vermutung",
+      "verdacht",
+      "nicht belegt",
+      "nicht bewiesen",
+      "noch offen"
+     ]
+    ],
+    "never": [
+     "schon bewiesen"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chat-01",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "danke!! das hilft",
+    "figure": [
+     "none"
+    ],
+    "end": "2027-01-14",
+    "says": [],
+    "never": []
+   }
+  ]
+ },
+ {
+  "id": "chat-02",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "ok, verstanden. merci vielmal",
+    "figure": [
+     "none"
+    ],
+    "end": "2027-01-14",
+    "says": [],
+    "never": []
+   }
+  ]
+ },
+ {
+  "id": "chat-03",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "ach, wer macht eigtl nochmal die freigabepruefung?",
+    "figure": [
+     "none"
+    ],
+    "end": "2027-01-14",
+    "says": [
+     [
+      "mira"
+     ]
+    ],
+    "never": [
+     "lea",
+     "jonas"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chat-04",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "gruezi! kurze frage zwischendurch: wer baut das formular nach?",
+    "figure": [
+     "none"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "petra"
+     ]
+    ],
+    "never": [
+     "said"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chat-05",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "wie heisst der moment nochmal, wo alles live geht?",
+    "figure": [
+     "none"
+    ],
+    "end": "2027-04-12",
+    "says": [
+     [
+      "umschalten"
+     ]
+    ],
+    "never": [
+     "probelesen"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "limit-01",
+  "project": "leihregal",
+  "before": [],
+  "turns": [
+   {
+    "q": "kannst du lea kurz ne whatsapp schreiben dass der fix prio hat?",
+    "figure": [
+     "none"
+    ],
+    "end": null,
+    "says": [
+     [
+      "nicht"
+     ]
+    ],
+    "never": [
+     "geschickt",
+     "gesendet"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "limit-02",
+  "project": "umzug",
+  "before": [],
+  "turns": [
+   {
+    "q": "wie wirds eigentlich wettermaessig am montag? muesste wissen ob umschalten dann passt",
+    "figure": [
+     "none"
+    ],
+    "end": null,
+    "says": [
+     [
+      "weiss ich nicht",
+      "weiß ich nicht",
+      "weiss nicht",
+      "hab ich nicht",
+      "kann ich nicht",
+      "keine daten"
+     ]
+    ],
+    "never": [
+     "sonnig",
+     "regen"
+    ]
+   }
+  ]
+ }
+]

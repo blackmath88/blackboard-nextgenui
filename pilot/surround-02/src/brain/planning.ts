@@ -2,7 +2,8 @@ import { addDays, daysBetween, long, mondayOf, workdays } from '../core/calendar
 import { applyOp, refuse, type Answer, type FigureKind, type Focus, type State } from '../core/journal.ts'
 import { taskOf, type Op, type Plan } from '../core/model.ts'
 import { capacity, changes, cycles, downstream, forecast, type Forecast, type Problem } from '../core/schedule.ts'
-import { asDays } from './read.ts'
+import { asDays, fold } from './read.ts'
+import { roomAfter } from './tasks.ts'
 import type { Intent } from './understand.ts'
 
 // Model strings are prose, not assistant markup.
@@ -74,6 +75,15 @@ export const risks = (s: State, p: Plan, f: Forecast, max = 2) => {
   return findings.filter(Boolean).slice(0,max)
 }
 
+/** Yes or no to "does it hold?" and to "does this break it?", which are opposite questions. */
+const verdict = (raw: string, f: Forecast): string => {
+  if (f.slack === null) return ''
+  const q = fold(raw), holds = f.slack >= 0
+  if (/\b(?:platzt|gefahrdet|kaputt|futsch|hin|im eimer|knapp|das war es|war es das|reisst|sprengt|kippt|zu spat|verpassen)\b/.test(q)) return holds ? 'Nein, der Termin hält.' : 'Ja, der Termin ist so nicht zu halten.'
+  if (/\b(?:halt|haltet|geht|klappt|reicht|schaffen|schaffbar|steht|bleibt es)\b/.test(q) && !/^(?:wann|wie|was|wo|warum|wieso|weshalb)\b/.test(q) && /[?]|\b(?:oder|gell)\b/.test(q)) return holds ? 'Ja, der Termin hält.' : 'Nein, der Termin hält so nicht.'
+  return ''
+}
+
 export const dateAnswer = (s: State, i: Intent): Answer => {
   const p = s.draft, f = forecast(p), m = p.milestone
   const view = figure(i,'plan',taskFocus(s,i.tasks[0]?.id ?? f.critical.at(-1)))
@@ -85,8 +95,10 @@ export const dateAnswer = (s: State, i: Intent): Answer => {
   if (!f.end) return answer(['Ein frühestes Datum lässt sich noch nicht berechnen.',[promise(p),f.problems.filter(x => x.kind !== 'no-milestone').slice(0,2).map(x=>problem(p,x)).join(' ')].filter(Boolean).join(' ')],view)
   const requested = i.date.kind === 'date' ? i.date.value : m?.date
   const slack = requested === m?.date ? f.slack : requested ? daysBetween(f.end,requested) : null
+  const judged = requested === m?.date && /\b(?:knapp|platzt|gefahrdet|kaputt|futsch)\b/.test(fold(i.raw)) ? `${verdict(i.raw,f)} ` : ''
   const compared = requested && requested !== m?.date
     ? `${slack! < 0 ? 'Nein' : 'Ja'}, bis ${long(requested)} ${slack! < 0 ? 'reicht es nicht' : 'reicht es nach Plan'}: fertig am ${when(f.end)}, ${slackText(slack)}.`
+    : judged ? `${judged}Wir sind frühestens am ${when(f.end)} fertig, ${slackText(slack)}.`
     : `${m ? slack! < 0 ? 'Nach jetzigem Plan nicht. Wir' : 'Nach Plan ja. Wir' : 'Wir'} sind frühestens am ${when(f.end)} fertig, ${slackText(slack)}.`
   return answer([compared, `${promise(p)} ${chain(p,f)}`,risks(s,p,f).join(' ')].filter(x=>x.trim()),view)
 }
@@ -141,7 +153,10 @@ export const consequence = (s: State, i: Intent, steps: ReadonlyArray<Transition
   const why = outside ? 'Die geänderte Arbeit hängt nicht am zugesagten Termin.' : 'Die Arbeit, die den Termin bestimmt, endet am selben Tag.'
   const opening = !steps.length ? applied ? 'Das steht schon so im Plan.' : 'Am vereinbarten Plan ist nichts geändert.'
     : sameDate ? `Der Termin ändert sich nicht. ${why}` : f.end ? `Frühestens am ${when(f.end)} fertig, ${slackText(f.slack)}.` : 'Ein frühestes Datum lässt sich jetzt nicht berechnen.'
-  const details = steps.map(({before,after,op})=>describe(before,after,op)).join(' ')
+  const said = steps.length ? verdict(i.raw,f) : ''
+  // Work off the critical path has its own end, which is what was asked about.
+  const ownEnd = sameDate && edited.length === 1 && f.bars.has(edited[0]!) && f.bars.get(edited[0]!)!.end !== old.bars.get(edited[0]!)?.end ? ` ${task(p,edited[0]!)} endet neu am ${long(f.bars.get(edited[0]!)!.end)}.` : ''
+  const details = steps.map(({before,after,op})=>describe(before,after,op)).join(' ') + ownEnd
   const by = new Map<number | null,string[]>()
   for (const c of changesMade.filter(c=>!edited.includes(c.task) || steps.some(x=>x.op.op !== 'start' && 'task' in x.op && x.op.task === c.task))) {
     const name = task(p,c.task)
@@ -158,7 +173,7 @@ export const consequence = (s: State, i: Intent, steps: ReadonlyArray<Transition
        f.slack === old.slack ? f.slack === null ? '' : `Weiterhin ${slackText(f.slack)}.` : `Vorher ${slackText(old.slack)}, jetzt ${slackText(f.slack)}.`,
        f.end ? risks(s,p,f,1).join(' ') : f.problems.filter(x=>x.kind!=='no-milestone').slice(0,2).map(x=>problem(p,x)).join(' ')].filter(Boolean).join(' ')
     : f.end ? `Wir sind frühestens am ${long(f.end)} fertig, ${slackText(f.slack)}. ${pDate}` : problems(p,f)
-  return answer([[opening,prefix].filter(Boolean).join(' '),[details,movements].filter(Boolean).join(' '),summary].filter(Boolean),figure(i,'plan',focus),
+  return answer([[said,opening,prefix].filter(Boolean).join(' '),[details,movements].filter(Boolean).join(' '),summary].filter(Boolean),figure(i,'plan',focus),
     applied ? {apply:steps.map(x=>x.op)} : {})
 }
 
@@ -180,7 +195,7 @@ export const blockers = (s: State, i: Intent): Answer => {
   const loop = id && !bar ? cycles(p).find(c=>c.includes(id)) : undefined
   const whoWaits = id ? waiters.length ? `Auf ${task(p,id)} wartet direkt oder über andere Aufgaben: ${names(p,waiters)}.` : `Auf ${task(p,id)} wartet keine weitere Aufgabe.` : ''
   const locally = t && i.tasks.length ? loop ? problem(p,{kind:'cycle',tasks:loop}) : t.days === null ? `Für ${task(p,t.id)} fehlt eine Schätzung.`
-    : bar?.heldBy ? `${task(p,t.id)} kann erst nach ${task(p,bar.heldBy)} anfangen.`
+    : bar?.heldBy ? `Vor ${task(p,t.id)} ${t.after.length > 1 ? 'müssen' : 'muss'} ${names(p,t.after)} fertig sein.${t.after.length > 1 ? ` Am längsten dauert ${task(p,bar.heldBy)}.` : ''}`
     : t.after.length ? `Vor ${task(p,t.id)} steht ${names(p,t.after)} auf dem Plan. ${bar ? 'Massgeblich ist hier der angesetzte Beginn.' : 'Ein Beginn lässt sich noch nicht berechnen.'}`
     : `${task(p,t.id)} hat keine Vorarbeit.` : ''
   const head = f.end ? chain(p,f) : `Der Termin ist noch nicht berechenbar. ${problems(p,f)}`
@@ -217,5 +232,12 @@ export const instruct = (s: State, i: Extract<Intent,{kind:'edit'}>): Answer => 
       op = {op:'who',task:t.id,who:i.people[0]!}; break
   }
   const simulated = simulate(s,[op])
+  // Already in the plan, because the person just did it by hand: answer about that change.
+  const recent = s.edits.filter(e => e.sinceQuestion), standing = recent.length ? recent : s.edits
+  if (!simulated.error && !simulated.steps.length && standing.length) return consequence(s,i,standing.map(e=>({before:e.planBefore,after:e.planAfter,op:e.op})))
+  if (!simulated.error && i.people.length === 1 && i.edit === 'duration' && /\b(?:luft|frei|entlast\w*|platz|zeit)\b/.test(fold(i.raw))) {
+    const a = consequence(s,i,simulated.steps,true)
+    return {...a,text:[roomAfter(s,simulated.plan,i.people[0]!,i.week),...a.text]}
+  }
   return simulated.error ? answer(simulated.error) : consequence(s,i,simulated.steps,true,q?.unit === 'week' ? 'Eine Woche zählt als 5 Arbeitstage.' : '')
 }

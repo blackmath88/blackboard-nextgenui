@@ -1,15 +1,22 @@
 import { long, workdays } from '../core/calendar.ts'
 import type { Answer, State } from '../core/journal.ts'
+import { forecast } from '../core/schedule.ts'
 import { ambiguity, answer, blockers, consequence, dateAnswer, describe, instruct, planAnswer, safe, task } from './planning.ts'
 import { fold } from './read.ts'
 import { understand, type Intent } from './understand.ts'
 import { bootstrap } from './bootstrap.ts'
 import { certainty, debug, testResults } from './evidence.ts'
+import { fallout, following, nextTest, personCard, runTraces, startReason, taskCard } from './tasks.ts'
 import { capacityAnswer, compare, decisions, update } from './views.ts'
 
 const fact = (s: State, i: Extract<Intent,{kind:'fact'}>): Answer => {
   const m = s.draft.milestone
-  if (i.fact === 'promise') return answer(m ? `Für «${safe(m.name)}» ist ${long(m.date)} zugesagt.` : 'Es ist noch kein Termin zugesagt.')
+  if (i.fact === 'outside') return answer('Das weiss ich nicht, ich kenne nur dieses Projekt.')
+  if (i.fact === 'traces') return runTraces(s,i)
+  if (i.fact === 'next-test') return nextTest(s,i)
+  if (i.fact === 'person') return personCard(s,i,i.people[0]!)
+  const end = forecast(s.draft).end
+  if (i.fact === 'promise') return answer(m ? `Für «${safe(m.name)}» ist ${long(m.date)} zugesagt.${end ? ` Fertig sind wir nach Plan am ${long(end)}.` : ''}` : 'Es ist noch kein Termin zugesagt.')
   if (i.fact === 'definition') {
     const q = fold(i.raw)
     if (/puffer/.test(q)) return answer('Puffer sind die Arbeitstage zwischen dem berechneten Ende und dem zugesagten Termin.')
@@ -21,6 +28,10 @@ const fact = (s: State, i: Extract<Intent,{kind:'fact'}>): Answer => {
   if (i.tasks.length > 1) return ambiguity(s,i.tasks)
   const t = i.tasks[0]
   if (!t) return answer('Welche Aufgabe meinst du?')
+  if (i.fact === 'task') return taskCard(s,i,t)
+  if (i.fact === 'start') return startReason(s,i,t)
+  if (i.fact === 'after') return following(s,i,t)
+  if (i.fact === 'fallout') return fallout(s,i,t)
   const name = task(s.draft,t.id)
   return i.fact === 'owner' ? answer(t.who ? `${safe(t.who)} ist für ${name} zuständig.` : `Für ${name} ist noch niemand eingetragen.`)
     : answer(t.days === null ? `Für ${name} fehlt eine Schätzung.` : `Für ${name} sind ${workdays(t.days)} eingeplant.`)
@@ -31,7 +42,7 @@ export const respond = (s: State): Answer => {
   const plan = (a: Answer) => planAnswer(s,a)
   switch (i.kind) {
     case 'small': return answer(/^(hoi|hallo|salut|gru|guten|hey|hi\b)/.test(fold(i.raw)) ? 'Hoi, du kannst mich zum Projektplan fragen.' : /dank|merci/.test(fold(i.raw)) ? 'Gern.' : 'Gut.')
-    case 'fact': return i.fact === 'definition' ? fact(s,i) : plan(fact(s,i))
+    case 'fact': return ['definition','outside','traces','next-test'].includes(i.fact) ? fact(s,i) : plan(fact(s,i))
     case 'date': return plan(i.tasks.length > 1 ? ambiguity(s,i.tasks) : dateAnswer(s,i))
     case 'blockers': return plan(i.tasks.length > 1 ? ambiguity(s,i.tasks) : blockers(s,i))
     case 'edit': return plan(instruct(s,i))

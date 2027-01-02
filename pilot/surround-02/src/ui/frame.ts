@@ -128,7 +128,19 @@ export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks):
                       ${d.reason ? html`<p><strong>Grund:</strong> ${d.reason}</p>` : ''}
                       <p><strong>Stand:</strong> Plan #${d.planRevision}, Belege #${d.evidenceRevision}</p>
                       <p><strong>Prognose damals:</strong> ${d.end ? long(d.end) : 'offen'}${d.slack !== null ? ` (${d.slack < 0 ? `${workdays(d.slack)} zu spät` : `${workdays(d.slack)} Puffer`})` : ''}</p>
-                      <p><strong>Belege damals:</strong> ${d.evidence.defects.filter((x) => x.status === 'open').length} offene Fehler, ${d.evidence.runs.length} Testläufe</p>
+                      ${d.evidence.defects.length || d.evidence.runs.length ? html`
+                        <p><strong>Belege damals:</strong></p>
+                        <ul class="decision-evidence">
+                          ${d.evidence.defects.map((x) => html`<li>${x.id}, ${x.title}: ${x.status === 'open' ? 'offen' : 'behoben'}</li>`)}
+                          ${d.evidence.runs.map((r) => {
+                            const n = (k: string) => r.cells.filter((c) => c.result === k)
+                            return html`<li>
+                              ${r.id}, ${r.label} (${day(r.source.date)}): ${n('pass').length} bestanden${n('fail').length ? `, fehlgeschlagen: ${n('fail').map((c) => `${c.device}, ${c.network}`).join('; ')}` : ''}${n('not-run').length ? `, nicht ausgeführt: ${n('not-run').map((c) => `${c.device}, ${c.network}`).join('; ')}` : ''}.
+                            </li>`
+                          })}
+                        </ul>
+                        ${d.evidence.runs.length ? html`<button type="button" class="text-act" @click=${() => cb.onLink({ kind: 'run', id: d.evidence.runs.at(-1)!.id, label: '' })}>Testläufe öffnen</button>` : ''}
+                      ` : html`<p>Es lagen keine Belege vor.</p>`}
                     </div>
                   ` : ''}
                 </li>
@@ -343,7 +355,7 @@ export const renderApp = (
                   const figSpec = turn.answer?.figure ?? null
                   const figState = figSpec ? state.figures.find((f) => f.kind === figSpec.kind) : undefined
                   const isLatestForKind = figSpec ? latestTurnForKind.get(figSpec.kind) === turn.request : false
-                  const showInline = Boolean(figSpec && figState && figState.place === 'inline' && isLatestForKind)
+                  const showInline = Boolean(figSpec && figState && figState.place === 'inline' && isLatestForKind && ui.mobileFullFigure?.kind !== figSpec.kind)
 
                   // A suggestion belongs to the newest answer. The options view has its own buttons, so they are not repeated.
                   const optionsOpen = state.figures.some((f) => f.kind === 'options' && ['inline', 'beside', 'wide'].includes(f.place))

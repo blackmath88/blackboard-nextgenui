@@ -2,7 +2,10 @@ import { addDays, isDate } from '../core/calendar.ts'
 import type { Plan, Task } from '../core/model.ts'
 
 export const fold = (s: string) => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD')
-  .replace(/\p{M}/gu, '').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
+  .replace(/\p{M}/gu, '').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/(?<![aeq])ue/g, 'u') // not in "dauert", "neue"
+/** Spoken short forms, written out. Only forms that mean one thing. */
+const spoken: Record<string,string> = { is:'ist', sin:'sind', isses:'ist es', wieviel:'wie viel', wieviele:'wie viele', ham:'haben', hab:'habe', habs:'habe es', nen:'einen', nem:'einem', ner:'einer', n:'einen', aufn:'auf den', aufm:'auf dem', aufs:'auf das', mitm:'mit dem', mitn:'mit den', vom:'von dem', fuers:'für das', fürs:'für das', eigtl:'eigentlich', grad:'gerade', grade:'gerade', nich:'nicht', net:'nicht', nochma:'nochmal', ausm:'aus dem', inner:'in der', wirds:'wird es', gehts:'geht es', haengts:'hängt es', hängts:'hängt es', hakts:'hakt es', wars:'war es', habn:'haben' }
+export const writeOut = (s: string): string => s.replace(/(?<![\p{L}\d.-])\p{L}+(?![\p{L}\d.-]*\d)(?!-)/gu, w => { const x = Object.hasOwn(spoken,w.toLowerCase()) ? spoken[w.toLowerCase()]! : w; return x })
 export const words = (s: string): string[] => fold(s).match(/[a-z0-9]+/g) ?? []
 const stop = new Set(words('der die das den dem des ein eine einer einen einem und oder auf von mit fur nach vor am an im in um es er sie wir du mir ist sind war noch nur nicht bitte erst jetzt wer was wie wann tun dann mehr heute arbeitstage arbeitstag tage tag woche wochen start starten machen schieben ruckt dauert soll aus raus weg lang langer kurzer nachher vorher fruher spater null eins zwei zwo drei vier funf sechs sieben acht neun zehn elf zwolf'))
 const stem = (s: string) => s.replace(/(?:eren|ern|en|er|es|e|s)$/, x => s.length - x.length >= 4 ? '' : x)
@@ -58,6 +61,13 @@ export const readDate = (raw: string, today: string): DateSlot => {
     const year = Number(today.slice(0,4))
     const first = stamp(m[3] ? Number(m[3]) : year, month, Number(m[1]))
     const d = !m[3] && Number(today.slice(5,7)) >= 11 && month <= 2 ? stamp(year+1,month,Number(m[1])) : first
+    return isDate(d) ? { kind:'date', value:d } : { kind:'invalid' }
+  }
+  // "am Mittwoch 14." or "der 15.": a day of this month, or of the next one when it has passed.
+  const bare = q.match(/\b(?:am|der|den|dem|bis|ab|zum|vor|montag|dienstag|mittwoch|donnerstag|freitag)\s+(?:dem |den )?(\d{1,2})\.(?!\s*\d)/)
+  if (bare) {
+    const y = Number(today.slice(0,4)), mo = Number(today.slice(5,7)), n = Number(bare[1])
+    const d = n < Number(today.slice(8)) ? stamp(mo === 12 ? y+1 : y,mo === 12 ? 1 : mo+1,n) : stamp(y,mo,n)
     return isDate(d) ? { kind:'date', value:d } : { kind:'invalid' }
   }
   if (/\bubermorgen\b/.test(q)) return { kind:'date', value:offset(today,2) }
