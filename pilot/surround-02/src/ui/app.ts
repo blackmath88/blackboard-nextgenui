@@ -184,14 +184,20 @@ export const mountApp = (root: HTMLElement): void => {
       setDraft('')
       const ta = root.querySelector<HTMLTextAreaElement>('.composer-input')
       if (ta) ta.style.height = 'auto'
-      void store.ask(text).then(() => {
+      ui.sequenceStep = null
+      // Bring the question to the top, so a long answer is read from its beginning.
+      const show = () => {
         const conv = root.querySelector<HTMLElement>('.conversation')
-        if (conv) {
-          conv.scrollTop = conv.scrollHeight
+        const turn = [...root.querySelectorAll<HTMLElement>('[data-turn]')].at(-1)
+        if (conv && turn) {
+          conv.scrollTop += turn.getBoundingClientRect().top - conv.getBoundingClientRect().top - 20
           persisted.scrolls[ui.activeProjectId] = conv.scrollTop
           savePersistedUi(persisted)
         }
-      })
+      }
+      const answered = store.ask(text)
+      show()
+      void answered.then(show)
     },
     onStop: () => {
       store.stop()
@@ -393,8 +399,19 @@ export const mountApp = (root: HTMLElement): void => {
     },
   }
 
+  const draw = () => render(renderApp(store.state, store.save, store.notice, getDraft(), ui, cb), root)
+  /** True when an instrument got a different width than it was drawn for. */
+  const measure = (): boolean => {
+    let changed = false
+    for (const el of root.querySelectorAll<HTMLElement>('.panel[data-figure]')) {
+      const room = el.clientWidth - 32, kind = el.dataset.figure as FigureKind
+      if (room > 0 && Math.abs((ui.room.get(kind) ?? 0) - room) > 3) { ui.room.set(kind, room); changed = true }
+    }
+    return changed
+  }
   const paint = () => {
-    render(renderApp(store.state, store.save, store.notice, getDraft(), ui, cb), root)
+    draw()
+    if (measure()) draw()
     if (scrollRestorePending) {
       scrollRestorePending = false
       requestAnimationFrame(() => {
@@ -438,6 +455,7 @@ export const mountApp = (root: HTMLElement): void => {
     }
   })
 
+  window.addEventListener('resize', () => paint())
   unsubscribe = store.subscribe(() => paint())
   paint()
 }

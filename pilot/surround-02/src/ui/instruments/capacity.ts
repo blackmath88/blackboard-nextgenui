@@ -2,7 +2,7 @@ import { html, type TemplateResult } from 'lit-html'
 import { addDays, mondayOf, short, workdays } from '../../core/calendar.ts'
 import type { State } from '../../core/journal.ts'
 import { taskOf, type Op } from '../../core/model.ts'
-import { capacity, forecast } from '../../core/schedule.ts'
+import { capacity, forecast, type Load } from '../../core/schedule.ts'
 import { iconChevronLeft, iconChevronRight } from '../icons.ts'
 import type { UiState } from '../ui-state.ts'
 
@@ -13,13 +13,17 @@ export interface CapacityCallbacks {
   readonly onChangeWeek: (weekMonday: string) => void
 }
 
+/** The week the view points at. A new answer moves it, so the focus goes before what was last paged to. */
+export const weekOf = (state: State, ui: UiState): string =>
+  state.figures.find((f) => f.kind === 'capacity')?.focus.week ?? ui.capacityWeek ?? mondayOf(state.seed.today)
+
 export const capacityKeySentence = (state: State, week: string): { text: string; isLate: boolean } => {
   const loads = capacity(state.draft, week)
   const over = loads.filter((l) => l.over > 0)
   const clashes = loads.flatMap((l) => l.clashes.map((c) => ({ who: l.who, ...c })))
   if (over.length > 0) {
     return {
-      text: `Überlastet in der Woche ab ${short(week)}: ${over.map((l) => `${l.who} (+${workdays(l.over)})`).join(', ')}.`,
+      text: `Zu viel in der Woche ab ${short(week)}: ${over.map((l) => `${l.who}, ${workdays(l.over)}`).join('; ')}.`,
       isLate: true,
     }
   }
@@ -37,9 +41,11 @@ export const renderCapacityInstrument = (
   ui: UiState,
   cb: CapacityCallbacks,
 ): TemplateResult => {
-  const week = ui.capacityWeek ?? mondayOf(state.seed.today)
+  const focus = state.figures.find((f) => f.kind === 'capacity')?.focus
+  const week = weekOf(state, ui)
   const days = Array.from({ length: 5 }, (_, i) => addDays(week, i))
-  const loads = capacity(state.draft, week)
+  const weight = (l: Load) => (l.who === focus?.who ? 1000 : 0) + l.over * 10 + l.clashes.length
+  const loads = [...capacity(state.draft, week)].sort((a, b) => weight(b) - weight(a))
   const accLoads = capacity(state.accepted, week)
   const f = forecast(state.draft)
   const laterTasks = state.draft.tasks.filter((t) => t.scope === 'later')
@@ -77,89 +83,56 @@ export const renderCapacityInstrument = (
       <p class="plan-hint">Noch keine Personen im Plan.</p>
     ` : html`
       <div class="cap-list">
+        <div class="cap-grid cap-days tabular" aria-hidden="true">
+          ${days.map((d) => html`<span>${short(d).replace(/ [A-Z]\S*$/, '')}</span>`)}
+        </div>
         ${loads.map((load) => {
           const acc = accLoads.find((a) => a.who === load.who)
-          const diffPlanned = acc ? load.planned - acc.planned : 0
-          const personTasks = state.draft.tasks.filter((t) => t.who === load.who && t.scope === 'release')
+          const diff = acc ? load.planned - acc.planned : 0
+          const clash = new Set(load.clashes.map((c) => c.date))
+          const set = (n: number) => cb.onCommitEdit({ op: 'available', who: load.who, week, days: n }, `${load.who}: ${workdays(n)} verfügbar.`)
+          const picked = load.tasks.find((t) => t.id === ui.selectedTask)
+          const pickedTask = picked && taskOf(state.draft, picked.id)
 
           return html`
-            <div class="cap-person">
+            <div class="cap-person ${load.who === focus?.who ? 'is-focus' : ''}">
               <div class="cap-person-head">
-                <div>
-                  <span class="cap-who">${load.who}</span>
-                  <span class="cap-stats tabular ${load.over > 0 ? 'is-late' : ''}">
-                    ${load.planned} / ${load.available} Tage${!load.stated ? ' (angenommen)' : ''}${load.over > 0 ? ` · +${load.over} überlastet` : ''}${diffPlanned !== 0 ? ` · Plan ${diffPlanned > 0 ? `+${diffPlanned}` : diffPlanned}` : ''}
-                  </span>
-                </div>
-                <div class="cap-avail-step">
-                  <button
-                    type="button"
-                    class="step-btn"
-                    aria-label="Verfügbare Tage für ${load.who} verringern"
-                    ?disabled=${load.available <= 0}
-                    @click=${() => cb.onCommitEdit({ op: 'available', who: load.who, week, days: load.available - 1 }, `${load.who}: ${workdays(load.available - 1)} verfügbar.`)}
-                  >−</button>
-                  <button
-                    type="button"
-                    class="step-btn"
-                    aria-label="Verfügbare Tage für ${load.who} erhöhen"
-                    ?disabled=${load.available >= 5}
-                    @click=${() => cb.onCommitEdit({ op: 'available', who: load.who, week, days: load.available + 1 }, `${load.who}: ${workdays(load.available + 1)} verfügbar.`)}
-                  >+</button>
-                </div>
+                <span class="cap-who">${load.who}</span>
+                <span class="cap-stats tabular ${load.over > 0 ? 'is-late' : ''}">
+                  ${load.planned} von ${load.available} Tagen${load.stated ? '' : ' (angenommen)'}${load.over > 0 ? `, ${load.over} zu viel` : ''}${diff !== 0 ? `, im Plan ${acc!.planned}` : ''}
+                </span>
+                <span class="cap-avail-step">
+                  <button type="button" class="step-btn" aria-label="Verfügbare Tage für ${load.who} verringern" ?disabled=${load.available <= 0} @click=${() => set(load.available - 1)}>−</button>
+                  <button type="button" class="step-btn" aria-label="Verfügbare Tage für ${load.who} erhöhen" ?disabled=${load.available >= 5} @click=${() => set(load.available + 1)}>+</button>
+                </span>
               </div>
-
-              <div class="cap-days-grid">
-                ${days.map((d, di) => {
-                  const dayTasks = personTasks.filter((t) => {
-                    const b = f.bars.get(t.id)
-                    return b ? b.start <= d && d <= b.end : false
-                  })
-                  const isClash = dayTasks.length > 1
-                  const isBeyond = di >= load.available
-                  return html`
-                    <div class="cap-cell ${isBeyond ? 'is-beyond' : ''} ${isClash ? 'is-clash' : ''}">
-                      <span class="cap-day-lbl tabular">${short(d).slice(0, 2)}</span>
-                      <div class="cap-cell-tasks">
-                        ${dayTasks.map((t) => html`
-                          <button
-                            type="button"
-                            class="cap-task-chip ${ui.selectedTask === t.id || ui.hoveredTask === t.id ? 'is-selected' : ''}"
-                            data-task="${t.id}"
-                            draggable="true"
-                            @dragstart=${(e: DragEvent) => {
-                              e.dataTransfer?.setData('text/plain', t.id)
-                            }}
-                            @click=${() => cb.onSelectTask(t.id)}
-                            @mouseenter=${() => cb.onHoverTask(t.id)}
-                            @mouseleave=${() => cb.onHoverTask(null)}
-                            title="${t.name}"
-                          >${t.name}</button>
-                        `)}
-                      </div>
-                      ${isClash ? html`<span class="cap-clash-note">Überschneidung</span>` : ''}
-                    </div>
-                  `
-                })}
-              </div>
-
-              ${load.tasks.length > 0 ? html`
-                <div class="cap-task-actions">
-                  ${load.tasks.map(({ id, days: dCount }) => {
-                    const t = taskOf(state.draft, id)
-                    if (!t) return ''
+              ${load.tasks.length ? html`
+                <div class="cap-grid cap-lanes">
+                  ${days.map((d, i) => clash.has(d) ? html`<span class="cap-clash" style="grid-column:${i + 1}" title="Überschneidung am ${short(d)}"></span>` : '')}
+                  ${load.tasks.map(({ id }, row) => {
+                    const t = taskOf(state.draft, id)!
+                    const on = days.flatMap((d, i) => { const b = f.bars.get(id)!; return b.start <= d && d <= b.end ? [i + 1] : [] })
                     return html`
-                      <span class="cap-task-row" data-task="${id}">
-                        <span>${t.name} (${workdays(dCount)})</span>
-                        <button
-                          type="button"
-                          class="text-act is-muted"
-                          data-act="later"
-                          @click=${() => moveScope(id, 'later')}
-                        >Später</button>
-                      </span>
+                      <button
+                        type="button"
+                        class="cap-task-chip ${ui.selectedTask === id || ui.hoveredTask === id ? 'is-selected' : ''}"
+                        style="grid-column:${on[0]} / ${on.at(-1)! + 1};grid-row:${clash.size ? row + 1 : 1}"
+                        data-task="${id}"
+                        draggable="true"
+                        aria-pressed="${ui.selectedTask === id}"
+                        @dragstart=${(e: DragEvent) => e.dataTransfer?.setData('text/plain', id)}
+                        @click=${() => cb.onSelectTask(ui.selectedTask === id ? null : id)}
+                        @mouseenter=${() => cb.onHoverTask(id)}
+                        @mouseleave=${() => cb.onHoverTask(null)}
+                      >${t.name}</button>
                     `
                   })}
+                </div>
+              ` : html`<p class="plan-hint">Nichts eingeplant.</p>`}
+              ${picked && pickedTask ? html`
+                <div class="cap-task-row" data-task="${picked.id}">
+                  <span>${pickedTask.name}, ${workdays(picked.days)}</span>
+                  <button type="button" class="text-act" data-act="later" @click=${() => moveScope(picked.id, 'later')}>Auf später verschieben</button>
                 </div>
               ` : ''}
             </div>
@@ -178,15 +151,15 @@ export const renderCapacityInstrument = (
         if (id) moveScope(id, 'later')
       }}
     >
-      <p class="fact-label">Später (spätere Version)</p>
+      <p class="fact-label">Später</p>
       ${laterTasks.length === 0 ? html`
-        <p class="plan-hint">Aufgabe hierher ziehen oder «Später» wählen, um Tage freizumachen.</p>
+        <p class="plan-hint">Aufgabe hierher ziehen oder auswählen und auf später verschieben.</p>
       ` : html`
         <ul class="fact-list">
           ${laterTasks.map((t) => html`
             <li class="cap-later-item" data-task="${t.id}">
               <span>
-                <strong>${t.name}</strong>${t.who && t.days ? ` — macht ${workdays(t.days)} bei ${t.who} frei` : ''}
+                <strong>${t.name}</strong>${t.who && t.days ? `, ${workdays(t.days)} frei bei ${t.who}` : ''}
               </span>
               <button
                 type="button"
@@ -199,7 +172,7 @@ export const renderCapacityInstrument = (
       `}
       ${blockedProblems.length > 0 ? html`
         <p class="cap-blocked-note">
-          Blockiert durch «Später»: ${blockedProblems.map((p) => `${taskOf(state.draft, p.task)?.name} wartet auf ${taskOf(state.draft, p.waitsFor)?.name}`).join('; ')}.
+          Das blockiert: ${blockedProblems.map((p) => `${taskOf(state.draft, p.task)?.name} wartet auf ${taskOf(state.draft, p.waitsFor)?.name}`).join('; ')}.
         </p>
       ` : ''}
     </div>
@@ -207,7 +180,7 @@ export const renderCapacityInstrument = (
 }
 
 export const renderCapacityTextAlt = (state: State, ui: UiState): TemplateResult => {
-  const week = ui.capacityWeek ?? mondayOf(state.seed.today)
+  const week = weekOf(state, ui)
   const loads = capacity(state.draft, week)
   return html`
     <table class="alt-table">

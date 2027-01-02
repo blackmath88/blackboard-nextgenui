@@ -1,10 +1,9 @@
 import { html, type TemplateResult } from 'lit-html'
-import { mondayOf } from '../../core/calendar.ts'
 import type { Figure, FigureKind, Place, State } from '../../core/journal.ts'
 import { FIGURE_TITLES, figureIcon, iconBeside, iconClose, iconCompact, iconPin, iconWide } from '../icons.ts'
 import { figureKeyFact } from '../prose.ts'
 import type { UiState } from '../ui-state.ts'
-import { capacityKeySentence, renderCapacityInstrument, renderCapacityTextAlt, type CapacityCallbacks } from './capacity.ts'
+import { capacityKeySentence, renderCapacityInstrument, renderCapacityTextAlt, weekOf, type CapacityCallbacks } from './capacity.ts'
 import { graphKeySentence, renderGraphInstrument, renderGraphTextAlt, type GraphCallbacks } from './graph.ts'
 import { optionsKeySentence, renderOptionsInstrument, renderOptionsTextAlt, type OptionsCallbacks } from './options.ts'
 import { planKeySentence, renderPlanInstrument, renderPlanTextAlt, type PlanCallbacks } from './plan.ts'
@@ -30,7 +29,7 @@ const keySentenceFor = (state: State, ui: UiState, kind: FigureKind): { text: st
   switch (kind) {
     case 'plan': return planKeySentence(state, ui.planPreviewOp)
     case 'graph': return graphKeySentence(state, ui.selectedTask)
-    case 'capacity': return capacityKeySentence(state, ui.capacityWeek ?? mondayOf(state.seed.today))
+    case 'capacity': return capacityKeySentence(state, weekOf(state, ui))
     case 'sequence': return sequenceKeySentence(state, ui)
     case 'tests': return testsKeySentence(state)
     case 'options': return optionsKeySentence(state)
@@ -126,7 +125,7 @@ export const renderInstrumentPanel = (
                   cb.onPlace(fig.kind, 'beside')
                 }
               }}
-            >${iconBeside()} Nach rechts</button>
+            >${iconBeside()} <span class="not-phone">Nach rechts</span><span class="only-phone">Gross öffnen</span></button>
             <button
               type="button"
               class="icon-btn"

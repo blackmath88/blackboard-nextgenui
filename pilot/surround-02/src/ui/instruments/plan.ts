@@ -12,10 +12,10 @@ export interface PlanCallbacks {
   readonly onCommitEdit: (op: Op, announceText?: string) => void
 }
 
-const WORKDAY_W = 36
+let WORKDAY_W = 36 // Set once per render from the room there is.
 const WEEKEND_GAP = 6
 const ROW_H = 44
-const HEADER_H = 34
+const HEADER_H = 50
 const SLACK_H = 26
 const PAD_L = 8
 const PAD_R = 12
@@ -54,7 +54,7 @@ export const planKeySentence = (state: State, previewOp: Op | null): { text: str
   const p = previewPlanOf(state, previewOp)
   const f = forecast(p)
   if (f.end === null) {
-    if (f.problems.some((x) => x.kind === 'cycle')) return { text: 'Ein Zyklus in den Abhängigkeiten verhindert einen Termin.', isLate: true }
+    if (f.problems.some((x) => x.kind === 'cycle')) return { text: 'Die Abhängigkeiten laufen im Kreis, deshalb gibt es keinen Termin.', isLate: true }
     if (f.problems.some((x) => x.kind === 'estimate')) return { text: 'Mindestens einer Aufgabe fehlt eine Schätzung.', isLate: false }
     if (f.problems.some((x) => x.kind === 'out-of-scope')) return { text: 'Eine Aufgabe wartet auf Arbeit aus einer späteren Version.', isLate: true }
     if (f.problems.some((x) => x.kind === 'no-milestone')) return { text: 'Noch kein zugesagter Termin im Plan.', isLate: false }
@@ -64,15 +64,15 @@ export const planKeySentence = (state: State, previewOp: Op | null): { text: str
   if (!m || f.slack === null) return { text: `Prognose: fertig am ${long(f.end)}.`, isLate: false }
   if (f.slack < 0) {
     return {
-      text: `Überzug um ${workdays(f.slack)}: fertig erst am ${long(f.end)} statt ${long(m.date)}.`,
+      text: `${workdays(f.slack)} zu spät: fertig am ${long(f.end)}, zugesagt ist ${long(m.date)}.`,
       isLate: true,
     }
   }
   if (f.slack === 0) {
-    return { text: `Punktlandung am ${long(f.end)}, 0 Arbeitstage Luft bis ${m.name}.`, isLate: false }
+    return { text: `Fertig am ${long(f.end)}, kein Puffer bis ${m.name}.`, isLate: false }
   }
   return {
-    text: `${workdays(f.slack)} Luft: fertig am ${long(f.end)}, zugesagt ist ${long(m.date)}.`,
+    text: `${workdays(f.slack)} Puffer: fertig am ${long(f.end)}, zugesagt ist ${long(m.date)}.`,
     isLate: false,
   }
 }
@@ -100,13 +100,20 @@ export const renderPlanInstrument = (
   const earliest = fixedDates.reduce((a, b) => (a < b ? a : b))
   const origin = mondayOf(onWorkday(earliest))
 
-  const allEnds: string[] = [addDays(origin, 7)]
-  if (livePlan.milestone) allEnds.push(addDays(onWorkday(livePlan.milestone.date), 3))
-  for (const b of acceptedForecast.bars.values()) allEnds.push(addDays(b.end, 2))
-  for (const b of liveForecast.bars.values()) allEnds.push(addDays(b.end, 2))
+  const allEnds: string[] = [addDays(origin, 9)]
+  if (livePlan.milestone) allEnds.push(onWorkday(livePlan.milestone.date))
+  for (const b of acceptedForecast.bars.values()) allEnds.push(b.end)
+  for (const b of liveForecast.bars.values()) allEnds.push(b.end)
   const latest = allEnds.reduce((a, b) => (a > b ? a : b))
-  const totalDays = Math.max(8, daysBetween(origin, onWorkday(latest)) + 1)
+  const totalDays = Math.ceil((daysBetween(origin, onWorkday(latest)) + 1) / 5) * 5
   const days = buildWorkdays(origin, totalDays)
+  // Whole weeks of the plan as it stands, never of a drag in progress, so the promised date keeps its place.
+  const draftForecast = ui.planPreviewOp ? forecast(state.draft) : liveForecast
+  const lastFixed = [...draftForecast.bars.values(), ...acceptedForecast.bars.values()].map((b) => b.end).concat(livePlan.milestone ? [onWorkday(livePlan.milestone.date)] : []).reduce((a, b) => (a > b ? a : b), origin)
+  const weeks = Math.max(2, Math.ceil((daysBetween(origin, lastFixed) + 1) / 5))
+  const room = ui.room.get('plan') ?? 338
+  WORKDAY_W = Math.min(60, Math.max(9, Math.floor((room - PAD_L - PAD_R - weeks * WEEKEND_GAP) / (weeks * 5))))
+  const everyDay = WORKDAY_W >= 24
 
   const svgW = xForIndex(totalDays - 1) + WORKDAY_W + PAD_R
   const rowsTop = HEADER_H
@@ -123,14 +130,17 @@ export const renderPlanInstrument = (
 
   const startDrag = (e: PointerEvent, task: Task) => {
     if (e.button !== 0) return
+    if (e.pointerType === 'touch' && !(e.target as Element).matches('.bar-hit, .bar-forecast')) { cb.onSelectTask(task.id); return }
     const bar = liveForecast.bars.get(task.id)
     if (!bar) return
     e.preventDefault()
     const target = e.currentTarget as SVGGElement
     target.setPointerCapture(e.pointerId)
+    target.focus({ preventScroll: true })
     cb.onSelectTask(task.id)
 
     const startX = e.clientX
+    const dayW = WORKDAY_W
     const origStart = task.start
     let lastDelta = 0
     let cancelled = false
@@ -146,7 +156,7 @@ export const renderPlanInstrument = (
     const onMove = (me: PointerEvent) => {
       if (cancelled) return
       const dx = me.clientX - startX
-      const delta = Math.round(dx / (WORKDAY_W + WEEKEND_GAP / 5))
+      const delta = Math.round(dx / (dayW + WEEKEND_GAP / 5))
       if (delta !== lastDelta) {
         lastDelta = delta
         const nextStart = addDays(origStart, delta)
@@ -237,7 +247,7 @@ export const renderPlanInstrument = (
       slackVisual = svg`
         <g class="slack-stretch">
           <rect x="${endX}" y="${slackTop}" width="${Math.max(2, milestoneX - endX)}" height="16" rx="3" fill="url(#plan-hatch)" stroke="rgb(37,88,142)" stroke-width="1" />
-          <text x="${endX + (milestoneX - endX) / 2}" y="${slackTop + 12}" text-anchor="middle" font-size="11" fill="rgb(37,88,142)" class="tabular">${workdays(liveForecast.slack)} Luft</text>
+          <text x="${endX - 8}" y="${slackTop + 12}" text-anchor="end" font-size="11" fill="rgb(37,88,142)" class="tabular">${workdays(liveForecast.slack)} Puffer</text>
         </g>
       `
     } else if (liveForecast.slack < 0) {
@@ -246,12 +256,12 @@ export const renderPlanInstrument = (
         <g class="overrun-stretch">
           <rect x="${milestoneX}" y="${slackTop}" width="${overW}" height="16" rx="3" fill="rgba(162,42,42,0.14)" stroke="rgb(162,42,42)" stroke-width="1.2" />
           <path d="M ${milestoneX + 5} ${slackTop + 4} L ${milestoneX + 10} ${slackTop + 8} L ${milestoneX + 5} ${slackTop + 12}" fill="none" stroke="rgb(162,42,42)" stroke-width="1.5" />
-          <text x="${milestoneX - 8}" y="${slackTop + 12}" text-anchor="end" font-size="11" font-weight="600" fill="rgb(162,42,42)" class="tabular">+${workdays(liveForecast.slack)} zu spät</text>
+          <text x="${milestoneX - 8}" y="${slackTop + 12}" text-anchor="end" font-size="11" font-weight="600" fill="rgb(162,42,42)" class="tabular">${workdays(liveForecast.slack)} zu spät</text>
         </g>
       `
     } else {
       slackVisual = svg`
-        <text x="${milestoneX - 6}" y="${slackTop + 12}" text-anchor="end" font-size="11" fill="rgb(89,89,89)" class="tabular">0 Tage Luft</text>
+        <text x="${milestoneX - 6}" y="${slackTop + 12}" text-anchor="end" font-size="11" fill="rgb(89,89,89)" class="tabular">Kein Puffer</text>
       `
     }
   }
@@ -280,8 +290,11 @@ export const renderPlanInstrument = (
           const isFriday = idx % 5 === 4
           return svg`
             <g>
-              <line x1="${x}" y1="${HEADER_H - 6}" x2="${x}" y2="${svgH - 4}" stroke="rgb(238,238,238)" stroke-width="1" />
-              <text x="${x + WORKDAY_W / 2}" y="18" text-anchor="middle" font-size="11" fill="rgb(89,89,89)">${short(d).replace('. Jan', '')}</text>
+              ${everyDay || idx % 5 === 0 ? svg`<line x1="${x}" y1="${HEADER_H - 6}" x2="${x}" y2="${svgH - 4}" stroke="rgb(238,238,238)" stroke-width="1" />` : ''}
+              ${everyDay ? svg`
+                <text x="${x + WORKDAY_W / 2}" y="11" text-anchor="middle" font-size="10.5" fill="rgb(115,115,115)">${short(d).slice(0, 2)}</text>
+                <text x="${x + WORKDAY_W / 2}" y="25" text-anchor="middle" font-size="11.5" fill="${d === state.seed.today ? 'rgb(13,13,13)' : 'rgb(89,89,89)'}" font-weight="${d === state.seed.today ? '600' : '400'}">${+d.slice(8)}.</text>
+              ` : idx % 5 === 0 && (WORKDAY_W >= 12 || idx % 10 === 0) ? svg`<text x="${x + 2}" y="25" font-size="11" fill="rgb(89,89,89)">${short(d).slice(3)}</text>` : ''}
               ${isFriday && idx < days.length - 1 ? svg`
                 <rect x="${x + WORKDAY_W}" y="${HEADER_H - 4}" width="${WEEKEND_GAP}" height="${svgH - HEADER_H}" fill="rgb(244,244,244)" />
               ` : ''}
@@ -319,7 +332,7 @@ export const renderPlanInstrument = (
           <g data-milestone="${milestone.name}">
             <line
               x1="${milestoneX}"
-              y1="22"
+              y1="32"
               x2="${milestoneX}"
               y2="${svgH - 4}"
               stroke="${(liveForecast.slack ?? 0) < 0 ? 'rgb(162,42,42)' : 'rgb(37,88,142)'}"
@@ -327,13 +340,13 @@ export const renderPlanInstrument = (
               stroke-dasharray="4 3"
             />
             <path
-              d="M ${milestoneX} 22 L ${milestoneX + 9} 26 L ${milestoneX} 30 Z"
+              d="M ${milestoneX} 32 L ${milestoneX + 9} 36 L ${milestoneX} 40 Z"
               fill="${(liveForecast.slack ?? 0) < 0 ? 'rgb(162,42,42)' : 'rgb(37,88,142)'}"
             />
             <text
-              x="${milestoneX - 6}"
-              y="30"
-              text-anchor="end"
+              x="${milestoneX + (milestoneX > 130 ? -6 : 13)}"
+              y="41"
+              text-anchor="${milestoneX > 130 ? 'end' : 'start'}"
               font-size="11"
               font-weight="600"
               fill="${(liveForecast.slack ?? 0) < 0 ? 'rgb(162,42,42)' : 'rgb(37,88,142)'}"
@@ -379,8 +392,12 @@ export const renderPlanInstrument = (
               @mouseleave=${() => cb.onHoverTask(null)}
               @focus=${() => cb.onSelectTask(t.id)}
             >
+              <!-- The whole row can be grabbed with a mouse. A finger has to start on the bar, so the page still scrolls. -->
+              <rect class="row-hit" x="0" y="${yRow}" width="${svgW}" height="${ROW_H}" fill="transparent" />
+              <rect class="bar-hit" x="${curX - 6}" y="${yBar - 6}" width="${curW + 12}" height="28" fill="transparent" />
               <!-- Readable task label above the bar -->
               <text
+                class="plan-label"
                 x="${PAD_L}"
                 y="${yRow + 14}"
                 font-size="12"
@@ -492,7 +509,7 @@ export const renderPlanInstrument = (
         </div>
       </div>
     ` : html`
-      <p class="plan-hint">Balken ziehen oder mit Tab und Pfeiltasten verschieben (Shift + Pfeil für Dauer). Ohne Feiertage.</p>
+      <p class="plan-hint"><span class="not-phone">Balken ziehen oder mit den Pfeiltasten verschieben, mit Shift die Dauer.</span><span class="only-phone">Balken ziehen oder antippen.</span> Feiertage sind nicht eingerechnet.</p>
     `}
   `
 }
@@ -519,8 +536,8 @@ export const renderPlanTextAlt = (state: State, previewOp: Op | null): TemplateR
           return html`
             <tr data-task="${t.id}">
               <td>${t.name}</td>
-              <td>${t.who ?? '—'}</td>
-              <td>${a ? `${short(a.start)}–${short(a.end)}` : '—'}</td>
+              <td>${t.who ?? 'niemand'}</td>
+              <td>${a ? `${short(a.start)}–${short(a.end)}` : 'nicht im Plan'}</td>
               <td>${b ? `${short(b.start)}–${short(b.end)}` : 'offen'}</td>
               <td>${t.days === null ? 'fehlt' : workdays(t.days)}</td>
             </tr>

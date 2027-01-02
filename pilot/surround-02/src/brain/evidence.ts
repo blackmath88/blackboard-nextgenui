@@ -52,7 +52,7 @@ export const debug = (s: State, i: Intent): Answer => {
     ? `Im Protokoll ${traceLink(t)} stehen ${safe(t.assertion.actual)} statt ${safe(t.assertion.expected)}. Schritt ${first.n} speichert zum ersten Mal, Schritt ${second.n} zum zweiten Mal.`
     : `Im Protokoll ${traceLink(t)} steht: ${safe(t.assertion.actual)} statt erwartet ${bare(t.assertion.expected)}. Ein zweiter Speicherschritt ist hier nicht aufgezeichnet.`
   const retry = first && second ? t.steps.find(x=>x.n>first.n && x.n<second.n && x.to===second.lane && !x.write) : undefined
-  const hypothesis = suspicion ? `Vermutung${suspects.length ? '' : ' aus einem anderen Protokoll'}: ${bare(suspicion.text)} (${safe(suspicion.source.name)}).` : 'Eine gesicherte Ursache ist nicht eingetragen.'
+  const hypothesis = suspicion ? `Vermutung${suspects.length ? '' : ` aus ${suspicion.traces.length ? `Protokoll ${suspicion.traces.join(', ')}` : 'einem anderen Protokoll'}`}: ${bare(suspicion.text)} (${safe(suspicion.source.name)}).` : 'Eine gesicherte Ursache ist nicht eingetragen.'
   return answer([observed,[retry ? `Dazwischen steht Schritt ${retry.n}: ${bare(retry.what)}.` : '',hypothesis].filter(Boolean).join(' ')],
     figure(i,'sequence',{trace:t.id,...(second ? {step:second.n} : {})}))
 }
@@ -87,7 +87,7 @@ export const testResults = (s: State, i: Intent): Answer => {
   const stable = a && b && a!==b ? a.cells.filter(c=>c.result==='pass' && previous.get(cellKey(c))==='pass') : []
   const parts = [
     improved.length ? `Jetzt bestanden: ${list(improved.map(label))}.` : '',
-    stable.length ? `In beiden Läufen bestanden: ${list(stable.map(label))}.` : '',
+    stable.length && !improved.length ? `In beiden Läufen bestanden: ${list(stable.map(label))}.` : '',
     failed.length ? `${a && b ? 'Scheitert nachher' : 'Fehlgeschlagen'}: ${list(failed.map(label))}.` : '',
     unrun.length ? `Nicht ausgeführt: ${list(unrun.map(label))}.` : '',
     notListed.length ? `Kein Eintrag im neueren Lauf: ${list(notListed.map(label))}.` : '',

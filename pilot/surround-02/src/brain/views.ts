@@ -101,10 +101,13 @@ export const update = (s: State, i: Intent): Answer => {
   const p = s.accepted, f = forecast(p), m = p.milestone
   const last = s.decisions.filter(d=>d.kind==='accepted').at(-1)
   const open = s.edits.length > 0
+  // An open defect in this release belongs in any honest status.
+  const bugs = s.evidence.defects.filter(d=>d.status==='open' && d.task && p.tasks.some(t=>t.id===d.task && t.scope==='release'))
   const sentences = [
     m ? `Zugesagt: ${safe(m.name)} am ${long(m.date)}.` : 'Ein Termin ist noch nicht zugesagt.',
     f.end ? `Nach dem vereinbarten Plan sind wir frühestens am ${long(f.end)} fertig${f.slack! < 0 ? `, ${workdays(f.slack!)} zu spät` : ''}.` : 'Ein frühestes Ende lässt sich noch nicht berechnen.',
     last ? `Zuletzt angenommen: ${bare(last.title)}.` : '',
+    bugs.length ? `Noch offen: ${bugs.map(d=>bare(d.title)).join(', ')}.` : '',
     open ? 'Die Änderungen im Entwurf sind noch nicht entschieden.' : '',
   ]
   const draft: string[] = []

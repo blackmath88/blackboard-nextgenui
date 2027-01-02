@@ -1,7 +1,8 @@
 import { html, type TemplateResult } from 'lit-html'
-import { long, short, workdays } from '../core/calendar.ts'
-import type { Figure, FigureKind, Proposal, State } from '../core/journal.ts'
+import { isDate, long, short, workdays } from '../core/calendar.ts'
+import type { EditRecord, Figure, FigureKind, Proposal, State } from '../core/journal.ts'
 import type { Source } from '../core/model.ts'
+import { forecast } from '../core/schedule.ts'
 import type { SaveState } from '../core/store.ts'
 import { FIGURE_TITLES, figureIcon, iconArrowUp, iconChevronDown, iconChevronLeft, iconChevronRight, iconClose, iconUndo } from './icons.ts'
 import { renderCompactInstrument, renderInstrumentPanel, type InstrumentCallbacks } from './instruments/index.ts'
@@ -69,6 +70,9 @@ const collectSources = (state: State): Source[] => {
   return [...seen.values()]
 }
 
+/** ISO dates never reach the page. */
+const day = (d: string): string => (isDate(d) ? short(d) : d)
+
 const decisionKindLabel = (kind: 'accepted' | 'rejected' | 'deferred'): string =>
   kind === 'accepted' ? 'Angenommen' : kind === 'rejected' ? 'Abgelehnt' : 'Vertagt'
 
@@ -91,7 +95,7 @@ export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks):
         <p class="fact-label">Zugesagter Termin</p>
         ${m ? html`
           <p class="fact-value tabular">${m.name}: ${long(m.date)}</p>
-          <p class="fact-meta">${m.source.name}, ${m.source.date}</p>
+          <p class="fact-meta">${m.source.name}, ${day(m.source.date)}</p>
         ` : html`
           <p class="fact-empty">Kein Termin zugesagt.</p>
         `}
@@ -123,7 +127,7 @@ export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks):
                     <div class="decision-detail">
                       ${d.reason ? html`<p><strong>Grund:</strong> ${d.reason}</p>` : ''}
                       <p><strong>Stand:</strong> Plan #${d.planRevision}, Belege #${d.evidenceRevision}</p>
-                      <p><strong>Prognose damals:</strong> ${d.end ? long(d.end) : 'offen'}${d.slack !== null ? ` (${d.slack < 0 ? `${workdays(d.slack)} zu spät` : `${workdays(d.slack)} Luft`})` : ''}</p>
+                      <p><strong>Prognose damals:</strong> ${d.end ? long(d.end) : 'offen'}${d.slack !== null ? ` (${d.slack < 0 ? `${workdays(d.slack)} zu spät` : `${workdays(d.slack)} Puffer`})` : ''}</p>
                       <p><strong>Belege damals:</strong> ${d.evidence.defects.filter((x) => x.status === 'open').length} offene Fehler, ${d.evidence.runs.length} Testläufe</p>
                     </div>
                   ` : ''}
@@ -157,7 +161,7 @@ export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks):
             ${notRunCells.map(({ run, cell }) => html`
               <li>
                 <button type="button" class="fact-link" @click=${() => cb.onLink({ kind: 'run', id: run.id, label: run.label })}>
-                  Test nicht gelaufen: ${cell.device}, ${cell.network} (${run.build})
+                  Nicht getestet: ${cell.device}, ${cell.network} (${run.build})
                 </button>
               </li>
             `)}
@@ -175,7 +179,7 @@ export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks):
         ` : html`
           <ul class="fact-list">
             ${sources.map((s) => html`
-              <li class="tabular">${s.name} <span class="fact-meta">${s.date}</span></li>
+              <li class="tabular">${s.name} <span class="fact-meta">${day(s.date)}</span></li>
             `)}
           </ul>
         `}
@@ -220,6 +224,29 @@ export const renderApp = (
   const saveErr = saveMessage(saveState)
   const standingSinceQ = state.edits.filter((e) => e.sinceQuestion)
   const hasDraftDiff = state.edits.length > 0
+  const late = (forecast(state.draft).slack ?? 0) < 0
+  const hasWide = rightFigures.some((f) => f.place === 'wide')
+
+  const editLine = (e: EditRecord) => html`
+                  <div class="status-line">
+                    <span class="status-line-text ${e.withheld ? 'is-withheld' : ''}">${e.label}: ${e.before} → ${e.after}</span>
+                    <span class="status-actions">
+                      <button
+                        type="button"
+                        class="text-act is-muted ${e.withheld ? 'is-active' : ''}"
+                        data-act="withhold"
+                        aria-pressed="${e.withheld}"
+                        @click=${() => cb.onWithhold(e.id, !e.withheld)}
+                      >nicht mitschicken</button>
+                      <button
+                        type="button"
+                        class="text-act is-muted"
+                        data-act="undo"
+                        @click=${() => cb.onUndo(e.id)}
+                      >Rückgängig</button>
+                    </span>
+                  </div>
+                `
 
   // Map each FigureKind to the latest turn request that brought it, so older inline turns show as references.
   const latestTurnForKind = new Map<FigureKind, string>()
@@ -292,7 +319,7 @@ export const renderApp = (
         </div>
       </header>
 
-      <div class="workspace">
+      <div class="workspace ${hasWide ? 'has-wide' : ''} ${ui.overlayOpen ? 'is-tools-open' : ''}">
         ${renderLeftColumn(state, ui, cb)}
 
         <main class="sheet ${ui.mobileTab === 'chat' ? 'is-mobile-active' : ''}" aria-label="Gespräch">
@@ -318,6 +345,11 @@ export const renderApp = (
                   const figState = figSpec ? state.figures.find((f) => f.kind === figSpec.kind) : undefined
                   const isLatestForKind = figSpec ? latestTurnForKind.get(figSpec.kind) === turn.request : false
                   const showInline = Boolean(figSpec && figState && figState.place === 'inline' && isLatestForKind)
+
+                  // A suggestion belongs to the newest answer. The options view has its own buttons, so they are not repeated.
+                  const optionsOpen = state.figures.some((f) => f.kind === 'options' && ['inline', 'beside', 'wide'].includes(f.place))
+                  const proposals = turn !== state.turns.at(-1) ? [] : (turn.answer?.propose ?? []).filter((p) =>
+                    p.kind === 'undo' || p.kind === 'accept-draft' || p.kind === 'discard-draft' ? state.edits.length > 0 : !optionsOpen && late)
 
                   return html`
                     <article class="turn" data-turn="${turn.request}">
@@ -351,15 +383,15 @@ export const renderApp = (
                                 >
                                   <span class="inline-ref-icon">${figureIcon(figSpec.kind)}</span>
                                   <span class="inline-ref-name">${FIGURE_TITLES[figSpec.kind]}</span>
-                                  <span class="inline-ref-fact">${figureKeyFact(state, figSpec.kind)}</span>
+                                  ${isLatestForKind ? html`<span class="inline-ref-fact">${figureKeyFact(state, figSpec.kind)}</span>` : ''}
                                   <span class="inline-ref-chev">${iconChevronRight()}</span>
                                 </button>
                               `
                           ) : ''}
 
-                          ${turn.answer.propose.length > 0 ? html`
+                          ${proposals.length > 0 ? html`
                             <div class="proposal-row">
-                              ${turn.answer.propose.map((p) => html`
+                              ${proposals.map((p) => html`
                                 <button
                                   type="button"
                                   class="proposal-btn"
@@ -411,26 +443,12 @@ export const renderApp = (
                   </div>
                 ` : ''}
 
-                ${standingSinceQ.map((e) => html`
-                  <div class="status-line">
-                    <span class="status-line-text ${e.withheld ? 'is-withheld' : ''}">${e.label}: ${e.before} → ${e.after}</span>
-                    <span class="status-actions">
-                      <button
-                        type="button"
-                        class="text-act is-muted ${e.withheld ? 'is-active' : ''}"
-                        data-act="withhold"
-                        aria-pressed="${e.withheld}"
-                        @click=${() => cb.onWithhold(e.id, !e.withheld)}
-                      >nicht mitschicken</button>
-                      <button
-                        type="button"
-                        class="text-act is-muted"
-                        data-act="undo"
-                        @click=${() => cb.onUndo(e.id)}
-                      >Rückgängig</button>
-                    </span>
-                  </div>
-                `)}
+                ${standingSinceQ.length > 2 ? html`
+                  <details class="status-more">
+                    <summary>${standingSinceQ.length} Änderungen seit deiner letzten Frage</summary>
+                    ${standingSinceQ.map(editLine)}
+                  </details>
+                ` : standingSinceQ.map(editLine)}
 
                 ${hasDraftDiff ? html`
                   <div class="status-line">
@@ -470,6 +488,7 @@ export const renderApp = (
                   }
                 }}
               ></textarea>
+              <span class="composer-foot">Offline, ohne Modell</span>
               <button
                 type="submit"
                 class="composer-send"
@@ -477,7 +496,6 @@ export const renderApp = (
                 ?disabled=${!draftText.trim()}
               >${iconArrowUp()}</button>
             </form>
-            <p class="composer-foot">Offline, ohne Modell</p>
           </div>
         </main>
 

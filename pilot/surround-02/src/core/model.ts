@@ -26,6 +26,8 @@ export interface Plan { readonly tasks: ReadonlyArray<Task>; readonly milestone:
 export interface TraceStep {
   readonly n: number; readonly at: string; readonly lane: string; readonly to: string | null
   readonly what: string; readonly detail: string; readonly write: boolean; readonly fault: boolean
+  /** The message never arrived. Everything else that has a `to` did. */
+  readonly lost: boolean
 }
 export interface Trace {
   readonly id: string; readonly title: string; readonly lanes: ReadonlyArray<string>; readonly steps: ReadonlyArray<TraceStep>

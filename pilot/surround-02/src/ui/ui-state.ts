@@ -110,6 +110,8 @@ export interface UiState {
   graphConnectFrom: string | null
   /** Live region announcement */
   announcement: string
+  /** Inner width of each open instrument, measured after painting. */
+  room: Map<FigureKind, number>
   /** Copied indicator for update */
   copiedAt: number
 }
@@ -137,4 +139,5 @@ export const createUiState = (projects: ProjectMeta[], activeProjectId: string):
   graphConnectFrom: null,
   announcement: '',
   copiedAt: 0,
+  room: new Map(),
 })

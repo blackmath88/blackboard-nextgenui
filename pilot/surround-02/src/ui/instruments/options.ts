@@ -19,9 +19,9 @@ export const optionsKeySentence = (state: State): { text: string; isLate: boolea
   const f = forecast(state.draft)
   if (opts.length === 0) return { text: 'Derzeit stehen keine berechneten Möglichkeiten zur Wahl.', isLate: false }
   if (f.slack !== null && f.slack < 0) {
-    return { text: `Termin um ${workdays(f.slack)} verfehlt: zwei berechnete Wege stehen zur Wahl.`, isLate: true }
+    return { text: `${workdays(f.slack)} zu spät. ${opts.length === 1 ? 'Ein Ausweg ist' : `${opts.length === 2 ? 'Zwei' : opts.length} Auswege sind`} durchgerechnet.`, isLate: true }
   }
-  return { text: `${opts.length} berechnete ${opts.length === 1 ? 'Möglichkeit' : 'Möglichkeiten'} auf Basis des aktuellen Entwurfs.`, isLate: false }
+  return { text: 'Nach jetzigem Plan hält der Termin.', isLate: false }
 }
 
 export const renderOptionsInstrument = (
@@ -36,7 +36,15 @@ export const renderOptionsInstrument = (
     return html`<p class="plan-hint">Keine berechneten Möglichkeiten für den aktuellen Plan.</p>`
   }
 
+  const slack = forecast(state.draft).slack
+  const onTime = slack !== null && slack >= 0
+  const settled = state.decisions.at(-1)
+  if (onTime && state.edits.length === 0 && settled?.kind === 'accepted') {
+    return html`<p class="plan-hint">Entschieden: ${settled.title}. Der Plan hält den zugesagten Termin, im Moment ist nichts offen.</p>`
+  }
+
   return html`
+    ${onTime ? html`<p class="plan-hint">Der Plan hält den zugesagten Termin. Du musst jetzt nichts entscheiden.</p>` : ''}
     <div class="options-grid">
       ${opts.map((opt) => {
         const simPlan = opt.ops.reduce((p, op) => applyOp(p, op, { name: 'Vorschau', date: state.seed.today }), state.draft)
@@ -49,18 +57,18 @@ export const renderOptionsInstrument = (
             <h4 class="option-title">${opt.title}</h4>
             <dl class="option-dl tabular">
               <div>
-                <dt>Termin</dt>
+                <dt>Zugesagt</dt>
                 <dd>${simPlan.milestone ? long(simPlan.milestone.date) : (simF.end ? long(simF.end) : 'offen')}</dd>
               </div>
               <div>
-                <dt>Luft</dt>
+                <dt>Puffer</dt>
                 <dd class="${(simF.slack ?? 0) < 0 ? 'is-late' : ''}">
-                  ${simF.slack === null ? 'offen' : simF.slack < 0 ? `${workdays(simF.slack)} zu spät` : `${workdays(simF.slack)} Luft`}
+                  ${simF.slack === null ? 'offen' : simF.slack < 0 ? `${workdays(simF.slack)} zu spät` : simF.slack === 0 ? 'keiner' : workdays(simF.slack)}
                 </dd>
               </div>
               <div>
                 <dt>Bleibt drin</dt>
-                <dd>${stayTasks.map((t) => t.name).join(', ') || '—'}</dd>
+                <dd>${stayTasks.map((t) => t.name).join(', ') || 'nichts'}</dd>
               </div>
               <div>
                 <dt>Verlust</dt>

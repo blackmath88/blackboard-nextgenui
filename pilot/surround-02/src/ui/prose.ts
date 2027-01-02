@@ -14,12 +14,14 @@ export type LinkTarget = {
  * Renders prose with `[[kind:id|label]]` links and `**strong**`. Nothing else is markup.
  */
 export const renderProse = (
-  text: string,
+  source: string,
   onLink: (target: LinkTarget) => void,
   onHoverTask: (taskId: string | null) => void,
   selectedTask: string | null,
   hoveredTask: string | null,
 ): TemplateResult => {
+  // The underline already sets a link apart, so its quotation marks go.
+  const text = source.replace(/«(\[\[[^\]]+\]\])»/g, '$1')
   const parts: Array<string | TemplateResult> = []
   const re = /\[\[(task|trace|run|defect|decision):([^|\]]+)\|([^\]]+)\]\]|\*\*([^*]+)\*\*/g
   let last = 0
@@ -32,14 +34,14 @@ export const renderProse = (
       const label = match[3]
       const isTask = kind === 'task'
       const active = isTask && (selectedTask === id || hoveredTask === id)
-      parts.push(html`<button
-        type="button"
+      parts.push(html`<a
+        href="#${kind}-${id}"
         class="prose-link ${active ? 'is-highlighted' : ''}"
         data-task=${isTask ? id : ''}
-        @click=${() => onLink({ kind, id, label })}
+        @click=${(e: Event) => { e.preventDefault(); onLink({ kind, id, label }) }}
         @mouseenter=${() => { if (isTask) onHoverTask(id) }}
         @mouseleave=${() => { if (isTask) onHoverTask(null) }}
-      >${label}</button>`)
+      >${label}</a>`)
     } else if (match[4]) {
       parts.push(html`<strong>${match[4]}</strong>`)
     }
@@ -55,19 +57,19 @@ export const figureKeyFact = (state: State, kind: FigureKind): string => {
   switch (kind) {
     case 'plan': {
       if (f.end === null) {
-        if (f.problems.some((p) => p.kind === 'cycle')) return 'Zyklus blockiert Termin'
+        if (f.problems.some((p) => p.kind === 'cycle')) return 'Abhängigkeiten im Kreis'
         if (f.problems.some((p) => p.kind === 'estimate')) return 'Schätzung fehlt'
         if (f.problems.some((p) => p.kind === 'out-of-scope')) return 'Abhängigkeit ausserhalb Umfang'
         return 'Kein Termin berechenbar'
       }
       if (f.slack === null) return `Ende ${short(f.end)}`
       if (f.slack < 0) return `${workdays(f.slack)} zu spät (${short(f.end)})`
-      if (f.slack === 0) return `Punktlandung ${short(f.end)}`
-      return `${workdays(f.slack)} Luft bis ${short(state.draft.milestone!.date)}`
+      if (f.slack === 0) return `Fertig ${short(f.end)}, kein Puffer`
+      return `${workdays(f.slack)} Puffer bis ${short(state.draft.milestone!.date)}`
     }
     case 'graph': {
       const cyc = cycles(state.draft)
-      if (cyc.length) return `${cyc.length} Zyklus im Plan`
+      if (cyc.length) return 'Abhängigkeiten im Kreis'
       const missing = state.draft.tasks.filter((t) => t.days === null && t.scope === 'release').length
       if (missing) return `${missing} ohne Schätzung`
       return `${f.critical.length} Aufgaben auf der kritischen Kette`
@@ -77,12 +79,12 @@ export const figureKeyFact = (state: State, kind: FigureKind): string => {
       const loads = capacity(state.draft, week)
       const over = loads.filter((l) => l.over > 0)
       const clashes = loads.reduce((n, l) => n + l.clashes.length, 0)
-      if (over.length) return `${over.map((l) => `${l.who} +${workdays(l.over)}`).join(', ')}`
+      if (over.length) return `${over.map((l) => `${l.who}: ${workdays(l.over)} zu viel`).join(', ')}`
       if (clashes) return `${clashes} ${clashes === 1 ? 'Überschneidung' : 'Überschneidungen'}`
       return `Woche ab ${short(week)} im Rahmen`
     }
     case 'sequence': {
-      const tr = state.evidence.traces.at(-1)
+      const tr = state.evidence.traces.find((t) => t.id === state.figures.find((x) => x.kind === 'sequence')?.focus.trace) ?? state.evidence.traces.at(-1)
       if (!tr) return 'Keine Protokolle'
       return `${tr.id}: ${tr.assertion.actual} statt ${tr.assertion.expected}`
     }
@@ -91,9 +93,10 @@ export const figureKeyFact = (state: State, kind: FigureKind): string => {
       if (!latest) return 'Keine Testläufe'
       const fail = latest.cells.filter((c) => c.result === 'fail').length
       const notRun = latest.cells.filter((c) => c.result === 'not-run').length
-      return `${latest.build}: ${fail} fehlgeschlagen, ${notRun} offen`
+      return `${latest.build}: ${fail} fehlgeschlagen, ${notRun} nicht ausgeführt`
     }
     case 'options': {
+      if (f.slack !== null && f.slack >= 0) return 'Termin hält, nichts zu entscheiden'
       const opts = options(state.draft)
       if (!opts.length) return 'Keine offenen Optionen'
       return `${opts.length} ${opts.length === 1 ? 'Möglichkeit' : 'Möglichkeiten'} zur Wahl`

@@ -4,7 +4,7 @@ import type { Evidence, Seed, Source, Trace, TraceStep } from './model.ts'
 const src = (name: string, date: string): Source => ({ name, date })
 const PLANNING = src('Planungsrunde', '2027-01-08')
 const S = 'Server', H = 'Handy', T = 'Tablet'
-const step = (n: number, at: string, lane: string, to: string | null, what: string, detail: string, mark = ''): TraceStep => ({ n, at, lane, to, what, detail, write: mark.includes('w'), fault: mark.includes('f') })
+const step = (n: number, at: string, lane: string, to: string | null, what: string, detail: string, mark = ''): TraceStep => ({ n, at, lane, to, what, detail, write: mark.includes('w'), fault: mark.includes('f'), lost: mark.includes('l') })
 
 const traces: ReadonlyArray<Trace> = [
   { id: 'V-101', title: 'Handy, offline und dann WLAN', lanes: [H, T, S], source: src('Testlauf 41, Protokoll V-101', '2027-01-07'), steps: [
@@ -18,21 +18,21 @@ const traces: ReadonlyArray<Trace> = [
   { id: 'V-102', title: 'Handy, Abbruch beim Senden', lanes: [H, T, S], source: src('Testlauf 41, Protokoll V-102', '2027-01-07'), steps: [
     step(1, '10:11:05', H, S, 'Rückgabe gesendet', 'Anfrage r-3, Leiter 2'),
     step(2, '10:11:06', S, null, 'Buchung gespeichert', 'Buchung 5503, Leiter 2 zurück', 'w'),
-    step(3, '10:11:06', S, H, 'Antwort geht verloren', 'Verbindung bricht ab, das Handy erfährt nichts', 'f'),
+    step(3, '10:11:06', S, H, 'Antwort geht verloren', 'Verbindung bricht ab, das Handy erfährt nichts', 'fl'),
     step(4, '10:11:16', H, S, 'Nach 10 Sekunden neu versucht', 'Anfrage r-4, neue Nummer'),
     step(5, '10:11:17', S, null, 'Zweite Buchung gespeichert', 'Buchung 5504, Leiter 2 zurück', 'wf'),
   ], assertion: { text: 'Eine Rückgabe ergibt genau eine Buchung', expected: '1 Buchung', actual: '2 Buchungen', passed: false } },
   { id: 'V-103', title: 'Tablet, Abbruch beim Senden', lanes: [H, T, S], source: src('Testlauf 41, Protokoll V-103', '2027-01-07'), steps: [
     step(1, '10:20:40', T, S, 'Rückgabe gesendet', 'Anfrage r-5, Stichsäge 1'),
     step(2, '10:20:41', S, null, 'Buchung gespeichert', 'Buchung 5505, Stichsäge 1 zurück', 'w'),
-    step(3, '10:20:41', S, T, 'Antwort geht verloren', 'Verbindung bricht ab', 'f'),
+    step(3, '10:20:41', S, T, 'Antwort geht verloren', 'Verbindung bricht ab', 'fl'),
     step(4, '10:20:51', T, S, 'Nach 10 Sekunden neu versucht', 'Anfrage r-6, neue Nummer'),
     step(5, '10:20:52', S, null, 'Zweite Buchung gespeichert', 'Buchung 5506, Stichsäge 1 zurück', 'wf'),
   ], assertion: { text: 'Eine Rückgabe ergibt genau eine Buchung', expected: '1 Buchung', actual: '2 Buchungen', passed: false } },
   { id: 'V-118', title: 'Tablet, Abbruch beim Senden, mit Teil-Fix', lanes: [H, T, S], source: src('Testlauf 44, Protokoll V-118', '2027-01-08'), steps: [
     step(1, '15:31:02', T, S, 'Rückgabe gesendet', 'Anfrage r-7 mit Vorgangsnummer k-20, Stichsäge 1'),
     step(2, '15:31:03', S, null, 'Buchung gespeichert', 'Buchung 5561, Vorgang k-20', 'w'),
-    step(3, '15:31:03', S, T, 'Antwort geht verloren', 'Verbindung bricht ab', 'f'),
+    step(3, '15:31:03', S, T, 'Antwort geht verloren', 'Verbindung bricht ab', 'fl'),
     step(4, '15:31:09', T, null, 'App neu gestartet', 'Vorgangsnummer k-20 ist nicht mehr im Speicher', 'f'),
     step(5, '15:31:14', T, S, 'Rückgabe neu gesendet', 'Anfrage r-8 mit neuer Vorgangsnummer k-21'),
     step(6, '15:31:15', S, null, 'Zweite Buchung gespeichert', 'Buchung 5562, Vorgang k-21', 'wf'),

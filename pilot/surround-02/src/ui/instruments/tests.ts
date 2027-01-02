@@ -1,4 +1,5 @@
 import { html, type TemplateResult } from 'lit-html'
+import { isDate, short } from '../../core/calendar.ts'
 import type { State } from '../../core/journal.ts'
 import type { Result, TestRun } from '../../core/model.ts'
 
@@ -11,7 +12,7 @@ const resultLabel = (r: Result): { shape: string; word: string; cls: string } =>
   switch (r) {
     case 'pass': return { shape: '✓', word: 'bestanden', cls: 'res-pass' }
     case 'fail': return { shape: '✕', word: 'fehlgeschlagen', cls: 'res-fail' }
-    case 'not-run': return { shape: '○', word: 'nicht gelaufen', cls: 'res-not-run' }
+    case 'not-run': return { shape: '○', word: 'nicht ausgeführt', cls: 'res-not-run' }
   }
 }
 
@@ -21,7 +22,7 @@ export const testsKeySentence = (state: State): { text: string; isLate: boolean 
   const fail = latest.cells.filter((c) => c.result === 'fail').length
   const notRun = latest.cells.filter((c) => c.result === 'not-run').length
   return {
-    text: `${latest.label} (${latest.build}): ${fail} fehlgeschlagen, ${notRun} nicht gelaufen.`,
+    text: `${latest.label} (${latest.build}): ${fail} fehlgeschlagen, ${notRun} nicht ausgeführt.`,
     isLate: fail > 0,
   }
 }
@@ -31,7 +32,7 @@ const renderRunMatrix = (run: TestRun, cb: TestsCallbacks): TemplateResult => {
   const networks = [...new Set(run.cells.map((c) => c.network))]
   return html`
     <div class="test-run-block">
-      <p class="fact-label">${run.label} · ${run.build} <span class="tabular">(${run.source.date})</span></p>
+      <p class="fact-label">${run.label} · ${run.build} · <span class="tabular">${isDate(run.source.date) ? short(run.source.date) : run.source.date}</span></p>
       <table class="test-matrix">
         <thead>
           <tr>
@@ -45,7 +46,7 @@ const renderRunMatrix = (run: TestRun, cb: TestsCallbacks): TemplateResult => {
               <th scope="row">${dev}</th>
               ${networks.map((net) => {
                 const cell = run.cells.find((c) => c.device === dev && c.network === net)
-                if (!cell) return html`<td>—</td>`
+                if (!cell) return html`<td>kein Eintrag</td>`
                 const info = resultLabel(cell.result)
                 const key = `${run.id}|${cell.device}|${cell.network}`
                 return html`
@@ -89,7 +90,7 @@ export const renderTestsInstrument = (state: State, cb: TestsCallbacks): Templat
 
     ${openDefect ? html`
       <p class="test-risk-line">
-        Freigaberisiko: ${openDefect.id} (${openDefect.title}) ist weiter offen${openDefect.task ? html` —
+        Freigaberisiko: ${openDefect.id} (${openDefect.title}) ist weiter offen${openDefect.task ? html`,
           <button
             type="button"
             class="prose-link"
@@ -114,7 +115,7 @@ export const renderTestsTextAlt = (state: State): TemplateResult => html`
             <td>${c.device}</td>
             <td>${c.network}</td>
             <td>${resultLabel(c.result).word}</td>
-            <td>${c.trace ?? '—'}</td>
+            <td>${c.trace ?? 'keines'}</td>
           </tr>
         `),
       )}

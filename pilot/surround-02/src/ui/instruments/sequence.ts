@@ -11,7 +11,7 @@ export interface SequenceCallbacks {
 
 const activeTraceOf = (state: State, ui: UiState): Trace | null => {
   const fig = state.figures.find((f) => f.kind === 'sequence')
-  const wantId = ui.sequenceTrace ?? fig?.focus.trace
+  const wantId = fig?.focus.trace ?? ui.sequenceTrace
   return state.evidence.traces.find((t) => t.id === wantId) ?? state.evidence.traces[0] ?? null
 }
 
@@ -34,19 +34,21 @@ export const renderSequenceInstrument = (
   if (!tr) return html`<p class="plan-hint">Keine Protokolle vorhanden.</p>`
 
   const maxStep = tr.steps.length
-  const currentStep = Math.min(maxStep, Math.max(1, ui.sequenceStep ?? maxStep))
+  const focusStep = state.figures.find((f) => f.kind === 'sequence')?.focus.step
+  const currentStep = Math.min(maxStep, Math.max(1, ui.sequenceStep ?? focusStep ?? maxStep))
   const visibleSteps = tr.steps.slice(0, currentStep)
   const bookings = visibleSteps.filter((s) => s.write).length
 
-  const laneW = 104
-  const padX = 52
-  const svgW = Math.max(300, padX * 2 + (tr.lanes.length - 1) * laneW)
+  const padL = 78
+  const padR = 30
+  const svgW = Math.min(640, Math.max(312, (ui.room.get('sequence') ?? 338) - 12))
+  const laneW = (svgW - padL - padR) / Math.max(1, tr.lanes.length - 1)
   const topY = 26
-  const stepH = 40
+  const stepH = 42
   const svgH = topY + tr.steps.length * stepH + 16
   const laneX = (name: string) => {
     const idx = Math.max(0, tr.lanes.indexOf(name))
-    return padX + idx * laneW
+    return padL + idx * laneW
   }
 
   let writeCounter = 0
@@ -57,6 +59,8 @@ export const renderSequenceInstrument = (
   const shownFindings = matching.length > 0 ? matching : allFindings
   const observed = shownFindings.filter((f) => f.kind === 'observed')
   const suspected = shownFindings.filter((f) => f.kind === 'suspected')
+
+  const elsewhere = allFindings.find((f) => f.kind === 'suspected' && f.traces.length > 0)
 
   const curStepObj = tr.steps[currentStep - 1]
 
@@ -110,13 +114,14 @@ export const renderSequenceInstrument = (
           const x2 = s.to ? laneX(s.to) : x1
           if (s.write) writeCounter++
           const isSecondWrite = s.write && writeCounter >= 2
-          const lost = Boolean(s.fault && s.to)
+          const lost = s.lost
+          const last = tr.lanes.indexOf(s.lane) === tr.lanes.length - 1
           const midX = (x1 + x2) / 2
           const brokenX = x1 + (x2 - x1) * 0.62
 
           return svg`
             <g opacity="${active ? '1' : '0.24'}" style="cursor: pointer" @click=${() => cb.onSetStep(idx + 1)}>
-              <text x="4" y="${y + 3}" font-size="9.5" fill="rgb(115,115,115)">${s.at}</text>
+              <text x="4" y="${y + 3}" font-size="10" fill="rgb(100,100,100)">${s.at}</text>
 
               ${s.to ? (
                 lost ? svg`
@@ -135,10 +140,11 @@ export const renderSequenceInstrument = (
               `}
 
               <text
-                x="${s.to ? midX : x1 + 10}"
-                y="${y - 6}"
-                text-anchor="${s.to ? 'middle' : 'start'}"
-                font-size="10.5"
+                class="plan-label"
+                x="${s.to ? Math.min(midX, svgW - s.what.length * 3.1 - 4) : last ? x1 - 11 : x1 + 11}"
+                y="${s.to ? y - 7 : y + 4}"
+                text-anchor="${s.to ? 'middle' : last ? 'end' : 'start'}"
+                font-size="11"
                 font-weight="${isCurrent ? '600' : '400'}"
                 fill="${isSecondWrite || s.fault ? 'rgb(162,42,42)' : 'rgb(13,13,13)'}"
               >${s.what}</text>
@@ -197,7 +203,7 @@ export const renderSequenceInstrument = (
       <div>
         <p class="fact-label">Vermutet</p>
         <ul class="fact-list">
-          ${suspected.length ? suspected.map((f) => html`<li>${f.text}</li>`) : html`<li class="fact-empty">Keine Vermutung festgehalten.</li>`}
+          ${suspected.length ? suspected.map((f) => html`<li>${f.text}</li>`) : elsewhere ? html`<li class="fact-empty">Zu diesem Protokoll keine. Es gibt eine zu ${elsewhere.traces.join(', ')}.</li>` : html`<li class="fact-empty">Keine Vermutung festgehalten.</li>`}
         </ul>
       </div>
     </div>
@@ -210,7 +216,7 @@ export const renderSequenceTextAlt = (state: State, ui: UiState): TemplateResult
   return html`
     <ol class="alt-list tabular">
       ${tr.steps.map((s) => html`
-        <li>${s.at} · ${s.lane}${s.to ? ` → ${s.to}` : ''}: ${s.what} (${s.detail})${s.write ? ' [Buchung]' : ''}${s.fault ? ' [Fehler]' : ''}</li>
+        <li>${s.at} · ${s.lane}${s.to ? ` → ${s.to}` : ''}: ${s.what} (${s.detail})${s.write ? ' [Buchung]' : ''}${s.fault ? ' [Auffällig]' : ''}${s.lost ? ' [kommt nicht an]' : ''}</li>
       `)}
     </ol>
   `
