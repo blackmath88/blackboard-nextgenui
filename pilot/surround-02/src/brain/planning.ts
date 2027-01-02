@@ -1,7 +1,7 @@
 import { addDays, daysBetween, long, mondayOf, workdays } from '../core/calendar.ts'
 import { applyOp, refuse, type Answer, type FigureKind, type Focus, type State } from '../core/journal.ts'
 import { taskOf, type Op, type Plan } from '../core/model.ts'
-import { capacity, changes, cycles, downstream, forecast, type Forecast, type Problem } from '../core/schedule.ts'
+import { capacity, changes, cycles, downstream, forecast, tooEarly, type Forecast, type Problem } from '../core/schedule.ts'
 import { asDays, fold } from './read.ts'
 import { roomAfter } from './tasks.ts'
 import type { Intent } from './understand.ts'
@@ -76,10 +76,11 @@ export const risks = (s: State, p: Plan, f: Forecast, max = 2) => {
 }
 
 /** Yes or no to "does it hold?" and to "does this break it?", which are opposite questions. */
+const BREAKS = /\b(?:platzt|gefahrdet|kaputt|futsch|hin|im eimer|knapp|das war es|war es das|reisst|sprengt|kippt|zu spat|verpassen|verpasst|uberzieh\w*)\b/
 const verdict = (raw: string, f: Forecast): string => {
   if (f.slack === null) return ''
   const q = fold(raw), holds = f.slack >= 0
-  if (/\b(?:platzt|gefahrdet|kaputt|futsch|hin|im eimer|knapp|das war es|war es das|reisst|sprengt|kippt|zu spat|verpassen)\b/.test(q)) return holds ? 'Nein, der Termin hält.' : 'Ja, der Termin ist so nicht zu halten.'
+  if (BREAKS.test(q)) return holds ? 'Nein, der Termin hält.' : 'Ja, der Termin ist so nicht zu halten.'
   if (/\b(?:halt|haltet|geht|klappt|reicht|schaffen|schaffbar|steht|bleibt es)\b/.test(q) && !/^(?:wann|wie|was|wo|warum|wieso|weshalb)\b/.test(q) && /[?]|\b(?:oder|gell)\b/.test(q)) return holds ? 'Ja, der Termin hält.' : 'Nein, der Termin hält so nicht.'
   return ''
 }
@@ -95,9 +96,10 @@ export const dateAnswer = (s: State, i: Intent): Answer => {
   if (!f.end) return answer(['Ein frühestes Datum lässt sich noch nicht berechnen.',[promise(p),f.problems.filter(x => x.kind !== 'no-milestone').slice(0,2).map(x=>problem(p,x)).join(' ')].filter(Boolean).join(' ')],view)
   const requested = i.date.kind === 'date' ? i.date.value : m?.date
   const slack = requested === m?.date ? f.slack : requested ? daysBetween(f.end,requested) : null
-  const judged = requested === m?.date && /\b(?:knapp|platzt|gefahrdet|kaputt|futsch)\b/.test(fold(i.raw)) ? `${verdict(i.raw,f)} ` : ''
+  const breaks = BREAKS.test(fold(i.raw)) && /[?]|\b(?:oder|gell)\b/.test(fold(i.raw)) && !/^(?:wann|wie|was|wo|warum|wieso|weshalb)\b/.test(fold(i.raw))
+  const judged = requested === m?.date && breaks ? `${verdict(i.raw,f)} ` : ''
   const compared = requested && requested !== m?.date
-    ? `${slack! < 0 ? 'Nein' : 'Ja'}, bis ${long(requested)} ${slack! < 0 ? 'reicht es nicht' : 'reicht es nach Plan'}: fertig am ${when(f.end)}, ${slackText(slack)}.`
+    ? `${(slack! < 0) === breaks ? 'Ja' : 'Nein'}, bis ${long(requested)} ${slack! < 0 ? 'reicht es nicht' : 'reicht es nach Plan'}: fertig am ${when(f.end)}, ${slackText(slack)}.`
     : judged ? `${judged}Wir sind frühestens am ${when(f.end)} fertig, ${slackText(slack)}.`
     : `${m ? slack! < 0 ? 'Nach jetzigem Plan nicht. Wir' : 'Nach Plan ja. Wir' : 'Wir'} sind frühestens am ${when(f.end)} fertig, ${slackText(slack)}.`
   return answer([compared, `${promise(p)} ${chain(p,f)}`,risks(s,p,f).join(' ')].filter(x=>x.trim()),view)
@@ -111,8 +113,11 @@ export const describe = (before: Plan, after: Plan, op: Op) => {
   const l = t ? task(before,t.id) : ''
   switch(op.op) {
     case 'start': {
-      const by = daysBetween(t!.start,op.start)
-      return `${l} beginnt jetzt am ${long(op.start)} statt am ${long(t!.start)}${by ? `, also ${workdays(by)} ${by > 0 ? 'später' : 'früher'}` : ''}.`
+      // What counts is where the work really starts, not the entered earliest day.
+      const was = forecast(before).bars.get(t!.id)?.start ?? t!.start, bar = forecast(after).bars.get(t!.id), now = bar?.start ?? op.start
+      if (was === now) return `${l} bleibt am ${long(now)}${bar?.heldBy ? `, weil zuerst ${task(after,bar.heldBy)} fertig sein muss` : ''}.`
+      const by = daysBetween(was,now)
+      return `${l} beginnt jetzt am ${long(now)} statt am ${long(was)}${by ? `, also ${workdays(by)} ${by > 0 ? 'später' : 'früher'}` : ''}.`
     }
     case 'days': return `${l} ist jetzt mit ${duration(op.days)} eingeplant statt mit ${duration(t!.days)}.`
     case 'after': return `Vor ${l} ist neu diese Arbeit nötig: ${names(after,op.after)}. Zuvor: ${names(before,t!.after)}.`
@@ -215,7 +220,11 @@ export const instruct = (s: State, i: Extract<Intent,{kind:'edit'}>): Answer => 
     case 'move':
       if (i.date.kind === 'invalid') return answer('Welches gültige Datum meinst du?')
       if (i.date.kind !== 'date' && !q) return answer(`Auf welchen Tag oder um wie viele Arbeitstage soll ich ${task(s.draft,t.id)} verschieben?`)
-      op = {op:'start',task:t.id,start:i.date.kind === 'date' ? i.date.value : addDays(t.start,n*i.direction)}
+      op = {op:'start',task:t.id,start:i.date.kind === 'date' ? i.date.value : addDays(forecast(s.draft).bars.get(t.id)?.start ?? t.start,n*i.direction)}
+      {
+        const held = tooEarly(s.draft,t.id,op.start)
+        if (held && !refuse(s.draft,op)) return answer(`${task(s.draft,t.id)} kann nicht vor ${long(held.start)} beginnen: Vorher muss ${task(s.draft,held.by)} fertig sein. Ich habe nichts geändert.`,figure(i,'plan',taskFocus(s,t.id)))
+      }
       break
     case 'duration':
       if (!q) return answer(`Wie viele Arbeitstage soll ich für ${task(s.draft,t.id)} eintragen?`)

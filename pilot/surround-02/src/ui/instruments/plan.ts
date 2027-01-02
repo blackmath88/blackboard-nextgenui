@@ -128,6 +128,9 @@ export const renderPlanInstrument = (
   const activeTaskId = ui.selectedTask ?? ui.planKeyboardTask
   const selectedTaskObj: Task | undefined = activeTaskId ? livePlan.tasks.find((t) => t.id === activeTaskId) : undefined
 
+  /** Where the bar stands, which can be later than the entered earliest day. */
+  const startOf = (t: Task): string => draftForecast.bars.get(t.id)?.start ?? t.start
+
   const startDrag = (e: PointerEvent, task: Task) => {
     if (e.button !== 0) return
     if (e.pointerType === 'touch' && !(e.target as Element).matches('.bar-hit, .bar-forecast')) { cb.onSelectTask(task.id); return }
@@ -141,7 +144,7 @@ export const renderPlanInstrument = (
 
     const startX = e.clientX
     const dayW = WORKDAY_W
-    const origStart = task.start
+    const origStart = bar.start
     let lastDelta = 0
     let cancelled = false
 
@@ -215,7 +218,7 @@ export const renderPlanInstrument = (
       } else {
         const baseStart = isPrev && ui.planPreviewOp!.op === 'start'
           ? ui.planPreviewOp!.start
-          : task.start
+          : startOf(task)
         const nextStart = addDays(baseStart, dir)
         cb.onPreview({ op: 'start', task: task.id, start: nextStart }, task.id)
       }
@@ -442,6 +445,8 @@ export const renderPlanInstrument = (
       </svg>
     </div>
 
+    ${ui.planNote ? html`<p class="plan-hint" role="status">${ui.planNote}</p>` : ''}
+
     ${ui.planKeyboardTask && ui.planPreviewOp ? html`
       <p class="plan-hint">Vorschau aktiv: Enter übernimmt, Escape verwirft.</p>
     ` : ''}
@@ -455,7 +460,7 @@ export const renderPlanInstrument = (
             class="step-btn"
             aria-label="Einen Arbeitstag früher beginnen"
             @click=${() => {
-              const next = addDays(selectedTaskObj.start, -1)
+              const next = addDays(startOf(selectedTaskObj), -1)
               cb.onCommitEdit({ op: 'start', task: selectedTaskObj.id, start: next }, `${selectedTaskObj.name} auf ${short(next)} verschoben.`)
             }}
           >−1 Tag</button>
@@ -464,7 +469,7 @@ export const renderPlanInstrument = (
             class="step-btn"
             aria-label="Einen Arbeitstag später beginnen"
             @click=${() => {
-              const next = addDays(selectedTaskObj.start, 1)
+              const next = addDays(startOf(selectedTaskObj), 1)
               cb.onCommitEdit({ op: 'start', task: selectedTaskObj.id, start: next }, `${selectedTaskObj.name} auf ${short(next)} verschoben.`)
             }}
           >+1 Tag</button>

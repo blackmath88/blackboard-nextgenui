@@ -87,6 +87,8 @@ export interface UiState {
   textAltOpen: Set<FigureKind>
   /** Hypothetical live edit while dragging or stepping with keyboard in plan. */
   planPreviewOp: Op | null
+  /** Why a move had no effect. */
+  planNote: string | null
   /** Live keyboard editing mode for plan task */
   planKeyboardTask: string | null
   /** Mobile bottom tab: 'facts' | 'chat' | 'tools' */
@@ -125,6 +127,7 @@ export const createUiState = (projects: ProjectMeta[], activeProjectId: string):
   expandedDecisions: new Set(),
   textAltOpen: new Set(),
   planPreviewOp: null,
+  planNote: null,
   planKeyboardTask: null,
   mobileTab: 'chat',
   mobileFullFigure: null,

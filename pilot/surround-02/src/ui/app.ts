@@ -1,7 +1,9 @@
 import { render } from 'lit-html'
 import { respond } from '../brain/brain.ts'
 import type { FigureKind, Place, Proposal } from '../core/journal.ts'
-import type { Op } from '../core/model.ts'
+import { short } from '../core/calendar.ts'
+import { taskOf, type Op } from '../core/model.ts'
+import { tooEarly } from '../core/schedule.ts'
 import { Store, type Disk } from '../core/store.ts'
 import { renderApp, type FrameCallbacks } from './frame.ts'
 import type { LinkTarget } from './prose.ts'
@@ -114,6 +116,7 @@ export const mountApp = (root: HTMLElement): void => {
     ui.selectedTask = null
     ui.hoveredTask = null
     ui.planPreviewOp = null
+    ui.planNote = null
     ui.planKeyboardTask = null
     ui.mobileFullFigure = null
     ui.overlayOpen = false
@@ -185,6 +188,7 @@ export const mountApp = (root: HTMLElement): void => {
       const ta = root.querySelector<HTMLTextAreaElement>('.composer-input')
       if (ta) ta.style.height = 'auto'
       ui.sequenceStep = null
+      ui.planNote = null
       // Bring the question to the top, so a long answer is read from its beginning.
       const show = () => {
         const conv = root.querySelector<HTMLElement>('.conversation')
@@ -317,6 +321,14 @@ export const mountApp = (root: HTMLElement): void => {
       paint()
     },
     onCommitEdit: (op: Op, announceText?: string) => {
+      ui.planNote = null
+      const held = op.op === 'start' ? tooEarly(store.state.draft, op.task, op.start) : null
+      if (held && op.op === 'start') {
+        const name = (id: string) => taskOf(store.state.draft, id)?.name ?? id
+        ui.planNote = `${name(op.task)} kann nicht vor ${short(held.start)} beginnen: Vorher muss ${name(held.by)} fertig sein.`
+        paint()
+        return
+      }
       const id = store.edit(op, 'hand')
       if (id && announceText) announce(announceText)
     },

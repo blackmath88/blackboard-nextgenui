@@ -141,3 +141,9 @@ export const options = (p: Plan): ReadonlyArray<Option> => {
   }
   return out
 }
+
+/** Set when this start would change nothing, because the task has to wait for another one anyway. */
+export const tooEarly = (p: Plan, id: string, start: string): { readonly by: string; readonly start: string } | null => {
+  const b = forecast(p).bars.get(id)
+  return b?.heldBy && start < b.start ? { by: b.heldBy, start: b.start } : null
+}

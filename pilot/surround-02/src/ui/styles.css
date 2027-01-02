@@ -1470,9 +1470,15 @@ span.fact-meta {
   overflow-y: auto;
 }
 
-.decision-evidence {
+.fact-list .decision-evidence {
   margin: 0 0 4px 0;
   padding-left: 14px;
+}
+
+.fact-list .decision-evidence li {
+  padding-bottom: 4px;
+  font-size: 12px;
+  line-height: 17px;
 }
 
 .status-more summary {

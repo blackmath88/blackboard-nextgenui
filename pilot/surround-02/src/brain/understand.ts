@@ -144,7 +144,7 @@ const read = (s: State): Intent => {
   if (!explicit.length && !namedPeople.length && /\bwann\b/.test(q) && p.milestone && /\b(?:wir|uns\w*|live|online|durch|soweit|so weit|ganze?|alles|projekt)\b/.test(q) && !/\b(?:zugesagt|versprochen|abgabe|angesetzt|abgemacht|vereinbart)\b/.test(q)) return dateQuestion()
   if (/\bwie (?:heisst|hiess|nennt sich)\b/.test(q) && /\b(?:moment|termin|meilenstein|tag|ziel|schritt)\b/.test(q)) return fact('promise')
   // Someone is away: no days that week.
-  if (namedPeople.length && !explicit.length && !quantity && /\b(?:fallt|fehlt|krank|ferien|urlaub|abwesend|weg|nicht da)\b/.test(q) && ready) return {...slots,raw:`${raw} (da)`,quantity:{n:0,unit:'day'},kind:'capacity'}
+  if (namedPeople.length && !explicit.length && !quantity && /\b(?:fallt|ausfallt|ausfiele|fehlt|krank|ferien|urlaub|abwesend|weg|nicht da)\b/.test(q) && (ready || maybe)) return {...slots,raw:`${raw.replace(/\bnicht\b/gi,'')} (da)`,quantity:{n:0,unit:'day'},kind:'capacity'}
   // A supposition is tried out in the draft like an instruction. Only its own clause names the task.
   const clause = raw.match(/\b(?:wenn|falls|angenommen)\b[,:]?\s*(.+)/i)?.[1]
   const loses = /\b(?:verlier\w*|einbuss\w*|wegf\w*)\b/.test(q)

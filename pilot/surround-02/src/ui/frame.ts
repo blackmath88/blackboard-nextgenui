@@ -127,7 +127,7 @@ export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks):
                     <div class="decision-detail">
                       ${d.reason ? html`<p><strong>Grund:</strong> ${d.reason}</p>` : ''}
                       <p><strong>Stand:</strong> Plan #${d.planRevision}, Belege #${d.evidenceRevision}</p>
-                      <p><strong>Prognose damals:</strong> ${d.end ? long(d.end) : 'offen'}${d.slack !== null ? ` (${d.slack < 0 ? `${workdays(d.slack)} zu spät` : `${workdays(d.slack)} Puffer`})` : ''}</p>
+                      <p><strong>Prognose damals:</strong> ${d.end ? long(d.end) : 'offen'}${d.slack !== null ? ` (${d.slack < 0 ? `${workdays(d.slack)} zu spät` : d.slack === 0 ? 'kein Puffer' : `${workdays(d.slack)} Puffer`})` : ''}</p>
                       ${d.evidence.defects.length || d.evidence.runs.length ? html`
                         <p><strong>Belege damals:</strong></p>
                         <ul class="decision-evidence">
