@@ -72,7 +72,7 @@ export const forecast = (p: Plan): Forecast => {
   }
   for (const t of p.tasks) place(t.id)
   const m = p.milestone
-  const all = upstream(p, (m?.needs ?? []).filter((id) => taskOf(p, id)?.scope === 'release'))
+  const all = upstream(p, (m?.needs.length ? m.needs : p.tasks.map((t) => t.id)).filter((id) => taskOf(p, id)?.scope === 'release'))
   const scope = new Set([...all].filter((id) => taskOf(p, id)!.scope === 'release'))
   const problems: Problem[] = []
   if (!m) problems.push({ kind: 'no-milestone' })

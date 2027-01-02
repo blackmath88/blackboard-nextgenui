@@ -16,7 +16,7 @@ export interface Task {
   readonly loss: string | null
   readonly source: Source
 }
-/** A promised date. Only the person changes it, by accepting a decision. `needs`: tasks that must be finished for it. */
+/** A promised date. Only the person changes it, by accepting a decision. `needs`: tasks that must be finished for it. Empty: everything in this release. */
 export interface Milestone { readonly name: string; readonly date: string; readonly needs: ReadonlyArray<string>; readonly source: Source }
 /** Days a person is there in one week (`week` is its Monday). Not listed: 5 days, as an assumption. */
 export interface Availability { readonly who: string; readonly week: string; readonly days: number; readonly source: Source }

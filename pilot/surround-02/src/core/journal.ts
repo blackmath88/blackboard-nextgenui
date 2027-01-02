@@ -117,7 +117,10 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 export const replay = (seed: Seed, entries: ReadonlyArray<Entry>, reader: 'person' | 'assistant' = 'person'): State => {
   const hidden = new Set<string>(), undone = new Set<string>()
   for (const e of entries) { if (e.kind === 'withhold') e.on ? hidden.add(e.edit) : hidden.delete(e.edit); if (e.kind === 'undo') undone.add(e.edit) }
-  const lastAsked = entries.findLastIndex((e) => e.kind === 'asked')
+  // While a question is open it does not count itself: "Und jetzt?" is about what happened since the one before.
+  const asks = entries.flatMap((e, i) => (e.kind === 'asked' ? [{ i, request: e.request }] : [])), latest = asks.at(-1)
+  const open = !!latest && !entries.some((e) => (e.kind === 'answered' || e.kind === 'failed') && e.request === latest.request)
+  const lastAsked = (open ? asks.at(-2) : latest)?.i ?? -1
   const asker = reader === 'assistant'
   let accepted = seed.plan, draft = seed.plan, revision = 0, edits: EditRecord[] = [], pending: string | null = null, message: string | null = null
   /** From the first withheld edit on, derived content may carry it. */
