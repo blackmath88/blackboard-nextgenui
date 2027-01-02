@@ -1,0 +1,526 @@
+import { html, type TemplateResult } from 'lit-html'
+import { long, short, workdays } from '../core/calendar.ts'
+import type { Figure, FigureKind, Proposal, State } from '../core/journal.ts'
+import type { Source } from '../core/model.ts'
+import type { SaveState } from '../core/store.ts'
+import { FIGURE_TITLES, figureIcon, iconArrowUp, iconChevronDown, iconChevronLeft, iconChevronRight, iconClose, iconUndo } from './icons.ts'
+import { renderCompactInstrument, renderInstrumentPanel, type InstrumentCallbacks } from './instruments/index.ts'
+import { figureKeyFact, renderProse, type LinkTarget } from './prose.ts'
+import type { UiState } from './ui-state.ts'
+
+export interface FrameCallbacks extends InstrumentCallbacks {
+  readonly onToggleProjectMenu: () => void
+  readonly onSelectProject: (id: string) => void
+  readonly onNewProject: () => void
+  readonly onUndo: (editId?: string) => void
+  readonly onWithhold: (editId: string, on: boolean) => void
+  readonly onAcceptDraft: () => void
+  readonly onDiscardDraft: () => void
+  readonly onConfirmProposal: (p: Proposal) => void
+  readonly onDismissNotice: () => void
+  readonly onAsk: (text: string) => void
+  readonly onStop: () => void
+  readonly onComposerInput: (value: string) => void
+  readonly onConversationScroll: (scrollTop: number) => void
+  readonly onLink: (target: LinkTarget) => void
+  readonly onToggleDecision: (id: string) => void
+  readonly onMobileTab: (tab: 'facts' | 'chat' | 'tools') => void
+  readonly onCloseMobileFull: () => void
+  readonly onToggleOverlay: () => void
+}
+
+const proposalLabel = (p: Proposal): string => {
+  switch (p.kind) {
+    case 'accept-option':
+      return p.option === 'move-date' ? 'Termin verschieben annehmen' : 'Umfang verkleinern annehmen'
+    case 'reject-option':
+      return p.option === 'move-date' ? 'Termin verschieben ablehnen' : 'Umfang verkleinern ablehnen'
+    case 'accept-draft':
+      return 'Geänderten Plan übernehmen'
+    case 'discard-draft':
+      return 'Entwurf verwerfen'
+    case 'defer':
+      return 'Später entscheiden'
+    case 'undo':
+      return 'Letzte Änderung rückgängig'
+  }
+}
+
+const saveMessage = (save: SaveState): string | null => {
+  switch (save) {
+    case 'saved': return null
+    case 'failed': return 'Änderungen konnten nicht gespeichert werden.'
+    case 'elsewhere': return 'Dieses Projekt wurde in einem anderen Fenster geändert. Bitte neu laden.'
+    case 'unreadable': return 'Gespeicherte Daten waren unlesbar und wurden getrennt gesichert.'
+  }
+}
+
+const collectSources = (state: State): Source[] => {
+  const seen = new Map<string, Source>()
+  const add = (s: Source) => {
+    const key = `${s.name}|${s.date}`
+    if (!seen.has(key)) seen.set(key, s)
+  }
+  if (state.accepted.milestone) add(state.accepted.milestone.source)
+  for (const t of state.accepted.tasks) add(t.source)
+  for (const a of state.accepted.availability) add(a.source)
+  for (const d of state.evidence.defects) add(d.source)
+  for (const r of state.evidence.runs) add(r.source)
+  return [...seen.values()]
+}
+
+const decisionKindLabel = (kind: 'accepted' | 'rejected' | 'deferred'): string =>
+  kind === 'accepted' ? 'Angenommen' : kind === 'rejected' ? 'Abgelehnt' : 'Vertagt'
+
+export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks): TemplateResult => {
+  const m = state.accepted.milestone
+  const decisions = [...state.decisions].reverse()
+  const missingEstimates = state.draft.tasks.filter((t) => t.scope === 'release' && t.days === null)
+  const openDefects = state.evidence.defects.filter((d) => d.status === 'open')
+  const notRunCells = state.evidence.runs.flatMap((r) =>
+    r.cells.filter((c) => c.result === 'not-run').map((c) => ({ run: r, cell: c })),
+  )
+  const sources = collectSources(state)
+  const hasOpenQuestions = missingEstimates.length > 0 || openDefects.length > 0 || notRunCells.length > 0 || state.objections.length > 0
+
+  return html`
+    <aside class="col-left ${ui.mobileTab === 'facts' ? 'is-mobile-active' : ''}" aria-label="Was feststeht">
+      <h2 class="col-heading">Was feststeht</h2>
+
+      <section class="fact-section">
+        <p class="fact-label">Zugesagter Termin</p>
+        ${m ? html`
+          <p class="fact-value tabular">${m.name}: ${long(m.date)}</p>
+          <p class="fact-meta">${m.source.name}, ${m.source.date}</p>
+        ` : html`
+          <p class="fact-empty">Kein Termin zugesagt.</p>
+        `}
+      </section>
+
+      <section class="fact-section">
+        <p class="fact-label">Entscheidungen</p>
+        ${decisions.length === 0 ? html`
+          <p class="fact-empty">Noch keine Entscheidungen festgehalten.</p>
+        ` : html`
+          <ul class="fact-list">
+            ${decisions.map((d) => {
+              const open = ui.expandedDecisions.has(d.id)
+              return html`
+                <li data-decision="${d.id}">
+                  <button
+                    type="button"
+                    class="decision-btn"
+                    aria-expanded="${open}"
+                    @click=${() => cb.onToggleDecision(d.id)}
+                  >
+                    <span>
+                      <span class="decision-title">${d.title}</span><br />
+                      <span class="decision-kind">${decisionKindLabel(d.kind)}${d.end ? ` · ${short(d.end)}` : ''}</span>
+                    </span>
+                    <span>${open ? iconChevronDown() : iconChevronRight()}</span>
+                  </button>
+                  ${open ? html`
+                    <div class="decision-detail">
+                      ${d.reason ? html`<p><strong>Grund:</strong> ${d.reason}</p>` : ''}
+                      <p><strong>Stand:</strong> Plan #${d.planRevision}, Belege #${d.evidenceRevision}</p>
+                      <p><strong>Prognose damals:</strong> ${d.end ? long(d.end) : 'offen'}${d.slack !== null ? ` (${d.slack < 0 ? `${workdays(d.slack)} zu spät` : `${workdays(d.slack)} Luft`})` : ''}</p>
+                      <p><strong>Belege damals:</strong> ${d.evidence.defects.filter((x) => x.status === 'open').length} offene Fehler, ${d.evidence.runs.length} Testläufe</p>
+                    </div>
+                  ` : ''}
+                </li>
+              `
+            })}
+          </ul>
+        `}
+      </section>
+
+      <section class="fact-section">
+        <p class="fact-label">Offene Punkte</p>
+        ${!hasOpenQuestions ? html`
+          <p class="fact-empty">Keine offenen Punkte.</p>
+        ` : html`
+          <ul class="fact-list">
+            ${missingEstimates.map((t) => html`
+              <li>
+                <button type="button" class="fact-link" data-task="${t.id}" @click=${() => cb.onLink({ kind: 'task', id: t.id, label: t.name })}>
+                  Schätzung fehlt: ${t.name}
+                </button>
+              </li>
+            `)}
+            ${openDefects.map((d) => html`
+              <li>
+                <button type="button" class="fact-link" @click=${() => cb.onLink({ kind: 'defect', id: d.id, label: d.title })}>
+                  Offener Fehler ${d.id}: ${d.title}
+                </button>
+              </li>
+            `)}
+            ${notRunCells.map(({ run, cell }) => html`
+              <li>
+                <button type="button" class="fact-link" @click=${() => cb.onLink({ kind: 'run', id: run.id, label: run.label })}>
+                  Test nicht gelaufen: ${cell.device}, ${cell.network} (${run.build})
+                </button>
+              </li>
+            `)}
+            ${state.objections.map((o) => html`
+              <li>Einwand: ${o.text}</li>
+            `)}
+          </ul>
+        `}
+      </section>
+
+      <section class="fact-section">
+        <p class="fact-label">Quellen</p>
+        ${sources.length === 0 ? html`
+          <p class="fact-empty">Noch keine Quellen.</p>
+        ` : html`
+          <ul class="fact-list">
+            ${sources.map((s) => html`
+              <li class="tabular">${s.name} <span class="fact-meta">${s.date}</span></li>
+            `)}
+          </ul>
+        `}
+      </section>
+    </aside>
+  `
+}
+
+export const renderRightColumn = (
+  state: State,
+  ui: UiState,
+  cb: FrameCallbacks,
+  rightFigures: ReadonlyArray<Figure>,
+): TemplateResult => html`
+  <aside
+    class="col-right ${ui.mobileTab === 'tools' ? 'is-mobile-active' : ''} ${ui.overlayOpen ? 'is-overlay-open' : ''}"
+    aria-label="Was wir prüfen"
+  >
+    <h2 class="col-heading">Was wir prüfen</h2>
+    <div class="col-right-scroll">
+      ${rightFigures.length === 0 ? html`
+        <p class="col-right-empty">Noch kein Werkzeug geöffnet.</p>
+      ` : rightFigures.map((fig) =>
+        fig.place === 'compact'
+          ? renderCompactInstrument(state, fig, cb)
+          : renderInstrumentPanel(state, ui, fig, cb),
+      )}
+    </div>
+  </aside>
+`
+
+export const renderApp = (
+  state: State,
+  saveState: SaveState,
+  notice: string | null,
+  draftText: string,
+  ui: UiState,
+  cb: FrameCallbacks,
+): TemplateResult => {
+  const rightFigures = state.figures.filter((f) => f.place === 'beside' || f.place === 'wide' || f.place === 'compact')
+  const toolCount = rightFigures.length
+  const saveErr = saveMessage(saveState)
+  const standingSinceQ = state.edits.filter((e) => e.sinceQuestion)
+  const hasDraftDiff = state.edits.length > 0
+
+  // Map each FigureKind to the latest turn request that brought it, so older inline turns show as references.
+  const latestTurnForKind = new Map<FigureKind, string>()
+  for (const t of state.turns) {
+    if (t.answer?.figure) latestTurnForKind.set(t.answer.figure.kind, t.request)
+  }
+
+  const mobileFullFig = ui.mobileFullFigure
+    ? state.figures.find((f) => f.kind === ui.mobileFullFigure!.kind) ?? {
+        kind: ui.mobileFullFigure.kind,
+        place: 'beside' as const,
+        pinned: false,
+        focus: {},
+        origin: null,
+      }
+    : null
+
+  return html`
+    <div class="shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="project-wrap">
+            <button
+              type="button"
+              class="project-trigger"
+              aria-haspopup="menu"
+              aria-expanded="${ui.projectMenuOpen}"
+              @click=${cb.onToggleProjectMenu}
+            >
+              <span>${state.seed.name}</span>
+              ${iconChevronDown()}
+            </button>
+            ${ui.projectMenuOpen ? html`
+              <div class="project-menu" role="menu">
+                ${ui.projects.map((p) => html`
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="project-menu-item ${p.id === ui.activeProjectId ? 'is-active' : ''}"
+                    @click=${() => cb.onSelectProject(p.id)}
+                  >${p.name}</button>
+                `)}
+                <div class="project-menu-sep"></div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="project-menu-item"
+                  @click=${cb.onNewProject}
+                >Neues Projekt</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button
+            type="button"
+            class="top-btn overlay-toggle"
+            aria-expanded="${ui.overlayOpen}"
+            @click=${cb.onToggleOverlay}
+          >Werkzeuge${toolCount > 0 ? ` ${toolCount}` : ''}</button>
+
+          <button
+            type="button"
+            class="top-btn"
+            data-act="undo"
+            ?disabled=${state.edits.length === 0}
+            @click=${() => cb.onUndo()}
+          >${iconUndo()} Rückgängig</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        ${renderLeftColumn(state, ui, cb)}
+
+        <main class="sheet ${ui.mobileTab === 'chat' ? 'is-mobile-active' : ''}" aria-label="Gespräch">
+          <div
+            class="conversation"
+            @scroll=${(e: Event) => cb.onConversationScroll((e.currentTarget as HTMLElement).scrollTop)}
+          >
+            ${state.turns.length === 0 ? html`
+              <div class="empty-sheet">
+                ${state.seed.starters.length > 0 ? html`
+                  <p class="empty-question">Womit beginnen wir bei ${state.seed.name}?</p>
+                  <div class="starter-list">
+                    ${state.seed.starters.slice(0, 2).map((q) => html`
+                      <button type="button" class="starter-btn" @click=${() => cb.onAsk(q)}>${q}</button>
+                    `)}
+                  </div>
+                ` : ''}
+              </div>
+            ` : html`
+              <div class="turns">
+                ${state.turns.map((turn) => {
+                  const figSpec = turn.answer?.figure ?? null
+                  const figState = figSpec ? state.figures.find((f) => f.kind === figSpec.kind) : undefined
+                  const isLatestForKind = figSpec ? latestTurnForKind.get(figSpec.kind) === turn.request : false
+                  const showInline = Boolean(figSpec && figState && figState.place === 'inline' && isLatestForKind)
+
+                  return html`
+                    <article class="turn" data-turn="${turn.request}">
+                      <div class="user-msg-row">
+                        <div class="user-bubble">${turn.text}</div>
+                      </div>
+
+                      ${turn.answer ? html`
+                        <div class="answer-block">
+                          ${turn.answer.text.map((p) => html`
+                            <p class="answer-p">
+                              ${renderProse(p, cb.onLink, cb.onHoverTask, ui.selectedTask, ui.hoveredTask)}
+                            </p>
+                          `)}
+
+                          ${figSpec ? (
+                            showInline && figState
+                              ? renderInstrumentPanel(state, ui, figState, cb, { turnId: turn.request })
+                              : html`
+                                <button
+                                  type="button"
+                                  class="inline-ref"
+                                  data-ref-figure="${figSpec.kind}"
+                                  @click=${() => {
+                                    if (window.matchMedia('(max-width: 760px)').matches) {
+                                      cb.onOpenMobileFull(figSpec.kind, turn.request)
+                                    } else {
+                                      cb.onPlace(figSpec.kind, 'beside')
+                                    }
+                                  }}
+                                >
+                                  <span class="inline-ref-icon">${figureIcon(figSpec.kind)}</span>
+                                  <span class="inline-ref-name">${FIGURE_TITLES[figSpec.kind]}</span>
+                                  <span class="inline-ref-fact">${figureKeyFact(state, figSpec.kind)}</span>
+                                  <span class="inline-ref-chev">${iconChevronRight()}</span>
+                                </button>
+                              `
+                          ) : ''}
+
+                          ${turn.answer.propose.length > 0 ? html`
+                            <div class="proposal-row">
+                              ${turn.answer.propose.map((p) => html`
+                                <button
+                                  type="button"
+                                  class="proposal-btn"
+                                  @click=${() => cb.onConfirmProposal(p)}
+                                >${proposalLabel(p)}</button>
+                              `)}
+                            </div>
+                          ` : ''}
+
+                          ${turn.answer.next.length > 0 ? html`
+                            <div class="next-row">
+                              ${turn.answer.next.slice(0, 2).map((q) => html`
+                                <button type="button" class="next-btn" @click=${() => cb.onAsk(q)}>${q}</button>
+                              `)}
+                            </div>
+                          ` : ''}
+                        </div>
+                      ` : turn.failed ? html`
+                        <div class="failed-line">
+                          <span>${turn.failed}</span>
+                          <button type="button" class="text-act" @click=${() => cb.onAsk(turn.text)}>Nochmals fragen</button>
+                        </div>
+                      ` : html`
+                        <div class="pending-line">
+                          <span>Antwort wird vorbereitet…</span>
+                          <button type="button" class="text-act is-muted" @click=${cb.onStop}>Abbrechen</button>
+                        </div>
+                      `}
+                    </article>
+                  `
+                })}
+              </div>
+            `}
+          </div>
+
+          <div class="composer-dock">
+            ${(saveErr || notice || standingSinceQ.length > 0 || hasDraftDiff) ? html`
+              <div class="status-strip">
+                ${saveErr ? html`
+                  <div class="status-line is-error" role="alert">
+                    <span class="status-line-text">${saveErr}</span>
+                  </div>
+                ` : ''}
+
+                ${notice ? html`
+                  <div class="status-line is-error" role="status">
+                    <span class="status-line-text">${notice}</span>
+                    <button type="button" class="icon-btn" aria-label="Hinweis schliessen" @click=${cb.onDismissNotice}>${iconClose()}</button>
+                  </div>
+                ` : ''}
+
+                ${standingSinceQ.map((e) => html`
+                  <div class="status-line">
+                    <span class="status-line-text ${e.withheld ? 'is-withheld' : ''}">${e.label}: ${e.before} → ${e.after}</span>
+                    <span class="status-actions">
+                      <button
+                        type="button"
+                        class="text-act is-muted ${e.withheld ? 'is-active' : ''}"
+                        data-act="withhold"
+                        aria-pressed="${e.withheld}"
+                        @click=${() => cb.onWithhold(e.id, !e.withheld)}
+                      >nicht mitschicken</button>
+                      <button
+                        type="button"
+                        class="text-act is-muted"
+                        data-act="undo"
+                        @click=${() => cb.onUndo(e.id)}
+                      >Rückgängig</button>
+                    </span>
+                  </div>
+                `)}
+
+                ${hasDraftDiff ? html`
+                  <div class="status-line">
+                    <span class="status-line-text">Entwurf weicht vom zugesagten Plan ab.</span>
+                    <span class="status-actions">
+                      <button type="button" class="text-act" @click=${cb.onAcceptDraft}>Übernehmen</button>
+                      <button type="button" class="text-act is-muted" @click=${cb.onDiscardDraft}>Verwerfen</button>
+                    </span>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <form
+              class="composer-box"
+              @submit=${(e: SubmitEvent) => {
+                e.preventDefault()
+                if (draftText.trim()) cb.onAsk(draftText)
+              }}
+            >
+              <textarea
+                class="composer-input"
+                rows="1"
+                placeholder="Fragen, einwenden, entscheiden"
+                aria-label="Fragen, einwenden, entscheiden"
+                .value=${draftText}
+                @input=${(e: Event) => {
+                  const ta = e.currentTarget as HTMLTextAreaElement
+                  ta.style.height = 'auto'
+                  ta.style.height = `${Math.min(140, ta.scrollHeight)}px`
+                  cb.onComposerInput(ta.value)
+                }}
+                @keydown=${(e: KeyboardEvent) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    if (draftText.trim()) cb.onAsk(draftText)
+                  }
+                }}
+              ></textarea>
+              <button
+                type="submit"
+                class="composer-send"
+                aria-label="Senden"
+                ?disabled=${!draftText.trim()}
+              >${iconArrowUp()}</button>
+            </form>
+            <p class="composer-foot">Offline, ohne Modell</p>
+          </div>
+        </main>
+
+        ${renderRightColumn(state, ui, cb, rightFigures)}
+      </div>
+
+      <div
+        class="overlay-backdrop ${ui.overlayOpen ? 'is-open' : ''}"
+        @click=${cb.onToggleOverlay}
+      ></div>
+
+      <nav class="mobile-nav" aria-label="Bereiche">
+        <button
+          type="button"
+          class="mobile-nav-btn ${ui.mobileTab === 'facts' ? 'is-active' : ''}"
+          @click=${() => cb.onMobileTab('facts')}
+        >Steht fest</button>
+        <button
+          type="button"
+          class="mobile-nav-btn ${ui.mobileTab === 'chat' ? 'is-active' : ''}"
+          @click=${() => cb.onMobileTab('chat')}
+        >Gespräch</button>
+        <button
+          type="button"
+          class="mobile-nav-btn ${ui.mobileTab === 'tools' ? 'is-active' : ''}"
+          @click=${() => cb.onMobileTab('tools')}
+        >Werkzeuge${toolCount > 0 ? ` ${toolCount}` : ''}</button>
+      </nav>
+
+      ${mobileFullFig ? html`
+        <div class="mobile-full-instrument" role="dialog" aria-label="${FIGURE_TITLES[mobileFullFig.kind]}">
+          <div class="mobile-full-bar">
+            <button type="button" class="mobile-back-btn" @click=${cb.onCloseMobileFull}>
+              ${iconChevronLeft()} Zurück zur Antwort
+            </button>
+          </div>
+          <div class="mobile-full-body">
+            ${renderInstrumentPanel(state, ui, mobileFullFig, cb, { isMobileFull: true })}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="sr-only" aria-live="polite" aria-atomic="true">${ui.announcement}</div>
+    </div>
+  `
+}
