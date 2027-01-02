@@ -109,7 +109,6 @@ export const renderInstrumentPanel = (
     >
       <header class="panel-head">
         <div class="panel-title-wrap">
-          <span class="inline-ref-icon">${figureIcon(fig.kind)}</span>
           <h3 class="panel-title">${FIGURE_TITLES[fig.kind]}</h3>
         </div>
         <div class="panel-tools">
@@ -125,7 +124,7 @@ export const renderInstrumentPanel = (
                   cb.onPlace(fig.kind, 'beside')
                 }
               }}
-            >${iconBeside()} <span class="not-phone">Nach rechts</span><span class="only-phone">Gross öffnen</span></button>
+            >${iconBeside()} <span class="not-phone">Nach rechts</span><span class="only-phone">Öffnen</span></button>
             <button
               type="button"
               class="icon-btn"

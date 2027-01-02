@@ -485,7 +485,7 @@ export const renderPlanInstrument = (
               <button type="submit" class="step-btn">Schätzen</button>
             </form>
           ` : html`
-            <span class="tabular" aria-live="off">Dauer: ${workdays(selectedTaskObj.days)}</span>
+            <span class="tabular" aria-label="Dauer" aria-live="off">${workdays(selectedTaskObj.days).replace('Arbeits', '').replace('tag', 'Tag')}</span>
             <button
               type="button"
               class="step-btn"

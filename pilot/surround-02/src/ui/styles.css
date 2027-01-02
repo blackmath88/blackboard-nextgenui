@@ -208,9 +208,10 @@ button:disabled {
 }
 
 .col-heading {
-  margin: 0 0 12px 0;
+  margin: 0 0 8px 0;
+  padding-top: 10px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-muted);
   line-height: 18px;
 }
@@ -224,12 +225,10 @@ button:disabled {
 }
 
 .fact-section {
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+  padding: 0 0 20px 0;
 }
 
 .fact-section:first-of-type {
-  border-top: 0;
   padding-top: 0;
 }
 
@@ -237,7 +236,7 @@ button:disabled {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
-  margin: 0 0 4px 0;
+  margin: 0 0 6px 0;
 }
 
 .fact-value {
@@ -254,25 +253,19 @@ button:disabled {
 }
 
 span.fact-meta {
-  white-space: nowrap;
+  display: block;
 }
 
 .fact-list {
   list-style: none;
-  margin: 6px 0 0 0;
+  margin: 0;
   padding: 0;
 }
 
 .fact-list li {
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.fact-list li:first-child {
-  border-top: 0;
-  padding-top: 2px;
+  padding: 0 0 10px 0;
+  font-size: 14px;
+  line-height: 19px;
 }
 
 .fact-empty {
@@ -326,14 +319,16 @@ span.fact-meta {
 }
 
 .fact-link {
-  color: var(--accent);
+  display: block;
+  width: 100%;
+  color: var(--text-main);
   text-align: left;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 19px;
 }
 
 .fact-link:hover {
-  text-decoration: underline;
+  color: var(--accent);
 }
 
 /* ==================== Centre Column: White Sheet ==================== */
@@ -352,7 +347,7 @@ span.fact-meta {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 28px 32px 20px 32px;
+  padding: 28px 42px 20px 42px;
 }
 
 .empty-sheet {
@@ -465,12 +460,12 @@ span.fact-meta {
 .inline-ref {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg-sheet);
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border-radius: 8px;
   text-align: left;
   font-size: 14px;
   line-height: 20px;
@@ -478,7 +473,6 @@ span.fact-meta {
 }
 
 .inline-ref:hover {
-  border-color: var(--line-strong);
   background: var(--bg-subtle);
 }
 
@@ -550,7 +544,7 @@ span.fact-meta {
 
 .composer-dock {
   flex: 0 0 auto;
-  padding: 8px 24px 16px 24px;
+  padding: 8px 36px 20px 36px;
   background: var(--bg-sheet);
 }
 
@@ -587,7 +581,6 @@ span.fact-meta {
 }
 
 .status-line-text.is-withheld {
-  text-decoration: line-through;
   color: var(--text-soft);
 }
 
@@ -626,8 +619,8 @@ span.fact-meta {
   column-gap: 8px;
   background: var(--bg-composer);
   border-radius: var(--radius-composer);
-  padding: 15px 13px 11px 21px;
-  border: 1px solid transparent;
+  padding: 14px 12px 10px 16px;
+  border: 2px solid transparent;
   transition: border-color 140ms var(--ease);
 }
 
@@ -726,8 +719,7 @@ span.fact-meta {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
+  min-height: 28px;
 }
 
 .panel-title-wrap {
@@ -794,9 +786,7 @@ span.fact-meta {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--bg-sheet);
-  border-radius: 12px;
-  padding: 10px 12px;
+  padding: 4px 8px;
   min-width: 0;
 }
 
@@ -887,12 +877,10 @@ span.fact-meta {
 
 .plan-task-bar {
   cursor: grab;
-  transition: transform 160ms var(--ease);
 }
 
 .plan-task-bar.is-dragging {
   cursor: grabbing;
-  transition: none;
 }
 
 /* Labels interrupt whatever line runs behind them. */
@@ -906,6 +894,13 @@ span.fact-meta {
 .bar-hit,
 .bar-forecast {
   touch-action: pan-y;
+}
+
+/* What waits on a moved task slides with it. */
+.bar-forecast,
+.slack-stretch rect,
+.overrun-stretch rect {
+  transition: x 180ms var(--ease), width 180ms var(--ease);
 }
 
 .plan-task-bar:focus {
@@ -1502,6 +1497,14 @@ span.fact-meta {
 }
 
 /* Enlarged: the conversation keeps its left edge and gives up width, nothing is covered. */
+.has-wide .conversation {
+  padding: 28px 24px 20px 24px;
+}
+
+.has-wide .composer-dock {
+  padding: 8px 18px 18px 18px;
+}
+
 @media (min-width: 1440px) {
   .workspace.has-wide {
     grid-template-columns: 264px 440px 656px;
@@ -1655,6 +1658,7 @@ span.fact-meta {
     align-items: flex-start;
   }
 
+  .text-act,
   .step-btn,
   .icon-btn,
   .top-btn,

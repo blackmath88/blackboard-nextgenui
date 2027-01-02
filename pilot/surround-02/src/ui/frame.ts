@@ -71,7 +71,7 @@ const collectSources = (state: State): Source[] => {
 }
 
 /** ISO dates never reach the page. */
-const day = (d: string): string => (isDate(d) ? short(d) : d)
+const day = (d: string): string => (isDate(d) ? short(d).replaceAll(' ', '\u00a0') : d)
 
 const decisionKindLabel = (kind: 'accepted' | 'rejected' | 'deferred'): string =>
   kind === 'accepted' ? 'Angenommen' : kind === 'rejected' ? 'Abgelehnt' : 'Vertagt'
@@ -147,21 +147,21 @@ export const renderLeftColumn = (state: State, ui: UiState, cb: FrameCallbacks):
             ${missingEstimates.map((t) => html`
               <li>
                 <button type="button" class="fact-link" data-task="${t.id}" @click=${() => cb.onLink({ kind: 'task', id: t.id, label: t.name })}>
-                  Schätzung fehlt: ${t.name}
+                  ${t.name}<span class="fact-meta">Schätzung fehlt</span>
                 </button>
               </li>
             `)}
             ${openDefects.map((d) => html`
               <li>
                 <button type="button" class="fact-link" @click=${() => cb.onLink({ kind: 'defect', id: d.id, label: d.title })}>
-                  Offener Fehler ${d.id}: ${d.title}
+                  ${d.title}<span class="fact-meta">Offener Fehler ${d.id}</span>
                 </button>
               </li>
             `)}
             ${notRunCells.map(({ run, cell }) => html`
               <li>
                 <button type="button" class="fact-link" @click=${() => cb.onLink({ kind: 'run', id: run.id, label: run.label })}>
-                  Nicht getestet: ${cell.device}, ${cell.network} (${run.build})
+                  ${cell.device}, ${cell.network}<span class="fact-meta">Nicht getestet in ${run.build}</span>
                 </button>
               </li>
             `)}
@@ -222,22 +222,21 @@ export const renderApp = (
   const rightFigures = state.figures.filter((f) => f.place === 'beside' || f.place === 'wide' || f.place === 'compact')
   const toolCount = rightFigures.length
   const saveErr = saveMessage(saveState)
-  const standingSinceQ = state.edits.filter((e) => e.sinceQuestion)
+  const standingSinceQ = state.edits.filter((e) => e.sinceQuestion || e.withheld)
   const hasDraftDiff = state.edits.length > 0
   const late = (forecast(state.draft).slack ?? 0) < 0
   const hasWide = rightFigures.some((f) => f.place === 'wide')
 
   const editLine = (e: EditRecord) => html`
                   <div class="status-line">
-                    <span class="status-line-text ${e.withheld ? 'is-withheld' : ''}">${e.label}: ${e.before} → ${e.after}</span>
+                    <span class="status-line-text ${e.withheld ? 'is-withheld' : ''}">${e.label}: ${e.before} → ${e.after}${e.withheld ? ' (wird nicht mitgeschickt)' : ''}</span>
                     <span class="status-actions">
                       <button
                         type="button"
-                        class="text-act is-muted ${e.withheld ? 'is-active' : ''}"
+                        class="text-act is-muted"
                         data-act="withhold"
-                        aria-pressed="${e.withheld}"
                         @click=${() => cb.onWithhold(e.id, !e.withheld)}
-                      >nicht mitschicken</button>
+                      >${e.withheld ? 'doch mitschicken' : 'nicht mitschicken'}</button>
                       <button
                         type="button"
                         class="text-act is-muted"
@@ -445,7 +444,7 @@ export const renderApp = (
 
                 ${standingSinceQ.length > 2 ? html`
                   <details class="status-more">
-                    <summary>${standingSinceQ.length} Änderungen seit deiner letzten Frage</summary>
+                    <summary>${standingSinceQ.length} Änderungen ${state.edits.some((e) => e.withheld) ? 'neu oder zurückgehalten' : 'seit deiner letzten Frage'}</summary>
                     ${standingSinceQ.map(editLine)}
                   </details>
                 ` : standingSinceQ.map(editLine)}

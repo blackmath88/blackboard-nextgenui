@@ -284,6 +284,10 @@ export const mountApp = (root: HTMLElement): void => {
         } else if (focusTask) {
           const el = root.querySelector<HTMLElement>(`[data-figure="${kind}"] [data-task="${focusTask}"]`)
           el?.focus()
+        } else if (!document.activeElement || document.activeElement === document.body) {
+          // The pressed button is gone with the old place: go on at the view itself.
+          const fig = `[data-figure="${kind}"]`
+          root.querySelector<HTMLElement>(place === 'compact' ? `${fig} .panel-compact-main` : `${fig} [data-act="${place === 'wide' ? 'beside' : 'wide'}"]`)?.focus()
         }
       })
     },
