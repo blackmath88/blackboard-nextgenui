@@ -4,10 +4,10 @@ import type { Plan, Task } from '../core/model.ts'
 export const fold = (s: string) => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD')
   .replace(/\p{M}/gu, '').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/(?<![aeq])ue(?!rst|ll)/g, 'u') // not in "dauert", "neue", "zuerst", "aktuell"
 /** Spoken short forms, written out. Only forms that mean one thing. */
-const spoken: Record<string,string> = { is:'ist', sin:'sind', isses:'ist es', wieviel:'wie viel', wieviele:'wie viele', ham:'haben', hab:'habe', habs:'habe es', nen:'einen', nem:'einem', ner:'einer', n:'einen', aufn:'auf den', aufm:'auf dem', aufs:'auf das', mitm:'mit dem', mitn:'mit den', vom:'von dem', fuers:'für das', fürs:'für das', eigtl:'eigentlich', grad:'gerade', grade:'gerade', nich:'nicht', net:'nicht', nochma:'nochmal', ausm:'aus dem', inner:'in der', wirds:'wird es', gehts:'geht es', haengts:'hängt es', hängts:'hängt es', hakts:'hakt es', wars:'war es', habn:'haben' }
+const spoken: Record<string,string> = { is:'ist', sin:'sind', isses:'ist es', dag:'Tage', däg:'Tage', eim:'einem', oan:'einen', zwoa:'zwei', ned:'nicht', jetz:'jetzt', hintn:'hinten', vilmal:'vielmal', ging:'ginge', öppis:'etwas', wieviel:'wie viel', wieviele:'wie viele', ham:'haben', hab:'habe', habs:'habe es', nen:'einen', nem:'einem', ner:'einer', n:'einen', aufn:'auf den', aufm:'auf dem', aufs:'auf das', mitm:'mit dem', mitn:'mit den', vom:'von dem', fuers:'für das', fürs:'für das', eigtl:'eigentlich', grad:'gerade', grade:'gerade', nich:'nicht', net:'nicht', nochma:'nochmal', ausm:'aus dem', inner:'in der', wirds:'wird es', gehts:'geht es', haengts:'hängt es', hängts:'hängt es', hakts:'hakt es', wars:'war es', habn:'haben' }
 export const writeOut = (s: string): string => s.replace(/(?<![\p{L}\d.-])\p{L}+(?![\p{L}\d.-]*\d)(?!-)/gu, w => { const x = Object.hasOwn(spoken,w.toLowerCase()) ? spoken[w.toLowerCase()]! : w; return x })
 export const words = (s: string): string[] => fold(s).match(/[a-z0-9]+/g) ?? []
-const stop = new Set(words('der die das den dem des ein eine einer einen einem und oder auf von mit fur nach vor am an im in um es er sie wir du mir ist sind war noch nur nicht bitte erst jetzt wer was wie wann tun dann mehr heute arbeitstage arbeitstag tage tag woche wochen start starten machen schieben ruckt dauert soll aus raus weg lang langer kurzer nachher vorher fruher spater null eins zwei zwo drei vier funf sechs sieben acht neun zehn elf zwolf'))
+const stop = new Set(words('der die das den dem des ein eine einer einen einem und oder auf von mit fur nach vor am an im in um es er sie wir du mir ist sind war noch nur nicht bitte geraten gerat erst jetzt wer was wie wann tun dann mehr heute arbeitstage arbeitstag tage tag woche wochen start starten machen schieben ruckt dauert soll aus raus weg lang langer kurzer nachher vorher fruher spater null eins zwei zwo drei vier funf sechs sieben acht neun zehn elf zwolf'))
 const stem = (s: string) => s.replace(/(?:eren|ern|en|er|es|e|s)$/, x => s.length - x.length >= 4 ? '' : x)
 const distance = (a: string, b: string): number => {
   const rows = Array.from({ length: a.length + 1 }, (_, i) => [i])
@@ -73,9 +73,20 @@ export const readDate = (raw: string, today: string): DateSlot => {
   if (/\bubermorgen\b/.test(q)) return { kind:'date', value:offset(today,2) }
   if (/\bmorgen\b/.test(q)) return { kind:'date', value:offset(today,1) }
   if (/\bheute\b/.test(q)) return { kind:'date', value:today }
-  const tokens = words(q)
-  const wd = weekdays.findIndex(d => tokens.includes(d))
-  if (wd < 0) return { kind:'none' }
+  // "ab der zweiten Aprilwoche": the Monday of that week, counted from the first full week of the month.
+  const nth = q.match(new RegExp(`\\b(erste|zweite|dritte|vierte)\\w* (${months.join('|')})\\s?woche\\b`))
+  if (nth) {
+    const y = Number(today.slice(0,4)), mo = months.indexOf(nth[2]!) + 1, first = stamp(mo < Number(today.slice(5,7)) ? y+1 : y,mo,1)
+    const wait = (8 - new Date(first + 'T00:00:00Z').getUTCDay()) % 7
+    return { kind:'date', value:offset(first,wait + 7 * ['erste','zweite','dritte','vierte'].indexOf(nth[1]!)) }
+  }
+  // The day a word points at ("auf Freitag") goes before one that is only mentioned.
+  const named = weekdays.join('|')
+  const wd = weekdays.indexOf(q.match(new RegExp(`\\b(?:auf|bis|ab)\\s+(?:den |zum |nachsten |kommenden )?(${named})`))?.[1] ?? q.match(new RegExp(`\\b(${named})\\b`))?.[1] ?? '')
+  if (wd < 0) {
+    const day = new Date(today + 'T00:00:00Z').getUTCDay()
+    return /\b(?:auf|in|ab|erst) (?:die |der )?(?:nachste|kommende)\w* woche\b/.test(q) ? { kind:'date', value:offset(today,(8 - day) % 7 || 7) } : { kind:'none' }
+  }
   const day = new Date(today + 'T00:00:00Z').getUTCDay()
   let delta = (wd - day + 7) % 7
   if (/\bnachst\w*\b/.test(q)) delta = ((wd + 6) % 7) - ((day + 6) % 7) + 7
@@ -97,3 +108,6 @@ export const readWeek = (raw: string, today: string, fallback: string): string =
   if (/\bdies\w* woche\b/.test(q)) return today
   return d.kind === 'date' ? d.value : /\bda\b/.test(q) ? today : fallback
 }
+/** One word that clearly belongs to a task's name. */
+export const isTaskWord = (p: Plan, w: string) => words(w).some(q => !stop.has(q) && q.length > 2 && p.tasks.some(t => words(t.name).some(a => !stop.has(a) && wordScore(q,a) >= 4) || words(t.id).includes(q)))
+export const isPersonWord = (p: Plan, w: string) => p.tasks.some(t => !!t.who && words(t.who)[0] === words(w)[0]) || p.availability.some(a => words(a.who)[0] === words(w)[0])

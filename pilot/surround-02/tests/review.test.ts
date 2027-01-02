@@ -37,3 +37,16 @@ test('"kippt uns das den Freitag?" gets the right yes or no', async () => {
 test('a supposed absence counts as no days', async () => {
   for (const q of ['Was passt in diese Woche, wenn Lea nicht da ist?', 'Was passt diese Woche rein, wenn Lea ausfällt?']) { const s = open(); await ask(s, q); assert.equal(has(s, 'Lea', '2027-01-11'), 0, q) }
 })
+test('leaving out work that others wait for names the date without the wait, and asks', async () => {
+  const s = open(); s.edit({ op: 'days', task: 'help', days: 5 }, 'hand'); const a = await ask(s, 'Schieb die Hilfetexte bitte auf später')
+  assert.equal(forecast(s.state.draft).end, null); assert.match(a, /Ohne dieses Warten wären wir am Donnerstag, 14\. Januar fertig/)
+  await ask(s, s.state.turns.at(-1)!.answer!.next![0]!); assert.equal(forecast(s.state.draft).end, '2027-01-14')
+})
+test('the classifier never turns a plain question into a change', async () => {
+  for (const q of ['Wann fangen die Tests am Mittwoch an?', 'Wie viele Tage braucht Lea für den Fix?', 'Ist der Fix in zwei Tagen fertig?', 'Macht Jonas die Tests?', 'Kommt die Statistikseite später?', 'Dauert der Fix zwei Tage?', 'Gehört die Statistikseite noch dazu?']) {
+    const s = open(); await ask(s, q); assert.equal(s.state.edits.length, 0, q)
+  }
+})
+test('no answer promises an action outside the project', async () => {
+  for (const q of ['Kannst du Lea anrufen?', 'Schick Jonas eine E-Mail', 'Kannst du den Raum buchen?']) assert.match(await ask(open(), q), /kann ich nicht/, q)
+})

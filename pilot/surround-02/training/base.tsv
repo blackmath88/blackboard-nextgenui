@@ -1,0 +1,259 @@
+date	schaffen wir {G:den Pilot} bis Freitag?
+date	sind wir rechtzeitig fertig?
+date	wann sind wir mit allem durch?
+date	wie viel Puffer bleibt?
+date	haben wir noch Luft bis zum Termin?
+date	reicht die Zeit?
+date	sind wir zu spät dran?
+date	wie viele Tage sind wir im Verzug?
+date	liegen wir im Zeitplan?
+date	liegen wir noch gut in der Zeit?
+date	hält der Termin?
+date	wird das knapp?
+date	geht sich {G:die Eröffnung} noch aus?
+date	können wir am 12. März liefern?
+date	klappt das bis Ende Monat?
+date	heisst das, wir haben noch zwei Tage Reserve?
+date	ist das noch zu schaffen?
+date	um wie viel verpassen wir den Termin?
+consequence	und jetzt?
+consequence	was heisst das für uns?
+consequence	was ändert sich dadurch?
+consequence	hab {T:die Bilder} auf drei Tage gesetzt, was bedeutet das?
+consequence	{T:das Layout} hab ich verschoben. geht der Termin trotzdem?
+consequence	ist das schlimm?
+consequence	macht das was aus?
+consequence	welche Auswirkungen hat das?
+consequence	ich habe {T:die Tests} nach hinten geschoben, hält {G:der Start} noch?
+consequence	{P:Tim} braucht einen Tag mehr, hab ich eingetragen. Reicht es noch?
+consequence	verschiebt sich dadurch das Ende?
+consequence	und was macht das mit {G:dem Launch}?
+consequence	{T:die Technik} ist jetzt draussen, hab ich umgestellt. Bringt uns das was?
+consequence	hab {T:den Druck} um zwei Tage verlängert, passt das noch?
+blockers	was blockiert uns?
+blockers	woran hängt es?
+blockers	wer wartet auf {T:die Texte}?
+blockers	was hängt alles an {T:den Plakaten}?
+blockers	worauf wartet {T:der Versand}?
+blockers	was muss vor {T:dem Druck} fertig sein?
+blockers	wartet {T:der Versand} auf {T:den Druck}?
+blockers	was hält uns auf?
+blockers	wo ist der Engpass?
+blockers	hängt {T:das Mischen} an {T:der Aufnahme}?
+blockers	was brauchen wir, bevor {P:Ada} mit {T:dem Schnitt} loslegt?
+blockers	muss {P:Ben} auf etwas warten, oder kann er loslegen?
+fallout	was passiert, wenn {T:die Lieferung} schiefgeht?
+fallout	wenn {T:der Ton} ausfällt, was ist dann alles betroffen?
+fallout	angenommen {T:die Statik} zieht sich hin, was verzögert sich dann?
+fallout	was reisst {T:der Umbau} alles mit, wenn er scheitert?
+fallout	welche Aufgaben geraten in Verzug, falls {T:das Zelt} länger geht?
+fallout	{T:der Strom} klappt nicht, was fällt dann um?
+capacity	wer hat zu viel zu tun?
+capacity	ist {P:Mia} überlastet?
+capacity	wie ist die Auslastung nächste Woche?
+capacity	hat {P:Ben} diese Woche noch Luft?
+capacity	wer hat am meisten Arbeit?
+capacity	hat {P:Ada} mehr Arbeitstage als {P:Ben}?
+capacity	wie viele Tage arbeitet {P:Mia} diese Woche?
+capacity	wer von beiden hat mehr zu tun?
+capacity	wer hat noch Zeit für etwas?
+capacity	passt das alles in die Woche von {P:Tim}?
+capacity	wie viele Tage Arbeit hat {P:Ada} im Projekt?
+capacity	wer ist noch frei?
+absence	{P:Mia} ist nächste Woche in den Ferien.
+absence	{P:Ben} ist krank.
+absence	{P:Ada} ist nur zwei Tage da.
+absence	was wenn {P:Tim} ausfällt?
+absence	{P:Mia} ist ab Donnerstag im Urlaub, stört das etwas?
+absence	{P:Ben} hat diese Woche nur drei Tage Zeit.
+absence	{P:Ada} kann am Freitag nicht.
+absence	{P:Tim} fehlt bis Mittwoch, geht das?
+person	was macht {P:Mia}?
+person	was hat {P:Ben} zu tun?
+person	welche Aufgaben hat {P:Ada}?
+person	was liegt bei {P:Tim}?
+person	woran arbeitet {P:Mia} gerade?
+person	was steht bei {P:Ben} als Nächstes an?
+person	wofür ist {P:Ada} zuständig?
+person	zeig mir alles von {P:Tim}
+people	wer ist alles dabei?
+people	wie viele Leute sind wir?
+people	wer macht mit?
+people	wer arbeitet am Projekt?
+people	wie viele Personen sind eingeplant?
+people	wer gehört zum Team?
+options	was können wir tun?
+options	welche Optionen haben wir?
+options	was würden wir verlieren?
+options	gibt es eine Alternative?
+options	was schlägst du vor?
+options	was können wir weglassen?
+options	wie holen wir den Tag wieder auf?
+options	wie kriegen wir das noch hin?
+options	wo können wir kürzen?
+options	was soll ich machen?
+options	wie retten wir den Termin?
+move	verschieb {T:die Tests} auf Dienstag
+move	schieb {T:das Layout} um zwei Tage nach hinten
+move	was wenn {T:der Druck} erst am Donnerstag beginnt?
+move	{T:die Montage} startet erst am 14.
+move	zieh {T:das Casting} einen Tag vor
+move	kannst du {T:die Probe} auf nächste Woche legen?
+move	und wenn {P:Mia} {T:den Schnitt} schon am Mittwoch macht?
+move	wenn {T:die Karten} erst am Dienstag fertig wären, geht das?
+move	setz {T:die Abnahme} auf Montag
+move	was wäre, wenn {T:das Plakat} später anfängt?
+length	{T:die Tests} dauern drei Tage
+length	{T:das Layout} braucht einen Tag länger
+length	was wenn {T:der Druck} vier Tage dauert?
+length	{P:Mia} braucht für {T:die Karten} drei statt zwei Tage
+length	setz {T:den Schnitt} auf zwei Tage
+length	{T:die Probe} geht einen Tag kürzer
+length	und wenn {P:Ben} {T:das Plakat} in einem Tag schafft?
+length	trag für {T:die Montage} fünf Tage ein
+length	angenommen {T:die Abnahme} dauert doppelt so lang, zwei Tage
+length	verkürz {T:das Casting} auf einen Tag
+depend	{T:der Versand} soll erst nach {T:dem Druck} kommen
+depend	{T:die Probe} kann erst starten, wenn {T:die Bühne} steht
+depend	{T:das Layout} muss nicht mehr auf {T:die Texte} warten
+depend	häng {T:die Abnahme} hinter {T:die Montage}
+depend	{T:die Werbung} kommt vor {T:dem Verkauf}
+depend	was wenn {T:die Tests} erst nach {T:dem Umbau} dran kommen?
+drop	nimm {T:die Statistik} raus
+drop	{T:das Video} kommt später
+drop	{T:die Galerie} machen wir nicht für {G:den Start}
+drop	lass {T:das Forum} weg
+drop	streich {T:den Newsletter}
+drop	was wenn wir {T:die Suche} weglassen?
+drop	verschieb {T:das Archiv} auf die nächste Version
+drop	{T:der Shop} gehört nicht mehr dazu
+restore	nimm {T:die Statistik} wieder rein
+restore	{T:das Video} soll doch dabei sein
+restore	{T:die Galerie} gehört wieder zu {G:dem Start}
+restore	hol {T:das Forum} zurück in den Plan
+restore	was wenn {T:der Shop} doch noch mitkommt?
+assign	{P:Mia} übernimmt {T:die Tests}
+assign	gib {T:das Layout} an {P:Ben}
+assign	{T:der Druck} geht neu zu {P:Ada}
+assign	was wenn {P:Tim} {T:den Schnitt} macht?
+assign	weis {T:die Karten} {P:Mia} zu
+assign	kann {P:Ben} {T:die Probe} von {P:Ada} übernehmen?
+add	neue Aufgabe: {T:Flyer verteilen}, zwei Tage, {P:Mia}
+add	wir brauchen noch {T:eine Fotografin}
+add	danach muss {P:Ben} {T:die Halle putzen}
+add	es kommt noch {T:ein Interview} dazu
+add	wir wollen am 3. Mai {G:das Fest} feiern
+add	{T:die Bewilligung} fehlt noch im Plan, das dauert drei Tage
+keep	lass alles so
+keep	ändere nichts
+keep	nicht verschieben!
+keep	fass {T:die Tests} nicht an
+keep	der Plan bleibt, wie er ist
+keep	bitte nichts anpassen
+undo	mach das rückgängig
+undo	nimm das zurück
+undo	doch nicht, wieder wie vorher
+undo	letzte Änderung zurücknehmen
+undo	stell das wieder zurück
+task	wann ist {T:das Layout} fertig?
+task	wann beginnt {T:der Druck}?
+task	wie lange dauert {T:die Montage}?
+task	bis wann macht {P:Mia} {T:die Karten}?
+task	wann ist {P:Ben} mit {T:der Probe} durch?
+task	ist {T:die Abnahme} am Freitag?
+task	wie lange ist {P:Ada} mit {T:dem Schnitt} beschäftigt?
+task	ist {T:das Plakat} bis Mittwoch fertig?
+task	wann gehts mit {T:dem Casting} los?
+task	wie viele Tage braucht {P:Tim} für {T:die Tests}?
+why-then	warum beginnt {T:der Druck} erst am Mittwoch?
+why-then	kann {T:die Montage} früher anfangen?
+why-then	wieso so spät mit {T:der Probe}?
+why-then	könnte {P:Mia} {T:das Layout} schon diese Woche machen?
+why-then	ginge {T:der Schnitt} schon am Dienstag?
+why-then	weshalb startet {T:das Casting} nicht sofort?
+next	was kommt nach {T:dem Druck}?
+next	und danach?
+next	wie geht es nach {T:der Montage} weiter?
+next	was folgt auf {T:die Probe}?
+next	{T:das Layout} ist fertig, was kommt dann?
+owner	wer macht {T:das Layout}?
+owner	wer ist für {T:den Druck} zuständig?
+owner	bei wem liegt {T:die Probe}?
+owner	macht {P:Mia} {T:die Karten}?
+owner	wer kümmert sich um {T:den Schnitt}?
+promise	wann ist {G:der Pilot}?
+promise	welchen Termin haben wir versprochen?
+promise	wem haben wir {G:den Start} zugesagt?
+promise	auf wann ist {G:die Eröffnung} angesetzt?
+promise	wie heisst unser Meilenstein?
+promise	was ist der zugesagte Termin?
+decisions	was haben wir entschieden?
+decisions	warum haben wir {T:das Video} verschoben?
+decisions	wann haben wir das beschlossen?
+decisions	welche Entscheidungen gab es?
+decisions	wer hat das so entschieden?
+update	was sage ich dem Team?
+update	schreib eine Nachricht ans Team
+update	fass den Stand zusammen
+update	mach einen kurzen Statusbericht
+update	formulier ein Update für alle
+update	wie erkläre ich das der Gruppe?
+debug	warum wird die Bestellung zweimal gebucht?
+debug	wie kommt der Fehler zustande?
+debug	was passiert da Schritt für Schritt?
+debug	zeig mir den Ablauf des Fehlers
+debug	wo genau geht es schief in der App?
+debug	wie entsteht das doppelte Ticket?
+debug	was ist beim Absturz passiert?
+evidence	hat der Fix geholfen?
+evidence	ist der Bug weg?
+evidence	was haben wir getestet?
+evidence	welche Tests schlagen noch fehl?
+evidence	ist der Fehler auf dem Handy behoben?
+evidence	welche Fehler sind offen?
+evidence	wie viele offene Fehler gibt es?
+evidence	was wurde noch nicht getestet?
+evidence	läuft es auf dem Tablet jetzt?
+evidence	wie sehen die Testergebnisse aus?
+evidence	gibt es noch Mängel?
+certainty	ist das bewiesen oder nur vermutet?
+certainty	woher wissen wir das?
+certainty	seit wann wissen wir das?
+certainty	ist die Ursache sicher?
+certainty	gibt es eine Vermutung, woran der Fehler liegt?
+certainty	wer sagt das?
+certainty	hat schon jemand eine Idee zur Ursache?
+certainty	wurde die These bestätigt?
+traces	welche Protokolle gehören zum letzten Lauf?
+traces	wie viele Traces gibt es?
+traces	zu welchem Lauf gehört das Protokoll?
+traces	welcher Lauf war nach dem Fix?
+traces	welche Aufzeichnungen haben wir von dem Test?
+next-test	was sollen wir als nächstes testen?
+next-test	welcher Test fehlt noch am dringendsten?
+next-test	was prüfen wir zuerst?
+next-test	welchen Fall sollten wir noch ausprobieren?
+meaning	was heisst Puffer?
+meaning	was ist ein Arbeitstag?
+meaning	was bedeutet kritische Kette?
+meaning	was verstehst du unter Abhängigkeit?
+meaning	erklär mir Prognose
+small	danke
+small	merci vielmal
+small	hallo
+small	guten Morgen
+small	ok super
+small	alles klar, danke
+small	bis morgen
+small	danke, das reicht für heute
+small	tschüss, schönen Abend
+small	gut, das beruhigt mich
+small	perfekt, das hilft
+outside	wie wird das Wetter?
+outside	schick {P:Mia} eine Mail
+outside	erinner {P:Ben} morgen an {T:die Tests}
+outside	ruf den Drucker an
+outside	erzähl einen Witz
+outside	wer hat gestern gewonnen?
+outside	buch mir einen Zug nach Bern
+outside	kannst du das ins Kalenderprogramm eintragen?

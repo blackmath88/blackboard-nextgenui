@@ -1,6 +1,6 @@
 # Surround 02: can we ship on Friday?
 
-A working private app for one person: change a software plan by hand, ask "Und jetzt?", and get an accurate answer about the consequences. The same conversation moves between planning, debugging and release review. Everything runs in the browser, offline, without a language model.
+A working private app for one person: change a software plan by hand, ask "Und jetzt?", and get an accurate answer about the consequences. The same conversation moves between planning, debugging and release review. Everything runs in the browser, offline, without a language model. A demo of 15 seconds: [docs/demo.mp4](docs/demo.mp4).
 
 ## Start
 
@@ -13,7 +13,7 @@ npm start        # http://127.0.0.1:4352
 ```
 
 It listens only on this computer. Work is saved in the browser's own storage for that address, per project.
-`npm run check` runs types, tests and build. `npm run heldout` runs the three sets of held-out conversations.
+`npm run check` runs types, tests and build. `npm run heldout` runs the five sets of held-out conversations, `npm run train` rebuilds the question classifier from `training/`.
 
 ## Rundgang
 
@@ -30,13 +30,14 @@ It listens only on this computer. Work is saved in the browser's own storage for
 
 - `src/core`: a journal of events is the only thing saved. Plan, forecast, decisions and open views are replayed from it. A decision keeps the plan and the evidence it was made on. Dates are working days, Monday to Friday.
 - `src/brain`: reads a German question and answers from the plan and the recorded evidence. It can change the draft when asked in words; it only ever *proposes* a decision. `src/core/check.ts` checks every answer before it reaches the page, and would do the same for a model's answer.
+- `src/brain/classify.ts`: a small linear classifier that runs in the browser. It only decides what *kind* of question was asked, from phrasings in `training/`. Dates, lengths and names are read by exact rules, and every number in an answer is computed from the plan. Where the two disagree, `route.ts` decides; below a set confidence it asks back instead of changing anything.
 - `src/ui`: the conversation and seven views: schedule, dependencies, capacity, event sequence, test runs, options, team message.
 
 The sample project is invented. Nothing is sent anywhere.
 
 ## Limits
 
-- **No model.** The answers come from rules. They are exact about dates, but the phrasing they understand is finite. When nothing matches, the app says so. Whether a real model would do better in this frame is untested: there was none available to try.
+- **No language model.** Rules and a small classifier read the question. Dates are exact, but about one in four freshly worded messages still misses (see NOTES). Mostly the app then says it did not understand; sometimes it answers a neighbouring question. Whether a real model does better in this frame is untested: none was available.
 - No public holidays, no half days, no part-time patterns beyond "days available this week".
 - German only. Self-made projects have tasks, people, dates and dependencies, but no way yet to enter test runs or defects.
 - One browser, one person. A second window is detected and asks you to reload; nothing is merged.

@@ -10,7 +10,8 @@
     "start": "vite preview --host 127.0.0.1 --port 4352 --strictPort",
     "types": "tsc --noEmit",
     "test": "node --test 'tests/*.test.ts'",
-    "heldout": "node tests/heldout/set-1.mjs . && node tests/heldout/set-2.mjs . && node tests/heldout/set-3.mjs .",
+    "heldout": "node tests/heldout/set-1.mjs . && node tests/heldout/set-2.mjs . && for n in 3 4 5; do node tests/heldout/set-3.mjs . --set=$n || exit 1; done",
+    "train": "node tools/train.mjs",
     "check": "npm run types && npm test && npm run build"
   },
   "dependencies": { "lit-html": "3.3.1" },

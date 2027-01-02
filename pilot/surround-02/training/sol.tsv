@@ -1,0 +1,1320 @@
+date	Geht sich das bis zum 18. aus?
+date	Bleiben wir denn im Zeitrahmen?
+date	Wann sind wir mit allem durch?
+date	Na, wenigstens liegen wir insgesamt noch vor dem Ziel, oder?
+date	Ist bis zum {G:Hofstart} noch Luft für einen schlechten Tag?
+date	Sag mal, schaffen wir den 9. überhaupt noch?
+date	Im Ernst, wie weit sind wir hinter dem Plan?
+date	Reicht uns der Mai für den ganzen Umzug?
+date	Wie viele Tage fehlen uns bis zur Ziellinie?
+date	Krieg ich das richtig mit, wir laufen gerade drei Tage zu spät ein?
+date	Schon Mitte Juni alles beisammen, glaubst du?
+date	Da steht der 24. Kann das bis dahin wirklich alles fertig sein?
+date	Müssen wir beim {G:Vereinsauftakt} mit Verspätung rechnen?
+date	Vom ganzen Plan her, wo landen wir am Ende?
+date	Den Dienstag halten wir doch locker, oder?
+date	Kommen wir pünktlich durch?
+date	Ohne Wunschdenken bitte: An welchem Tag ist das Gesamtprojekt durch?
+date	Haben wir unterm Strich noch eine Woche übrig?
+date	Passt der Termin noch?
+date	Eine Handbreit Luft bis zur Abgabe wär mir wichtig. Haben wir die?
+date	Überziehen wir jetzt?
+date	Zwei Tage Reserve, seh ich das richtig?
+date	Mit dem jetzigen Stand müsste alles diesen Monat klappen, nicht?
+date	Was sagt der Plan zum Enddatum?
+date	Wochenende eingerechnet oder nicht: Sind wir am Freitag mit allem fertig?
+date	Bis zum {G:Küchenwechsel} dürften wir noch auf Kurs sein, oder?
+date	Den ganzen Kram bis März, ist das überhaupt realistisch?
+date	Stehen wir am Stichtag ohne fertiges Ergebnis da?
+date	Für die ganze Staffel, wie viel Spielraum haben wir noch?
+date	Ab wann kann ich sagen, das Projekt ist abgeschlossen?
+date	Wird das wieder so knapp auf Kante?
+date	Wenn ich den neuen Ablauf richtig lese, müssten wir trotz des langen Wochenendes mit dem gesamten Umbau noch vor dem vereinbarten Eröffnungstag durch sein, oder?
+date	Ende April also, vorher ist das Ganze nicht rund?
+date	Ich trau dem schönen Datum nicht. Liegen wir wirklich gut in der Zeit?
+date	Freitag Lieferung, Donnerstag alles bereit. Gibt der Plan das her?
+date	Werden wir bis zum {G:Ersten Spatenstich} mit der Vorbereitung fertig?
+date	Wie knapp wird's insgesamt?
+date	Der Abgabetag ist nah. Brennt uns da zeitlich schon was an?
+date	Alles in allem sind wir noch nicht zu spät, richtig?
+date	Und zeitlich, kommen wir mit dem Gesamtpaket hin?
+consequence	Ich hab {T:die Wegweiser} auf Montag gelegt. Was macht das mit dem Rest?
+consequence	Seit {P:Nela} den {T:Kabelcheck} hat, ändert sich für wen was?
+consequence	Okay, {T:die Stellprobe} ist jetzt raus. Ist das schlimm?
+consequence	Hab {T:die Einweisung} gerade verlängert. Und nun?
+consequence	Was zieht meine Änderung bei {T:den Zwischentiteln} nach sich?
+consequence	Brennt uns da was an, jetzt wo ich {T:den Rundgang} vorgezogen hab?
+consequence	Wir haben eben {T:die Infokarten} wieder reingenommen. Merkt man das irgendwo im Plan?
+consequence	Seit der letzten Korrektur: Was ist dadurch anders?
+consequence	Mein Klick hat {T:das Sortieren} auf Mittwoch gesetzt. Wessen Woche hab ich damit verändert?
+consequence	Also {T:Inventur} erst nach {T:dem Ausräumen}, hab ich eben gespeichert. Bringt das was durcheinander?
+consequence	Nun macht {P:Tillan} {T:die Tonblende}. Was bedeutet das für die anderen?
+consequence	War's ein Fehler, dass ich {T:die Abholung} gerade auf Freitag gelegt habe?
+consequence	Da hab ich {T:dem Beetplan} einen Tag weggenommen. Spüren wir das irgendwo?
+consequence	Gut, die neue Reihenfolge ist drin. Was müssen wir jetzt anders machen?
+consequence	Macht die eben geänderte Dauer von {T:der Ballonprobe} jemandem Ärger?
+consequence	Beim letzten Speichern ist {T:die Bankmontage} gewandert. Was ändert sich dadurch noch?
+consequence	Den {T:Schlüsseltausch} hab ich vorhin rausgenommen. Reicht das, um unsere Woche zu entlasten?
+consequence	Wo taucht die Wirkung meiner Änderung an {T:der Bildabnahme} noch auf?
+consequence	Ich dachte, {T:die Spendenbox} passt besser zu {P:Maila}, und hab sie ihr gegeben. Hat das einen Haken?
+consequence	Was hat sich durch den zusätzlichen {T:Abnahmegang} alles mitverschoben?
+consequence	Von sechs auf vier Tage hab ich {T:das Pflastern} gesetzt. Was ändert sich dadurch für die Gärtnerei?
+consequence	Seit ich die Abfolge bei {T:der Lichtprobe} gedreht habe, stimmt der Rest noch?
+consequence	Kriegen wir wegen meiner Änderung an {T:der Mitgliederliste} irgendwo Probleme?
+consequence	Durchs Vorziehen von {T:der Aufnahme} hat sich im Plan was bewegt, seh ich das richtig?
+consequence	Hängt uns die Sache jetzt nach, weil ich {T:das Gegenlesen} gekürzt hab?
+consequence	Eben {T:den Testversand} zu {P:Mirok} geschoben. Was heisst das für den Ablauf?
+consequence	Ändert der neue Start von {T:der Schwellenmessung} auch etwas für {P:Sorina}?
+consequence	Dass {T:die Leseprobe} wieder drin ist, hab ich gerade eingetragen. Macht das viel aus?
+consequence	Am Schluss steht nach meiner Korrektur derselbe Tag. Hat sich davor trotzdem was verändert?
+consequence	Was habe ich mit dem Tausch zwischen {T:Pultaufbau} und {T:Kassenzählung} ausgelöst?
+consequence	Ist eigentlich noch was anders, seit {T:der Werkstattputz} später beginnt?
+consequence	Nach meiner kleinen Planänderung, wo muss jetzt jemand umdenken?
+consequence	Drei statt zwei Tage hab ich eingetragen. Was macht das mit dem Probenplan?
+consequence	Jetzt liegt {T:die Leihfristprüfung} bei {P:Rovin}. Fällt dafür bei ihm etwas anderes nach hinten?
+consequence	Hat das Umhängen von {T:der Sprechrunde} noch eine Folge, die ich nicht sehe?
+consequence	Kaum hab ich {T:das Packen} vorgezogen, steht bei {P:Alva} ein Fragezeichen. Kommt das daher?
+consequence	Vorhin {T:den Helferaufruf} wieder eingeplant. Haben wir uns damit mehr Arbeit für Freitag eingehandelt?
+consequence	Und was hat mein letzter Eingriff für den {G:Proberaumwechsel} gebracht?
+consequence	Nur die Dauer bei {T:der Kieslieferung} geändert. Zieht das noch etwas mit?
+consequence	Welche Auswirkungen hat die Änderung, die ich gerade gespeichert habe?
+blockers	Woran hängt's denn gerade?
+blockers	Wer wartet auf {T:die Bodenfreigabe}?
+blockers	Muss {T:der Sprecherabgleich} wirklich durch sein, bevor {T:der Schnitt} losgeht?
+blockers	Was steht {T:der Materialausgabe} noch im Weg?
+blockers	Wem fehlt noch etwas, das {T:die Kartierung} liefern soll?
+blockers	Ist da noch was vor {T:dem Umzugskartonpacken}, das uns aufhält?
+blockers	Ohne {T:den Laubtest} geht hier gar nichts weiter, oder?
+blockers	Warum kommen wir bei {T:der Anmeldung} nicht vom Fleck?
+blockers	Sag mir bitte, welche Arbeiten ohne {T:die Schlüsselübergabe} nicht anfangen dürfen.
+blockers	Hält uns im Moment nur {T:die Wasserprobe} auf?
+blockers	Bei {T:der Tonmischung}, was muss vorher vorliegen?
+blockers	Was alles hängt an {T:der Abholung der Stellwände}?
+blockers	Sitzen wir bei {T:der Nummernvergabe} fest, bis {T:die Zählung} durch ist?
+blockers	Kann {T:das Verkleben} für sich laufen, oder hängt's doch an {T:der Schablone}?
+blockers	Wo ist der Knoten?
+blockers	Irgendwas hält {T:die Verlosungsvorbereitung} auf. Was genau?
+blockers	Vor {T:dem Einräumen}, ist da eine Freigabe Pflicht?
+blockers	Was braucht {T:die Mikrofonprobe}, ehe sie beginnen kann?
+blockers	Ausser {T:der Funkmessung}, fehlt uns noch eine Voraussetzung?
+blockers	Weshalb steckt {T:die Übergabeliste} fest?
+blockers	Darf {T:die Bemalung} überhaupt losgehen, solange {T:das Abschleifen} offen ist?
+blockers	Hängt {T:die Wegmarkierung} wirklich an {T:der Routenbegehung}?
+blockers	Gibt es für {T:den Kühlboxtest} irgendein Hindernis?
+blockers	Und ohne {T:die Gartenpläne}, wer kann dann nicht anfangen?
+blockers	Was fehlt noch, damit {T:die Lautsprecherprobe} überhaupt anlaufen kann?
+blockers	Solange {T:der Raumcheck} nicht durch ist, wer hängt in der Warteschleife?
+blockers	Ist {T:das Verzeichnis} nur vorher eingetragen oder eine echte Voraussetzung für {T:den Import}?
+blockers	Zeig mal, wovon {T:der Plakataushang} abhängt.
+blockers	Bei wem geht's ohne {T:das Beschriften der Kisten} nicht weiter?
+blockers	Stolpert {T:die Probenabgabe} über irgendeine offene Vorarbeit?
+blockers	Die Reihenfolge seh ich. Gibt es da auch ein echtes Muss vor {T:dem Aufbau}?
+blockers	Mir fehlt der Überblick: Wer blockiert hier gerade wen?
+blockers	Erst {T:der Schattentest} und dann {T:die Aussaat}, ist das zwingend?
+blockers	Welche Arbeiten brauchen {T:das Zählblatt}, bevor sie selber starten können?
+blockers	Wer oder was bremst {T:die Verteilung} aus?
+blockers	Gerade bei {T:der Stuhlprobe}, worauf warten wir denn noch?
+blockers	Nennt mir die offenen Vorarbeiten für {T:den Mediencheck}.
+blockers	Für {T:die Kistenfahrt} müsste {T:die Rampenprüfung} doch keine Bedingung sein, oder?
+blockers	Blockiert {T:der Linkabgleich} wirklich noch etwas?
+blockers	Sind's die fehlenden Bretter, die uns bei {T:der Rahmenmontage} stoppen?
+fallout	Fällt {T:die Stromprobe} aus, was kippt uns dann mit?
+fallout	Wenn {T:das Einlesen} scheitert, was können wir uns gleich mit abschminken?
+fallout	Angenommen, {T:die Saalabnahme} zieht sich ewig. Wen trifft das am Ende?
+fallout	Was reisst {T:die Kistenlieferung} mit, wenn sie nicht klappt?
+fallout	Im schlimmsten Fall geht {T:der Probelauf am Brunnen} schief. Was hängt uns dann hinten raus?
+fallout	Sagen wir, {T:das Entzerren} misslingt. Was geht dadurch sonst noch verloren?
+fallout	Krachen uns weitere Arbeiten weg, falls {T:die Zählprobe} durchfällt?
+fallout	Falls {T:das Umgraben} länger hängen bleibt, wo macht sich das überall bemerkbar?
+fallout	Die {T:Tonabnahme} platzt womöglich. Was können wir dann nicht mehr liefern?
+fallout	Wo schlägt's als Nächstes ein, wenn {T:das Abkleben} nicht rechtzeitig gelingt?
+fallout	Schafft {T:die Nivellierung} ihren Slot nicht, büssen wir dann den {G:Beetnachmittag} ein?
+fallout	Was wäre vom Scheitern der {T:Bezahlprobe} ausser dem Verkauf noch betroffen?
+fallout	Geht {T:der Farbenabgleich} daneben, welche Teile vom Konzept können wir vergessen?
+fallout	Ausgerechnet {T:die Bühnendichtung} könnte fehlschlagen. Was fällt dann ins Wasser?
+fallout	Wenn's dumm läuft und {T:der Kuchencheck} misslingt, wer sitzt dann auf dem Trockenen?
+fallout	Verzögert sich {T:die Raumreinigung} um eine Woche, wohin zieht sich die Verspätung?
+fallout	Für die anderen Gruppen, was bedeutet ein Fehlschlag beim {T:Schlosswechsel}?
+fallout	Könnte uns der ganze Aktionstag wegbrechen, wenn {T:die Bodenprobe} nichts taugt?
+fallout	Sollte {T:das Sprachintro} gar nicht zustande kommen, wie viel von der Folge fällt aus?
+fallout	Was bleibt überhaupt noch lieferbar, falls {T:die Datenübernahme} scheitert?
+fallout	Noch ist {T:die Mastmontage} nicht verloren. Aber wenn sie scheitert, was erwischt es mit?
+fallout	Tritt bei {T:der Hörprobe} der Totalausfall ein, welche Zusagen halten wir dann nicht?
+fallout	Von {T:der Planenkontrolle} erwarte ich Ärger. Was passiert anderswo, falls sie schiefgeht?
+fallout	An welcher Stelle merken die Gäste, wenn {T:die Beschilderung} nicht zustande kommt?
+fallout	Unter der Annahme, dass {T:die Namensabfrage} versandet, welche Teile bleiben liegen?
+fallout	Zieht sich {T:das Trocknen} über die ganze Woche, welcher Aufbau fällt dadurch aus?
+fallout	Das {T:Probehören} könnte uns noch um die Ohren fliegen. Was trifft's dann ausser der Aufnahme?
+fallout	Kämen wir überhaupt bis zum {G:Offenen Garten}, wenn {T:die Setzlinge} nicht anwachsen?
+fallout	Wer badet's aus, falls {T:der Kühlschranktransport} scheitert?
+fallout	Welche Schäden hätte ein missglückter {T:Durchflusscheck} im restlichen Vorhaben zur Konsequenz?
+fallout	Ich rechne mit zwei Tagen Verzug bei {T:der Bügelmontage}. Wo entsteht dadurch weiterer Verzug?
+fallout	Wie weit reicht der Schaden, wenn {T:das Einsingen} ausfällt?
+fallout	Ungünstiger Fall: {T:Die Lampenprobe} schlägt fehl. Welche Programmpunkte verlieren wir?
+fallout	Erst nichts Dramatisches, dachte ich. Aber wenn sich {T:die Auswertung} verschleppt, was verzögert sich noch?
+fallout	Was geht uns verloren, sollte {T:der Rollwagentransport} nicht funktionieren?
+fallout	Reisst ein Ausfall bei {T:der Gartenpumpe} auch Arbeiten ausserhalb der Beete mit?
+fallout	Heute klappt {T:die Ablaufprobe} vielleicht nicht. Fallen deswegen auch die Vorführungen weg?
+fallout	Würde ein Fehlschlag von {T:der Lesbarkeitsrunde} nur uns treffen oder auch die Ausgabestelle?
+fallout	Lass {T:die Bühnenmarkierung} mal gedanklich scheitern. Was bricht uns dann drumherum weg?
+fallout	Krieg ich eine Übersicht, was wir einbüssen, falls {T:die Materialbeschaffung} nicht rechtzeitig gelingt?
+capacity	Wer hat nächste Woche noch Luft?
+capacity	Ist {P:Silvan} schon zu voll?
+capacity	Wie viel passt bei {P:Jonna} bis Freitag noch rein?
+capacity	{P:Elio} oder {P:Vera}, wer hat weniger auf dem Tisch?
+capacity	Wem könnten wir noch etwas zumuten, ohne dass die Woche aus dem Ruder läuft?
+capacity	Reichen {P:Almin}s freie Stunden für {T:die Kistenzählung}?
+capacity	Bei wem quillt die Liste jetzt schon über?
+capacity	Sind die ganzen Vorbereitungen für {P:Noemi} in einer Woche überhaupt zu schaffen?
+capacity	Verteilen sich die Stunden halbwegs gerecht?
+capacity	Wer von den beiden hat den dichteren Dienstag?
+capacity	Drei volle Tage für {P:Taavi}, kommt das hin?
+capacity	Hat {P:Sanna} gerade Platz für Kleinkram?
+capacity	Könnte noch jemand zwei Schichten stemmen oder sind alle dicht?
+capacity	Wie viel Arbeit liegt insgesamt bei {P:Jorin}?
+capacity	Sag mir mal, ob {P:Livian} mehr eingetragen hat als {P:Maela}.
+capacity	Mit {T:dem Folienschnitt} dazu, wäre {P:Nando} da schon über seiner Wochenzeit?
+capacity	Kriegst du raus, wo wir noch ein paar Personenstunden frei haben?
+capacity	Im Vergleich zu {P:Solin} sieht {P:Nevis} entspannter aus, täuscht das?
+capacity	Wird die Donnerstagsschicht für {P:Enna} zu viel?
+capacity	Wo bleibt nach {T:dem Mikrofoncheck} noch Zeit bei {P:Ilja}?
+capacity	Für eine weitere Probe fehlt uns die Arbeitszeit, oder?
+capacity	So viel auf einmal, wie soll {P:Leander} das in seiner Woche unterbringen?
+capacity	Nur mal grob rechnen: Wer ist diese Woche am stärksten eingespannt?
+capacity	Wäre bei {P:Mavie} noch eine halbe Schicht drin?
+capacity	Liegen Montag mehr Stunden bei {P:Remo} als bei {P:Sira}?
+capacity	Zeig mir, wie viel freie Zeit noch bei {P:Finja} steht.
+capacity	Der Plan wirkt schief. Wer trägt gerade den grössten Brocken?
+capacity	Irgendwer unter seinem Soll diese Woche?
+capacity	Wie viele Arbeitstage sind bei {P:Amina} schon verplant?
+capacity	Bevor wir noch was zusagen, ist bei irgendwem überhaupt noch Platz?
+capacity	Das geht doch nicht alles in {P:Levins} Dienstag, oder?
+capacity	Macht {P:Tavia} gerade doppelt so viel wie {P:Mika}?
+capacity	Gibt's bei {P:Arno} eine wirklich freie Stunde für {T:den Gerätecheck}?
+capacity	Wo ist personell noch Spielraum?
+capacity	Ich hätte gern die Auslastung pro Kopf für Juni.
+capacity	Am Freitag, wer hat da am wenigsten zu tun?
+capacity	Haben wir Leute mit leeren Wochen und andere, die schon am Anschlag sind?
+capacity	Uns fehlen doch Arbeitsstunden, nicht Leute auf dem Papier, stimmt das?
+capacity	Wie schneidet {P:Mila}s Wochenpensum im Vergleich zu {P:Darien} ab?
+capacity	Zählen wir alle eingeplanten Stunden zusammen, überbuchen wir damit jemanden?
+absence	{P:Runa} ist wohl die ganze Woche weg.
+absence	Am Mittwoch kommt {P:Danik} nicht.
+absence	Ich glaube, {P:Alis} fehlt am 12.
+absence	Nur dienstags und donnerstags ist {P:Wenda} da.
+absence	Nächsten Monat fällt {P:Florian} für zwei Tage aus.
+absence	Ab dem 7. ist {P:Junis} wieder dabei.
+absence	Wenn ich's richtig im Kopf hab, hat {P:Tilda} am Freitag frei.
+absence	Den Montag können wir bei {P:Marik} vergessen, da ist er unterwegs.
+absence	{P:Elin} macht nur bis zur Mittagspause mit.
+absence	Für die erste Ferienwoche ist {P:Lino} nicht hier.
+absence	Kann sein, dass {P:Kaira} erst am Donnerstag wiederkommt.
+absence	Vielleicht fehlt {P:Jorek} auch noch am Dienstag.
+absence	Heute nicht mit {P:Selma} rechnen, sie ist krank.
+absence	Von Dienstag bis Donnerstag ist {P:Vito} auf Fortbildung.
+absence	Nachmittags ist {P:Arin} die Woche nirgends zu erreichen.
+absence	{P:Nima} ist montags grundsätzlich nicht da.
+absence	Bei {P:Samia} geht's nur vormittags, nachmittags ist sie ausser Haus.
+absence	Dann eben ohne {P:Tamon}, der ist am 20. verreist.
+absence	Vom 4. an nimmt {P:Norka} Urlaub.
+absence	{P:Jara} fehlt morgen.
+absence	An beiden Freitagen ist {P:Davin} wohl nicht im Haus.
+absence	Zwischen den Feiertagen kommt {P:Sena} bloss am Dienstag rein.
+absence	Gegen Ende der Woche muss {P:Elvin} vermutlich einen Tag aussetzen.
+absence	Den 8. und den 9. ist {P:Ronja} auf Reisen, falls das noch nicht alle wissen.
+absence	Wie gesagt, {P:Gian} ist diesen Dienstag nicht in der Stadt.
+absence	Freitag früh ist {P:Avelin} beim Arzt, da ist sie erst mittags da.
+absence	Diese Woche hat {P:Yorin} komplett frei.
+absence	{P:Nerina} kommt erst im Mai aus den Ferien zurück.
+absence	Bei der ersten Runde ist {P:Milan} noch in der Berufsschule.
+absence	Wir sehen {P:Liora} erst wieder übermorgen.
+absence	Übers Wochenende ist {P:Emiljan} nicht verfügbar.
+absence	Ausgerechnet {P:Tamina} fehlt am Donnerstagvormittag.
+absence	Kurz zur Info: {P:Meret} ist heute Nachmittag unterwegs.
+absence	Ich meine, {P:Lovis} ist am 3. und 5. nicht im Büro.
+absence	{P:Irma} arbeitet hier bloss jeden zweiten Montag.
+absence	Seine freien Tage hat {P:Faron} jeweils Mitte Woche.
+absence	Abends ist {P:Sorel} diese Woche nicht da.
+absence	Rund um den 17. nimmt {P:Velia} ein paar Tage frei.
+absence	Soweit ich weiss, setzt {P:Nicoa} morgen aus.
+absence	Bis Mittwoch ohne {P:Dalia}, sie hat Urlaub.
+person	Was liegt alles bei {P:Nerik}?
+person	Zeig mal {P:Alena}s Teil vom Plan.
+person	Womit soll {P:Taris} sich diese Woche beschäftigen?
+person	Was steht am Mittwoch auf {P:Mina}s Zettel?
+person	Welche beiden Sachen macht {P:Tomil} fürs Fest?
+person	Hat {P:Suri} ausser {T:dem Brunnenputz} noch was zu erledigen?
+person	Nenn mir nur, was bei {P:Kilian} eingetragen ist.
+person	{P:Elva}s Arbeiten, einmal der Reihe nach bitte.
+person	Und bei {P:Doran}, was steht da an?
+person	Ich seh {P:Nelia} im Plan. Was soll sie für uns machen?
+person	Mit welchen Dingen ist {P:Vian} bis Samstag betraut?
+person	Kannst du für {P:Marel} eine Liste seiner Arbeiten anzeigen?
+person	Nur den Kram für {P:Enno}, den Rest kenn ich.
+person	Was macht {P:Linnea} nach der Pause alles im Projekt?
+person	Unter {P:Larik} ist mehr als ein Punkt eingetragen, oder? Welche sind das?
+person	Hol mir bitte {P:Zora}s Einträge für den Umzug raus.
+person	Bei {P:Malin} war doch was mit dem Garten. Was genau macht sie da?
+person	Gibt's für {P:Ofelia} überhaupt etwas zu tun?
+person	Was muss {P:Navin} bis zur Übergabe alles abhaken?
+person	Sag {P:Ilona}s Aufgaben der Reihe nach auf.
+person	Ich brauch nur die Arbeiten, die {P:Devan} bekommen hat.
+person	Wo arbeitet {P:Arel} mit, abgesehen von {T:der Begrüssung}?
+person	Welche Arbeitspakete liegen für {P:Juri} bereit?
+person	Womit ist {P:Orla} für April eingeplant?
+person	Für {P:Miran}, was steht im Arbeitsplan?
+person	Weisst du, was {P:Lene} alles übernehmen soll?
+person	Bei {P:Nino} möchte ich sehen, welche Sachen noch offen sind.
+person	{P:Tove}, was liegt bei ihr?
+person	Den Ausschnitt für {P:Elrik} bitte, ich will seine To-dos sehen.
+person	Was gehört alles zu {P:Jendrik}s Stück Arbeit?
+person	Auf {P:Kora}s Seite vom Plan, welche Punkte sind abgehakt?
+person	Sortier mir mal {P:Loris}s Aufgaben nach Tagen.
+person	Wofür ist {P:Ovida} alles eingeteilt?
+person	Welche Punkte soll {P:Ralin} vor dem Wochenende abarbeiten?
+person	Blende bloss die Arbeiten von {P:Linor} ein.
+person	Bei der Vorbereitung, was ist {P:Una}s Part?
+person	Wo steht, was {P:Vinja} im Projekt macht?
+person	Hast du {P:Malian}s To-dos griffbereit?
+person	Lass mich kurz sehen, was {P:Silan} zu erledigen hat.
+person	Welches Stück der Vorbereitung geht an {P:Reva}, laut jetzigem Plan?
+people	Wer ist alles dabei?
+people	Wie viele machen insgesamt mit?
+people	Gehört {P:Iska} zu unserer Projektgruppe?
+people	Hat die Runde inzwischen sechs Mitglieder?
+people	Die Namen von allen Beteiligten bitte.
+people	Wer von den Neuen steht schon auf der Liste?
+people	Ich hab den Überblick verloren. Mit wem machen wir dieses Projekt?
+people	Sind wir für die Gartenaktion immer noch zu fünft?
+people	Leute im Projekt, einmal vollständig bitte.
+people	Sag mir, wer hier überhaupt mitwirkt.
+people	Zählt {P:Vena} bei dem Umzug zu uns?
+people	Nenn mal die ganze Besetzung für die Hörreihe.
+people	Waren das ursprünglich vier Personen oder mehr?
+people	Läuft {P:Rian} bei uns als Beteiligter mit?
+people	Kannst du die Projektgruppe einmal aufzählen?
+people	Ausser {P:Selin}, wer ist offiziell im Vereinshausprojekt?
+people	Da kamen zwei dazu, auf wie viele Leute kommen wir jetzt?
+people	Wen haben wir als Mitwirkende eingetragen?
+people	Bei der Hofaktion, aus wem besteht die Truppe?
+people	Zehn Namen waren's doch beim letzten Mal, so viele immer noch?
+people	Wer gehört zur Besetzung der Gartenwerkstatt?
+people	Kreis der Beteiligten, wie gross ist der inzwischen?
+people	Ich will nicht die Arbeiten sehen, sondern die Namen der Leute im Projekt.
+people	Ist {P:Reon} neu in der Gruppe?
+people	Wie gross ist die Arbeitsgruppe ohne die Gäste?
+people	Kann ich die Mitgliederliste sehen?
+people	Haben wir eine Handvoll Leute oder schon mehr?
+people	Die Namen bitte ohne die Funktionen, nur wer mitmacht.
+people	Von den Leuten im Haus, wer ist bei der Planung dabei?
+people	Macht {P:Olen} offiziell mit oder steht er bloss als Kontakt drin?
+people	Zeig mir alle, die dem Vorhaben zugeordnet sind.
+people	Sind's tatsächlich nur zwei?
+people	Zu wie vielen stemmen wir das alles?
+people	An der App, wer ist da als beteiligt erfasst?
+people	Stimmt die Zahl neun für uns als Projektgruppe?
+people	Alle Mitwirkenden bitte, auch die ohne eingetragene Arbeit.
+people	Gibt es neue Namen bei der Podcastgruppe?
+people	Wer gehört dazu, bevor ich wieder jemanden vergesse?
+people	Für das Lagerprojekt, wie viele Personen stehen auf der Beteiligtenliste?
+people	Einmal unsere Runde abzählen, bitte.
+options	Wie kommen wir aus dem Verzug wieder raus?
+options	Was könnten wir weglassen, damit der Freitag noch klappt?
+options	Gibt's einen Weg, rechtzeitig fertig zu werden, ohne am Umfang zu sparen?
+options	Angenommen, wir liefern in zwei Teilen. Was gewinnen und was verlieren wir dabei?
+options	Wir sind zu spät. Was haben wir noch für Möglichkeiten?
+options	Bringt es uns mehr, parallel zu arbeiten, als weniger zu liefern?
+options	An welchen Schrauben könnten wir drehen, damit wir den {G:Marktmorgen} retten?
+options	Was würden wir einbüssen, wenn wir den Garten nur halb eröffnen?
+options	Hilft eher eine zusätzliche Schicht oder eine kleinere erste Folge?
+options	Wenn nicht alles bis Samstag geht, was wäre eine brauchbare abgespeckte Version?
+options	Nicht schon wieder später. Wie könnten wir's sonst hinkriegen?
+options	Welche Varianten für die Auslieferung bleiben, wenn eine Woche fehlt?
+options	Muss es wirklich später werden, oder gibt es einen Plan B?
+options	Wo könnten wir Aufwand rausnehmen, ohne dass der Kern verloren geht?
+options	Könnten wir den Umzug so aufteilen, dass das Büro Montag wieder läuft?
+options	Sag mal, womit könnten wir die verlorenen drei Tage aufholen?
+options	Zwei Tage fehlen. Was lässt sich ohne grossen Schaden kürzen?
+options	Welche Abstriche würden am wenigsten wehtun?
+options	Ist es schlauer, weniger Stationen zu bespielen oder kürzer offen zu haben?
+options	Für den {G:Werkstattsamstag}, welche kleinere Fassung könnten wir anbieten?
+options	Wie liesse sich der Rückstand auffangen, ohne jemandem das Wochenende zu nehmen?
+options	Statt alles nach hinten, gäb's noch eine andere Lösung?
+options	Für die Aufnahme haben wir eine Woche verloren. Welche Sparvariante klingt noch ordentlich?
+options	Kriegen wir den Stichtag eher mit Leihmaterial oder mit einer einfacheren Konstruktion hin?
+options	Was taugt als Zwischenlösung, wenn die ganze App nicht rechtzeitig bereit ist?
+options	Unter Zeitdruck, welcher Kompromiss würde den Leuten am wenigsten auffallen?
+options	Kannst du mir ein paar Wege zeigen, wie wir den Rückstand wieder aufholen?
+options	Drei Ideen bitte, wie wir doch noch pünktlich rauskommen.
+options	Mit einer kleinen Ausgabe anfangen, wäre das besser als gar nichts zu liefern?
+options	Wenn die Zeit nicht reicht, was ist das kleinste sinnvolle Ergebnis?
+options	Eher Teile auslagern oder den Umfang reduzieren, was lohnt sich bei unserem Rückstand?
+options	Uns läuft die Zeit weg. Welche Möglichkeiten sind noch realistisch?
+options	Kürzer öffnen wäre denkbar. Was wäre der Preis dafür?
+options	Von der gestrichenen Woche, wie viel könnten wir durch geliehenes Material zurückgewinnen?
+options	Wie würden wir eine frühere Teilabgabe gegen eine späte Komplettabgabe abwägen?
+options	Auf welches Beiwerk könnten wir verzichten, um den versprochenen Tag zu halten?
+options	Worauf könnten wir ausweichen, wenn die grosse Version zeitlich nicht mehr drinliegt?
+options	Mehr Helfende holen klingt gut. Gibt's einen besseren Weg aus dem Rückstand?
+options	Woran sparen, ohne das Fest kaputtzusparen?
+options	Mal alle brauchbaren Auswege für die fehlenden vier Tage, bitte.
+move	Schieb {T:die Stempelprobe} auf Mittwoch.
+move	Und wenn wir mal den 3. statt den 6. als Beginn für {T:das Ausmessen} einsetzen?
+move	{T:Den Pausenton} bitte einen Tag vorziehen.
+move	Lass {T:die Regalmarkierung} am Freitag beginnen.
+move	Kann {T:das Kistenschleppen} auf Montag umziehen?
+move	Ab nächsten Dienstag erst {T:die Gästeliste} anfangen.
+move	Stell dir {T:den Farbscan} mal für übermorgen vor.
+move	Statt Donnerstag soll {T:die Bodenpflege} am Montag losgehen.
+move	Leg {T:die Ablaufbesprechung} um zwei Tage nach hinten.
+move	Was wäre, wenn wir schon Dienstag mit {T:dem Mulchen} anfangen?
+move	Tu mir den Gefallen und setz {T:das Probepacken} auf den 10.
+move	Bitte am Mittwoch mit {T:dem Einsortieren} starten, nicht erst am Freitag.
+move	Vor dem langen Wochenende noch mit {T:dem Holzzuschnitt} loslegen, sagen wir Donnerstag.
+move	Den Start von {T:der Materialmusterung} hätte ich lieber am 21.
+move	Mach aus dem Beginn am Dienstag einen am Mittwoch, bei {T:den Raumfotos}.
+move	Noch eine Woche warten mit {T:dem Rückbau}, bitte.
+move	Holen wir {T:das Umstecken} zwei Tage nach vorn.
+move	Setz {T:den Tischaufbau} auf Freitagmorgen.
+move	Für {T:die Wassermessung} nehmen wir jetzt den Donnerstag als Start.
+move	Lieber erst im Juni mit {T:dem Einsäen} beginnen.
+move	{T:Der Vollständigkeitscheck} gehört vom 8. auf den 6.
+move	Krieg bitte {T:die Lampenmontage} vom Montag auf Dienstag.
+move	Rechne versuchsweise mit Montag als neuem Beginn fürs {T:Einsprechen}.
+move	{T:Das Anschrauben} fängt einen Tag später an, trag das ein.
+move	Nehmen wir für {T:die Handzettelgestaltung} den 14., nicht den 17.
+move	{T:Die Puppenprobe} vorziehen, und zwar auf nächsten Dienstag.
+move	Plan {T:den Beetzaunbau} frühestens ab Montag ein.
+move	Statt in dieser Woche lass {T:den Werkzeugtransport} am kommenden Montag starten.
+move	Wir legen {T:die Menüprobe} testweise auf den 19.
+move	Probieren wir Donnerstag als Starttag für {T:die Schrankabholung}.
+move	{T:Die Garderobenprobe} eine Woche nach hinten, so passt's mir besser.
+move	Neu ab Mittwoch bitte {T:die Kiesverteilung}.
+move	Tausch bei {T:der Dämmung} den 5. gegen den 12. als Starttag.
+move	Ziehen wir den Start vom {T:Rollentest} mal versuchsweise vor.
+move	Sag, könnten wir {T:das Umtopfen} vom Freitag auf den Mittwoch legen?
+move	Verleg mir {T:den Aufbau der Spielstation} auf Samstag.
+move	Dann eben {T:den Kurzcheck} erst am 11. beginnen lassen.
+move	Komm, {T:das Ankleben} setzen wir auf morgen.
+move	Trag beim {T:Pflanzenkauf} morgen als ersten Tag ein.
+move	Der Montag bleibt frei. {T:Die Mappenverteilung} beginnt Dienstag.
+length	Gib {T:dem Dachrinnentest} drei Tage.
+length	Ich glaub, {T:der Tonversand} braucht doppelt so lange.
+length	Nehmen wir für {T:die Sichtung} mal einen halben Tag an.
+length	Kürz {T:das Zettelpacken} um einen Tag.
+length	{T:Die Skizzenrunde} wird wohl nicht länger als zwei Tage dauern.
+length	Mach aus den zwei Tagen fürs {T:Bodenlegen} vier.
+length	Angenommen, {T:das Anmischen} braucht eine ganze Woche.
+length	Lass {T:dem Kabelsortieren} noch einen Tag mehr.
+length	Für {T:die Bestandsaufnahme} reicht doch ein Tag statt drei.
+length	Plan {T:die Einführung} mit fünf Tagen ein.
+length	Nur zwei Stunden fürs {T:Einräumen der Fächer}, bitte.
+length	Rechne {T:die Beetpflege} mit einem zusätzlichen Tag.
+length	Trauen wir uns mal zu, {T:den Vorhangcheck} in der halben Zeit zu schaffen.
+length	Wir nehmen zwei Tage von {T:der Musterung} weg.
+length	Bei {T:der Kartonabgabe} setz die Dauer auf drei Tage.
+length	{T:Die Hörmontage} wird eher sechs Tage fressen.
+length	Stell bei {T:den Tischproben} einen Tag weniger ein.
+length	Mit {T:dem Schranksortieren} rechnen wir neu eine Woche lang.
+length	Dehne {T:das Anschliessen der Leuchten} auf vier Tage aus.
+length	Was, wenn wir fürs {T:Auswählen der Stimmen} zwei Tage zusätzlich brauchen?
+length	Ein Tag genügt für {T:die Händewaschprobe}.
+length	Den {T:Blendenbau} bitte auf sieben Tage ansetzen.
+length	{T:Die Schildersichtung} schaffen wir vermutlich in zwei statt in vier Tagen.
+length	Statt fünf rechne mit drei Tagen für {T:das Probelüften}.
+length	Tu so, als würde {T:der Laufwegcheck} einen Vormittag mehr beanspruchen.
+length	Reicht doch, {T:den Sitzplan} auf eine Stunde zu kürzen.
+length	Bis zu einer Woche könnte {T:das Sichten der Hörproben} brauchen.
+length	Beim {T:Aussortieren der Stühle} ändere nur die Dauer auf zwei Tage.
+length	Sagen wir acht Arbeitstage für {T:das Beeträumen}.
+length	Vielleicht zieht sich {T:das Nachtrocknen} einen Tag länger hin.
+length	{T:Der Ablageabgleich} kriegt zwei volle Tage und nicht bloss einen.
+length	Erhöhe die Dauer vom {T:Schaumtest} auf vier Tage.
+length	Das {T:Umetikettieren der Kisten} veranschlagen wir mit drei Stunden.
+length	Kein ganzer Tag für {T:die Ballzählung}, ein halber tut's.
+length	Dreh die Zeit fürs {T:Einzeichnen der Stufen} auf fünf Tage hoch.
+length	Länger als zwei Tage sollte {T:das Korrekturhören} nicht dauern.
+length	Wäre {T:die Folienreinigung} in einem Tag statt in zweien machbar?
+length	{T:Den Kellergang} bitte um zwei Stunden verlängern.
+length	Einen ganzen Tag mehr für {T:den Körbetest} einrechnen.
+length	Wir kommen beim {T:Markieren der Regale} wohl mit weniger Zeit aus.
+depend	{T:Der Dichtetest} soll erst nach {T:dem Verschrauben} kommen.
+depend	Lös die Verbindung zwischen {T:Druckprobe} und {T:Wandern der Stellwände}.
+depend	Was, wenn {T:die Farbabnahme} nicht mehr auf {T:das Probestreichen} warten muss?
+depend	Erst {T:die Pflanzkisten füllen}, dann {T:das Saatgut verteilen}.
+depend	Mach {T:den Bildexport} zur Voraussetzung für {T:die Texturprüfung}.
+depend	{T:Die Flaschenzählung} darf auch ohne {T:die Kassenprobe} losgehen.
+depend	Pfeil von {T:Boden säubern} zu {T:Boden ölen}, bitte.
+depend	Stell ein, dass {T:die Wegeprobe} hinter {T:dem Torumbau} kommt.
+depend	Bei {T:der Einlassprobe} streich die Pflicht, auf {T:den Durchgangstest} zu warten.
+depend	Wir brauchen zwingend {T:die Materialfreigabe} vor {T:dem Formenbau}.
+depend	Häng {T:die Textabnahme} hinter {T:die Hörfassung}.
+depend	Binde bitte {T:das Aufhängen} an den Abschluss von {T:der Leistenmontage}.
+depend	Nimm {T:das Abzählen} als Vorgänger von {T:der Umschlagprobe} raus.
+depend	Vor {T:dem Einsetzen} muss {T:das Ausrichten} abgeschlossen sein, trag das so ein.
+depend	Lass {T:die Klangprobe} unabhängig von {T:der Steckersuche} laufen.
+depend	{T:Die Platzrunde} hat ab jetzt vor {T:dem Tischrücken} zu passieren.
+depend	Koppel {T:den Heftdruck} an {T:das Korrekturblatt}.
+depend	Ich will {T:den Toncheck} nicht mehr an {T:die Stuhlprobe} ketten.
+depend	Leg als Regel fest, dass wir erst nach {T:der Sammlung} {T:beschriften}.
+depend	Mit {T:dem Zeltcheck} warten wir künftig, bis {T:das Spannen der Leinen} abgeschlossen ist.
+depend	Streich die Vorbedingung für {T:das Zettelheften}.
+depend	Setz {T:die Saatgutliste} als zwingenden Vorgänger von {T:der Beetverteilung}.
+depend	Kehren wir die Abfolge um: Erst {T:prüfen}, dann {T:reinigen}.
+depend	Ab jetzt kann {T:das Lautsprechermessen} ohne vorherige {T:Raumvermessung} starten.
+depend	{T:Die Papierabholung} bitte nicht länger vom {T:Druckmuster} abhängig machen.
+depend	Füge hinzu, dass {T:die Sortierprobe} erst nach {T:der Eingabekontrolle} starten darf.
+depend	Die Regel mit {T:dem Vorlesen} vor {T:dem Einsprechen} bitte löschen.
+depend	{T:Das Folieren} muss warten, bis {T:der Probedruck} durch ist.
+depend	Entferne den Wartepfeil bei {T:der Rollenliste}.
+depend	Wäre es möglich, {T:die Codeabnahme} verbindlich vor {T:die Archivprobe} zu setzen?
+depend	Ohne abgeschlossene {T:Geländebegehung} soll keiner mit {T:dem Absperren} anfangen.
+depend	Der Zusammenhang zwischen {T:Packprobe} und {T:Aufräumen} kann weg.
+depend	Neu soll {T:die Störgeräuschsuche} erst nach {T:dem Einpegeln} laufen.
+depend	{T:Die Probefahrt} braucht {T:die Breitenmessung} nicht mehr als Vorarbeit.
+depend	Sag dem Plan, {T:der Deckelbau} ist erst nach {T:dem Randtest} erlaubt.
+depend	Kannst du die beiden zeitlich entkoppeln, {T:Eimer spülen} und {T:Tische decken}?
+depend	Geht {T:die Pflanzreihe} ab jetzt zwingend erst nach {T:der Schnurkontrolle}?
+depend	Schmeiss den Verweis von {T:der Türprobe} auf {T:das Klemmbrett} als Vorbedingung raus.
+depend	Nicht direkt anfangen, {T:die Schneidprobe} muss zuerst durch sein, bevor {T:die Serienrunde} beginnen darf.
+depend	Tu so, als wäre {T:die Holzabnahme} keine Voraussetzung mehr für {T:den Bankaufbau}.
+drop	Nimm {T:die Nachtbeleuchtung} aus dieser Ausgabe.
+drop	{T:Den Nachspann} machen wir erst in der nächsten Staffel.
+drop	Lass uns {T:die Buchstabenschablonen} diesmal weglassen.
+drop	{T:Die zweite Probefahrt} fliegt aus dem Paket für Mai.
+drop	Streich {T:den Wandkalender} für den ersten Einzug.
+drop	Nicht diese Runde, {T:die Kinderstation} kommt in die nächste.
+drop	Kann {T:das Farbraster} bis zur nächsten Version raus?
+drop	Für den {G:Beetauftakt} brauchen wir {T:die Namensschilder} nicht, raus damit.
+drop	Heb {T:den Ansagetext} für eine spätere Folge auf.
+drop	Wir liefern diesmal ohne {T:die Bilderstrecke}.
+drop	{T:Das Materialheft} bitte aus der aktuellen Lieferung entfernen.
+drop	Park {T:die Erklärtafel} für nach der Eröffnung.
+drop	Verschieben wir {T:die Ortsführung} in die nächste Ausgabe, nicht bloss um einen Tag.
+drop	{T:Die Bodenkarte} kommt aus dem Vorhaben für Samstag raus.
+drop	Dann lieber ohne {T:die Zusatzfolge} starten.
+drop	Platz da für Wichtigeres. {T:Den Aufkleberdruck} machen wir erst nach dieser Fassung.
+drop	Mach bei {T:dem zweiten Eingang} einen Vermerk: nicht Teil dieser Lieferung.
+drop	{T:Die Namenssuche} schieben wir aus dem aktuellen Projektumfang.
+drop	Muss nicht zur ersten Eröffnung sein, also {T:den Fahnenmast} raus.
+drop	Ohne {T:den Soundteppich} für diese Edition, bitte.
+drop	Leg {T:die Leseliste} zurück in den Vorrat für spätere Fassungen.
+drop	Tu {T:die Tieftontests} für diese Ausgabe weg.
+drop	{T:Den Pflanzkalender} machen wir nicht mehr fürs jetzige Paket.
+drop	Ich will {T:die Weg-App} erst in der zweiten Lieferung sehen.
+drop	Das wird nichts für August. Nimm {T:die Vereinschronik} aus dem Augustpaket.
+drop	Nicht bloss später anfangen: {T:Die Korkwand} soll erst in den zweiten Bauabschnitt.
+drop	Können wir {T:die Stoffbeutel} aus diesem Produktionslauf nehmen?
+drop	Schmeiss {T:den Rahmenwechsel} aus der ersten Umzugsetappe.
+drop	Merk {T:die Schattenbank} für später vor, aber nicht mehr für den {G:Eingangstag}.
+drop	Wir machen die kleine Version ohne {T:die Tagessprüche}, bitte entsprechend rausnehmen.
+drop	{T:Aus der Luft fotografieren} fällt für diese Runde weg.
+drop	Für später aufheben: {T:das Klingelschild aus Holz}.
+drop	Ändere den Umfang so, dass {T:die Zählgrafik} nicht mehr dabei ist.
+drop	Kein {T:Laubarchiv} bei der ersten Ausgabe.
+drop	Bei der ersten Renovierung lassen wir {T:das Streichen im Flur} ganz sein.
+drop	Bitte {T:die Rezeptkarten} auf nach unserem ersten Verkaufswochenende vertagen.
+drop	{T:Die Aufführungsfotos} von der aktuellen Lieferliste runter, danke.
+drop	Lass {T:die Werkzeugpatenschaft} für die nächste Saison liegen.
+drop	Nur für diese Lieferung rausnehmen, und zwar {T:die Daueranzeige}.
+drop	Den Punkt {T:Schirmständer bauen} parken wir bis zur zweiten Eröffnung.
+restore	Nimm {T:die Beschreibungstexte} wieder ins aktuelle Paket.
+restore	{T:Die Lichterkette} gehört auf die Liste für die Eröffnung, die Streichung war zu voreilig.
+restore	Bring {T:das Gartenquiz} zurück in die erste Lieferung.
+restore	Der gestrichene {T:Willkommensclip} kommt rein.
+restore	{T:Den Routenplan} doch mitliefern, die Kürzung für den Punkt gilt nicht mehr.
+restore	Für die jetzige Folge reaktivieren wir {T:den Abspann}.
+restore	Setz {T:die Stufenmarkierung} doch auf die Liste für Juni, sie war ja schon mal drauf.
+restore	Was, wenn wir {T:die gestrichene Schrankreparatur} doch in dieser Runde machen?
+restore	Also {T:die Wandtafel} zurück in den Umfang für den {G:Hofsonntag}.
+restore	Lass {T:die Musikprobe} diesmal mitlaufen, sie war ja schon mal drin.
+restore	Hol {T:die Materialkarten} aus dem Späterstapel in diese Fassung.
+restore	{T:Die Pflanzenetiketten} aus der Ablage holen, die sollen doch zum ersten Gartenmonat gehören.
+restore	Ist gut, {T:der Blumentisch} kommt gegen den alten Kürzungsentscheid ins Eröffnungspaket.
+restore	Rein damit, {T:das kleine Kartenbild} machen wir trotz der Streichrunde für diese Veröffentlichung.
+restore	Ich möchte {T:den herausgenommenen Tonvergleich} für dieses Heft doch dabeihaben.
+restore	{T:Das Türschild} bleibt nicht geparkt. Einplanen für den ersten Einzug.
+restore	Häng {T:die aussortierten Sitzkissen} an die diesjährige Festvorbereitung, für nächstes Jahr wären sie schade.
+restore	Mach die alte Streichung bei {T:den Beethinweisen} unwirksam, die gehören in diese Ausgabe.
+restore	Nicht erst nächste Saison. Hol {T:die Schnupperführung} aus der Ablage für später, sie kommt noch in diese.
+restore	Trag {T:den vertagten Rollstuhlplatzcheck} doch fürs aktuelle Fest ein.
+restore	{T:Die ausgemusterte Vogelstation} möchte ich noch für dieses Gartenpaket reaktivieren.
+restore	Lass die anderen Kürzungen stehen, nur {T:die Wandzeichnung} soll zurück.
+restore	{T:Der vertagte Shuttletest} soll Teil vom {G:Tag der Halle} sein, wie zuerst vorgesehen.
+restore	Wir nehmen {T:die geparkten Kabelschlaufen} doch in diesen Umbau auf.
+restore	Bitte bring {T:die Druckhinweise} zurück, und zwar noch für diese Version.
+restore	Dann doch mit {T:dem Rückgabefach}. Plan es für die erste Etappe ein wie am Anfang.
+restore	Sowas wie früher: {T:die gestrichenen Lichtspiele} doch ins diesjährige Programm aufnehmen.
+restore	Den vor Wochen aussortierten Punkt {T:Beete nummerieren} doch in die Startfassung packen.
+restore	Kommt {T:die Eröffnungsansage} bitte aus der Ablage für später ins aktuelle Paket?
+restore	Ich hätte {T:den gestrichenen Obertontest} doch gerne in der laufenden Ausgabe.
+restore	{T:Das Bilderraten} nicht auf später lassen, wir wollen's doch schon fürs Sommerfest.
+restore	Raus war voreilig. Hol {T:den Klapptischcheck} in den Lieferumfang.
+restore	Legen wir {T:die ausführliche Wegskizze} zurück in die aktuelle Fassung?
+restore	Mit {T:dem Tonrätsel} war's passender. Bitte wie in der ersten Fassung ins Programm nehmen.
+restore	{T:Die Etikettenrunde} fehlt nur wegen der Kürzung. Diesmal soll sie drin sein.
+restore	Für diese Tour ist {T:der aussortierte Koffercheck} doch mit einzuplanen.
+restore	{T:Den Reserveständer} mitnehmen wie vor dem Kürzen.
+restore	Aus später wird doch jetzt: {T:Die Hörstation} zum ersten Markt einplanen, so wie vorher.
+restore	Das alte {T:Kräuterregal} war schon gestrichen, soll aber doch zum Schulhofumbau gehören.
+restore	Stell {T:die entfernte Korrekturschleife} für die aktuelle Lieferung wieder her.
+assign	Gib {T:die Farbkarte} an {P:Talin} ab.
+assign	Statt {P:Melin} macht {P:Jarun} jetzt {T:die Küchenprobe}.
+assign	{T:Den Akkutest} soll bitte {P:Nea} übernehmen.
+assign	Kann {P:Solan} für {P:Liara} {T:die Anrufliste} machen?
+assign	Schreib bei {T:der Regalkontrolle} {P:Elda} rein statt {P:Arvel}.
+assign	{P:Inaia} kriegt {T:das Mikrofonräumen}, nicht {P:Tian}.
+assign	Häng {T:die Wegekarte} zu {P:Enrik} um.
+assign	Mach {P:Alona} für {T:den Rücklauf} verantwortlich.
+assign	{T:Den Zeltboden} lassen wir ab jetzt {P:Kian} machen.
+assign	Trag {P:Vion} als Bearbeiter von {T:der Radioprobe} ein.
+assign	Ob {P:Freya} wohl {T:die Zapfprobe} statt {P:Norik} machen könnte?
+assign	Ich hätte lieber {P:Ivan} am {T:Türscharniercheck}.
+assign	{P:Tara} übernimmt ab sofort {T:die Bildrechteprüfung}.
+assign	Tausch bei {T:der Klebermischung} bitte {P:Remik} gegen {P:Senna}.
+assign	Leg {T:den Aussenrundgang} in {P:Flora}s Hände.
+assign	Nun soll {P:Neviska} statt {P:Levinor} {T:die Nutzertexte} bearbeiten.
+assign	Sag, könnten wir {T:die Hackreihenprobe} auf {P:Zelin} übertragen?
+assign	{T:Die Kästchenbeschriftung} ab jetzt unter {P:Malu} führen.
+assign	Von {P:Lirian} zu {P:Tonja} mit {T:dem Bauteilzählen}, bitte.
+assign	{P:Venia} macht künftig {T:den Leihgerätecheck}. Änder das im Plan.
+assign	Reich {T:die Wochenendabnahme} an {P:Linus} weiter.
+assign	{T:Die Beschallung} gehört jetzt auf {P:Arika}s Liste statt auf meine.
+assign	Wir wechseln bei {T:der Hinweistafel} zu {P:Lioraen}.
+assign	Übertrag {T:die Diktatprobe} bitte an {P:Silja}.
+assign	Dafür setzen wir {P:Ellin} ein, also für {T:die Schürzenausgabe}.
+assign	Bei {T:den Bodenkarten} soll statt {P:Jaron} neu {P:Avin} stehen.
+assign	Hol {P:Samira} für {T:die Prüfliste} rein und nimm mich dort raus.
+assign	Ändere {T:die Eimerbereitstellung} so, dass sie bei {P:Elvar} landet.
+assign	{P:Sorelina} soll {T:das Klappensetzen} von {P:Davian} abbekommen.
+assign	Nicht {P:Tildaen}, sondern {P:Lenar} soll {T:die Buchauflage} prüfen.
+assign	Ich möchte {T:die Pausenbox} von {P:Vevi} an {P:Andrin} weitergeben.
+assign	Kannst du {T:die Zaunmessung} unter {P:Sorik} verbuchen?
+assign	Für {T:die Rücksendeliste} setzen wir neu {P:Lavia} ein.
+assign	Schieb {T:den Kopfhörercheck} zu {P:Daris}, die Zeit bleibt gleich.
+assign	{T:Die Trockenprobe} bitte jemand anderem geben, und zwar {P:Milva}.
+assign	Ersatz für mich beim {T:Sperrgutplan} ist {P:Keno}. Trag ihn ein.
+assign	Würden wir {P:Julen} doch mal {T:die Lichtkarten} machen lassen?
+assign	Dreh bei {T:der Tonhöhenprobe} die Verantwortung von {P:Melda} zu {P:Irven}.
+assign	Stell {P:Winja} für {T:die Kistenfreigabe} ein, statt {P:Cailun}.
+assign	Bei {P:Olin} soll {T:das Klingeltesten} liegen, nicht bei mir.
+add	Neu brauchen wir {T:einen Schlauchtest}.
+add	Trag noch {T:die Messung der Teppichkanten} ein.
+add	Im Vorraum gibt's jetzt nur noch zwei Steckdosen.
+add	Uns fehlt noch ein Punkt im Plan: {T:den Klappmechanismus filmen}.
+add	Wir haben einen zweiten Raum bekommen, den kleinen neben der Küche.
+add	Füg bitte {T:den Probedruck auf Karton} in den Plan ein.
+add	Noch was Neues: Die Halle darf ab acht benutzt werden.
+add	Dazu kommt {T:eine Einweisung für die Gärtnergruppe}.
+add	Merk dir fürs Fest, die Leihbänke sind von jetzt an kostenlos.
+add	Stell {T:das Rechnen der Pfandbeträge} zusätzlich auf die Liste.
+add	Kannst du {T:den kurzen Rolltest} als neue Arbeit aufnehmen?
+add	Die neue Info fürs Projekt: Der Keller hat keine abschliessbare Tür.
+add	Ergänz {T:einen Gang durch die Garderobe}, den hatten wir noch gar nicht.
+add	Da fehlt ein Arbeitsschritt: {T:die Stifte nachfüllen}.
+add	Die Küche hat uns gerade eine dritte Kühlbox zugesagt.
+add	Ich hätte gern zusätzlich {T:eine Runde für die Pegelkorrektur} im Plan.
+add	Auf die Liste muss noch {T:die Treppenkante zeigen}.
+add	Für die Aufnahme haben wir neu einen schalldichten Raum.
+add	Kleiner Nachtrag fürs Vorhaben: Die Beete sind je zwei Meter breit.
+add	{T:Den Speicherverbrauch prüfen} als neue Zeile, bitte.
+add	Bei der Gartenrunde fällt mir ein, wir sollten neu auch {T:die Abstände der Saatreihen markieren}.
+add	Schreib dazu, dass die Tische höchstens zwanzig Kilo tragen.
+add	Neu im Paket: {T:eine Ersatztonspur aufnehmen}.
+add	Lege bitte {T:das Kistengewicht prüfen} als eigenen Arbeitspunkt an.
+add	Mir ist noch was eingefallen: {T:Zweitschlüssel nachmachen}.
+add	Die Gemeinde stellt uns für das Fest neuerdings Wasser gratis hin.
+add	{T:Beschwerdewege abklären} hätten wir als neue Aufgabe fürs Infoprojekt.
+add	Ein Punkt mehr: {T:die Höhenangaben kontrollieren}.
+add	Die neue Rampe misst 80 Zentimeter. Notier das fürs Umzugsprojekt.
+add	Noch nicht erfasst ist {T:der Seiltest mit Handschuhen}.
+add	Pack {T:das Mikrofon mit Windschutz ausprobieren} als extra Arbeit dazu.
+add	Was wir bisher nicht wussten: Die Aussenfläche gehört jetzt auch zum Mietbereich.
+add	Der Verein hat uns bestätigt, dass Kinder beim Fest keinen Eintritt zahlen.
+add	Nimm zusätzlich {T:die Lesbarkeit bei Abendlicht prüfen} auf.
+add	Darf ich fürs Projekt festhalten, dass der Nebenraum keine Fenster hat?
+add	Kleiner Zusatz auf der Arbeitsliste: {T:die Tabletts anhand der Fotos zählen}.
+add	Als neue Zeile wär {T:ein Pilotgespräch mit Neulingen} sinnvoll.
+add	Setz {T:den Griff mit nassen Händen prüfen} neu auf die Liste.
+add	Für unser Beetprojekt ist jetzt auch Regenwasser verfügbar.
+add	Neu kommt {T:die zweite Steckdosenleiste ausmessen} ins Programm für die Reparaturwerkstatt.
+keep	Lass alles so.
+keep	Bitte nichts am Plan ändern.
+keep	Finger weg davon, die Fassung passt.
+keep	Nee, wir speichern keine neue Variante.
+keep	Dann bleiben wir beim bisherigen Stand.
+keep	Ich wollte nur gucken, nicht umplanen.
+keep	Lass {T:die Hörprobe} genau da, wo sie steht.
+keep	Keinen einzigen Eintrag anfassen.
+keep	Der Plan bleibt wie er ist, auch wenn's knapp aussieht.
+keep	Änder nichts, bloss weil ich nachgefragt hab.
+keep	{T:Den Schranktransport} lassen wir bei {P:Verin}, wie bisher.
+keep	Nur zur Klarstellung: Bitte lass den ganzen Plan in Ruhe.
+keep	Heute wird hier gar nichts mehr umgestellt.
+keep	Bloss nicht schon wieder an der Reihenfolge drehen.
+keep	Das steht gut so drin. Mach keine Änderung.
+keep	Wir rühren {T:die Kleiderprobe} nicht an.
+keep	Behalt auch die Dauer vom {T:Schirmtest} genau wie eingetragen.
+keep	Von meiner Frage bitte nichts in den Plan übernehmen.
+keep	Kein Umbau am Ablauf, ich überleg nur laut.
+keep	Stopp, lass die Ausgangsfassung stehen.
+keep	Selbst wenn {T:die Papierprobe} knapp wird, da kommt nichts Neues rein.
+keep	Bis wir drüber gesprochen haben, den Plan bitte unangetastet lassen.
+keep	Weder die Tage noch die Zuständigkeiten ändern, bitte.
+keep	Die jetzige Reihenfolge behalten wir einfach.
+keep	Speichere bloss keine Änderungen.
+keep	Kannst du den Stand genau so lassen, ohne noch was zu optimieren?
+keep	Das Gedankenspiel bitte nicht eintragen.
+keep	Im Ernst, nicht an den Daten drehen.
+keep	{P:Valin} bleibt dort eingeteilt, mach am Plan nichts.
+keep	Plan einfrieren, wir ändern heute nichts.
+keep	Kein Hin und Her mehr. Der aktuelle Stand gilt.
+keep	Wir machen keinen neuen Entwurf, bleib bei dem hier.
+keep	Ob's brennt oder nicht, du lässt den Plan, wie er steht.
+keep	Lass den Ruhetag, wo er ist, und sonst auch alles.
+keep	Bitte bloss anschauen, nicht bearbeiten.
+keep	Fass die bereits eingetragenen Zeiten nicht an.
+keep	Nichts umhängen, auch nicht probehalber.
+keep	Am Ablaufplan heute bitte keine Korrekturen.
+keep	Passt schon, behalt einfach den eingetragenen Umfang.
+keep	Unverändert lassen, bitte.
+undo	Letzten Schritt verwerfen.
+undo	Oh nein, nimm meine letzte Änderung wieder raus.
+undo	Ich will den Plan so haben wie vor meinem Klick.
+undo	Kannst du den letzten Schritt zurückdrehen?
+undo	Das eben war ein Versehen. Stell den vorigen Stand wieder her.
+undo	Bitte den jüngsten Bearbeitungsschritt verwerfen.
+undo	Ich will die Fassung von direkt vor dem eben gespeicherten Eingriff.
+undo	Den letzten Eingriff bitte verwerfen.
+undo	Hoppla, die Änderung von gerade eben war nicht gemeint.
+undo	Tu so, als hätte ich die jüngste Korrektur nie gemacht.
+undo	Gerade falsch geklickt, mach's ungeschehen.
+undo	Die letzte Anpassung soll nicht mehr gelten.
+undo	Stell wieder her, was vor meinem jüngsten Eingriff im Plan stand.
+undo	Ach nee, die Änderung von gerade soll nicht gelten.
+undo	Keine zwei Schritte, nur den letzten zurücknehmen.
+undo	Das mit dem zuletzt gespeicherten Datum bitte rückgängig machen.
+undo	Wir überspringen nichts. Der unmittelbar vorherige Stand soll gelten.
+undo	Zurückspulen bis unmittelbar vor die letzte Bearbeitung.
+undo	Gib mir den Stand vor dem eben gespeicherten Tausch.
+undo	Den letzten Klick streichen, bitte.
+undo	Von den Änderungen nur die jüngste wegnehmen.
+undo	Was ich gerade umgehängt hab, bitte an den alten Platz setzen.
+undo	Nicht die ganze Runde, bloss die eben erfolgte Anpassung zurücknehmen.
+undo	Hätte ich das mal nicht gespeichert. Kannst du die letzte Änderung aufheben?
+undo	Der jüngste Planstand war ein Fehlgriff. Stell den direkt davor wieder her.
+undo	Wie's bis eben war, bitte wiederherstellen.
+undo	Setz die eben geänderte Dauer auf den vorherigen Wert zurück.
+undo	Da war ich zu schnell. Heb die gerade gemachte Änderung auf.
+undo	Könnten wir den letzten Bearbeitungsschritt so behandeln, als wär er nie passiert?
+undo	Mir hat die vorherige Fassung besser gepasst. Verwirf nur die Anpassung seither.
+undo	Der Eintrag von grad eben muss wieder raus, den Rest lass stehen.
+undo	Geh bitte zurück auf den Stand vor meiner Korrektur von eben.
+undo	Stopp, die Änderung eben an {T:der Bodenrunde} will ich zurücknehmen.
+undo	Nur die neueste Bearbeitung aufheben, keine davor.
+undo	Eben hab ich die falsche Zeile erwischt. Nimm die Änderung an ihr zurück.
+undo	Warte, setz die letzte Bearbeitung zurück, dann zeig den Plan noch mal.
+undo	Magst du meine eben gespeicherte Korrektur annullieren?
+undo	Auf den vorletzten Planstand zurück, bitte.
+undo	Die eben erfolgte Änderung zurückrollen, sonst nichts.
+undo	Mach meinen letzten Eingriff ungeschehen.
+task	Wann fängt {T:das Zettelzählen} an?
+task	Ist {T:die Torprüfung} bis Freitag durch?
+task	Wie lang ist {T:die Saalrunde} angesetzt?
+task	Welches Enddatum hat {T:der Wassertest}?
+task	Sag mal, an welchem Tag beginnt {T:das Schleifen}?
+task	{T:Die Tonübernahme}, wann ist die wieder vorbei?
+task	Sind wir am Dienstag mit {T:dem Nähen} schon durch?
+task	{T:Das Schilderschreiben} zieht sich über wie viele Tage?
+task	Wo steht der erste Tag vom {T:Dekobau}?
+task	Kannst du nachsehen, ob {T:die Garderobenabnahme} bis zum 8. abgeschlossen ist?
+task	Am Samstag oder erst Sonntag endet {T:die Brettprobe}?
+task	Den Zeitraum für {T:die Druckfahnen} bitte.
+task	Wie viel Zeit ist für {T:das Einfädeln} vorgesehen?
+task	Liegt der Start von {T:der Anschlussprüfung} am Anfang der Woche?
+task	Wann genau {T:beschriften} wir die Töpfe?
+task	Für {T:das Hängeregal}, welchen Tag haben wir als Abschluss drin?
+task	{T:Die Stimmprobe} ist auf wie viele Arbeitstage gerechnet?
+task	Weisst du, wann {T:die Kleistermischung} losgeht?
+task	Kommt {T:der Abschluss der Kabelmessung} noch vor Freitag?
+task	Gibt's schon einen letzten Tag für {T:das Dekorieren}?
+task	{T:Den Kistentransfer} haben wir laut Plan am 15. abgeschlossen, oder?
+task	Ich brauch nur die geplante Dauer der {T:Greifprobe}.
+task	Bis wann steht {T:die Leihgeräteausgabe} im Plan?
+task	Über wie viele Tage geht {T:die Empfangsprobe}?
+task	Fällt der erste Tag fürs {T:Abtönen} in den April?
+task	Freitag, ist {T:die Stichprobe der Namenskarten} dann erledigt?
+task	Wie viele Stunden beansprucht {T:der Planvergleich} laut Eintrag?
+task	{T:Das Rasenabstecken} ab welchem Tag?
+task	Ist der 5. der letzte Tag von {T:der Spurenmischung}?
+task	Lass mich sehen, wann {T:die Leitschilder fertigstellen} eingeplant ist.
+task	Steht für {T:die Farbtopfprobe} eine Stunde oder ein ganzer Tag drin?
+task	Ab wann {T:packen} wir den Lagerraum?
+task	Welche Daten stehen bei {T:der Trogrunde} für Anfang und Ende?
+task	Am 7. ist doch {T:das Werkzeugwiegen} abgeschlossen, stimmt das?
+task	{T:Der Speichertest} beginnt im Juni, nur an welchem Tag?
+task	Eine Woche für {T:den Lautstärkeabgleich}, ist das der jetzige Ansatz?
+task	Wo sehe ich, bis wann {T:die Sandprobe} fertig sein soll?
+task	Wie lange läuft {T:das Polstern} insgesamt?
+task	Dienstags fangen wir mit {T:dem Hörvergleich} an, oder?
+task	Und {T:die Bilder}, bis wann sind die im Kasten?
+why-then	Warum geht {T:die folierte Karte} erst im Juni los?
+why-then	Was spricht gegen einen früheren Start von {T:der Stellplatzprobe}?
+why-then	Muss {T:das Auslegen} ausgerechnet so spät beginnen?
+why-then	Wie kommt's, dass für {T:den Raumklangcheck} erst der 14. als Anfang drinsteht?
+why-then	Bei {T:dem Schlauchanschluss}, ginge das nicht auch schon davor?
+why-then	Ich versteh den späten Beginn vom {T:Rahmenstreichen} nicht. Kannst du ihn erklären?
+why-then	Wieso erst Freitag mit {T:den Nummern}?
+why-then	Gibt's einen Grund für den späten Start von {T:der Anhängerprobe}?
+why-then	{T:Die Stühle messen}, könnten wir damit nicht eher loslegen?
+why-then	Weshalb steht {T:die Funkprobe} so weit hinten im Kalender?
+why-then	Den 20. als Start für {T:das Kieswiegen}, ist der wirklich nötig?
+why-then	Könnte {T:der Hockerbau} auch vor dem eingetragenen Montag anfangen, oder geht das grundsätzlich nicht?
+why-then	Hab ich was übersehen? {T:Die Einspielprobe} müsste doch eher anfangen können.
+why-then	Erklär mal, weshalb {T:der Modellabgleich} erst nächste Woche startet.
+why-then	Kriegen wir {T:das Gitterrichten} vor dem jetzigen Starttag überhaupt schon hin?
+why-then	{T:Das Kofferschliessen} erst Donnerstag. Wieso so spät?
+why-then	Wäre {T:die Zeigerprobe} nicht schon vor Freitag möglich?
+why-then	Aus welchem Grund hat {T:die Pflückrunde} so einen späten Beginn?
+why-then	Ist beim {T:Leuchtenhängen} ein vorzeitiger Start ausgeschlossen?
+why-then	Warum steht vor {T:dem Stoffzuschnitt} so eine lange Pause im Kalender?
+why-then	Könnte {T:die Lückenmessung} schon einen Tag vor dem jetzigen Start beginnen?
+why-then	Vom Datum her, lässt sich {T:das Maskieren} überhaupt eher anfangen?
+why-then	Was macht den Montag für {T:die Mischprobe} zum frühestmöglichen Anfang?
+why-then	War der späte Anfang für {T:die Sockelmessung} Absicht, und wenn ja, weshalb?
+why-then	Start erst nach dem Wochenende bei {T:der Steckerprobe}, das hat seinen Grund?
+why-then	Sieh mal nach, ob {T:das Namensschildschneiden} auch schon am Vortag beginnen könnte.
+why-then	Wer hat eine Erklärung dafür, dass {T:das Vorbohren} erst im Juli anfängt?
+why-then	Beim {T:Klemmbrettcheck}, könnten wir eher einsteigen, rein vom Ablauf her?
+why-then	Mir ist nicht klar, warum {T:die Lichtmessung} so spät anfängt.
+why-then	Nicht als Änderung gemeint: Könnten wir mit {T:dem Aufräumen der Empore} eher anfangen?
+why-then	Ist das Absicht, dass {T:der Rückwandtest} erst in zwei Wochen startet?
+why-then	Kannst du mir den angesetzten späten Beginn vom {T:Innenscan} erklären?
+why-then	Weswegen lässt sich {T:die Pflasterprobe} wohl nicht weiter vorziehen?
+why-then	Geht beim {T:Zuschneiden der Fahnen} nichts vor dem 13.?
+why-then	Die Woche davor sieht leer aus. Warum beginnen wir {T:die Stempelrunde} nicht da?
+why-then	Schon komisch, dass {T:das Lötmuster} erst Ende Mai beginnt. Wieso?
+why-then	Warum warten wir bis Dienstag, ehe wir mit {T:der Moderationsprobe} anfangen?
+why-then	{T:Den Beuteltest} könnten wir doch schon vor dem eingetragenen Tag beginnen, was meinst du?
+why-then	Was erklärt die Lücke bis zum Beginn von {T:der Sicherungsprobe}?
+why-then	Erst am 6. mit {T:der Leiterkontrolle}, warum nicht eher?
+next	Was steht gleich hinter {T:der Spülprobe}?
+next	Und nach {T:dem Pflanzenzählen}?
+next	Was kommt als Nächstes, wenn {T:die Kopfzeilen} durch sind?
+next	Zeig mal den Schritt hinter {T:dem Tapezieren}.
+next	Bei {T:den Tischdecken} bin ich noch im Bild. Was kommt dann?
+next	Wie geht's unmittelbar nach {T:der Garderobenzählung} weiter?
+next	{T:Die Stellskizze} zuerst, klar. Was steht als Zweites?
+next	Sag mir den nächsten Punkt im Ablauf nach {T:der Kleberprobe}.
+next	Nach dem {T:Abhören der Stimmen}, womit machen wir weiter?
+next	{T:Das Eintragen} ist durch. Welcher Schritt folgt laut Plan?
+next	Direkt im Anschluss an {T:die Fadenprobe}, was ist vorgesehen?
+next	Ich bin bei {T:der Angelliste}. Welche Zeile kommt als Nächstes?
+next	Womit geht unsere Reihenfolge nach {T:der Bettprobe} weiter?
+next	Was lesen wir im Ablauf gleich nach {T:den Eingangsfotos}?
+next	Welche Zeile steht im Ablauf eine Position unter {T:der Schalterprobe}?
+next	Hast du den nächsten Schritt nach {T:dem Platzfegen} zur Hand?
+next	{T:Die Nagelprobe}, so weit bin ich. Was ist der nächste Punkt?
+next	Gleich nach {T:dem Raumnummerieren}, was ist da eingeplant?
+next	Weiter mit was, sobald wir {T:das Umstecken} hinter uns haben?
+next	Von {T:der Vorstellungsrunde} geht's dann zu welchem Punkt?
+next	Wohin springen wir als Nächstes im Ablauf, wenn {T:der Druckvergleich} abgehakt ist?
+next	Beim nächsten Schritt nach {T:der Seifenprobe}, wie heisst der?
+next	{T:Die Bühnenskizze} ist Nummer drei. Was ist Nummer vier?
+next	Wie lautet der Eintrag direkt hinter {T:der Klingelprobe}?
+next	Kommt nach {T:dem Boxentest} {T:die Garderobe} oder {T:die Leinenprobe}?
+next	Nenn bloss den Punkt unmittelbar nach {T:dem Kräutersichten}.
+next	Wenn {T:die Wasserwanne} abgehakt ist, woran arbeiten wir als Nächstes?
+next	Bis zu {T:den Ablaufkarten} kann ich folgen. Was schliesst sich an?
+next	Welche Station kommt im Plan hinter {T:der Stiftprobe}?
+next	Den Abschnitt nach {T:der Folienabnahme} würd ich gern sehen.
+next	Nach {T:der Stromzählung}, welches Arbeitspaket ist gleich im Anschluss dran?
+next	Hinter {T:der Schlüsselliste} steht doch noch was. Was war das gleich?
+next	Was machen wir als Nächstes im Veranstaltungsablauf, sobald {T:die Saaleinweisung} fertig ist?
+next	Spring mal zum nächsten Arbeitsschritt im Plan nach {T:der Beetbegehung}.
+next	Hilf mir kurz, wie geht die Abfolge hinter {T:dem Zuschnitt} weiter?
+next	Laut Ablaufblatt, kommt hinter {T:der Fensterprobe} direkt {T:das Dichtungsband kleben}?
+next	Der nächste Programmpunkt nach {T:dem Anfangston}, welcher ist das?
+next	Der {T:Einpackversuch} steht in der Mitte. Welcher Punkt folgt unmittelbar?
+next	{T:Die Rinnenprobe} und dann?
+next	Zeig mir im Plan genau die Zeile nach {T:dem Probeschrauben}.
+owner	Wer macht {T:die Zeltabnahme}?
+owner	Bei wem liegt {T:das Notenheft}?
+owner	{T:Der Probeschnitt}, wessen Arbeit ist das?
+owner	Kannst du nachsehen, wer {T:den Schaltschrank prüfen} soll?
+owner	Macht {P:Talina} {T:den zweiten Hörcheck}, oder ist das jemand anders?
+owner	Wen sprechen wir für {T:die Läuferliste} an?
+owner	Steht bei {T:der Fahrradprobe} überhaupt ein Name?
+owner	{T:Die Faltblätter}, die macht {P:Alrik}, oder?
+owner	Sag mir den Namen neben {T:der Temperaturmessung}.
+owner	Ich hab vergessen, wer sich {T:um die Rücklaufkiste kümmert}.
+owner	An wen geht die Verantwortung für {T:den Pappaufsteller}?
+owner	Bei {T:der Probenübersicht}, wer ist da eingetragen?
+owner	Wem gehört der Punkt {T:Wegbreite nachmessen}?
+owner	Welche Person hält bei {T:der Kartonprobe} den Kopf hin?
+owner	Fällt {T:die Eröffnungsrunde} in {P:Selias} Bereich?
+owner	{T:Die Magnetwand}, ist das auch noch meine Baustelle?
+owner	Wer soll eigentlich {T:das Wasser zählen}?
+owner	Wo finde ich für {T:die Fadenkontrolle} die verantwortliche Person?
+owner	Hilf mir kurz: {T:Die Datensichtung} ist in wessen Händen?
+owner	Wer von uns betreut {T:den Zapfhahntest}?
+owner	Auf wessen Zettel steht {T:die Sitzplatzmessung}?
+owner	Ist {P:Tamir} oder {P:Ovidaen} für {T:den Steckertausch} eingetragen?
+owner	Für {T:die Mappenprobe} ist doch {P:Renia} zuständig, stimmt's?
+owner	Welcher Name hängt an {T:der Materialrechnung}?
+owner	Wenn ich was zu {T:den Schraubtests} wissen will, wer macht die?
+owner	Wer übernimmt laut Plan {T:das Gegenhören}?
+owner	Nenn mir nur die Person bei {T:der Scharnierprobe}.
+owner	{T:Die Schablonenprüfung} steht da noch ohne Person, sehe ich das richtig?
+owner	Gibt's für {T:die Grünpflege} eine klar benannte Verantwortung?
+owner	Wem haben wir {T:das Verdünnen der Farbe} gegeben?
+owner	Bin ich für {T:die Markierbänder} eingetragen, oder verwechsle ich das?
+owner	Wer wird bei {T:der Ablagemessung} als verantwortlich angezeigt?
+owner	Für den {T:Abgleich der Schilder} finde ich keinen Namen. Wer ist eingeteilt?
+owner	{T:Den Klopftest} hat wer auf seiner Liste?
+owner	Die Frage zu {T:den neuen Fächern}, an wen richte ich die?
+owner	Wer hat {T:den Lagergang} im Plan stehen?
+owner	Mir fehlt bei {T:der Stimmenzählung} die Ansprechperson. Wer ist's?
+owner	Schau mal, ob {T:die Ablaufrunde} {P:Mailin} zugeordnet ist.
+owner	Unter welchem Namen läuft {T:die Pinselprobe}?
+owner	Und {T:die Kurzanleitung}, wer schreibt die?
+promise	Welchen Tag haben wir zugesagt?
+promise	Wem war der {G:Hofabend} eigentlich zugesagt?
+promise	Wie heisst unser verbindlicher Meilenstein nochmal?
+promise	Welches Datum steht in der Zusage an den Verein?
+promise	{G:Probeöffnung}, welchen Tag haben wir dafür nach aussen genannt?
+promise	War Samstag nur intern geplant oder haben wir den Leuten fest zugesagt?
+promise	Weisst du, auf wann wir uns gegenüber der Schule festgelegt haben?
+promise	Wer rechnet verbindlich mit unserer Lieferung?
+promise	Nenn mir das zugesagte Datum, nicht die aktuelle Prognose.
+promise	Welche Gruppe hat von uns die Zusage für den 16. bekommen?
+promise	Unser Fixpunkt fürs Lagerprojekt, wie haben wir den getauft?
+promise	Nach aussen gilt der 8., stimmt das?
+promise	Auf welchen Tag lautet die Vereinbarung mit den Beeträten?
+promise	Der Name vom zugesagten Meilenstein, war das {G:Gartenfenster}?
+promise	Steht irgendwo, wem wir den 23. verbindlich genannt haben?
+promise	Für wann haben wir dem Haus unsere Lieferung garantiert?
+promise	Wem gegenüber gilt der {G:Lichtabend} als verbindlich vereinbart?
+promise	Was war gegenüber der Hörgruppe als Abgabetag fest vereinbart?
+promise	Ist der 12. das Datum, auf das sich die Helfergruppe verlassen darf?
+promise	Vom Plan mal abgesehen, welchen Tag haben wir den Nachbarn genannt?
+promise	Welche Bezeichnung hat der Meilenstein, den wir dem Elternrat angekündigt haben?
+promise	Sag nochmal, ob wir dem Hausfest den Freitag oder Samstag fest angeboten haben.
+promise	Wer hat die Hofnutzung zu unserem festen Datum zugesichert bekommen?
+promise	Wem genau haben wir den {G:Mikrofonstart} zugesichert?
+promise	Schau im Protokoll nach, welcher Tag verbindlich zugesichert wurde.
+promise	Die Zusage ging doch an {P:Seran}, oder?
+promise	Was steht als zugesagter Stichtag fürs Hörbuchprojekt?
+promise	Wird unser Meilenstein nach aussen {G:Offene Tür} genannt oder anders?
+promise	Zum {G:Werkzeugmorgen}, wer kann sich auf unser Wort verlassen?
+promise	Wie ist der vereinbarte Meilenstein für den Projektabschluss im Plan benannt?
+promise	Am 7. oder am 11., welchen davon haben wir den Leuten zugesichert?
+promise	Mir geht's darum, was wir nach aussen fest vereinbart haben. Was sollen wir bis zu welchem Tag abliefern?
+promise	Wie haben wir den ersten fest angekündigten Auftritt genannt?
+promise	Kannst du rausfinden, an wen die Lieferzusage überhaupt ging?
+promise	Mai war unser Wunsch, aber auf welchen Tag haben wir uns verpflichtet?
+promise	Was gilt gegenüber dem Quartiertreff als verbindliches Datum?
+promise	Hatte {P:Nariel} die Zusage für den Montag bekommen?
+promise	Welchen Meilensteinnamen haben wir dem Vorstand zusammen mit dem Datum genannt?
+promise	Ich such den Tag aus der schriftlichen Zusage zum {G:Ausgabestart}.
+promise	Bei wem ist der Mittwoch als unser verbindlicher Liefertag angekommen?
+decisions	Was haben wir damals beschlossen?
+decisions	Wann fiel der Entscheid über {T:die Aussentafel}?
+decisions	Wieso haben wir uns beim Umzug für zwei Etappen entschieden?
+decisions	Zeig mir die Beschlüsse aus der letzten Runde.
+decisions	War die kleine Variante vom Gartenfest ein Beschluss oder nur eine Idee?
+decisions	Was stand im Protokoll als Begründung für {T:die Sammelprobe}?
+decisions	Auf welcher Sitzung wurde {T:der Schrankplan} abgesegnet?
+decisions	Ich such die Gründe, weshalb wir uns auf eine einzige Folge geeinigt haben.
+decisions	Weisst du noch, was wir beim Treffen am 5. festgelegt haben?
+decisions	Es gab doch einen Beschluss zur Hofnutzung. Wie lautete der?
+decisions	An welchem Tag wurde die kurze Tonfassung gewählt?
+decisions	Ruf mir mal die Festlegungen vom Auftakt in Erinnerung.
+decisions	Wer hat damals mit darüber abgestimmt, {T:die Bankprobe} nur einmal zu machen?
+decisions	Was hat den Ausschlag für die schmalere Rampe gegeben?
+decisions	Die Beete kleiner zu bauen, wann haben wir das festgelegt?
+decisions	Welche Wahl haben wir am Ende bei der ersten Ausgabe getroffen?
+decisions	Nenn bitte nur die Beschlüsse, die wirklich im Protokoll stehen.
+decisions	Kannst du nachschauen, weshalb die Sonntagsöffnung verworfen wurde?
+decisions	War's vor oder nach dem Rundgang, dass wir die zweite Schleife beschlossen haben?
+decisions	Bei {T:dem Infoblatt}, worauf hatten wir uns am Ende geeinigt?
+decisions	Warum war die alte Fassung am Schluss vom Tisch?
+decisions	Wann genau haben wir über die Raumnutzung abgestimmt und das Ergebnis festgehalten?
+decisions	Hol mir bitte die Entscheidungsnotiz zum geteilten Aufnahmetag.
+decisions	Von den drei Fassungen, welche wurde damals offiziell angenommen?
+decisions	Gibt's eine Begründung für die damals gewählte Reihenfolge?
+decisions	Was war am Dienstag schon festgelegt und was bloss besprochen?
+decisions	Mir fehlt der Entscheid darüber, ob wir die Stimmen einzeln aufnehmen. Was steht da?
+decisions	Wo ist der Entscheid zur Beetbreite mit Datum festgehalten?
+decisions	Im März hatten wir doch was zur Öffnung festgelegt. Was genau?
+decisions	Ich erinner mich an Gegenwind. Warum wurde die Kurzfassung trotzdem beschlossen?
+decisions	Mit welcher Begründung haben wir den Ausweichraum ausgewählt?
+decisions	Der Wechsel auf Holz, war der in der ersten oder zweiten Sitzung beschlossen?
+decisions	Was war beim {G:Werkhofstart} die dokumentierte Entscheidung für die Beschilderung?
+decisions	Ging der Beschluss zu den Eintrittsbändern einstimmig durch?
+decisions	Welchen Entscheid haben wir für Gäste ohne Karte festgehalten?
+decisions	Hast du die alte Begründung für unseren Verzicht auf die zweite Aufführung?
+decisions	Wieso wurde der Antrag auf mehr Aufnahmetage abgelehnt?
+decisions	Seit welchem Treffen gilt der Beschluss, die Werkzeuge im Vorraum zu lagern?
+decisions	Welche Festlegungen sind seit der ersten Sitzung dazugekommen?
+decisions	Wie lautet der letzte Beschluss, den wir zur Ausgabe von Saatgut gefasst haben?
+update	Schreib mir was Kurzes fürs Team.
+update	Kannst du den heutigen Stand in drei Sätzen für die Runde zusammenfassen?
+update	Ich brauch eine Nachricht, damit alle beim Umzug auf demselben Stand sind.
+update	Mach daraus bitte einen Zwischenbericht fürs Treffen.
+update	Sag der Gruppe kurz, wie weit wir sind.
+update	Ein paar Zeilen für die Helfenden, mit dem Wichtigsten von heute.
+update	Wie könnte ich in einem Gruppenchat erklären, wo wir mit {T:der Aufnahme der Hörspielszene} stehen?
+update	Verfass bitte eine handliche Zusammenfassung für unsere Freitagsrunde.
+update	Wir müssen die Leute abholen. Formulier einen kurzen Text dazu, wo wir stehen.
+update	Für {P:Norva} und die anderen, gib mir eine Version zum Vorlesen.
+update	Schreib den aktuellen Stand so auf, dass ihn auch die Neuen verstehen.
+update	Kann ich eine Vorlage für meinen Bericht am Montag haben?
+update	Nur vier Stichpunkte für die Gruppe, was läuft und was noch klemmt.
+update	Was sage ich nachher in der Runde, damit alle wissen, wie weit {T:die Hallenprobe} ist?
+update	Fass unsere Woche für die Mitwirkenden zusammen.
+update	Bitte einen Text für die Aushangtafel zum Stand der Gartenarbeiten.
+update	Mach mir eine Meldung fürs Protokoll, die auch den Rückstand erwähnt.
+update	Die Helfergruppe braucht einen Lagebericht, knapp und ohne Fachwörter.
+update	Das sag ich bestimmt zu umständlich. Schreib mir den Stand fürs Treffen auf.
+update	Auf Deutsch in Alltagssprache bitte: Wo stehen wir? Ich will's der Runde vorlesen.
+update	Formulier eine interne Notiz zum Fortschritt bei {T:der Bandprobe}.
+update	Für die Abwesenden bitte eine Zusammenfassung, keine Liste mit jeder Kleinigkeit.
+update	Ich muss gleich in den Kreis. Gib mir zwei Sätze zum Projektstand.
+update	Schreib auf, was seit Montag passiert ist, als Nachricht an die Mitplanenden.
+update	Können wir den Zwischenstand fürs Orgateam kurz und ehrlich formulieren?
+update	Wie bringen wir die Verzögerung in einer Notiz fürs Atelier rüber?
+update	Noch ein Absatz fürs Wochenprotokoll, was wir geschafft haben und was offen ist.
+update	Zeig mir einen Entwurf für den kurzen Bericht an alle Beteiligten.
+update	Ein Update zum {G:Hallenmorgen}, das ich in die Runde geben kann.
+update	Die Redaktion fragt nach dem Stand. Formulier mir bitte eine Antwort.
+update	Pack den Fortschritt von {T:der Gartenvermessung} in einen Satz für unsere Runde.
+update	Texte bitte einen Status, bei dem niemand raten muss, was noch offen ist.
+update	Wortlaut für die Montagsrunde, bitte mit dem guten Teil zuerst.
+update	Ich möchte der Gruppe den neuen Stand erklären. Schreib's mir sachlich hin.
+update	Unserem Helferkreis kurz berichten, wo wir mit dem Aufbau sind, bitte.
+update	Könntest du einen Stand zum Vorlesen machen, ohne jeden kleinen Zwischenschritt?
+update	Mach aus den Planänderungen eine kurze Meldung für die Planungsgruppe.
+update	Was kann ich dem Verein als Zwischenstand sagen, ohne zu viel zu versprechen?
+update	Stell mir den Wochenstand als fertigen Text für die Notizen zusammen.
+update	Die wichtigsten drei Punkte seit gestern in eine Nachricht für alle Beteiligten packen, bitte.
+debug	Wie kommt der doppelte Tagesbalken zustande?
+debug	Beim Beetplan springt eine Reihe. Was passiert in welcher Reihenfolge?
+debug	Geh mit mir den protokollierten Ablauf durch, bis die Vorschau auf ein falsches Datum springt.
+debug	An welcher Stelle verschwindet die zweite Tonspur aus dem Schnitt?
+debug	Warum zählt die Anzeige den Mittwoch zweimal?
+debug	Was genau passiert zwischen dem Öffnen des Kalenders und dem leeren Wochenraster?
+debug	Kannst du den Ablauf bis zu den schief gedruckten Namensschildern Schritt für Schritt erklären?
+debug	Wo beginnt der Versatz in der Raumskizze?
+debug	Erst stimmt die Fläche, dann wird sie halbiert. Welcher Schritt verursacht das laut Mitschrift?
+debug	Wieso klingt die Vorschau richtig und die fertige Datei zu leise?
+debug	Welche Abfolge führt zum leeren Etikett?
+debug	Ich blick nicht durch, wann die Uhrzeit kippt. Führ mich durch den aufgezeichneten Ablauf.
+debug	Warum klebt die Anzeige beim Wechsel auf Dienstag noch am Montag?
+debug	Was macht der Zähler unmittelbar bevor er auf null springt?
+debug	Der zweite Druck ist blasser. Was passiert beim Wechsel vom ersten zum zweiten Blatt?
+debug	Wie entsteht laut Fehlernotiz die doppelte Pause in der Hörfassung?
+debug	Erklär mal, wie wir im aufgezeichneten Ablauf auf die Zahl minus eins kommen.
+debug	Woran hängt der falsche Zeilenumbruch in der Helferliste technisch?
+debug	Und ab welchem Arbeitsschritt knarzt der Klapptisch?
+debug	Im Mitschrieb beginnt's mit einem Filterwechsel. Wie entsteht daraus die leere Ansicht?
+debug	Führ mir vor Augen, wie der alte Titel in der neuen Vorschau landet.
+debug	Was läuft beim aufgezeichneten Zuschneiden schief, bevor der Rand ausfranst?
+debug	Warum kommt in der Listenansicht der zweite Name an die erste Stelle?
+debug	Führ mich anhand des Mitschnitts bis zum Ruckler in der Tonprobe, was geschieht da?
+debug	Von der ersten Drehung an, wie gerät die Markierung aus der Spur?
+debug	Woher zieht der Wochenplan den falschen Wochentag?
+debug	Sag's mir der Reihe nach: Wie landet der schwarze Rand um die Druckvorlage?
+debug	{T:Der Türtest} hat einen Klemmer gezeigt. In welchem Moment verhakt sich die Tür?
+debug	Wie wird aus zwei markierten Beeten eines in der Vorschau?
+debug	Die Beschriftung wandert nach rechts. Was hat sich unmittelbar davor geändert?
+debug	Erst ein leises Rauschen, dann das Knacken. Was geht da in der Tonspur schief?
+debug	Zeig mir, an welchem Schritt der Ablauf vom Soll abweicht und die Leiste doppelt erscheint.
+debug	Wieso wird die letzte Karte kleiner, sobald die vorherige umbricht?
+debug	Welche Einstellung löst laut Fehlernotiz das zu feine Druckraster aus?
+debug	Der Zettel klemmt erst beim Zurückschieben, was passiert da genau?
+debug	Erzähl mir die Schrittfolge, die beim Probedruck zum fehlenden Rand geführt hat.
+debug	Was muss im normalen Bedienablauf passieren, damit die Wochenübersicht so verrutscht wie beschrieben?
+debug	Warum sieht man den Pegel noch, obwohl in der aufgezeichneten Folge kein Ton mehr kommt?
+debug	Beschreib mir den Moment, in dem das falsche Schild auf dem Blatt landet.
+debug	Wie kam die vertauschte Reihenfolge in der Abschrift zustande?
+evidence	Ist der doppelte Kapitelname seit der Korrektur weg?
+evidence	Welche Prüfungen sind bei {T:der Rampenprobe} tatsächlich gelaufen?
+evidence	Und was fällt im Ausdruck immer noch durch?
+evidence	Geht die Vorschau nach der Reparatur wieder auf allen drei Formaten?
+evidence	Hat das Nachziehen der Schraube beim {T:Klapptest} geholfen?
+evidence	Zeig mir die noch offenen Fehler bei den Gartenschildern.
+evidence	Seit dem neuen Abstand, schlägt {T:die Randmessung} noch fehl?
+evidence	Wurde die kleine Textgrösse auch geprüft?
+evidence	Ich sehe den Haken. Haben wir {T:den Faltversuch} jetzt wirklich bestanden?
+evidence	Welche Mängel sind nach {T:der Saalprüfung} noch auf der Liste?
+evidence	Wie fiel die Wiederholungsprobe mit der geänderten Stellschraube aus?
+evidence	War das Knacken im neuesten Durchgang noch zu hören?
+evidence	Gibt es für den reparierten Tageswechsel schon ein positives Ergebnis?
+evidence	Was haben wir am Regenschutz konkret ausprobiert?
+evidence	Von den offenen Punkten am Lichtpult, welche sind inzwischen erledigt?
+evidence	Ungleich grosse Karten, tritt das mit der neuen Vorlage weiterhin auf?
+evidence	Wo hat die Nachprüfung trotz Korrektur noch rot angezeigt?
+evidence	Stimmt die Lautstärke nach der Änderung, laut letzter Messung?
+evidence	Sag mir bloss, was an der Pflanzkiste tatsächlich geprüft wurde.
+evidence	Was ist beim Nachmessen der korrigierten Höhe herausgekommen?
+evidence	Die schiefe Überschrift war gestern noch da. Sehen wir sie heute immer noch?
+evidence	Welche Fälle deckt der gelaufene Vergleich ab?
+evidence	Haben wir den fehlenden Freitag mit der neuen Version noch gesehen?
+evidence	Was hat {T:die Stuhlprobe} als nicht bestanden zurückgemeldet?
+evidence	Ist der klemmende Deckel auf der Fehlerliste noch offen?
+evidence	Kannst du zeigen, bei welchem Papier der Druck nach der Korrektur noch schmiert?
+evidence	Im Bericht zur Wiederholung, welche Stellen klingen noch verzerrt?
+evidence	Die neuen Füsse sind dran. Wie viel weniger wackelt der Tisch laut Messung?
+evidence	Brach der Ton auch nach dem Tausch des Mikrofons ab?
+evidence	Für die schmale Ansicht, welche Ergebnisse sind überhaupt festgehalten?
+evidence	Was können wir nach der letzten Prüfrunde von der Fehlerliste abhaken?
+evidence	Vor und nach dem Stoffwechsel, gibt es einen messbaren Unterschied beim Zugtest?
+evidence	Klappt's jetzt im zweiten Durchgang auch mit grossen Schildern?
+evidence	Nenn mir alle Defekte, die für {T:den Fahrradständer} noch offen sind.
+evidence	Dass der Rand wieder passt, steht das im Ergebnis der Nachprüfung?
+evidence	Bei der Beetbreite, welche Stellen lagen bei der letzten Prüfung noch daneben?
+evidence	Welche Formate waren bei der Kontrolle diesmal dabei?
+evidence	War {T:das Gegenhören} diesmal ohne Beanstandung?
+evidence	Läuft die neue Faltkante laut Protokoll sauber, oder meldet die Probe noch Risse?
+evidence	Die Anpassung am Wochenraster, hat sie auch den gezählten Montag korrigiert?
+certainty	Ist die Ursache belegt oder geraten?
+certainty	Seit wann wissen wir, warum die Karte verrutscht?
+certainty	Wer sagt, dass es am Papier liegt?
+certainty	Gilt die Erklärung mit dem Kabel als gesichert?
+certainty	Worauf stützt sich die Behauptung, dass der Filter den Fehler verursacht?
+certainty	Ob es wirklich der Stecker war, wissen wir das oder tippen wir darauf?
+certainty	Welche Quelle behauptet, die Feuchtigkeit habe den Holzrahmen verzogen?
+certainty	Haben wir schon nachgewiesen, dass es an der Leiste liegt, oder ist das ein Verdacht?
+certainty	Wann wurde aus der Vermutung zur Uhrzeit eine bestätigte Erklärung?
+certainty	Sagt das nur {P:Verla}, oder stützt die Messung ihre Erklärung auch?
+certainty	Wie sicher sind wir, dass der Stoff und nicht der Rahmen die Geräusche macht?
+certainty	Das mit dem Rand klingt schlüssig. Ist es mehr als eine Vermutung?
+certainty	Von wem kommt die Erklärung zum falschen Wochentag?
+certainty	Gibt's für die Theorie mit dem Drucker einen Beleg?
+certainty	Wissen wir den Auslöser fürs Flackern mit Sicherheit?
+certainty	Was lässt uns so sicher sein, dass's nicht doch am Schalter lag?
+certainty	Stand die Ursache schon am Mittwoch fest, oder erst später?
+certainty	Kann ich den Zusammenhang mit der Schriftgrösse als gesichert bezeichnen?
+certainty	Im Bericht klingt der Mikrofonabstand wie eine Tatsache. Ist er das wirklich?
+certainty	Wie belastbar ist die Diagnose zur verrutschten Beetreihe?
+certainty	Sind sich alle nur einig oder wurde der Fehlergrund unabhängig bestätigt?
+certainty	Ab welchem Durchgang war klar, dass es an der schrägen Schiene lag?
+certainty	Woher wissen wir, dass der Ton schon bei der Aufnahme verzerrt war?
+certainty	Ich glaub's erst, wenn's belegt ist. Wie gut ist die Erklärung abgestützt?
+certainty	Hat jemand die Ursache für den Zahlendreher tatsächlich nachgewiesen?
+certainty	Wer hat die Erklärung zum letzten Knacken bestätigt?
+certainty	Wird der Farbtopf im Protokoll als schuld am grieseligen Anstrich geführt oder nur als mögliche Spur?
+certainty	War die Erklärung mit der Feile schon vor der Reparatur gesichert?
+certainty	Man sagt, die Vorlage sei schuld. Auf wessen Aussage geht das zurück?
+certainty	Reicht die Messung überhaupt aus, um den Luftzug als Ursache festzulegen?
+certainty	Klingt nach einem Zufallstreffer. Wie gesichert ist der Zusammenhang?
+certainty	Bei {T:der Hebeprobe}, ist die Diagnose abgestützt oder steht da nur eine Idee?
+certainty	Seit welchem Tag gilt die zu kurze Leiste als bestätigte Fehlerursache?
+certainty	Lässt sich der Kleber als Grund wirklich belegen?
+certainty	Wem verdanken wir die Diagnose, dass der Holzrahmen zu feucht war?
+certainty	War es die Kante oder ist das nach wie vor offen?
+certainty	Welchen Grad an Sicherheit gibt die Notiz für den vermuteten Auslöser an?
+certainty	Ohne die Vermutung schönzureden, was wissen wir nachweislich über die Ursache?
+certainty	Können wir den zweiten Druckgang als Auslöser bezeichnen, oder ist das noch unklar?
+certainty	Der angeblich falsche Pegel, wer hat wann belegt, dass der das Knacken ausgelöst hat?
+traces	Welcher Mitschnitt gehört zum Sprung am Freitag?
+traces	Wie viele Läufe sind für {T:die Rampenprüfung} gespeichert?
+traces	Zu welchem Versuch gehört das Protokoll mit der leeren Titelseite?
+traces	Zeig mir die Aufzeichnung vom zweiten Tonversuch.
+traces	Haben wir einen oder zwei Mitschnitte vom klemmenden Schieber?
+traces	Welche Laufnummer steht bei der Auffälligkeit im Kalenderraster?
+traces	Sag mir, welcher Eintrag zur Wiedergabe mit dem Knacken passt.
+traces	Für {T:die Kabelrunde}, welche Durchgänge sind da dokumentiert?
+traces	Kriegst du den Mitschrieb aus dem späten Abendversuch zugeordnet?
+traces	Von gestern, wie viele Prüfdurchläufe stehen im Journal?
+traces	War Versuch vier für {T:den Farbabgleich} oder für {T:die Lesereihe}?
+traces	Ich suche die Nummer der Aufnahme, auf der das Stativ wackelt.
+traces	Wie heisst die Aufzeichnung zum ersten Auftreten der leeren Vorschau?
+traces	Der Ausschnitt bei Minute sieben, zu welchem Durchgang zählt der?
+traces	Gibt's von {T:der Scharnierkontrolle} überhaupt einen aufgezeichneten Durchgang?
+traces	Nenn die Kennung vom Lauf mit dem verrutschten Textfeld.
+traces	Zu welcher Fehlernotiz gehört Mitschnitt drei?
+traces	Wie viele separate Aufnahmen haben wir von der Türöffnung?
+traces	Und der Eintrag um halb neun, war das der zweite oder dritte Probelauf?
+traces	Sind beim {T:Stickercheck} beide Läufe im selben Protokoll?
+traces	Ordne mir die Fotos vom schiefen Rahmen den einzelnen Versuchsläufen zu.
+traces	Was ist die Kennung für den Durchlauf mit der fehlenden Mittwochsspalte?
+traces	Bei der Tonstörung, welche Aufzeichnung soll ich öffnen?
+traces	Stehen im Journal zur Faltkante zwei verschiedene Läufe oder bloss zwei Notizen zum selben?
+traces	Den dazugehörigen Mitschnitt für {T:die Zählprobe} bitte.
+traces	Welche der gespeicherten Reihen gehört zum ersten Messgerät?
+traces	Mit welcher Laufnummer war die Fehlermeldung im Gartenplan verknüpft?
+traces	Hast du das Protokoll vom Lauf mit den drei roten Feldern?
+traces	Zähl mal die Aufzeichnungen zur schmalen Druckfassung.
+traces	Von den drei Proben am Montag, welche wurde mitgeschnitten?
+traces	Wie finde ich den Trace zum falschen Sprung in der Zeitleiste?
+traces	Zu wem gehört der Mitschnitt von {T:der Dosenwägung}?
+traces	Wo liegt die Aufnahme vom dritten Versuch mit dem Wechsel auf Hochformat?
+traces	Das Protokoll zur abgebrochenen Messung, ist das dem Vormittag zugeordnet?
+traces	Bei {T:der Bodenprobe}, welche Versuchsdaten sind in der Ablage verzeichnet?
+traces	Nur die gespeicherten Läufe vom neuen Tisch bitte.
+traces	Finde den Mitschnitt, in dem das zweite Mikrofon verwendet wurde.
+traces	Aus welchem aufgezeichneten Durchgang stammt das Bild vom falschen Namen?
+traces	Welches Protokoll gehört zum Lauf vor der Korrektur?
+traces	Wie viele Einträge sind als Wiederholungen derselben Probe vermerkt?
+next-test	Was prüfen wir als Nächstes?
+next-test	Nach dem trockenen Holz, wäre nasses Holz als nächster Versuch sinnvoll?
+next-test	Welche Probe würde uns jetzt am meisten weiterbringen?
+next-test	Sollten wir beim nächsten Durchgang auch den schmalen Rand ausprobieren?
+next-test	Wie könnten wir als Nächstes rausfinden, ob der Tisch auf Kies wackelt?
+next-test	Beim nächsten Probehören, auf welche Stelle sollen wir besonders achten?
+next-test	Kannst du eine Kontrollprobe für die Erklärung mit dem Zugwind vorschlagen?
+next-test	Zuerst die dicken oder die dünnen Karten prüfen, was hilft uns mehr?
+next-test	Was wäre eine gute erste Probe nach dem Wechsel der Scharniere?
+next-test	Woran sollen wir beim nächsten Versuch erkennen, dass die Klemme hält?
+next-test	Welche Einstellung sollten wir in der nächsten Runde gezielt überprüfen?
+next-test	Der leere Raum war unauffällig. Wäre jetzt eine Klangprobe mit Publikum dran?
+next-test	Welche zwei Varianten würdest du beim nächsten Druck vergleichen?
+next-test	Bevor wir das abhaken, welchen Kontrolllauf würdest du noch machen?
+next-test	Wir haben noch eine Stunde für Prüfungen. Welchen Versuch nehmen wir?
+next-test	Was bringt beim nächsten Rollversuch mehr: die kleine Rampe oder ein schwerer Wagen auf der bisherigen Rampe?
+next-test	Für den nächsten Durchgang, sollen wir das Mikrofon näher stellen und vergleichen?
+next-test	Wie sollte der nächste Versuch aussehen, damit wir den Einfluss der Papierdicke sehen?
+next-test	Was fehlt noch an Prüfungen, bevor wir die Tonmischung freigeben?
+next-test	Welchen Grenzfall sollten wir bei den Gartenetiketten als Nächstes anschauen?
+next-test	Gib mir eine Idee für einen Kontrolllauf mit anderer Tageslänge.
+next-test	Wäre ein Vergleich bei offenem Fenster der sinnvollste nächste Versuch?
+next-test	Den einfachen Fall haben wir. Welche ungewöhnliche Eingabe sollten wir jetzt noch prüfen?
+next-test	Mit welcher Probe finden wir raus, ob auch die breite Kiste durchpasst?
+next-test	Wenn nur ein Lauf drinliegt, was nehmen wir uns vor?
+next-test	Was lassen wir beim nächsten Vergleich gleich, und was ändern wir gezielt?
+next-test	Vor dem Fest noch ein Belastungsversuch. Welche Last sollten wir als Erstes probieren?
+next-test	Ich will beim nächsten Mal was dazulernen. Welcher Versuch trennt unsere beiden Erklärungen?
+next-test	Was empfiehlst du als Anschlussprobe, nachdem die erste am Band gerissen ist?
+next-test	Sag mir, welchen Fall wir in der nächsten Prüfrunde abdecken sollten.
+next-test	Soll {T:die Hörkontrolle} diesmal mit Kopfhörern und Lautsprechern laufen, um den Fehler einzugrenzen?
+next-test	Mit welcher Messung sollten wir die Pegelkorrektur als Erstes überprüfen?
+next-test	Die kleine Schrift hatten wir schon. Sollen wir als Nächstes lange Zeilen prüfen?
+next-test	Brauchen wir als Anschluss an die trockene Probe auch einen Durchgang mit Wasser?
+next-test	{T:Der Kipptest} ist durch. Welche Probe sagt uns jetzt am meisten über die Standfestigkeit?
+next-test	Wie weisen wir im nächsten Lauf nach, dass auch leise Stimmen verständlich bleiben?
+next-test	Reicht beim nächsten Prüfschritt eine Karte oder sollen wir einen ganzen Stapel ausprobieren?
+next-test	Hast du einen Vorschlag, was wir nach der Korrektur als Erstes nachmessen?
+next-test	Gehen wir als Nächstes die Werktage einzeln durch oder wäre ein Wochenwechsel aufschlussreicher?
+next-test	Was sollten wir bei einem leeren Probenplan als Erstes ausprobieren?
+meaning	Was ist hier mit Puffer gemeint?
+meaning	Zählt ein Samstag für euch als Arbeitstag?
+meaning	Was versteht der Plan unter kritischer Kette?
+meaning	Kannst du mir den Ausdruck Vorgänger erklären?
+meaning	Heisst Teilabgabe, dass nur ein Stück geliefert wird?
+meaning	Wenn da Sollbeginn steht, ist das einfach der geplante Anfang?
+meaning	Wofür steht die Abkürzung AT im Plan?
+meaning	Mit Meilenstein, meint ihr einen Tag oder eine Aufgabe?
+meaning	Was ist der Unterschied zwischen Dauer und Aufwand?
+meaning	Eine Vorbedingung heisst hier was genau?
+meaning	Unter Zeitreserve versteh ich freie Tage. Ist das so gemeint?
+meaning	Was fasst ihr im Plan unter Kapazität zusammen?
+meaning	Ein Werktag und ein Arbeitstag, ist das in diesem Plan dasselbe?
+meaning	Wie muss ich den Begriff Nachfolger lesen?
+meaning	Warum nennt man manche Aufgaben kritisch, was heisst das da?
+meaning	Ist ein Planstand einfach eine gespeicherte Fassung?
+meaning	Hilf mir mit dem Wort Nettozeit, was steckt da drin?
+meaning	Was meint ihr, wenn ihr von einer Sperrzeit sprecht?
+meaning	Diese Bezeichnung Istbeginn, wie ist die zu verstehen?
+meaning	Was heisst parallel im Ablauf, einfach zur selben Zeit?
+meaning	Erklär mal den Unterschied zwischen einer Zusage und einer Prognose.
+meaning	Woran unterscheidet man eine harte von einer weichen Abhängigkeit?
+meaning	Wie wird ein halber Personentag hier definiert?
+meaning	Der Ausdruck letzter möglicher Start, wie soll ich den verstehen?
+meaning	Was nennt ihr einen Engpass, und was bloss viel Arbeit?
+meaning	Muss ich Sollende als Frist verstehen oder als Rechnung?
+meaning	Gibt es einen Unterschied zwischen Lieferumfang und Arbeitsumfang?
+meaning	Was soll Baseline in einer deutschen Planansicht heissen?
+meaning	Nenn mir ein einfaches Beispiel dafür, was eine Reserve im Plan ist.
+meaning	Wie ist das Wort Durchlaufzeit bei so einem Vorhaben gemeint?
+meaning	Heisst entkoppeln einfach, dass zwei Arbeiten nicht mehr aufeinander warten?
+meaning	Bei Auslastung über hundert Prozent, was sagt mir die Zahl?
+meaning	Sag mir in normalen Worten, was ein Sammelvorgang ist.
+meaning	Steht Vorlauf für die Tage, die man vorher einrechnen muss?
+meaning	Was genau unterscheidet einen Fixtermin von einem Zieldatum?
+meaning	Wenn ihr Projektumfang sagt, gehört da jede denkbare Idee dazu?
+meaning	Versteh ich das richtig, ein Nachlauf ist ein Abstand nach einer Arbeit?
+meaning	Was zählt alles als Arbeitszeit, wenn das so in der Legende steht?
+meaning	Ohne Fachsprache bitte: Was ist ein kritischer Pfad?
+meaning	Wie übersetzt du Restaufwand in Alltagssprache?
+small	Hallo zusammen.
+small	Moin miteinander.
+small	Ach, danke dir.
+small	Schönen Feierabend noch.
+small	Ja, alles klar.
+small	Super, merci.
+small	Bis morgen dann.
+small	Wünsch dir einen guten Tag.
+small	Guten Morgen in die Runde.
+small	Passt für mich.
+small	Okay, hab's verstanden.
+small	Herzlichen Dank euch.
+small	Servus erst mal.
+small	Grüezi mitenand.
+small	Dann bis später.
+small	Schön, wieder hier zu sein.
+small	Vielen lieben Dank.
+small	Ui, das ist ja nett.
+small	Ah, jetzt hab ich's.
+small	Jo, passt schon.
+small	Tschüss und bis bald.
+small	Na, hallo erst mal.
+small	Gern geschehen.
+small	Ja gut, einverstanden.
+small	Alles gut.
+small	Gut zu wissen.
+small	Merci vielmal.
+small	Hey, schön euch zu sehen.
+small	Schönen Abend euch allen.
+small	Damit bin ich einverstanden.
+small	Ein herzliches Hallo von mir.
+small	Fein, so machen wir's.
+small	Kein Ding.
+small	Prima, jetzt ist es klar.
+small	Bis zum nächsten Mal.
+small	War nett mit euch, macht's gut.
+small	Grüss euch.
+small	Guten Abend miteinander.
+small	Hat mich gefreut.
+small	Danke fürs Zuhören.
+outside	Regnet's morgen bei mir?
+outside	Schick meiner Schwester eine Mail.
+outside	Was kostet gerade ein Kilo Äpfel?
+outside	Kannst du im Flur das Licht ausmachen?
+outside	Bestell mir bitte einen neuen Wasserkocher.
+outside	Wie krieg ich den Fleck aus meinem Hemd?
+outside	Trag meinen privaten Zahnarzttermin in den Handy-Kalender ein.
+outside	Weisst du, wann der nächste Zug nach Bern fährt?
+outside	Zahl bitte die Stromrechnung für meine Wohnung.
+outside	Erzähl mir einen Witz über Brokkoli.
+outside	Hast du ein Rezept für einen kleinen Sonntagskuchen?
+outside	Dreh die Heizung im Schlafzimmer runter.
+outside	Wo hab ich wohl meine Brille hingelegt?
+outside	Ruf meine Mutter an und sag ihr, ich komme später.
+outside	Wie viel Trinkgeld gibt man beim Coiffeur?
+outside	Buch uns fürs Wochenende ein Zimmer am See.
+outside	Kannst du meinen Balkon giessen?
+outside	Brauche ich heute Abend eine Winterjacke?
+outside	Schreib mir ein Geburtstagsgedicht für meinen Onkel.
+outside	Öffne die Fotos auf meinem Telefon.
+outside	Ändere das Passwort von meinem privaten Router.
+outside	Gib mir einen Tipp für den Nachtisch.
+outside	Wann hat die Apotheke bei mir um die Ecke offen?
+outside	Hol mir einen Kaffee.
+outside	Wie heisst der Vogel mit dem roten Bauch?
+outside	Bitte stell den Wecker auf halb sieben.
+outside	Was ist heute im Fernsehen los?
+outside	Findest du meine verlorenen Hausschlüssel?
+outside	Lernst du mit mir für den privaten Italienischkurs?
+outside	Such den Beleg in meinem privaten Postfach.
+outside	Spiel mir das alte Schlaflied vor.
+outside	Wer hat eigentlich den Kugelschreiber erfunden?
+outside	Erinnere mich nächste Woche an den Geburtstag meiner Tante.
+outside	Zieh die Vorhänge im Wohnzimmer zu.
+outside	Wie lüfte ich meine Wohnung im Winter?
+outside	Kommt der Paketbote heute noch zu mir nach Hause?
+outside	Lies mir bitte mein privates Horoskop vor.
+outside	Reparier mir den platten Reifen am Velo.
+outside	Wo kann ich heute Abend gemütlich essen?
+outside	Kannst du die Eintrittskarten für meinen Urlaub bezahlen?

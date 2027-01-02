@@ -6,15 +6,16 @@ import { fold } from './read.ts'
 import { understand, type Intent } from './understand.ts'
 import { bootstrap } from './bootstrap.ts'
 import { certainty, debug, testResults } from './evidence.ts'
-import { fallout, following, nextTest, personCard, runTraces, startReason, taskCard } from './tasks.ts'
+import { crew, waitsFor, whoCould, fallout, following, nextTest, personCard, runTraces, startReason, taskCard } from './tasks.ts'
 import { capacityAnswer, compare, decisions, update } from './views.ts'
 
 const fact = (s: State, i: Extract<Intent,{kind:'fact'}>): Answer => {
   const m = s.draft.milestone
-  if (i.fact === 'outside') return answer('Das weiss ich nicht, ich kenne nur dieses Projekt.')
+  if (i.fact === 'outside') return answer(/^(?:kannst|konntest|wurdest|magst|schick|ruf|buch|bestell|erinner)/.test(fold(i.raw)) || i.people.length ? 'Das kann ich nicht. Ich kenne nur den Plan und die Belege dieses Projekts und schicke oder bestelle nichts.' : 'Das weiss ich nicht, ich kenne nur dieses Projekt.')
   if (i.fact === 'traces') return runTraces(s,i)
   if (i.fact === 'next-test') return nextTest(s,i)
   if (i.fact === 'person') return personCard(s,i,i.people[0]!)
+  if (i.fact === 'crew') return crew(s)
   const end = forecast(s.draft).end
   if (i.fact === 'promise') return answer(m ? `Für «${safe(m.name)}» ist ${long(m.date)} zugesagt.${end ? ` Fertig sind wir nach Plan am ${long(end)}.` : ''}` : 'Es ist noch kein Termin zugesagt.')
   if (i.fact === 'definition') {
@@ -28,6 +29,8 @@ const fact = (s: State, i: Extract<Intent,{kind:'fact'}>): Answer => {
   if (i.tasks.length > 1) return ambiguity(s,i.tasks)
   const t = i.tasks[0]
   if (!t) return answer('Welche Aufgabe meinst du?')
+  if (i.fact === 'relation') return i.other ? waitsFor(s,i,t,i.other) : blockers(s,i)
+  if (i.fact === 'who-could') return whoCould(s,i,t)
   if (i.fact === 'task') return taskCard(s,i,t)
   if (i.fact === 'start') return startReason(s,i,t)
   if (i.fact === 'after') return following(s,i,t)

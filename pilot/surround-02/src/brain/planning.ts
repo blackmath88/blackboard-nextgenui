@@ -178,8 +178,13 @@ export const consequence = (s: State, i: Intent, steps: ReadonlyArray<Transition
        f.slack === old.slack ? f.slack === null ? '' : `Weiterhin ${slackText(f.slack)}.` : `Vorher ${slackText(old.slack)}, jetzt ${slackText(f.slack)}.`,
        f.end ? risks(s,p,f,1).join(' ') : f.problems.filter(x=>x.kind!=='no-milestone').slice(0,2).map(x=>problem(p,x)).join(' ')].filter(Boolean).join(' ')
     : f.end ? `Wir sind frühestens am ${long(f.end)} fertig, ${slackText(f.slack)}. ${pDate}` : problems(p,f)
-  return answer([[said,opening,prefix].filter(Boolean).join(' '),[details,movements].filter(Boolean).join(' '),summary].filter(Boolean),figure(i,'plan',focus),
-    applied ? {apply:steps.map(x=>x.op)} : {})
+  // Left out, but others still wait for it: say where we would be without that wait.
+  const orphans = f.problems.flatMap(x => x.kind === 'out-of-scope' ? [x] : [])
+  const freed = orphans.length ? forecast({...p,tasks:p.tasks.map(t => ({...t,after:t.after.filter(a => !orphans.some(o => o.task === t.id && o.waitsFor === a))}))}) : null
+  const without = freed?.end ? `Ohne dieses Warten wären wir am ${long(freed.end)} fertig, ${slackText(freed.slack)}. Ob es ohne geht, musst du entscheiden.` : ''
+  const next = freed?.end ? orphans.slice(0,2).map(o => `${bare(taskOf(p,o.task)!.name)} soll nicht mehr auf ${bare(taskOf(p,o.waitsFor)!.name)} warten`) : []
+  return answer([[said,opening,prefix].filter(Boolean).join(' '),[details,movements].filter(Boolean).join(' '),[summary,without].filter(Boolean).join(' ')].filter(Boolean),figure(i,'plan',focus),
+    {...(applied ? {apply:steps.map(x=>x.op)} : {}),...(next.length ? {next} : {})})
 }
 
 export const blockers = (s: State, i: Intent): Answer => {
@@ -202,7 +207,7 @@ export const blockers = (s: State, i: Intent): Answer => {
   const locally = t && i.tasks.length ? loop ? problem(p,{kind:'cycle',tasks:loop}) : t.days === null ? `Für ${task(p,t.id)} fehlt eine Schätzung.`
     : bar?.heldBy ? `Vor ${task(p,t.id)} ${t.after.length > 1 ? 'müssen' : 'muss'} ${names(p,t.after)} fertig sein.${t.after.length > 1 ? ` Am längsten dauert ${task(p,bar.heldBy)}.` : ''}`
     : t.after.length ? `Vor ${task(p,t.id)} steht ${names(p,t.after)} auf dem Plan. ${bar ? 'Massgeblich ist hier der angesetzte Beginn.' : 'Ein Beginn lässt sich noch nicht berechnen.'}`
-    : `${task(p,t.id)} hat keine Vorarbeit.` : ''
+    : `${/^(?:und )?muss\b/.test(fold(i.raw)) ? 'Nein, das muss nicht warten: ' : ''}${task(p,t.id)} hat keine Vorarbeit.` : ''
   const head = f.end ? chain(p,f) : `Der Termin ist noch nicht berechenbar. ${problems(p,f)}`
   return answer(i.tasks.length ? [f.end ? locally : head,whoWaits,f.end ? head : locally].filter(Boolean) : [head,whoWaits].filter(Boolean),
     figure(i,'graph',taskFocus(s,id)))

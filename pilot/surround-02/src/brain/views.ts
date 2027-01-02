@@ -18,6 +18,7 @@ export const capacityAnswer = (s: State, i: Intent): Answer => {
   const setting = qty !== null && /\b(?:zeit|frei|verfugbar|da|anwesend|kapazitat|kann|konnen)\b/.test(q)
   const who = i.people[0]
   if (i.date.kind === 'invalid') return answer('Welche Woche meinst du?')
+  if (setting && !i.people.length && s.edits.length) return consequence(s,i,s.edits.map(e => ({before:e.planBefore,after:e.planAfter,op:e.op})))
   if (setting && i.people.length !== 1) return answer('Für wen soll ich die verfügbaren Tage eintragen?')
   if (setting && /\b(?:nicht|hochs?tens|mindestens|zwischen|oder)\b/.test(q)) return answer('Wie viele Tage soll ich genau als verfügbar eintragen?')
   const n = qty ? asDays(qty) : 0
@@ -93,6 +94,9 @@ export const compare = (s: State, i: Intent): Answer => {
   const wantsCut = /umfang|wegfall|verlust|verlieren|kleiner/.test(fold(i.raw))
   const chosen = (wantsCut ? open.find(o=>o.id==='cut-scope') : undefined) ?? (open.length===1 ? open[0] : undefined)
   if (risk && lines.length) lines[0] += ` ${risk}`
+  // Nothing can be left out: name what decides the date, so that it can be shortened or split by hand.
+  const longest = base.critical.map(id => taskOf(p,id)!).sort((a,b) => (b.days ?? 0) - (a.days ?? 0))[0]
+  if (open.every(o => o.id === 'move-date') && longest?.days) lines.push(`Weglassen lässt sich nichts, was den Termin bestimmt. Am längsten dauert dort ${task(p,longest.id)}, ${workdays(longest.days)}. Was wäre, wenn das kürzer ginge?`)
   return answer(lines,figure(i,'options',chosen ? {option:chosen.id} : {}),{propose})
 }
 

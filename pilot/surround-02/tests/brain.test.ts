@@ -122,7 +122,7 @@ const holdout: Probe[] = [
   ['Probelauf, wann genau ist der angesetzt?', null, /Donnerstag, 18\. Februar/, [], second],
   ['Was verstehst du unter Puffer?', null, /Arbeitstage.*berechneten Ende.*zugesagten Termin/],
   ['Wie viele Tage braucht die Anzeigge?', null, /task:screen.*4 Arbeitstage/, [], second],
-  ['Kannst du mir ein Mittagessen bestellen?', null, /nicht verstanden.*Plan/],
+  ['Kannst du mir ein Mittagessen bestellen?', null, /kann ich nicht.*Plan/],
 ]
 
 for (const [raw,kind,expected,ops = [],seed = leihregal] of holdout) {

@@ -65,6 +65,9 @@ export const testResults = (s: State, i: Intent): Answer => {
   const ds = onTopic(s,i), d = ds[0]
   const runs = s.evidence.runs
   const named = runs.filter(r=>hasName(i.raw,r.id) || hasName(i.raw,r.build))
+  const q0 = fold(i.raw), open = s.evidence.defects.filter(x => x.status === 'open')
+  if (/\bwie viel\w*\b.*\b(?:fehler\w*|mangel\w*|defekt\w*|bugs?|maengel)\b|\b(?:offene\w*)\b.*\b(?:fehler\w*|mangel\w*|defekt\w*|bugs?)\b/.test(q0) && !named.length)
+    return answer(open.length ? `${open.length === 1 ? 'Einen: ' : `${open.length}: `}${list(open.map(x => defectLink(x,x.id)))}, ${list(open.map(x => `«${safe(x.title)}»`))}.` : 'In der Fehlerliste ist nichts offen.')
   if (ds.length > 1 && !named.length) return answer(`Zu welchem Fehler möchtest du die Tests sehen: ${ds.map(d=>defectLink(d)).join(' oder ')}?`)
   const inRelease = (x: Defect) => x.task !== null && forecast(s.draft).scope.has(x.task)
   if (d && !i.view && /^(?:ist|bleibt)\b.*\b(?:fehler|defekt)\b.*\b(?:offen|behoben)\b/.test(fold(i.raw))) {

@@ -1,5 +1,5 @@
 // Answers about one task, one person or the recorded runs: when, why then, what follows, who has what.
-import { long, workdays } from '../core/calendar.ts'
+import { long, mondayOf, workdays } from '../core/calendar.ts'
 import type { Answer, State } from '../core/journal.ts'
 import type { Task } from '../core/model.ts'
 import { capacity, downstream, forecast } from '../core/schedule.ts'
@@ -64,13 +64,35 @@ export const fallout = (s: State, i: Intent, t: Task): Answer => {
   return answer([`${down.length ? `An ${task(p,t.id)} ${down.length > 1 ? 'hängen' : 'hängt'} ${list(down.map(x => task(p,x)))}.` : `Auf ${task(p,t.id)} wartet keine weitere Aufgabe.`}${m ? hit ? ` Damit hängt auch «${safe(m.name)}» am ${long(m.date)} daran.` : ` «${safe(m.name)}» am ${long(m.date)} hängt nicht daran.` : ''}`,
     f.slack !== null && hit ? f.slack > 0 ? `Nach Plan sind ${workdays(f.slack)} Puffer da.` : 'Puffer gibt es keinen.' : ''].filter(Boolean),figure(i,'graph',taskFocus(s,t.id)))
 }
+/** "Does A really wait for B?" */
+export const waitsFor = (s: State, i: Intent, a: Task, b: Task): Answer => {
+  const p = s.draft, view = figure(i,'graph',taskFocus(s,a.id)), A = task(p,a.id), B = task(p,b.id)
+  const others = a.after.filter(x => x !== b.id).map(x => task(p,x)), all = a.after.map(x => task(p,x))
+  const needs = all.length ? ` Vor ${A} ${all.length > 1 ? 'müssen' : 'muss'} ${list(all)} fertig sein.` : ` ${A} wartet auf keine Aufgabe.`
+  if (a.after.includes(b.id)) return answer(/\b(?:nur|bloss|allein)\b/.test(fold(i.raw)) && others.length ? `Nein, nicht nur.${needs}` : `Ja, ${A} wartet auf ${B}.${others.length ? ` Dazu noch auf ${list(others)}.` : ''}`,view)
+  if (downstream(p,b.id).has(a.id)) return answer(`Ja, aber nicht direkt.${needs} ${list(all)} ${all.length > 1 ? 'warten' : 'wartet'} ihrerseits auf ${B}.`,view)
+  return answer(`Nein, ${A} wartet nicht auf ${B}.${needs}`,view)
+}
+export const crew = (s: State): Answer => {
+  const own = s.draft.tasks.filter(t => t.scope === 'release'), who = [...new Set(own.flatMap(t => t.who ? [t.who] : []))]
+  const free = own.filter(t => !t.who).length
+  return answer(`${who.length ? `${who.length === 1 ? 'Eine Person' : `${['','','Zwei','Drei','Vier','Fünf','Sechs'][who.length] ?? who.length} Personen`}: ${list(who.map(safe))}.` : 'Es ist noch niemand eingetragen.'}${free ? ` ${free === 1 ? 'Eine Aufgabe hat' : `${free} Aufgaben haben`} noch niemanden.` : ''}`)
+}
+/** Who has days left in the week of a task, for "who could take this?". */
+export const whoCould = (s: State, i: Intent, t: Task): Answer => {
+  const p = s.draft, b = forecast(p).bars.get(t.id), week = b?.start ?? i.week
+  const free = capacity(p,week).filter(x => x.who !== t.who && !i.people.includes(x.who)).map(x => ({ who:x.who, left:x.available-x.planned })).filter(x => x.left > 0).sort((a,b) => b.left-a.left)
+  const view = figure(i,'capacity',{week:mondayOf(week),...(free[0] ? {who:free[0].who} : {})})
+  return answer(`${task(p,t.id)} liegt ${t.who ? `bei ${safe(t.who)}` : 'noch bei niemandem'}. ${free.length ? `In der Woche ab ${long(mondayOf(week))} ${free.length > 1 ? 'haben' : 'hat'} noch Luft: ${list(free.map(x => `${safe(x.who)} (${workdays(x.left)})`))}. Ob die Person das kann, weiss ich nicht.` : 'In dieser Woche hat sonst niemand Tage frei.'}`,view)
+}
 /** Which recorded sequences belong to which test run. */
 export const runTraces = (s: State, i: Intent): Answer => {
   const runs = s.evidence.runs, q = fold(i.raw)
   const prior = s.turns.slice(0,-1).filter(t => t.answer).at(-1)?.answer?.figure?.focus.cell?.run
   const named = runs.filter(r => q.includes(fold(r.id)))
   const defect = s.evidence.defects.find(d => d.before && d.after)
-  const pick = /\bander\w*\b/.test(q) && prior ? runs.filter(r => r.id !== prior)
+  const pick = /\b(?:vor|erst\w*|ohne)\b.*\b(?:nach|danach|letzt\w*|mit)\b/.test(q) ? runs
+    : /\bander\w*\b/.test(q) && prior ? runs.filter(r => r.id !== prior)
     : /\b(?:nach dem|letzt\w*|neust\w*|neuest\w*|mit (?:dem )?teil\w*)\b/.test(q) ? runs.filter(r => r.id === (defect?.after ?? runs.at(-1)?.id))
     : /\b(?:vor dem|erst\w*|alt\w*|ohne)\b/.test(q) ? runs.filter(r => r.id === (defect?.before ?? runs[0]?.id)) : named.length ? named : runs
   const lines = pick.map(r => {

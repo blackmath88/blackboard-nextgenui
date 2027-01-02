@@ -1,11 +1,13 @@
+import { route } from './route.ts'
 import { addDays, mondayOf } from '../core/calendar.ts'
 import type { FigureKind, State } from '../core/journal.ts'
 import type { Task } from '../core/model.ts'
+import { forecast } from '../core/schedule.ts'
 import { fold, writeOut, hasName, peopleHits, readDate, words, readQuantity, readWeek, taskHits, type DateSlot, type Quantity } from './read.ts'
 
 type Topic = 'date' | 'consequence' | 'blockers' | 'capacity' | 'options' | 'debug' | 'evidence' | 'certainty' | 'update' | 'decisions'
 export type Edit = 'move' | 'duration' | 'dependency' | 'scope' | 'owner'
-export type Fact = 'owner' | 'promise' | 'duration' | 'definition' | 'task' | 'start' | 'after' | 'fallout' | 'person' | 'traces' | 'next-test' | 'outside'
+export type Fact = 'owner' | 'promise' | 'duration' | 'definition' | 'task' | 'start' | 'after' | 'fallout' | 'person' | 'traces' | 'next-test' | 'outside' | 'relation' | 'crew' | 'who-could'
 interface Slots {
   readonly raw: string
   readonly tasks: ReadonlyArray<Task>
@@ -18,7 +20,7 @@ interface Slots {
 export type Intent = Slots & (
   | { kind: Topic }
   | { kind: 'edit'; edit: Edit; target: ReadonlyArray<Task>; direction: -1 | 0 | 1; include: boolean }
-  | { kind: 'fact'; fact: Fact }
+  | { kind: 'fact'; fact: Fact; other?: Task }
   | { kind: 'small' | 'unknown' | 'undo' | 'negated' | 'bootstrap' }
 )
 
@@ -32,10 +34,11 @@ const viewOf = (q: string): FigureKind | null => {
   if (/nachricht|update|entwurf/.test(q)) return 'update'
   return /plan|termin|kalender|zeitachse|balken/.test(q) ? 'plan' : null
 }
+const wait0 = (raw: string) => /\bwart\w*\b.*\bauf\b/i.test(raw)
 const milestone0 = (p: State['draft'], raw: string) => !!p.milestone && hasName(raw,p.milestone.name)
 const previous = (s: State) => s.turns.slice(0,-1).filter(t => t.answer).at(-1)
 export const understand = (s: State): Intent => {
-  const i = read(s), q = fold(i.raw)
+  const i = route(s,read(s)), q = fold(i.raw)
   // A question never changes the plan for want of a number: it is answered about the task instead.
   if (i.kind === 'edit' && i.tasks.length === 1 && !i.quantity && i.date.kind !== 'date' && (i.edit === 'move' || i.edit === 'duration')
     && /(?:\?|\b(?:oder|gell|gall|ne))\s*$/.test(q) && !/\b(?:du|bitte)\b/.test(q)) return {...i,kind:'fact',fact:'task'}
@@ -75,9 +78,11 @@ const read = (s: State): Intent => {
 
   if (/^(?:guten (?:morgen|tag|abend)|hey|hi|haha\w*|lol)[\s,.!?]*$/.test(q)) return of('small')
   if (/^(?:(?:ok(?:ay)?|tipptopp|merci(?: dir)?|danke(?: dir| schon)?|bestens|super|passt|alles klar|gut|cool|jo|ja|perfekt|prima|top|verstanden|dankeschon|vielen dank|hallo|hoi|salut|gruezi|gruzi)[\s,.!?;]*)+$/.test(q)) return of('small')
-  if (/\b(?:danke|merci|dankeschon)\b/.test(q) && !raw.includes('?') && words(raw).length <= 7 && !quantity && date.kind === 'none') return of('small')
+  if (/\b(?:danke|merci|dankeschon)\b/.test(q) && !raw.includes('?') && words(raw).length <= 8 && !quantity && (date.kind === 'none' || /\bfur heute\b/.test(q))) return of('small')
   if (/\b(?:wetter\w*|regnet|regen|schneit|sonnig|fussball|rezept|witz)\b/.test(q)) return fact('outside')
   if (/\b(?:ruckgangig|zurucknehmen|undo)\b|\b(?:nimm|mach|setz|nehme)\b.*\bzuruck\b|\bdoch nicht\b/.test(q)) return of('undo')
+  if (/^(?:(?:hallo|hoi|hey|hi)[\s,!]*)?bist du (?:noch )?(?:da|wach|hier)\b/.test(q)) return of('small')
+  if (/^(?:kannst|konntest|wurdest|magst)\s+du\b.*\b(?:buchen|uberweis\w*|bestell\w*|bezahl\w*|reservier\w*|einkauf\w*|verschick\w*|abschick\w*)\b/.test(q)) return fact('outside')
   const ready = !raw.endsWith('?')
   // A short reply to the one question the last answer asked.
   const before0 = prev?.answer?.text.join(' ') ?? ''
@@ -101,15 +106,54 @@ const read = (s: State): Intent => {
   const about = (f: Fact, t: Task | undefined): Intent => ({...slots,tasks:t ? [t] : [],kind:'fact',fact:f})
   const edits = (e: Edit, t: Task, how: Partial<Slots> = {}): Intent => ({...slots,tasks:[t],...how,kind:'edit',edit:e,direction:0,target:[],include:false})
   const maybe = /\b(?:wenn|falls|angenommen)\b/.test(q)
-  const lasts = /\b(?:brauch\w*|dauer\w*|friss\w*|fress\w*|zieh\w* sich|verteil\w*|streck\w*|sitzt|angesetzt|lang|arbeit|reingemacht|drin|statt)\b/.test(q)
+  const lasts = /\b(?:brauch\w*|dauer\w*|friss\w*|fress\w*|zieh\w* sich|gezogen|gestreckt|gebraucht|verteil\w*|streck\w*|sitzt|angesetzt|lang|arbeit|reingemacht|drin|statt)\b/.test(q)
   const present = /\b(?:tage?|woche)\s+(?:(?:die|diese|nachste) woche\s+)?(?:da|frei|zeit|verfugbar|anwesend)\b|\b(?:verfugbar|anwesend)\b/.test(q)
   const runs = s.evidence.runs.length > 0
   const inRuns = prev?.answer?.figure?.kind === 'tests' || prev?.answer?.figure?.kind === 'sequence'
 
+  // "Emil braucht fürs Plakat 5 Tage, verschiebt sich der Probelauf?": the change stands in its own part of the sentence.
+  if (explicit.length !== 1 && quantity && lasts && !maybe && !/\b(?:langer|mehr|kurzer|weniger|zusatzlich)\b/.test(q) && !namedPeople.some(w => present && !!w)) {
+    const part = raw.split(/[,.;!?]\s+|\s[–—-]\s/).find(x => readQuantity(x))
+    const t = part ? taskHits(p,part) : []
+    if (t.length === 1 && t.length !== explicit.length) return edits('duration',t[0]!)
+  }
+  // Take back what was changed on one task, also when it was not the last change.
+  if (explicit.length === 1 && /\b(?:wieder (?:raus|weg|zuruck|wie vorher)|ruckgangig|zurucknehm\w*|zuruck)\b/.test(q) && !wh) {
+    const t = explicit[0]!, old = s.edits.find(e => 'task' in e.op && e.op.task === t.id)
+    const was = old?.planBefore.tasks.find(x => x.id === t.id)
+    if (was && old!.op.op === 'days' && was.days !== null) return edits('duration',t,{quantity:{n:was.days,unit:'day'}})
+    if (was && s.edits.at(-1) !== old && old!.op.op === 'start') return edits('move',t,{date:{kind:'date',value:was.start}})
+  }
+  if (one && !quantity && date.kind === 'none' && /\bauf (?:spater|irgendwann|die nachste version)\b/.test(q) && !/^(?:warum|wieso|weshalb|wann|wer)\b/.test(q)) return edits('scope',one)
+  if (!explicit.length && namedPeople.length === 1 && !quantity && (/\bwann\b.*\b(?:fertig|durch)\b/.test(q) || words(raw).length < 4 && / Arbeit: /.test(before0))) return fact('person')
+  if (one && explicit.length && asks && !quantity && /\b(?:an|auf) (?:welche[mn]) (?:datum|tag)\b/.test(q)) return about('task',one)
+  if (explicit.length === 1 && asks && /\b(?:blockiert|gefahrdet|stort)\s+(?:die|der|das|sie|es)\b/.test(q)) return about('fallout',one)
+  // "Does A really wait for B?"
+  const pair = asks && !maybe && !wait0(raw) ? null : raw.match(/^(.+?)\bwart\w*\b(.*?)\bauf\b\s+(.+)$/i)
+  if (asks && pair) {
+    const a = taskHits(p,pair[1]!), b = taskHits(p,pair[3]!)
+    if (a.length === 1 && b.length === 1 && a[0]!.id !== b[0]!.id) return {...slots,tasks:a,other:b[0]!,kind:'fact',fact:'relation'}
+  }
+  const behind = maybe || !asks ? raw.match(/^(.*?)\b(?:erst|dann)\s+nach\s+(.+)$/i) : null
+  if (behind) {
+    const a = taskHits(p,behind[1]!), b = taskHits(p,behind[2]!)
+    if (a.length === 1 && b.length === 1 && a[0]!.id !== b[0]!.id) return {...slots,tasks:a,kind:'edit',edit:'dependency',target:b,direction:0,include:false}
+  }
+  if (one && explicit.length && /^(?:.*\b)?wer\b.*\b(?:konnte|kame|einspringen|ubernehmen|in frage|abnehmen|helfen)\b/.test(q)) return about('who-could',one)
+  if (/\b(?:wie viele|wer)\b.*\b(?:leute|personen|alles (?:dabei|mit)|macht (?:alles )?mit|arbeiten)\b/.test(q) && !explicit.length && !namedPeople.length) return fact('crew')
+
+  if (namedPeople.length && /\b(?:whatsapp|e?-?mail|sms|anrufen|telefonier\w*|erinner\w*)\b/.test(q)) return fact('outside')
+  if (/\b(?:zu spat|verspatet|im verzug|im ruckstand)\b/.test(q) && /\b(?:wir|ganze|projekt)\b/.test(q) && /\b(?:wie viel\w*|um wie|sind wir)\b/.test(q) && !maybe) return dateQuestion()
+  if (one && explicit.length && /\b(?:was|wer|welch\w*)\b/.test(q) && /\b(?:verzug|verzoger\w*|verspat\w*|mitgezogen)\b/.test(q) && !quantity) return about('fallout',one)
+  if (!explicit.length && carried && !maybe && /\b(?:ginge|geht|ging|klappt|kann)\b.*\b(?:das|er|sie|es)\b.*\b(?:schon|fruher|eher)\b/.test(q) && s.edits.every(e => !e.sinceQuestion)) return about('start',carried)
+  if (!explicit.length && !namedPeople.length && carried && asks && /^(?:und )?(?:muss|wartet)\b.*\b(?:er|sie|es|das|die)\b.*\b(?:wart\w*|etwas|irgendwas)\b/.test(q)) return {...slots,tasks:[carried],kind:'blockers'}
+  if (runs && /\b(?:vermut\w*|verdacht|these|hypothese)\b/.test(q)) return of('certainty')
+  if (runs && /\b(?:mangel\w*|bugs?|\w*fehler\w*|defekte?)\b/.test(q) && /\b(?:wie viel\w*|offene?\w*)\b/.test(q)) return of('evidence')
+
   // The recorded runs.
   if (runs && /\b(?:trace\w*|protokoll\w*|lauf|laufe|testlauf\w*)\b/.test(q) && /\b(?:welch\w*|wie viel\w*|gehor\w*)\b/.test(q) && !/\b(?:zeig\w*|schritt\w*|fehlgeschl\w*|bestand\w*|scheiter\w*|beleg\w*|beweis\w*)\b/.test(q) && !s.evidence.traces.some(t => hasName(raw,t.id))) return fact('traces')
   if (runs && /\bals nachst\w*\b/.test(q) && /\b(?:test\w*|laufen|pruf\w*|ausfuhr\w*|nachtest\w*)\b/.test(q)) return fact('next-test')
-  if (runs && /\b(?:bug\w*|fehler\w*|problem|doppelt\w*|zweimal)\b/.test(q) && /\b(?:weg|behoben|gefixt|erledigt|gelost|los|vom tisch|verschwunden)\b/.test(q)) return of('evidence')
+  if (runs && /\b(?:bug\w*|\w*fehler\w*|problem|doppelt\w*|zweimal)\b/.test(q) && /\b(?:weg|behoben|gefixt|erledigt|gelost|los|vom tisch|verschwunden)\b/.test(q)) return of('evidence')
   if (runs && /^wo\b.*\b(?:hangt|hakt|klemmt|harzt|scheitert)\b/.test(q) && (inRuns || /\b(?:sync|test\w*|ruckgabe)\b/.test(q))) return of('evidence')
 
   // One task: when, why then, what follows, what hangs on it.
@@ -146,13 +190,20 @@ const read = (s: State): Intent => {
   // Someone is away: no days that week.
   if (namedPeople.length && !explicit.length && !quantity && /\b(?:fallt|ausfallt|ausfiele|fehlt|krank|ferien|urlaub|abwesend|weg|nicht da)\b/.test(q) && (ready || maybe)) return {...slots,raw:`${raw.replace(/\bnicht\b/gi,'')} (da)`,quantity:{n:0,unit:'day'},kind:'capacity'}
   // A supposition is tried out in the draft like an instruction. Only its own clause names the task.
-  const clause = raw.match(/\b(?:wenn|falls|angenommen)\b[,:]?\s*(.+)/i)?.[1]
+  const clause = raw.match(/\b(?:wenn|falls|angenommen)\b[,:]?\s*(.+)/i)?.[1]?.split(/\s[—–-]\s/)[0]
   const loses = /\b(?:verlier\w*|einbuss\w*|wegf\w*)\b/.test(q)
   if (clause && !loses && !namedPeople.length) {
     const c = fold(clause), t = taskHits(p,clause), many = readQuantity(clause), on = readDate(clause,s.seed.today)
     const shifts = /\b(?:verschieb\w*|schieb\w*|spater|fruher|anfang\w*|beginn\w*|start\w*|rutsch\w*)\b/.test(c)
     const way = /\b(?:kurzer|weniger|fruher|schneller)\b/.test(c) ? -1 : 1
     const withTask = (e: Edit, direction: -1 | 0 | 1): Intent => ({...slots,tasks:t,quantity:many,date:on,kind:'edit',edit:e,direction,target:[],include:false})
+    // "erst am Dienstag fertig": the start moves so that the end falls on that day.
+    if (t.length === 1 && !many && on.kind === 'date' && /\berst\b.*\bfertig\b/.test(c) && t[0]!.days) {
+      const end = forecast(p).bars.get(t[0]!.id)?.end ?? ''
+      let d = on.value
+      if (!/\d/.test(clause)) while (d < end) d = addDays(d,5)
+      return {...withTask('move',1),date:{kind:'date',value:addDays(d,1 - t[0]!.days)}}
+    }
     if (t.length && many) return withTask(shifts ? 'move' : 'duration', shifts || /\b(?:langer|mehr|zusatzlich|kurzer|weniger)\b/.test(c) ? way : 0)
     if (t.length && shifts && on.kind === 'date') return withTask('move',1)
     if (t.length && /\b(?:spater|raus|weglass\w*|streich\w*|rausnehm\w*|verzicht\w*|ohne)\b/.test(c)) return withTask('scope',0)
@@ -185,8 +236,8 @@ const read = (s: State): Intent => {
     || view === 'sequence' || s.evidence.traces.some(t => hasName(raw,t.id))) return of('debug')
   if (s.evidence.runs.length && /\b(?:gebracht|genutzt|gewirkt|hilft|besser)\b/.test(q) && !/\b(?:plan|termin)\b/.test(q)) return of('evidence')
   if (/\b(?:geholfen|behoben|nachtest\w*|testergebnis\w*|testlauf\w*|nachgetestet|getestet|ungepruft)\b|\b(?:wirkt)\b(?!.*\baus\b)|\bvorher\b.*\bnachher\b|\b(?:noch|weiterhin)\b.*\b(?:fehlsch\w*|fehl\w*|scheitert|offen|kaputt)\b/.test(q) || view === 'tests') return of('evidence')
-  if (!(explicit.length && quantity && lasts && !present) && /\b(?:kapazitat|auslastung|uberlast\w*|belegung)\b|\b(?:zeit|frei|verfugbar|da|platz|passt|drin|stemmen)\b.*\b(?:woche|tage?|arbeitstage?)\b|\b(?:woche|tage?|arbeitstage?)\b.*\b(?:zeit|frei|verfugbar|da|platz|passt|drin|stemmen)\b/.test(q)
-    || quantity && people.length && !explicit.length && /\b(?:kann|konnen)\b.*\b(?:woche|nur)\b/.test(q) || view === 'capacity') return of('capacity')
+  if (!(explicit.length && quantity && lasts && !present) && /\b(?:kapazitat|auslastung|uberlast\w*|\w*belegung|uberschneid\w*)\b|\b(?:zeit|frei|verfugbar|da|platz|passt|drin|stemmen)\b.*\b(?:woche|tage?|arbeitstage?)\b|\b(?:woche|tage?|arbeitstage?)\b.*\b(?:zeit|frei|verfugbar|da|platz|passt|drin|stemmen)\b/.test(q)
+    || quantity && people.length && !explicit.length && /\b(?:kann|konnen)\b.*\b(?:\w*woche|nur|bloss)\b/.test(q) || view === 'capacity') return of('capacity')
   if (/\b(?:wer|wem|zustandig)\b/.test(q) && explicit.length) return fact('owner')
   if (/\b(?:wie lang\w*|wie viel\w* tage)\b/.test(q) && !/\b(?:langer|kurzer)\b/.test(q) && explicit.length) return fact('duration')
   if (/\b(?:halt|halten)\b.*\bauf\b|\b(?:aufhalt\w*|klemmt|hakt|stockt|harzt|hindert|behindert|engpass|im weg|hang(?:t|en)? \w*\s*(?:alles )?(?:an|von))\b/.test(q)) return of('blockers')
@@ -196,14 +247,14 @@ const read = (s: State): Intent => {
   const move = !toLength && /\b(?:verschieb\w*|schieb\w*|zieh\w*|ruck(?:e|en|t|st)?|verleg\w*|setz\w*|leg\w*|start\w*)\b/.test(q)
   const duration = toLength || /\b(?:langer|kurzer|dauer\w*|brauch\w*|schatz\w*|reduzier\w*|verlang\w*|verkurz\w*|ansetz\w*|bemess\w*|einrechn\w*)\b/.test(q)
   const drop = /\b(?:raus|streichen|streich|entfern\w*|weglassen|weglass\w*|ausklammer\w*|park\w*|spater\w* version|wieder rein|wieder dazu)\b/.test(q)
-  const after = raw.match(/\b(?:erst\s+)?nach\s+(.+)/i)
+  const after = raw.match(/\b(?:erst\s+)?nach\s+(?!\S+\s+(?:arbeits)?(?:tag|woche))(.+)/i)
   const before = raw.match(/\b(?:noch\s+)?vor\s+(.+)/i)
   const dependency = after ?? before
   const readOnly = /^(?:wann|warum|wieso|wo|weshalb|wie|was|wer|welch\w*|wurde|ist|sind|war|kann|konnen|komme|kommen|schaffen|reicht|halt|hinten|wenn)\b/.test(q)
   const scheduleAsk = /\b(?:fertig|freigabe|frist|termin|rechtzeitig|schaff\w*|reicht|klappt|steht|landen|bang|knapp|puffer|zu spat|kippt|hauen|geht sich|hinhaut)\b/.test(q)
   const milestoneNamed = !!p.milestone && hasName(raw,p.milestone.name)
   const imperative = !readOnly || /^(?:kannst|konntest|magst|wurdest)\s+du\b/.test(q)
-  if ((move || duration || drop || dependency || quantity && people.length) && /\b(?:nicht|keinesfalls|bloss nicht)\b/.test(q) && !/\bnicht langer als\b/.test(q)) return of('negated')
+  if ((move || duration || drop || dependency || quantity && people.length) && /\b(?:nicht(?! mehr)|keinesfalls|bloss nicht)\b/.test(q) && !/\bnicht langer als\b/.test(q)) return of('negated')
   const reverseOrder = raw.match(/^nach\s+(.+?)\s+erst\s+(.+)/i)
   if (reverseOrder && !readOnly) return {...slots,kind:'edit',edit:'dependency',tasks:taskHits(p,reverseOrder[2]!),target:taskHits(p,reverseOrder[1]!),direction:0,include:false}
   if (dependency && !readOnly && date.kind === 'none' && !/\bnach (?:vorn\w*|hinten|oben|unten|links|rechts)\b/.test(q)) {
